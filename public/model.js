@@ -1,335 +1,272 @@
-// Health & Training Dashboard v1: sample data generator and every calculation in the spec's v1 scope.
-// All data here is SYNTHETIC SAMPLE DATA. No Garmin account is connected.
+// Health & Training Dashboard: data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
 
-export const MODEL = { load: "load v1", readiness: "readiness v1", sleep: "sleep v1", healthspan: "healthspan v1" };
-export const DAYS = 400; // enough for a 6-month healthspan score plus a 6-month history line
+export const MODEL = { load: "load v2", readiness: "readiness v2", sleep: "sleep v1", healthspan: "healthspan v1" };
 
 // ---------- helpers ----------
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const gauss = (r) => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-export const mean = (a) => { const b = a.filter((x) => x != null && !Number.isNaN(x)); return b.length ? b.reduce((s, x) => s + x, 0) / b.length : null; };
-export const sd = (a) => { const b = a.filter((x) => x != null); if (b.length < 2) return null; const m = mean(b); return Math.sqrt(b.reduce((s, x) => s + (x - m) ** 2, 0) / (b.length - 1)); };
-export const median = (a) => { const b = a.filter((x) => x != null).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const ok = (x) => x != null && !Number.isNaN(x) && Number.isFinite(x);
+export const mean = (a) => { const b = a.filter(ok); return b.length ? b.reduce((s, x) => s + x, 0) / b.length : null; };
+export const sd = (a) => { const b = a.filter(ok); if (b.length < 2) return null; const m = mean(b); return Math.sqrt(b.reduce((s, x) => s + (x - m) ** 2, 0) / (b.length - 1)); };
+export const median = (a) => { const b = a.filter(ok).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-export const dayNum = (d) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+export const dayNum = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 export const dateOf = (n) => new Date(n * 864e5);
 export const iso = (n) => dateOf(n).toISOString().slice(0, 10);
+const lnv = (a) => a.filter((x) => ok(x) && x > 0).map(Math.log);
 
 // circular stats on clock minutes (F-SLP-2)
-export const circMean = (mins) => { const a = mins.map((m) => (m / 1440) * 2 * Math.PI); const s = mean(a.map(Math.sin)), c = mean(a.map(Math.cos)); let m = (Math.atan2(s, c) / (2 * Math.PI)) * 1440; return (m + 1440) % 1440; };
-export const circSD = (mins) => { const a = mins.map((m) => (m / 1440) * 2 * Math.PI); const s = mean(a.map(Math.sin)), c = mean(a.map(Math.cos)); const R = Math.min(1, Math.hypot(s, c)); return (Math.sqrt(-2 * Math.log(R)) / (2 * Math.PI)) * 1440; };
+export const circMean = (mins) => { const a = mins.filter(ok).map((m) => (m / 1440) * 2 * Math.PI); if (!a.length) return null; const s = mean(a.map(Math.sin)), c = mean(a.map(Math.cos)); const m = (Math.atan2(s, c) / (2 * Math.PI)) * 1440; return (m + 1440) % 1440; };
+export const circSD = (mins) => { const a = mins.filter(ok).map((m) => (m / 1440) * 2 * Math.PI); if (a.length < 2) return null; const s = mean(a.map(Math.sin)), c = mean(a.map(Math.cos)); const R = Math.min(1, Math.hypot(s, c)); return (Math.sqrt(-2 * Math.log(R)) / (2 * Math.PI)) * 1440; };
 
 // ---------- config ----------
-export const DEFAULT_CONFIG = { birthYear: 1986, sex: "male", maxHR: 200, tz: "Europe/London", vo2: 47, bodyFat: 18, loadTerm: false };
+export const DEFAULT_CONFIG = { birthYear: null, sex: "male", maxHR: null, vo2: null, bodyFat: null, loadTerm: false };
+export const CATS = { strength: "Strength", padel: "Padel", run: "Run", ride: "Ride", walk: "Walk", other: "Other" };
+const TYPE_MAP = { paddelball: "padel", padel: "padel", tennis: "padel", running: "run", treadmill_running: "run", trail_running: "run", strength_training: "strength", walking: "walk", hiking: "walk", cycling: "ride", indoor_cycling: "ride", road_biking: "ride" };
+const SAMPLE_ZONES = { floors: [118, 143, 149, 166, 176], max: 193, rest: 48, method: "sample" };
 
-// ---------- sample data ----------
-const CATS = { strength: "Strength", padel: "Padel", run: "Run", walk: "Walk" };
-export { CATS };
+// ---------- real Garmin data → model days ----------
+export function fromGarmin(raw) {
+  const days = [];
+  const byDate = {};
+  for (const x of raw.days) {
+    const n = Math.round(Date.parse(x.date + "T00:00:00Z") / 864e5);
+    const base = n * 864e5;
+    const d = { n, date: x.date, dow: dateOf(n).getUTCDay(),
+      onset: x.sStart != null ? (x.sStart - base) / 6e4 : null, wake: x.sEnd != null ? (x.sEnd - base) / 6e4 : null,
+      total: x.sTotal ?? null, awake: x.sAwake ?? null, deep: x.sDeep ?? null, rem: x.sRem ?? null, light: x.sLight ?? null, nap: x.sNap || 0, bouts: [],
+      garminScore: x.sScore ?? null, sleepNeedG: x.sNeed ?? null, hrv: x.hrv ?? null, hrvBaseLow: x.hrvBaseLow, hrvBaseUp: x.hrvBaseUp, hrvStatus: x.hrvStatus,
+      rhr: x.rhr ?? null, steps: x.steps ?? null, stepGoal: x.stepGoal ?? null, stress: x.stress ?? null,
+      stressLowMin: x.stressLowMin, stressMedMin: x.stressMedMin, stressHighMin: x.stressHighMin, restMin: x.restMin,
+      bbHigh: x.bbHigh ?? null, bbLow: x.bbLow ?? null, bbLatest: x.bbLatest ?? null, bbCharged: x.bbCharged ?? null, bbDrained: x.bbDrained ?? null,
+      resp: x.sResp ?? x.resp ?? null, kcal: x.kcal, imMod: x.imMod, imVig: x.imVig, imGoal: x.imGoal, checkin: null, acts: [] };
+    days.push(d); byDate[d.date] = d;
+  }
+  for (const a of raw.acts) {
+    const date = a.startLocal.slice(0, 10), d = byDate[date]; if (!d) continue;
+    const [hh, mm] = a.startLocal.slice(11, 16).split(":").map(Number);
+    d.acts.push({ id: a.id, n: d.n, date, name: a.name, cat: TYPE_MAP[a.type] || "other", type: a.type, start: hh * 60 + mm, dur: a.dur,
+      zones: a.zones, avgHR: a.avgHR, maxHR: a.maxHR, gLoad: a.gLoad, aeTE: a.aeTE, anTE: a.anTE, teLabel: a.teLabel,
+      dist: a.dist && a.dist > 0.3 ? a.dist : null, speed: a.dist && a.dist > 0.3 ? a.speed : null, kcal: a.kcal, bbImpact: a.bbImpact, pr: a.pr, rpe: null });
+  }
+  const w = (raw.weight || []).filter((q) => q.bf != null).pop();
+  return { days, zones: raw.zones || SAMPLE_ZONES, age: raw.fitage?.age ?? null, bodyFat: w ? w.bf : null, bodyFatDate: w ? w.date : null,
+    weight: raw.weight || [], fitage: raw.fitage, sleepNeed: raw.sleepNeed, source: "garmin", generated: raw.generated };
+}
 
-function genHR(r, cat, durMin, rest) {
-  // 5-second samples
-  const n = Math.round((durMin * 60) / 5), hr = [];
-  let drift = 0;
+// ---------- synthetic sample data (used when no view token) ----------
+function genHR(r, cat, durMin) {
+  const n = Math.round((durMin * 60) / 5), hr = []; let drift = 0;
   for (let i = 0; i < n; i++) {
-    const t = i / n, warm = Math.min(1, i / 60);
-    let target;
+    const t = i / n, warm = Math.min(1, i / 60); let target;
     if (cat === "run") { drift += 0.004; target = 128 + 24 * warm + drift + (t > 0.8 ? 20 : 0) + gauss(r) * 2; }
-    else if (cat === "padel") { const burst = Math.sin(i / 7) > 0.6 || r() < 0.03; target = 118 + 18 * warm + (burst ? 42 : 0) + gauss(r) * 4; }
-    else if (cat === "strength") { const inSet = i % 36 < 8; target = 96 + 12 * warm + (inSet ? 30 : 6) + gauss(r) * 5; }
+    else if (cat === "padel") { const burst = Math.sin(i / 7) > 0.6 || r() < 0.03; target = 112 + 18 * warm + (burst ? 42 : 0) + gauss(r) * 4; }
+    else if (cat === "strength") { const inSet = i % 36 < 8; target = 84 + 8 * warm + (inSet ? 24 : 4) + gauss(r) * 5; }
     else target = 92 + 10 * warm + gauss(r) * 3;
-    const prev = hr.length ? hr[hr.length - 1] : rest + 20;
-    hr.push(Math.round(prev + (target - prev) * 0.25 + (t > 0.97 ? -2 : 0)));
+    const prev = hr.length ? hr[hr.length - 1] : 70; hr.push(Math.round(prev + (target - prev) * 0.25));
   }
   return hr;
 }
-
-export function generate(todayN) {
-  const start = todayN - DAYS + 1, days = [];
-  let fitness = 0; // slow trend so 30-day values differ from 6-month ones
+export function sampleData(todayN, nDays = 365) {
+  const start = todayN - nDays + 1, days = [], Z = SAMPLE_ZONES;
   for (let n = start; n <= todayN; n++) {
-    const r = mulberry(n * 7919 + 17), i = n - start, recent = todayN - n;
-    const dow = dateOf(n).getUTCDay(); // 0 Sun
-    fitness = Math.min(1, i / DAYS);
-    const weekend = dow === 0 || dow === 6;
-    // sleep (wake-date owns the night). minutes relative to wake-date midnight
-    const onset = -55 + (weekend ? 35 : 0) + gauss(r) * 25 - fitness * 10; // ~23:05
-    const wake = 410 + (weekend ? 55 : 0) + gauss(r) * 15; // ~06:50
-    const bouts = []; const nb = Math.round(r() * 3);
-    for (let b = 0; b < nb; b++) { const s = onset + 60 + r() * (wake - onset - 120); bouts.push([s, s + 3 + r() * 12]); }
-    const awake = bouts.reduce((s, [a, b]) => s + (b - a), 0) + 8 + r() * 10;
-    const total = wake - onset - awake;
-    const deep = total * (0.16 + r() * 0.05), rem = total * (0.21 + r() * 0.05);
-    const nap = !weekend || r() > 0.2 ? 0 : Math.round(15 + r() * 25);
-    // illness-ish blip 3 days ago..today: lower HRV, higher RHR (makes readiness amber in the sample)
-    const dip = recent <= 4 ? (4 - recent * 0.5) : 0;
-    const hrv = Math.exp(Math.log(54 + fitness * 6) + gauss(r) * 0.11 - dip * 0.035);
-    const rhr = 53 - fitness * 2.5 + gauss(r) * 1.6 + dip * 0.9;
+    const r = mulberry(n * 7919 + 17), i = n - start, recent = todayN - n, dow = dateOf(n).getUTCDay(), weekend = dow === 0 || dow === 6;
+    const fit = i / nDays, dip = recent <= 4 ? 4 - recent * 0.5 : 0;
+    const onset = -55 + (weekend ? 35 : 0) + gauss(r) * 25 - fit * 10, wake = 410 + (weekend ? 55 : 0) + gauss(r) * 15;
+    const awake = 20 + r() * 25, total = wake - onset - awake, deep = total * (0.16 + r() * 0.05), rem = total * (0.21 + r() * 0.05);
     const steps = Math.max(1500, Math.round(8400 + (weekend ? 1800 : 0) + gauss(r) * 2600 - (recent < 30 ? 500 : 0)));
-    const stress = Math.round(clamp(30 + gauss(r) * 7 + dip * 2, 8, 80));
-    const bbWake = Math.round(clamp(78 + gauss(r) * 9 - dip * 5, 20, 100));
-    const day = { n, date: iso(n), dow, onset, wake, bouts, total, awake, deep, rem, light: total - deep - rem, nap, hrv, rhr, steps, stress,
-      bbWake, bbHigh: Math.min(100, bbWake + Math.round(r() * 6)), bbLow: Math.round(clamp(bbWake - 45 - r() * 25, 5, 60)),
-      resp: 14.5 + gauss(r) * 0.6 + dip * 0.15, garminScore: Math.round(clamp(70 + (total - 420) / 4 + gauss(r) * 6, 30, 98)),
-      checkin: null, acts: [] };
-    // check-in history (sample); today left blank for the user
-    if (recent > 0 && r() > 0.12) {
-      const c = (b) => Math.round(clamp(b + gauss(r) * 0.7 - (recent <= 3 ? 0.8 : 0), 1, 5));
-      day.checkin = { fatigue: c(3.6), soreness: c(3.4), motivation: c(3.9), stress: c(3.5), wellbeing: c(3.8), sample: true };
-    }
-    // activities: Mon/Wed/Fri strength, Tue/Sat padel, Thu/Sun run, walks often
-    const plan = { 1: ["strength"], 2: ["padel"], 3: ["strength"], 4: ["run"], 5: ["strength"], 6: ["padel", "walk"], 0: ["run"] }[dow];
+    const bbHigh = Math.round(clamp(80 + gauss(r) * 9 - dip * 5, 20, 100));
+    const d = { n, date: iso(n), dow, onset, wake, bouts: [], total, awake, deep, rem, light: total - deep - rem, nap: 0,
+      hrv: Math.exp(Math.log(54 + fit * 6) + gauss(r) * 0.11 - dip * 0.035), rhr: Math.round(50 - fit * 2.5 + gauss(r) * 1.6 + dip * 0.9),
+      steps, stepGoal: 8500, stress: Math.round(clamp(30 + gauss(r) * 7 + dip * 2, 8, 80)), bbHigh, bbLow: Math.round(clamp(bbHigh - 50 - r() * 20, 5, 60)), bbLatest: null,
+      resp: 14.5 + gauss(r) * 0.6, garminScore: Math.round(clamp(70 + (total - 420) / 4 + gauss(r) * 6, 30, 98)), checkin: null, acts: [] };
+    d.stressHighMin = Math.round(clamp(30 + gauss(r) * 15, 0, 200)); d.stressMedMin = Math.round(clamp(110 + gauss(r) * 30, 0, 400)); d.stressLowMin = Math.round(clamp(260 + gauss(r) * 50, 0, 600)); d.restMin = Math.round(clamp(500 + gauss(r) * 40, 300, 700));
+    if (recent > 0 && r() > 0.5) { const c = (b) => Math.round(clamp(b + gauss(r) * 0.7 - (recent <= 3 ? 0.8 : 0), 1, 5)); d.checkin = { energy: c(3.6), soreness: c(3.4) }; }
+    const plan = { 1: ["strength"], 2: ["padel"], 3: ["strength"], 4: ["run"], 5: ["padel"], 6: ["padel", "walk"], 0: ["run"] }[dow];
     plan.forEach((cat, k) => {
-      if (r() < 0.12) return; // skipped session
-      const dur = { strength: 50 + gauss(r) * 8, padel: 85 + gauss(r) * 12, run: 38 + gauss(r) * 9 + fitness * 8, walk: 45 + r() * 30 }[cat];
-      const hr = genHR(mulberry(n * 31 + k), cat, Math.max(15, dur), rhr);
-      const coverage = cat === "strength" && r() < 0.25 ? 0.6 + r() * 0.15 : 0.92 + r() * 0.08;
-      const startMin = cat === "padel" ? 19 * 60 : cat === "run" ? 7 * 60 + 30 : cat === "walk" ? 15 * 60 : 18 * 60 + 15;
-      const speed = cat === "run" ? 2.7 + fitness * 0.35 + gauss(r) * 0.12 : cat === "walk" ? 1.4 : null; // m/s
-      const rpeBase = { strength: 6.5, padel: 6, run: 5.5, walk: 2 }[cat];
-      const act = { id: `${n}-${k}`, n, date: day.date, cat, start: startMin, dur: Math.max(15, dur), hr, coverage, speed,
-        dist: speed ? (speed * dur * 60) / 1000 : null, kcal: Math.round(dur * { strength: 6, padel: 9, run: 11, walk: 4 }[cat]),
-        tag: cat === "padel" ? (dow === 2 ? "coached" : "social") : null,
-        rpe: recent <= 1 || r() < 0.08 ? null : Math.round(clamp(rpeBase + gauss(r) * 1.2, 1, 10)) };
-      day.acts.push(act);
+      if (r() < 0.15) return;
+      const dur = Math.max(15, { strength: 40 + gauss(r) * 8, padel: 85 + gauss(r) * 12, run: 30 + gauss(r) * 8 + fit * 8, walk: 45 + r() * 30 }[cat]);
+      const hr = genHR(mulberry(n * 31 + k), cat, dur), zones = [0, 0, 0, 0, 0];
+      for (const h of hr) { for (let z = 4; z >= 0; z--) if (h >= Z.floors[z]) { zones[z] += 5; break; } }
+      const speed = cat === "run" ? 2.7 + fit * 0.35 + gauss(r) * 0.12 : cat === "walk" ? 1.4 : null;
+      d.acts.push({ id: `s${n}-${k}`, n, date: d.date, cat, start: { padel: 1140, run: 450, walk: 900, strength: 1095 }[cat], dur, zones, hr,
+        avgHR: mean(hr), maxHR: Math.max(...hr), gLoad: null, dist: speed ? (speed * dur * 60) / 1000 : null, speed, kcal: Math.round(dur * 8), rpe: null });
     });
-    days.push(day);
+    days.push(d);
   }
-  return days;
+  return { days, zones: Z, age: 37, bodyFat: 22, weight: [], fitage: null, sleepNeed: null, source: "sample", generated: new Date().toISOString() };
 }
 
 // ---------- load (F-LOAD-*) ----------
-export const ZONES = [[0.5, 0.6], [0.6, 0.7], [0.7, 0.8], [0.8, 0.9], [0.9, 1.01]];
-export function actMetrics(act, rest, maxHR) {
-  const dt = 5, z = [0, 0, 0, 0, 0]; let trimp = 0, bursts = 0, run = 0, sum = 0, mx = 0;
-  for (const h of act.hr) {
-    const hrr = clamp((h - rest) / (maxHR - rest), 0, 1);
-    trimp += (dt / 60) * hrr * 0.64 * Math.exp(1.92 * hrr); // F-LOAD-2 Banister, male coefficients
-    const zi = ZONES.findIndex(([a, b]) => hrr >= a && hrr < b); if (zi >= 0) z[zi] += dt;
-    if (zi >= 3) { run += dt; } else { if (run >= 30) bursts++; run = 0; }
-    sum += h; mx = Math.max(mx, h);
-  }
-  if (run >= 30) bursts++;
-  const avg = sum / act.hr.length;
-  return { trimp: act.coverage >= 0.8 ? trimp : null, zones: z, avgHR: avg, maxHR: mx, bursts };
+export const STRENGTH_K = 0.25; // TRIMP units per sRPE unit, heuristic (F-LOAD-3)
+// Zone-binned Banister TRIMP from Garmin time-in-zone (F-LOAD-2). Time below zone 1 counted at min(avgHR, zone-1 floor).
+export function actMetrics(a, rest, Z) {
+  const f = Z.floors, mx = Z.max, mids = [(f[0] + f[1]) / 2, (f[1] + f[2]) / 2, (f[2] + f[3]) / 2, (f[3] + f[4]) / 2, (f[4] + mx) / 2];
+  const tr = (hr, sec) => { const x = clamp((hr - rest) / (mx - rest), 0, 1); return (sec / 60) * x * 0.64 * Math.exp(1.92 * x); };
+  const zsum = a.zones.reduce((s, z) => s + z, 0), below = Math.max(0, a.dur * 60 - zsum);
+  let trimp = a.zones.reduce((s, z, k) => s + tr(mids[k], z), 0) + (a.avgHR ? tr(Math.min(a.avgHR, f[0] - 1), below) : 0);
+  const zoneShare = zsum / (a.dur * 60 || 1);
+  const hrWeak = a.cat === "strength" || (a.cat === "other" && a.dur >= 15 && zoneShare < 0.05);
+  return { trimp, zoneShare, hrWeak, z13: (a.zones[0] + a.zones[1] + a.zones[2]) / 60, z45: (a.zones[3] + a.zones[4]) / 60 };
 }
 
-export function buildModel(cfg, overrides) {
-  const today = dayNum(new Date());
-  const days = generate(today);
-  // overrides: rpe by activity id, check-in by date
+export function buildModel(src, cfg, overrides) {
+  const days = src.days, Z = { ...src.zones, max: cfg.maxHR || src.zones.max };
+  const thisYear = new Date().getFullYear();
+  const age = cfg.birthYear ? thisYear - cfg.birthYear : src.age ?? 37;
+  const conf = { ...cfg, age, sex: cfg.sex || "male", bodyFat: cfg.bodyFat ?? src.bodyFat, vo2: cfg.vo2, maxHR: Z.max };
   for (const d of days) {
-    if (overrides.checkin[d.date]) d.checkin = { ...overrides.checkin[d.date], sample: false };
+    const ci = overrides.checkin[d.date]; if (ci) d.checkin = { ...ci, mine: true };
     for (const a of d.acts) if (overrides.rpe[a.id] != null) { a.rpe = overrides.rpe[a.id]; a.rpeUser = true; }
   }
   const byDate = Object.fromEntries(days.map((d) => [d.date, d]));
-  // 60-day baseline RHR (today excluded) feeds TRIMP's HR rest
-  days.forEach((d, i) => { const w = days.slice(Math.max(0, i - 60), i).map((x) => x.rhr); d.rhrBase = w.length >= 14 ? mean(w) : d.rhr; });
+  days.forEach((d, i) => { const w = days.slice(Math.max(0, i - 60), i).map((x) => x.rhr); d.rhrBase = w.filter(ok).length >= 14 ? mean(w) : d.rhr ?? Z.rest; });
   const acts = [];
-  for (const d of days) for (const a of d.acts) { Object.assign(a, actMetrics(a, d.rhrBase, cfg.maxHR)); acts.push(a); }
-
-  // missing RPE: per-category linear fit sRPE-per-min against TRIMP-per-min once >=10 rated (F-LOAD-3, heuristic)
-  const fits = {};
-  for (const cat of Object.keys(CATS)) {
-    const pts = acts.filter((a) => a.cat === cat && a.rpe != null && a.trimp != null).map((a) => [a.trimp / a.dur, a.rpe]);
-    if (pts.length >= 10) {
-      const mx = mean(pts.map((p) => p[0])), my = mean(pts.map((p) => p[1]));
-      const b = pts.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / pts.reduce((s, [x]) => s + (x - mx) ** 2, 0 || 1);
-      fits[cat] = { a: my - b * mx, b, n: pts.length };
-    }
+  for (const d of days) for (const a of d.acts) {
+    Object.assign(a, actMetrics(a, d.rhrBase || Z.rest, Z));
+    a.srpe = a.rpe != null ? a.rpe * a.dur : null;
+    a.load = a.hrWeak && a.srpe != null ? Math.max(a.trimp, a.srpe * STRENGTH_K) : a.trimp; // F-LOAD-3
+    a.loadFromRpe = a.hrWeak && a.srpe != null && a.srpe * STRENGTH_K > a.trimp;
+    a.needsRpe = a.hrWeak && a.rpe == null;
+    acts.push(a);
   }
-  for (const a of acts) {
-    a.rpeUsed = a.rpe; a.rpeEstimated = false;
-    if (a.rpe == null && a.trimp != null && fits[a.cat]) { a.rpeUsed = clamp(Math.round((fits[a.cat].a + fits[a.cat].b * (a.trimp / a.dur)) * 10) / 10, 1, 10); a.rpeEstimated = true; }
-    a.srpe = a.rpeUsed != null ? a.rpeUsed * a.dur : null; // F-LOAD-1
-  }
-
   // daily load + EWMA acute/chronic (F-LOAD-4)
   const la = 2 / 8, lc = 2 / 29; let A = 0, C = 0;
   days.forEach((d) => {
-    d.srpe = d.acts.reduce((s, a) => s + (a.srpe || 0), 0);
-    d.trimp = d.acts.reduce((s, a) => s + (a.trimp || 0), 0);
-    A = la * d.srpe + (1 - la) * A; C = lc * d.srpe + (1 - lc) * C;
-    d.acute = A; d.chronic = C; d.ratio = C > 0 ? A / C : null;
-    d.z45 = d.acts.reduce((s, a) => s + (a.zones[3] + a.zones[4]) / 60, 0);
-    d.z13 = d.acts.reduce((s, a) => s + (a.zones[0] + a.zones[1] + a.zones[2]) / 60, 0);
+    d.load = d.acts.reduce((s, a) => s + a.load, 0);
+    A = la * d.load + (1 - la) * A; C = lc * d.load + (1 - lc) * C;
+    d.acute = A; d.chronic = C; d.ratio = C > 1 ? A / C : null;
+    d.z45 = d.acts.reduce((s, a) => s + a.z45, 0); d.z13 = d.acts.reduce((s, a) => s + a.z13, 0);
     d.strengthMin = d.acts.filter((a) => a.cat === "strength").reduce((s, a) => s + a.dur, 0);
   });
-
   // readiness (F-RDY-*)
+  const CI_KEYS = ["energy", "soreness", "motivation", "stress", "wellbeing"];
   days.forEach((d, i) => {
-    const prior = days.slice(Math.max(0, i - 60), i);
-    const wk = days.slice(Math.max(0, i - 6), i + 1);
-    const lnPrior = prior.map((x) => Math.log(x.hrv));
-    const lnWk = wk.map((x) => Math.log(x.hrv));
-    d.hrvZ = prior.length >= 28 && wk.length >= 3 ? (mean(lnWk) - mean(lnPrior)) / sd(lnPrior) : null;
-    d.hrv7 = Math.exp(mean(lnWk));
-    d.hrvCV = sd(wk.map((x) => x.hrv)) / mean(wk.map((x) => x.hrv));
-    const rp = prior.map((x) => x.rhr);
-    d.rhrZ = prior.length >= 28 ? (mean(wk.map((x) => x.rhr)) - mean(rp)) / sd(rp) : null;
+    const prior = days.slice(Math.max(0, i - 60), i), wk = days.slice(Math.max(0, i - 6), i + 1);
+    const lnP = lnv(prior.map((x) => x.hrv)), lnW = lnv(wk.map((x) => x.hrv));
+    d.hrvZ = lnP.length >= 28 && lnW.length >= 3 ? (mean(lnW) - mean(lnP)) / sd(lnP) : null;
+    d.hrv7 = lnW.length ? Math.exp(mean(lnW)) : null;
+    d.hrvBand = lnP.length >= 28 ? [Math.exp(mean(lnP) - 0.5 * sd(lnP)), Math.exp(mean(lnP) + 0.5 * sd(lnP))] : null;
+    d.hrvCV = sd(wk.map((x) => x.hrv)) != null ? sd(wk.map((x) => x.hrv)) / mean(wk.map((x) => x.hrv)) : null;
+    const rp = prior.map((x) => x.rhr).filter(ok);
     d.rhr7 = mean(wk.map((x) => x.rhr));
-    d.rhrDailyZ = prior.length >= 28 ? (d.rhr - mean(rp)) / sd(rp) : null;
+    d.rhrZ = rp.length >= 28 && d.rhr7 != null ? (d.rhr7 - mean(rp)) / (sd(rp) || 1) : null;
+    d.rhrDailyZ = rp.length >= 28 && d.rhr != null ? (d.rhr - mean(rp)) / (sd(rp) || 1) : null;
+    d.rhrBand = rp.length >= 28 ? [mean(rp) - 0.5 * sd(rp), mean(rp) + 0.5 * sd(rp)] : null;
   });
   days.forEach((d, i) => {
     const hrvS = d.hrvZ == null ? "none" : d.hrvZ < -1 ? "red" : d.hrvZ < -0.5 ? "amber" : d.hrvZ > 1 ? "high" : "green";
     const rhrS = d.rhrZ == null ? "none" : d.rhrZ > 1 ? "red" : d.rhrZ > 0.5 ? "amber" : "green";
-    // check-in: flag an item at <=2 or 1 SD below its own 28-day mean
-    let ciS = "none", ciFlags = [];
+    let ciS = "none", ciFlags = [], ciZ = null;
     if (d.checkin) {
-      const hist = days.slice(Math.max(0, i - 28), i).filter((x) => x.checkin);
-      for (const k of ["fatigue", "soreness", "motivation", "stress", "wellbeing"]) {
-        const v = d.checkin[k], h = hist.map((x) => x.checkin[k]);
-        const m = mean(h), s = sd(h);
+      const hist = days.slice(Math.max(0, i - 28), i).filter((x) => x.checkin), zs = [];
+      for (const k of CI_KEYS) {
+        const v = d.checkin[k]; if (v == null) continue;
+        const h = hist.map((x) => x.checkin[k]).filter(ok), m = mean(h), s = sd(h);
         if (v <= 2 || (s && v < m - s)) ciFlags.push(k);
+        if (s) zs.push((v - m) / s);
       }
-      ciS = ciFlags.length >= 2 ? "red" : ciFlags.length === 1 ? "amber" : "green";
+      ciS = ciFlags.length >= 2 ? "red" : ciFlags.length === 1 ? "amber" : "green"; ciZ = mean(zs);
     }
-    const core = [hrvS, rhrS, ciS];
-    const reds = core.filter((s) => s === "red").length, ambers = core.filter((s) => s === "amber").length;
-    const known = core.filter((s) => s !== "none").length;
-    d.ready = { hrv: hrvS, rhr: rhrS, checkin: ciS, ciFlags,
-      status: d.hrvZ == null ? "insufficient" : reds || ambers >= 2 ? "red" : ambers === 1 ? "amber" : "green", partial: known < 3 };
-    // glance number: equal-weighted mean of z-scores (sign so higher = better)
-    const ciZ = d.checkin ? mean(["fatigue", "soreness", "motivation", "stress", "wellbeing"].map((k) => { const h = days.slice(Math.max(0, i - 28), i).filter((x) => x.checkin).map((x) => x.checkin[k]); const s = sd(h); return s ? (d.checkin[k] - mean(h)) / s : 0; })) : null;
+    const core = [hrvS, rhrS, ciS], reds = core.filter((s) => s === "red").length, ambers = core.filter((s) => s === "amber").length;
+    d.ready = { hrv: hrvS, rhr: rhrS, checkin: ciS, ciFlags, status: d.hrvZ == null && d.rhrZ == null ? "insufficient" : reds || ambers >= 2 ? "red" : ambers === 1 ? "amber" : "green" };
     d.ready.glance = mean([d.hrvZ, d.rhrZ != null ? -d.rhrZ : null, ciZ]);
-    const yest = days[i - 1];
-    d.illness = d.rhrDailyZ != null && yest && yest.rhrDailyZ != null && d.rhrDailyZ > 2 && yest.rhrDailyZ > 2;
+    // 0–100 display score for the ring: z of −2..+1 mapped to 0..100 (presentation only)
+    d.ready.score = d.ready.glance == null ? null : Math.round(clamp(((d.ready.glance + 2) / 3) * 100, 0, 100));
+    const y = days[i - 1];
+    d.illness = d.rhrDailyZ != null && y && y.rhrDailyZ != null && d.rhrDailyZ > 2 && y.rhrDailyZ > 2;
   });
-
-  // sleep: SRI over 7 nights (F-SLP-3)
-  const sleepState = (wakeIdx) => { const d = days[wakeIdx]; return d ? d : null; };
+  // SRI over 7 nights from main sleep windows (F-SLP-3)
   days.forEach((d, i) => {
     if (i < 8) { d.sri = null; return; }
-    // minute grid from (day i-7) 12:00 to day i 12:00 + 1440 margin, asleep=1
+    const span = days.slice(i - 7, i + 1); if (span.filter((s) => s.onset != null).length < 6) { d.sri = null; return; }
     const base = days[i - 8].n * 1440 + 720, len = 8 * 1440, g = new Uint8Array(len);
-    for (let j = i - 8; j <= i; j++) {
-      const s = sleepState(j); if (!s) continue;
-      const mark = (a, b, v) => { for (let t = Math.max(0, Math.floor(a - base)); t < Math.min(len, Math.ceil(b - base)); t++) g[t] = v; };
-      const m0 = s.n * 1440; mark(m0 + s.onset, m0 + s.wake, 1); for (const [a, b] of s.bouts) mark(m0 + a, m0 + b, 0);
-      if (s.nap) mark(m0 + 14 * 60, m0 + 14 * 60 + s.nap, 1);
-    }
+    for (let j = i - 8; j <= i; j++) { const s = days[j]; if (!s || s.onset == null || s.wake == null) continue;
+      const m0 = s.n * 1440; for (let t = Math.max(0, Math.floor(m0 + s.onset - base)); t < Math.min(len, Math.ceil(m0 + s.wake - base)); t++) g[t] = 1; }
     let same = 0, tot = 0; for (let t = 1440; t < len; t++) { tot++; if (g[t] === g[t - 1440]) same++; }
     d.sri = -100 + 200 * (same / tot);
   });
   days.forEach((d, i) => {
     const w7 = days.slice(Math.max(0, i - 6), i + 1), w28 = days.slice(Math.max(0, i - 27), i + 1);
-    d.sleep7 = mean(w7.map((x) => x.total));
-    d.onsetSD7 = circSD(w7.map((x) => (x.onset + 1440) % 1440)); d.wakeSD7 = circSD(w7.map((x) => x.wake));
-    d.onsetSD28 = circSD(w28.map((x) => (x.onset + 1440) % 1440)); d.wakeSD28 = circSD(w28.map((x) => x.wake));
+    const on = (w) => w.map((x) => (x.onset == null ? null : (x.onset + 1440) % 1440)), wk = (w) => w.map((x) => x.wake);
+    d.sleep7 = mean(w7.map((x) => x.total)); d.onsetSD7 = circSD(on(w7)); d.wakeSD7 = circSD(wk(w7)); d.onsetSD28 = circSD(on(w28)); d.wakeSD28 = circSD(wk(w28));
   });
-
-  // outlier flags against 60-day baseline (|z| >= 2) and drift (3 days >= 1 SD same direction)
-  const FLAG_KEYS = { hrv: "HRV", rhr: "Resting HR", total: "Total sleep", onsetC: "Sleep onset", resp: "Respiration" };
-  days.forEach((d) => { d.onsetC = d.onset; });
+  // outlier and drift flags (F-FLAG-1)
+  const FK = { hrv: "HRV", rhr: "Resting HR", total: "Total sleep", onset: "Sleep onset", resp: "Respiration" };
   days.forEach((d, i) => {
-    d.flags = [];
-    const prior = days.slice(Math.max(0, i - 60), i); if (prior.length < 28) return;
-    for (const [k, label] of Object.entries(FLAG_KEYS)) {
-      const m = mean(prior.map((x) => x[k])), s = sd(prior.map((x) => x[k]));
-      const z = (d[k] - m) / s; d["z_" + k] = z;
+    d.flags = []; const prior = days.slice(Math.max(0, i - 60), i);
+    for (const [k, label] of Object.entries(FK)) {
+      const pv = prior.map((x) => x[k]).filter(ok); if (pv.length < 28 || !ok(d[k])) continue;
+      const z = (d[k] - mean(pv)) / (sd(pv) || 1); d["z_" + k] = z;
       if (Math.abs(z) >= 2) d.flags.push({ kind: "outlier", label, z });
     }
     if (d.illness) d.flags.push({ kind: "illness", label: "Possible illness: resting HR above +2 SD two nights running" });
   });
-  days.forEach((d, i) => {
-    for (const [k, label] of Object.entries(FLAG_KEYS)) {
-      const zs = [i - 2, i - 1, i].map((j) => days[j] && days[j]["z_" + k]);
-      if (zs.every((z) => z != null && z >= 1) || zs.every((z) => z != null && z <= -1)) d.flags.push({ kind: "drift", label, z: zs[2] });
-    }
-  });
-
-  return { days, byDate, acts, fits, today: days[days.length - 1], cfg };
+  days.forEach((d, i) => { for (const [k, label] of Object.entries(FK)) { const zs = [i - 2, i - 1, i].map((j) => days[j] && days[j]["z_" + k]);
+    if (zs.every((z) => ok(z) && z >= 1) || zs.every((z) => ok(z) && z <= -1)) d.flags.push({ kind: "drift", label, z: zs[2] }); } });
+  return { days, byDate, acts, today: days[days.length - 1], cfg: conf, Z, src };
 }
 
 // ---------- bedtime planner (F-SLP-4) ----------
 export function planner(M) {
-  const days = M.days, i = days.length - 1, last28 = days.slice(i - 27, i + 1), last7 = days.slice(i - 6, i + 1);
+  const days = M.days, i = days.length - 1, last28 = days.slice(i - 27, i + 1).filter((d) => d.total != null && d.onset != null), last7 = days.slice(i - 6, i + 1);
   const habitual = median(last28.map((d) => d.total));
   const B = Math.max(420, habitual + 30);
-  const shortfall = last7.reduce((s, d) => s + Math.max(0, B - d.total), 0);
-  const naps = last7[last7.length - 1].nap || 0;
+  const shortfall = last7.reduce((s, d) => s + (d.total != null ? Math.max(0, B - d.total) : 0), 0);
+  const naps = days[i].nap || 0;
   const debt = Math.max(0, Math.min(0.25 * shortfall, 45) - naps);
-  const meanLoad28 = mean(last28.map((d) => d.srpe));
-  const loadOn = M.cfg.loadTerm && days[i].srpe > 1.5 * meanLoad28;
+  const meanLoad28 = mean(days.slice(i - 27, i + 1).map((d) => d.load));
+  const loadOn = M.cfg.loadTerm && days[i].load > 1.5 * meanLoad28;
   const need = B + debt + (loadOn ? 15 : 0);
-  const SE = Math.min(0.9, median(last28.map((d) => d.total / (d.wake - d.onset))));
+  const SE = Math.min(0.9, median(last28.map((d) => d.total / (d.wake - d.onset))) || 0.9);
   const wakeTarget = median(last28.map((d) => d.wake));
   const usual = circMean(last28.map((d) => (d.onset + 1440) % 1440));
-  const usualRel = usual > 720 ? usual - 1440 : usual; // relative to midnight
-  const raw = wakeTarget - need / SE;
-  const bedtime = clamp(raw, usualRel - 30, usualRel + 15);
+  const usualRel = usual > 720 ? usual - 1440 : usual;
+  const raw = wakeTarget - need / SE, bedtime = clamp(raw, usualRel - 30, usualRel + 15);
   const awake28 = median(last28.map((d) => d.awake));
-  const lateHard = days[i].acts.some((a) => a.rpeUsed >= 7 && a.start + a.dur > (1440 + bedtime) - 60);
-  return { habitual, B, shortfall, debt, naps, loadOn, meanLoad28, need, SE, wakeTarget, usualRel, raw, bedtime, clamped: raw !== bedtime, awake28, lateHard };
+  return { habitual, B, shortfall, debt, naps, loadOn, meanLoad28, need, SE, wakeTarget, usualRel, raw, bedtime, clamped: Math.abs(raw - bedtime) > 0.5, awake28, garminNeed: days[i].sleepNeedG };
 }
 
 // ---------- healthspan (F-HS-*) ----------
-// piecewise-linear in ln(HR) between knots, flat beyond ends
 const pw = (knots) => (x) => {
   if (x <= knots[0][0]) return knots[0][1];
-  for (let k = 1; k < knots.length; k++) if (x <= knots[k][0]) {
-    const [x0, h0] = knots[k - 1], [x1, h1] = knots[k];
-    return Math.exp(Math.log(h0) + ((x - x0) / (x1 - x0)) * (Math.log(h1) - Math.log(h0)));
-  }
+  for (let k = 1; k < knots.length; k++) if (x <= knots[k][0]) { const [x0, h0] = knots[k - 1], [x1, h1] = knots[k]; return Math.exp(Math.log(h0) + ((x - x0) / (x1 - x0)) * (Math.log(h1) - Math.log(h0))); }
   return knots[knots.length - 1][1];
 };
-export const vo2Target = (age, sex) => (sex === "female" ? 38 : 45) - Math.max(0, age - 30) * 0.3; // see README: ambiguity
+export const vo2Target = (age, sex) => (sex === "female" ? 38 : 45) - Math.max(0, age - 30) * 0.3;
 export const HS_FACTORS = [
-  { id: "sleepDur", group: "Sleep", name: "Sleep duration", unit: "h", scale: [5, 8], target: "7–9 h", adj: 0.65, src: "Saint-Maurice 2024", ev: "Adapted",
-    hr: pw([[4, 1.55], [5, 1.29], [6, 1.12], [7, 1.0], [9, 1.0]]), fmt: (v) => v.toFixed(1) + " h", lever: (v) => v + 20 / 60, leverTxt: "+20 min sleep" },
-  { id: "sri", group: "Sleep", name: "Sleep regularity", unit: "SRI", scale: [40, 100], target: "≥ 71.6", adj: 0.85, src: "Windred 2024", ev: "Adapted",
-    hr: pw([[63, 1.17], [71.6, 1.0], [75, 0.94], [81, 0.88], [85, 0.84], [91, 0.82]]), fmt: (v) => v.toFixed(0), lever: (v) => v + 5, leverTxt: "+5 SRI" },
-  { id: "steps", group: "Activity", name: "Steps", unit: "/day", scale: [0, 16000], target: "8,000", adj: 0.65, src: "Paluch 2022", ev: "Adapted",
-    hr: pw([[3500, 1.83], [5800, 1.1], [8000, 1.0], [10000, 0.9]]), fmt: (v) => Math.round(v).toLocaleString("en-GB"), lever: (v) => v + 1000, leverTxt: "+1,000 steps" },
-  { id: "z13", group: "Activity", name: "Zone 1–3 time", unit: "min/wk", scale: [0, 180], target: "75 min/wk", adj: 1, src: "Lee 2022", ev: "Adapted",
-    hr: pw([[10, 1.14], [47, 1.04], [75, 1.0], [187, 0.91], [337, 0.84], [525, 0.785], [600, 0.77]]), fmt: (v) => Math.round(v) + " min/wk", lever: (v) => v + 30, leverTxt: "+30 min zone 2/wk" },
-  { id: "z45", group: "Activity", name: "Zone 4–5 time", unit: "min/wk", scale: [0, 60], target: "10 min/wk", adj: 1, src: "Ahmadi 2022", ev: "Adapted",
-    hr: pw([[2, 1.13], [10, 1.0], [15, 0.93], [54, 0.72]]), fmt: (v) => Math.round(v) + " min/wk", lever: (v) => v + 10, leverTxt: "+10 min zone 4–5/wk" },
-  { id: "strength", group: "Activity", name: "Strength time", unit: "min/wk", scale: [0, 120], target: "40–120 min/wk", adj: 1, src: "Momma 2022", ev: "Adapted",
-    hr: pw([[0, 1.2], [20, 1.09], [40, 1.0], [120, 1.0]]), fmt: (v) => Math.round(v) + " min/wk", lever: (v) => v + 20, leverTxt: "+20 min strength/wk" },
-  { id: "vo2", group: "Fitness", name: "VO₂ max", unit: "", scale: [15, 70], target: "age target", adj: 1, src: "Kodama 2009", ev: "Adapted", manual: true,
-    hrAge: (v, age, sex) => Math.max(0.7, Math.pow(0.87, (v - vo2Target(age, sex)) / 3.5)), fmt: (v) => v.toFixed(0), lever: (v) => v + 2, leverTxt: "+2 VO₂ max" },
-  { id: "rhr", group: "Fitness", name: "Resting HR", unit: "bpm", scale: [80, 40], target: "≤ 60 bpm", adj: 0.8, src: "Zhang 2016", ev: "Adapted",
-    hr: (v) => (v > 60 ? Math.pow(1.09, (v - 60) / 10) : 1), fmt: (v) => v.toFixed(0) + " bpm", lever: (v) => v - 2, leverTxt: "−2 bpm" },
-  { id: "lean", group: "Fitness", name: "Lean mass", unit: "%", scale: [60, 90], target: "≥ 80% (≤20% fat)", adj: 1, src: "Jayedi 2022", ev: "Adapted", manual: true,
-    hrBF: (bf) => (bf > 20 ? Math.pow(1.11, (bf - 20) / 10) : 1), fmt: (v) => v.toFixed(0) + "%", lever: (v) => v + 2, leverTxt: "+2% lean mass" },
+  { id: "sleepDur", group: "Sleep", name: "Sleep duration", scale: [5, 8], target: "7–9 h", adj: 0.65, src: "Saint-Maurice 2024", ev: "Adapted", hr: pw([[4, 1.55], [5, 1.29], [6, 1.12], [7, 1.0], [9, 1.0]]), fmt: (v) => v.toFixed(1) + " h", lever: (v) => v + 20 / 60, leverTxt: "+20 min sleep a night" },
+  { id: "sri", group: "Sleep", name: "Sleep regularity", scale: [40, 100], target: "≥ 71.6", adj: 0.85, src: "Windred 2024", ev: "Adapted", hr: pw([[63, 1.17], [71.6, 1.0], [75, 0.94], [81, 0.88], [85, 0.84], [91, 0.82]]), fmt: (v) => v.toFixed(0), lever: (v) => v + 5, leverTxt: "+5 SRI (steadier bed and wake times)" },
+  { id: "steps", group: "Activity", name: "Steps", scale: [0, 16000], target: "8,000", adj: 0.65, src: "Paluch 2022", ev: "Adapted", hr: pw([[3500, 1.83], [5800, 1.1], [8000, 1.0], [10000, 0.9]]), fmt: (v) => Math.round(v).toLocaleString("en-GB"), lever: (v) => v + 1000, leverTxt: "+1,000 steps a day" },
+  { id: "z13", group: "Activity", name: "Zone 1–3 time", scale: [0, 180], target: "75 min/wk", adj: 1, src: "Lee 2022", ev: "Adapted", hr: pw([[10, 1.14], [47, 1.04], [75, 1.0], [187, 0.91], [337, 0.84], [525, 0.785], [600, 0.77]]), fmt: (v) => Math.round(v) + " min/wk", lever: (v) => v + 30, leverTxt: "+30 min zone 2 a week" },
+  { id: "z45", group: "Activity", name: "Zone 4–5 time", scale: [0, 60], target: "10 min/wk", adj: 1, src: "Ahmadi 2022", ev: "Adapted", hr: pw([[2, 1.13], [10, 1.0], [15, 0.93], [54, 0.72]]), fmt: (v) => Math.round(v) + " min/wk", lever: (v) => v + 10, leverTxt: "+10 min zone 4–5 a week" },
+  { id: "strength", group: "Activity", name: "Strength time", scale: [0, 120], target: "40–120 min/wk", adj: 1, src: "Momma 2022", ev: "Adapted", hr: pw([[0, 1.2], [20, 1.09], [40, 1.0], [120, 1.0]]), fmt: (v) => Math.round(v) + " min/wk", lever: (v) => v + 20, leverTxt: "+20 min strength a week" },
+  { id: "vo2", group: "Fitness", name: "VO₂ max", scale: [15, 70], target: "age target", adj: 1, src: "Kodama 2009", ev: "Adapted", manual: true, hrAge: (v, age, sex) => Math.max(0.7, Math.pow(0.87, (v - vo2Target(age, sex)) / 3.5)), fmt: (v) => v.toFixed(0), lever: (v) => v + 2, leverTxt: "+2 VO₂ max" },
+  { id: "rhr", group: "Fitness", name: "Resting HR", scale: [80, 40], target: "≤ 60 bpm", adj: 0.8, src: "Zhang 2016", ev: "Adapted", hr: (v) => (v > 60 ? Math.pow(1.09, (v - 60) / 10) : 1), fmt: (v) => v.toFixed(0) + " bpm", lever: (v) => v - 2, leverTxt: "−2 bpm resting HR" },
+  { id: "lean", group: "Fitness", name: "Lean mass", scale: [60, 90], target: "≥ 80%", adj: 1, src: "Jayedi 2022", ev: "Adapted", manual: true, hrBF: (bf) => (bf > 20 ? Math.pow(1.11, (bf - 20) / 10) : 1), fmt: (v) => v.toFixed(0) + "%", lever: (v) => v + 2, leverTxt: "+2% lean mass" },
 ];
-
 function factorInputs(days, cfg) {
   const wk = (k) => (mean(days.map((d) => d[k])) || 0) * 7;
-  return {
-    sleepDur: mean(days.map((d) => d.total)) / 60, sri: mean(days.map((d) => d.sri)), steps: mean(days.map((d) => d.steps)),
-    z13: wk("z13"), z45: wk("z45"), strength: wk("strengthMin"), vo2: cfg.vo2 || null, rhr: mean(days.map((d) => d.rhr)),
-    lean: cfg.bodyFat ? 100 - cfg.bodyFat : null,
-  };
+  return { sleepDur: mean(days.map((d) => d.total)) / 60 || null, sri: mean(days.map((d) => d.sri)), steps: mean(days.map((d) => d.steps)),
+    z13: wk("z13"), z45: wk("z45"), strength: wk("strengthMin"), vo2: cfg.vo2 || null, rhr: mean(days.map((d) => d.rhr)), lean: cfg.bodyFat ? 100 - cfg.bodyFat : null };
 }
-export function factorHR(f, v, age, sex) {
-  if (v == null) return 1;
-  if (f.id === "vo2") return f.hrAge(v, age, sex);
-  if (f.id === "lean") return f.hrBF(100 - v);
-  return f.hr(v);
-}
+export function factorHR(f, v, age, sex) { if (v == null) return 1; if (f.id === "vo2") return f.hrAge(v, age, sex); if (f.id === "lean") return f.hrBF(100 - v); return f.hr(v); }
 function score(inputs, age, sex) {
   let adj = 0, raw = 0; const parts = {};
-  for (const f of HS_FACTORS) { const h = factorHR(f, inputs[f.id], age, sex); const dt = 10 * Math.log(h); parts[f.id] = { v: inputs[f.id], hr: h, dt, adjDt: f.adj * dt }; adj += f.adj * dt; raw += dt; }
+  for (const f of HS_FACTORS) { const h = factorHR(f, inputs[f.id], age, sex), dt = 10 * Math.log(h); parts[f.id] = { v: inputs[f.id], hr: h, dt, adjDt: f.adj * dt }; adj += f.adj * dt; raw += dt; }
   return { adj, raw, parts };
 }
 export function healthspan(M, endIdx = M.days.length - 1) {
-  const { days, cfg } = M;
-  const endDate = dateOf(days[endIdx].n);
-  const age = endDate.getUTCFullYear() - cfg.birthYear + endDate.getUTCMonth() / 12;
+  const { days, cfg } = M, age = cfg.age;
   const six = days.slice(Math.max(0, endIdx - 181), endIdx + 1), thirty = days.slice(Math.max(0, endIdx - 29), endIdx + 1);
   const s6 = score(factorInputs(six, cfg), age, cfg.sex), s30 = score(factorInputs(thirty, cfg), age, cfg.sex);
-  const pace = clamp((0.5 + (s30.adj - s6.adj)) / 0.5, -1, 3); // F-HS-3
-  return { age, hsAge: age + s6.adj, s6, s30, pace, enough: six.length >= 182 };
+  return { age, hsAge: age + s6.adj, s6, s30, pace: clamp((0.5 + (s30.adj - s6.adj)) / 0.5, -1, 3), enough: six.length >= 182 };
 }
 export function biggestLever(M) {
-  const h = healthspan(M), age = h.age;
-  let best = null;
-  for (const f of HS_FACTORS) {
-    const v = h.s6.parts[f.id].v; if (v == null) continue;
-    const gain = f.adj * 10 * (Math.log(factorHR(f, f.lever(v), age, M.cfg.sex)) - Math.log(factorHR(f, v, age, M.cfg.sex)));
-    if (!best || gain < best.gain) best = { f, gain };
-  }
+  const h = healthspan(M); let best = null;
+  for (const f of HS_FACTORS) { const v = h.s6.parts[f.id].v; if (v == null) continue;
+    const gain = f.adj * 10 * (Math.log(factorHR(f, f.lever(v), h.age, M.cfg.sex)) - Math.log(factorHR(f, v, h.age, M.cfg.sex)));
+    if (!best || gain < best.gain) best = { f, gain }; }
   return best;
 }

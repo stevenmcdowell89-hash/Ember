@@ -2,7 +2,7 @@
 
 <!-- The landing page (landing/) reads: the heading, Goal, Status, Started, and the first https:// URL under Preview link. Keep those formats. -->
 
-**Goal:** Phone-first v1 of the Health & Training Dashboard spec: readiness, sleep and bedtime planner, session load, activities with comparison and records, and a WHOOP-style healthspan age, every number with its workings. Runs on labelled sample data until the Garmin Personal API is connected.
+**Goal:** Phone-first Health & Training Dashboard from the v1 spec: readiness, sleep and bedtime planner, training load, activities, and a WHOOP-style healthspan age, every number with its workings. Reads live Garmin Personal API data through the Worker; falls back to labelled sample data.
 
 **Status:** active <!-- active | paused | promoted | dead -->
 
@@ -22,7 +22,16 @@ export CLOUDFLARE_ACCOUNT_ID=$(curl -sS https://api.cloudflare.com/client/v4/acc
 CLOUDFLARE_API_TOKEN=proxy-injected npx wrangler deploy
 ```
 
-Static assets only (`public/`), no build step. `public/model.js` holds the sample-data generator and every
+Secrets live on the Worker only (never in this repo or the bundle):
+
+```bash
+wrangler secret put GARMIN_KEY   # Garmin Personal API key
+wrangler secret put VIEW_TOKEN   # random token; the private link is <url>/?k=<VIEW_TOKEN>
+```
+
+`GET /api/data` (needs the `x-view-token` header) exchanges the key for a bearer token, pulls 365 days
+(daily summaries, HRV, sleep, activities, weight, fitness age, HR zones), normalises it and caches it for 30 min.
+Without a valid token the app shows sample data. `npm run build` inlines `public/` into `src/assets.js`. `public/model.js` holds the sample-data generator and every
 calculation; `public/app.js` is the UI (vanilla JS, hand-rolled scrubbable SVG charts). Bump `BUILD` in `app.js`
 and the cache name in `sw.js` on each deploy.
 
@@ -50,3 +59,11 @@ and the cache name in `sw.js` on each deploy.
   table isn't in the spec); sample birth year 1986, male, VO₂ 47, body fat 18% (all editable under ⚙︎);
   pace computed weekly from the same rolling windows; bedtime card shown all day with a "preview" note
   before 18:00. No Access gate: it is sample data on a public workers.dev URL.
+
+- 2026-11-16 (round 2): live Garmin data via the Worker (`/api/data`, key and view token as Worker secrets).
+  All 15 spec endpoints answer; history reaches back to at least Jan 2025, so an API backfill (Path A) works.
+  VO₂ max wasn't in the activity list or fitness age. Load is now zone-binned TRIMP from Garmin time-in-zone;
+  RPE is only asked for strength (wrist HR misses sets) or sessions without HR. Check-in cut to 2 optional
+  taps (energy, soreness) plus 3 more on request. New dashboard-first Today screen (readiness ring, four
+  rings, sparkline tiles, healthspan and bedtime), metric pages with 7d/14d/1M/6M/1Y pickers (6M and 1Y
+  roll up to weekly), stacked sleep stages, bed/wake bars, zone mix, training-effect rings.
