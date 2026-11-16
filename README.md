@@ -29,9 +29,14 @@ wrangler secret put GARMIN_KEY   # Garmin Personal API key
 wrangler secret put VIEW_TOKEN   # random token; the private link is <url>/?k=<VIEW_TOKEN>
 ```
 
-`GET /api/data` (needs the `x-view-token` header) exchanges the key for a bearer token, pulls 365 days
-(daily summaries, HRV, sleep, activities, weight, fitness age, HR zones), normalises it and caches it for 30 min.
-Without a valid token the app shows sample data. `npm run build` inlines `public/` into `src/assets.js`. `public/model.js` holds the sample-data generator and every
+Data flow (round 3): an hourly cron (`17 * * * *`) runs `src/sync.js`, which pulls the Garmin Personal API into
+D1 (`migrations/0001_init.sql`): `day` (one JSON row per date), `act`, `intraday` (2-min HR plus a derived strain
+curve), `meta` (token cache, cursors, weight, fitness age, zones, sync log) and `input` (check-ins and RPE, shared
+across devices). Each run refreshes the last 7 days and the 2 latest days of HR, then backfills history newest first
+within a 44-call budget; cursors only move when a slice succeeds, and a Garmin 429 stops the run.
+`GET /api/data`, `GET /api/day?date=`, `POST /api/sync` and `POST /api/input` all need the `x-view-token` header.
+Without a valid token the app shows sample data. `push_sub` is reserved for Web Push later.
+`npm run build` inlines `public/` into `src/assets.js`. `public/model.js` holds the sample-data generator and every
 calculation; `public/app.js` is the UI (vanilla JS, hand-rolled scrubbable SVG charts). Bump `BUILD` in `app.js`
 and the cache name in `sw.js` on each deploy.
 
@@ -67,3 +72,12 @@ and the cache name in `sw.js` on each deploy.
   taps (energy, soreness) plus 3 more on request. New dashboard-first Today screen (readiness ring, four
   rings, sparkline tiles, healthspan and bedtime), metric pages with 7d/14d/1M/6M/1Y pickers (6M and 1Y
   roll up to weekly), stacked sleep stages, bed/wake bars, zone mix, training-effect rings.
+- 2026-11-16 (round 3): hourly background sync into D1 (cron), history back to 2025 (watch worn sparsely before
+  Sep 2025 and not overnight Dec 2025 – Feb 2026; RHR outside 30–100 is treated as missing). New: day view with
+  2-min HR and 24h/12h/6h/3h/1h windows, day strain (0–21, heuristic) against your typical day, Body Battery charge
+  and drain with events, stress mix (the API has no intraday stress), sleep sub-scores, Garmin-style consistency
+  chart with midpoints, metric pages with 7d–All, calendar navigation and trend lines, body composition, Garmin
+  fitness age beside healthspan, richer factor sheets. Visual pass: IBM Plex, square panels, hairline rules,
+  tablet layouts (two columns from 760 px, nav rail from 1000 px). Charts render at container width.
+- Push notifications (not built): need a VAPID key pair as Worker secrets, the PWA to register a push
+  subscription into `push_sub`, a `push` handler in `sw.js`, and rules evaluated at the end of the cron run.

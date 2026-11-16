@@ -1,0 +1,187 @@
+// Background sync: Garmin Personal API → D1. Runs from the hourly cron and from "Sync now".
+// Every run is idempotent: rows are upserted by natural key, so a missed or repeated run costs nothing.
+// Secrets: env.GARMIN_KEY (Worker secret). Never logged or stored anywhere but the Worker.
+
+const BASE = "https://personal.connectapi.garmin.com";
+export const HISTORY_START = "2025-01-01";
+const BUDGET = 44; // external calls per run (Workers allow 50)
+const STRAIN_K = 120; // heuristic scale for the 0–21 day-strain number
+
+const ms = (d) => Date.parse(d + "T00:00:00Z");
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const addDays = (d, n) => iso(ms(d) + n * 864e5);
+export const londonToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+
+export class Garmin {
+  constructor(env) { this.env = env; this.calls = 0; this.errors = []; this.token = null; }
+  async bearer() {
+    if (this.token) return this.token;
+    const row = await this.env.DB.prepare("SELECT value FROM meta WHERE key='token'").first();
+    if (row) { const t = JSON.parse(row.value); if (t.exp - Date.now() > 3600e3) return (this.token = t.t); }
+    this.calls++;
+    const r = await fetch(`${BASE}/personalapitoken-service/personal-api/personal-api-key/token`, { method: "POST", headers: { Authorization: `ApiKey ${this.env.GARMIN_KEY}` } });
+    if (!r.ok) throw new Error(`token exchange ${r.status}`);
+    const t = (await r.text()).trim().replace(/^"|"$/g, "");
+    let exp = Date.now() + 23 * 3600e3;
+    try { exp = JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp * 1000; } catch {}
+    await this.env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('token', ?)").bind(JSON.stringify({ t, exp })).run();
+    return (this.token = t);
+  }
+  async get(path) {
+    if (this.calls >= BUDGET) throw new Error("budget");
+    const tok = await this.bearer(); this.calls++;
+    const r = await fetch(BASE + path, { headers: { Authorization: `Bearer ${tok}` } });
+    if (r.status === 404) return null;
+    if (r.status === 429) { this.limited = true; throw new Error(`${path.split("?")[0]} 429`); }
+    if (!r.ok) throw new Error(`${path.split("?")[0]} ${r.status}`);
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  }
+  async safe(path) { try { return await this.get(path); } catch (e) { if (String(e.message) !== "budget") this.errors.push(String(e.message)); return null; } }
+}
+
+// ---------- normalisers ----------
+function fromDaily(x) {
+  const m = x.movement || {}, h = x.heartRate || {}, s = x.stress || {}, bb = x.bodyBattery || {}, im = x.intensityMinutes || {}, c = x.calories || {}, min = (v) => (v != null ? v / 6e4 : null);
+  return { steps: m.steps?.value ?? null, stepGoal: m.steps?.goal ?? null, rhr: h.restingValue ?? null, hrMin: h.minValue ?? null, hrMax: h.maxValue ?? null,
+    stress: s.avgLevel ?? null, stressMax: s.maxLevel ?? null, stressQual: s.qualifier ?? null,
+    stressLowMin: min(s.lowStressDurationInMillis), stressMedMin: min(s.mediumStressDurationInMillis), stressHighMin: min(s.highStressDurationInMillis), restMin: min(s.restDurationInMillis), activityStressMin: min(s.activityDurationInMillis),
+    bbHigh: bb.maxValue ?? null, bbLow: bb.minValue ?? null, bbLatest: bb.latestValue ?? null, bbCharged: bb.chargedValue ?? null, bbDrained: bb.drainedValue ?? null,
+    resp: x.respiration?.avgValue ?? null, kcal: c.burnedTotal ?? null, kcalActive: c.burnedActive ?? null, kcalRest: c.burnedResting ?? null,
+    imMod: im.moderate ?? null, imVig: im.vigorous ?? null, imGoal: im.goal ?? null, floors: m.floorsAscended?.value ?? null };
+}
+function fromSleep(x) {
+  const sc = x.sleepScores || {}, al = x.sleepAlignment;
+  return { sStart: x.sleepStartTimestampLocal, sEnd: x.sleepEndTimestampLocal, sTotal: x.sleepTimeSeconds / 60, sDeep: (x.deepSleepSeconds || 0) / 60, sLight: (x.lightSleepSeconds || 0) / 60,
+    sRem: (x.remSleepSeconds || 0) / 60, sAwake: (x.awakeSleepSeconds || 0) / 60, sNap: (x.napTimeSeconds || 0) / 60, sScore: sc.overall?.value ?? null,
+    sQ: { duration: sc.totalDuration?.qualifierKey, stress: sc.stress?.qualifierKey, awake: sc.awakeCount?.qualifierKey, restless: sc.restlessness?.qualifierKey, rem: sc.remPercentage?.qualifierKey, deep: sc.deepPercentage?.qualifierKey, light: sc.lightPercentage?.qualifierKey },
+    sAwakeCount: x.awakeCount ?? null, sResp: x.averageRespirationValue ?? null, sRespLo: x.lowestRespirationValue ?? null, sRespHi: x.highestRespirationValue ?? null,
+    sStress: x.avgSleepStress ?? null, sHR: x.avgHeartRate ?? null, sNeed: x.sleepNeed?.actual ?? null, sFeedback: x.sleepScoreFeedback ?? null,
+    align: al ? { optStart: al.optimalSleepWindowStartMins, optEnd: al.optimalSleepWindowEndMins, optMid: al.optimalSleepWindowMidpointMins, lastMid: al.lastSleepMidpointMins, status: al.status } : undefined };
+}
+function fromBB(x) {
+  return { bbPts: (x.bodyBatteryValuesArray || []).map(([t, v]) => [t, v]),
+    bbEv: (x.bodyBatteryActivityEvent || []).map((e) => ({ type: e.eventType, start: e.eventStartTimeGmt, offMin: Math.round((e.timezoneOffset || 0) / 6e4), dur: e.durationInMilliseconds / 6e4, impact: e.bodyBatteryImpact, fb: e.shortFeedback })) };
+}
+function fromAct(a) {
+  return { id: String(a.activityId), name: a.activityName, type: a.activityType?.typeKey, startLocal: a.startTimeLocal, dur: (a.duration || 0) / 60,
+    avgHR: a.averageHR ?? null, maxHR: a.maxHR ?? null, zones: [1, 2, 3, 4, 5].map((k) => a[`hrTimeInZone_${k}`] || 0), gLoad: a.activityTrainingLoad ?? null,
+    aeTE: a.aerobicTrainingEffect ?? null, anTE: a.anaerobicTrainingEffect ?? null, teLabel: a.trainingEffectLabel ?? null, dist: a.distance ? a.distance / 1000 : null,
+    speed: a.averageSpeed ?? null, kcal: a.calories ?? null, bbImpact: a.differenceBodyBattery ?? null, cadence: a.averageRunningCadenceInStepsPerMinute ?? null, elev: a.elevationGain ?? null, pr: !!a.pr };
+}
+
+// ---------- D1 helpers ----------
+async function mergeDays(env, patches) {
+  const dates = Object.keys(patches); if (!dates.length) return;
+  const lo = dates.reduce((a, b) => (a < b ? a : b)), hi = dates.reduce((a, b) => (a > b ? a : b));
+  const { results } = await env.DB.prepare("SELECT date, json FROM day WHERE date BETWEEN ? AND ?").bind(lo, hi).all();
+  const cur = Object.fromEntries(results.map((r) => [r.date, JSON.parse(r.json)]));
+  const now = Date.now(), stmt = env.DB.prepare("INSERT OR REPLACE INTO day (date, json, updated_at) VALUES (?, ?, ?)");
+  await env.DB.batch(dates.map((d) => stmt.bind(d, JSON.stringify({ ...(cur[d] || {}), ...patches[d], date: d }), now)));
+}
+const getMeta = async (env, k, d = null) => { const r = await env.DB.prepare("SELECT value FROM meta WHERE key=?").bind(k).first(); return r ? JSON.parse(r.value) : d; };
+const setMeta = (env, k, v) => env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind(k, JSON.stringify(v)).run();
+
+// ---------- sync units ----------
+async function syncDays(g, env, start, end) {
+  const [daily, hrv, sleep, bb] = await Promise.all([
+    g.safe(`/usersummary-service/v2/dailysummaries?startDate=${start}&endDate=${end}`),
+    g.safe(`/hrv-service/hrv/daily/${start}/${end}`),
+    g.safe(`/sleep-service/sleep/dailySleepSummariesByDate?startDate=${start}&endDate=${end}`),
+    g.safe(`/wellness-service/wellness/bodyBattery/reports/daily?startDate=${start}&endDate=${end}`),
+  ]);
+  const p = {}, at = (d) => (p[d] ||= {});
+  for (const x of daily?.data || []) Object.assign(at(x.calendarDate), fromDaily(x));
+  for (const x of hrv?.hrvSummaries || []) Object.assign(at(x.calendarDate), { hrv: x.lastNightAvg ?? null, hrv5mHigh: x.lastNight5MinHigh ?? null, hrvWeekly: x.weeklyAvg ?? null, hrvBaseLow: x.baseline?.balancedLow ?? null, hrvBaseUp: x.baseline?.balancedUpper ?? null, hrvStatus: x.status ?? null });
+  for (const x of Array.isArray(sleep) ? sleep : []) if (x.sleepStartTimestampLocal && x.sleepTimeSeconds) Object.assign(at(x.calendarDate), fromSleep(x));
+  for (const x of Array.isArray(bb) ? bb : []) Object.assign(at(x.date), fromBB(x));
+  for (const d of Object.keys(p)) if (d < start || d > end) delete p[d];
+  await mergeDays(env, p);
+  return Object.keys(p).length;
+}
+
+// Day strain from 2-min HR: Banister TRIMP over samples ≥ 30% of HR reserve (heuristic: ignores sitting/standing)
+function strainFrom(hr, rest, max) {
+  let T = 0; const curve = new Array(24).fill(0);
+  for (let i = 0; i < hr.length; i++) {
+    const [m, b] = hr[i], next = hr[i + 1] ? hr[i + 1][0] : m + 2, dt = Math.min(5, Math.max(0, next - m));
+    const x = (b - rest) / (max - rest); if (x >= 0.3) T += dt * x * 0.64 * Math.exp(1.92 * x);
+    curve[Math.min(23, Math.floor(m / 60))] = T;
+  }
+  for (let h = 1; h < 24; h++) if (curve[h] < curve[h - 1]) curve[h] = curve[h - 1];
+  return { strainT: Math.round(T * 10) / 10, strain: Math.round(21 * (1 - Math.exp(-T / STRAIN_K)) * 10) / 10, strainCurve: curve.map((v) => Math.round(v)) };
+}
+async function syncIntraday(g, env, dates, zones) {
+  const res = await Promise.all(dates.map((d) => g.safe(`/wellness-service/wellness/dailyHeartRate?date=${d}`)));
+  const days = await env.DB.prepare(`SELECT date, json FROM day WHERE date IN (${dates.map(() => "?").join(",")})`).bind(...dates).all();
+  const dj = Object.fromEntries(days.results.map((r) => [r.date, JSON.parse(r.json)]));
+  const now = Date.now(), ins = env.DB.prepare("INSERT OR REPLACE INTO intraday (date, json, updated_at) VALUES (?, ?, ?)"), stmts = [], patches = {};
+  dates.forEach((d, i) => {
+    const x = res[i]; if (!x || !x.heartRateValues) return;
+    const off = Date.parse(x.startTimestampLocal + "Z") - Date.parse(x.startTimestampGMT + "Z"), mid = ms(d);
+    const hr = x.heartRateValues.filter((v) => v[1] != null).map(([t, b]) => [Math.round((t + off - mid) / 6e4), b]).filter(([m]) => m >= 0 && m < 1440);
+    const day = dj[d] || {}, rest = day.rhr || x.restingHeartRate || 50, max = zones?.max || 190;
+    const st = strainFrom(hr, rest, max);
+    stmts.push(ins.bind(d, JSON.stringify({ hr, rest, max, ...st }), now));
+    patches[d] = st;
+  });
+  if (stmts.length) await env.DB.batch(stmts);
+  await mergeDays(env, patches);
+  return stmts.length;
+}
+async function syncActs(g, env, start, limit) {
+  const page = await g.safe(`/activitylist-service/activities/search/activities?start=${start}&limit=${limit}`);
+  if (!Array.isArray(page)) return { n: 0, oldest: null };
+  const stmt = env.DB.prepare("INSERT OR REPLACE INTO act (id, start_local, json) VALUES (?, ?, ?)");
+  const rows = page.map(fromAct).filter((a) => a.startLocal);
+  if (rows.length) await env.DB.batch(rows.map((a) => stmt.bind(a.id, a.startLocal, JSON.stringify(a))));
+  return { n: rows.length, oldest: rows.length ? rows[rows.length - 1].startLocal.slice(0, 10) : null };
+}
+
+// ---------- one run ----------
+export async function runSync(env, { reason = "cron" } = {}) {
+  const g = new Garmin(env), t0 = Date.now(), today = londonToday(), log = { reason, at: new Date().toISOString() };
+  const zones = await getMeta(env, "zones");
+  // 1. recent window (late syncs and edits land here)
+  log.recent = await syncDays(g, env, addDays(today, -6), today);
+  log.acts = (await syncActs(g, env, 0, 30)).n;
+  log.intraday = await syncIntraday(g, env, [today, addDays(today, -1)], zones);
+  // 2. once a day: slow-moving data
+  if ((await getMeta(env, "daily_done")) !== today) {
+    const [w, fa, z, sl] = await Promise.all([g.safe(`/weight-service/weight/range/${addDays(today, -730)}/${today}?includeAll=true`), g.safe(`/fitnessage-service/fitnessage/v2/${today}`), g.safe(`/biometric-service/heartRateZones/v2`), g.safe(`/sleep-service/sleep/dailySleep?date=${today}`)]);
+    if (w) await setMeta(env, "weight", (w.dailyWeightSummaries || []).map((x) => x.latestWeight).filter(Boolean).map((l) => ({ date: l.calendarDate, kg: l.weight / 1000, bf: l.bodyFat ?? null, muscleKg: l.muscleMass ? l.muscleMass / 1000 : null, boneKg: l.boneMass ? l.boneMass / 1000 : null, water: l.bodyWater ?? null, bmi: l.bmi ?? null })).sort((a, b) => a.date.localeCompare(b.date)));
+    if (fa) { const f = { date: today, age: fa.chronologicalAge, fitnessAge: fa.fitnessAge, achievable: fa.achievableFitnessAge, comps: Object.fromEntries(Object.entries(fa.components || {}).map(([k, v]) => [k, { value: v.value, target: v.targetValue ?? null, potentialAge: v.potentialAge ?? null }])) };
+      await setMeta(env, "fitage", f); const hist = await getMeta(env, "fitage_hist", []); if (!hist.length || hist[hist.length - 1].date !== today) { hist.push({ date: today, fitnessAge: f.fitnessAge }); await setMeta(env, "fitage_hist", hist.slice(-400)); } }
+    if (Array.isArray(z)) { const q = z.find((x) => x.sport === "DEFAULT") || z[0]; if (q) await setMeta(env, "zones", { floors: [q.zone1Floor, q.zone2Floor, q.zone3Floor, q.zone4Floor, q.zone5Floor], max: q.maxHeartRateUsed, rest: q.restingHeartRateUsed, method: q.trainingMethod }); }
+    if (sl) { await setMeta(env, "sleepNeed", { need: sl.nextSleepNeed?.actual ?? sl.sleepNeed?.actual, bedStart: sl.nextSleepNeed?.recommendedBedtimeStartMins }); await mergeDays(env, { [today]: fromSleep(sl) }); }
+    if (w || fa) await setMeta(env, "daily_done", today);
+  }
+  // 3. backfill, newest first, one bounded slice per run
+  // Cursors only advance when a slice succeeds; a 429 stops the backfill until the next run.
+  let bfDay = await getMeta(env, "bf_day", addDays(today, -7)); const dayCap = g.calls + 16;
+  while (bfDay >= HISTORY_START && g.calls + 4 <= dayCap && !g.limited) { const s = addDays(bfDay, -27) < HISTORY_START ? HISTORY_START : addDays(bfDay, -27); const e0 = g.errors.length; await syncDays(g, env, s, bfDay); if (g.errors.length > e0) break; bfDay = addDays(s, -1); if (Date.now() - t0 > 20e3) break; }
+  await setMeta(env, "bf_day", bfDay);
+  let bfHr = await getMeta(env, "bf_hr", addDays(today, -2)); const hrStop = addDays(today, -400);
+  while (bfHr >= hrStop && g.calls + 4 <= BUDGET - 1 && !g.limited) { const ds = [bfHr, addDays(bfHr, -1), addDays(bfHr, -2), addDays(bfHr, -3)].filter((d) => d >= hrStop); const e0 = g.errors.length; await syncIntraday(g, env, ds, zones); if (g.errors.length > e0) break; bfHr = addDays(ds[ds.length - 1], -1); if (Date.now() - t0 > 20e3) break; }
+  await setMeta(env, "bf_hr", bfHr);
+  let bfAct = await getMeta(env, "bf_act", 30);
+  if (bfAct >= 0 && g.calls < BUDGET && !g.limited) { const r = await syncActs(g, env, bfAct, 100); bfAct = !r.n || (r.oldest && r.oldest < HISTORY_START) ? -1 : bfAct + r.n; await setMeta(env, "bf_act", bfAct); }
+  Object.assign(log, { calls: g.calls, ms: Date.now() - t0, errors: g.errors.slice(0, 5), bfDay, bfHr, bfAct });
+  await setMeta(env, "last_sync", log);
+  const hist = await getMeta(env, "sync_log", []); hist.push(log); await setMeta(env, "sync_log", hist.slice(-48));
+  return log;
+}
+
+// ---------- read side ----------
+export async function readAll(env) {
+  const [days, acts, metas, inputs] = await Promise.all([
+    env.DB.prepare("SELECT json FROM day WHERE date >= ? ORDER BY date").bind(HISTORY_START).all(),
+    env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(HISTORY_START).all(),
+    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','last_sync','bf_day','bf_hr')").all(),
+    env.DB.prepare("SELECT kind, key, value FROM input").all(),
+  ]);
+  const m = Object.fromEntries(metas.results.map((r) => [r.key, JSON.parse(r.value)]));
+  const inp = { checkin: {}, rpe: {} }; for (const r of inputs.results) if (inp[r.kind]) inp[r.kind][r.key] = JSON.parse(r.value);
+  return { source: "garmin", generated: m.last_sync?.at || null, sync: { last: m.last_sync || null, bfDay: m.bf_day, bfHr: m.bf_hr },
+    days: days.results.map((r) => JSON.parse(r.json)), acts: acts.results.map((r) => JSON.parse(r.json)), weight: m.weight || [], fitage: m.fitage || null, fitageHist: m.fitage_hist || [],
+    zones: m.zones || null, sleepNeed: m.sleepNeed || null, inputs: inp };
+}

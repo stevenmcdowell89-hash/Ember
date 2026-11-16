@@ -37,10 +37,14 @@ export function fromGarmin(raw) {
       onset: x.sStart != null ? (x.sStart - base) / 6e4 : null, wake: x.sEnd != null ? (x.sEnd - base) / 6e4 : null,
       total: x.sTotal ?? null, awake: x.sAwake ?? null, deep: x.sDeep ?? null, rem: x.sRem ?? null, light: x.sLight ?? null, nap: x.sNap || 0, bouts: [],
       garminScore: x.sScore ?? null, sleepNeedG: x.sNeed ?? null, hrv: x.hrv ?? null, hrvBaseLow: x.hrvBaseLow, hrvBaseUp: x.hrvBaseUp, hrvStatus: x.hrvStatus,
-      rhr: x.rhr ?? null, steps: x.steps ?? null, stepGoal: x.stepGoal ?? null, stress: x.stress ?? null,
+      rhr: x.rhr != null && x.rhr >= 30 && x.rhr <= 100 ? x.rhr : null, steps: x.steps ?? null, stepGoal: x.stepGoal ?? null, stress: x.stress ?? null,
       stressLowMin: x.stressLowMin, stressMedMin: x.stressMedMin, stressHighMin: x.stressHighMin, restMin: x.restMin,
       bbHigh: x.bbHigh ?? null, bbLow: x.bbLow ?? null, bbLatest: x.bbLatest ?? null, bbCharged: x.bbCharged ?? null, bbDrained: x.bbDrained ?? null,
-      resp: x.sResp ?? x.resp ?? null, kcal: x.kcal, imMod: x.imMod, imVig: x.imVig, imGoal: x.imGoal, checkin: null, acts: [] };
+      resp: x.sResp ?? x.resp ?? null, kcal: x.kcal, kcalActive: x.kcalActive, imMod: x.imMod, imVig: x.imVig, imGoal: x.imGoal, floors: x.floors,
+      strain: x.strain ?? null, strainT: x.strainT ?? null, strainCurve: x.strainCurve || null, stressMax: x.stressMax, activityStressMin: x.activityStressMin,
+      sQ: x.sQ || null, sAwakeCount: x.sAwakeCount, sRespLo: x.sRespLo, sRespHi: x.sRespHi, sStress: x.sStress, sHR: x.sHR, sFeedback: x.sFeedback, align: x.align || null,
+      hrv5mHigh: x.hrv5mHigh, bbPts: x.bbPts || [], bbEv: x.bbEv || [], checkin: null, acts: [] };
+    d.mid = d.onset != null && d.wake != null ? (d.onset + d.wake) / 2 : null;
     days.push(d); byDate[d.date] = d;
   }
   for (const a of raw.acts) {
@@ -50,9 +54,10 @@ export function fromGarmin(raw) {
       zones: a.zones, avgHR: a.avgHR, maxHR: a.maxHR, gLoad: a.gLoad, aeTE: a.aeTE, anTE: a.anTE, teLabel: a.teLabel,
       dist: a.dist && a.dist > 0.3 ? a.dist : null, speed: a.dist && a.dist > 0.3 ? a.speed : null, kcal: a.kcal, bbImpact: a.bbImpact, pr: a.pr, rpe: null });
   }
-  const w = (raw.weight || []).filter((q) => q.bf != null).pop();
+  raw.weight = (raw.weight || []).map((q) => ({ ...q, bf: q.bf > 0 ? q.bf : null }));
+  const w = raw.weight.filter((q) => q.bf != null).pop();
   return { days, zones: raw.zones || SAMPLE_ZONES, age: raw.fitage?.age ?? null, bodyFat: w ? w.bf : null, bodyFatDate: w ? w.date : null,
-    weight: raw.weight || [], fitage: raw.fitage, sleepNeed: raw.sleepNeed, source: "garmin", generated: raw.generated };
+    weight: raw.weight || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: raw.inputs || { checkin: {}, rpe: {} }, sync: raw.sync, source: "garmin", generated: raw.generated };
 }
 
 // ---------- synthetic sample data (used when no view token) ----------
@@ -81,6 +86,8 @@ export function sampleData(todayN, nDays = 365) {
       hrv: Math.exp(Math.log(54 + fit * 6) + gauss(r) * 0.11 - dip * 0.035), rhr: Math.round(50 - fit * 2.5 + gauss(r) * 1.6 + dip * 0.9),
       steps, stepGoal: 8500, stress: Math.round(clamp(30 + gauss(r) * 7 + dip * 2, 8, 80)), bbHigh, bbLow: Math.round(clamp(bbHigh - 50 - r() * 20, 5, 60)), bbLatest: null,
       resp: 14.5 + gauss(r) * 0.6, garminScore: Math.round(clamp(70 + (total - 420) / 4 + gauss(r) * 6, 30, 98)), checkin: null, acts: [] };
+    d.mid = (onset + wake) / 2; d.sQ = { duration: total > 420 ? "EXCELLENT" : "FAIR", stress: "GOOD", awake: "GOOD", restless: "GOOD" }; d.sHR = d.rhr + 4; d.sStress = 15; d.sRespLo = 9; d.sRespHi = 18; d.sAwakeCount = 1;
+    d.bbPts = [[(n * 1440 + wake) * 6e4, bbHigh], [(n * 1440 + 1200) * 6e4, d.bbLow + 10]]; d.bbEv = [];
     d.stressHighMin = Math.round(clamp(30 + gauss(r) * 15, 0, 200)); d.stressMedMin = Math.round(clamp(110 + gauss(r) * 30, 0, 400)); d.stressLowMin = Math.round(clamp(260 + gauss(r) * 50, 0, 600)); d.restMin = Math.round(clamp(500 + gauss(r) * 40, 300, 700));
     if (recent > 0 && r() > 0.5) { const c = (b) => Math.round(clamp(b + gauss(r) * 0.7 - (recent <= 3 ? 0.8 : 0), 1, 5)); d.checkin = { energy: c(3.6), soreness: c(3.4) }; }
     const plan = { 1: ["strength"], 2: ["padel"], 3: ["strength"], 4: ["run"], 5: ["padel"], 6: ["padel", "walk"], 0: ["run"] }[dow];
@@ -95,7 +102,22 @@ export function sampleData(todayN, nDays = 365) {
     });
     days.push(d);
   }
-  return { days, zones: Z, age: 37, bodyFat: 22, weight: [], fitage: null, sleepNeed: null, source: "sample", generated: new Date().toISOString() };
+  for (const d of days) { const T = d.acts.reduce((s, a) => s + (a.dur * (a.cat === "walk" ? 0.15 : 1.1)), 0) + 15; d.strainT = T; d.strain = Math.round(21 * (1 - Math.exp(-T / 120)) * 10) / 10;
+    d.strainCurve = Array.from({ length: 24 }, (_, h) => Math.round(T * Math.min(1, Math.max(0, (h - 6) / 15)))); }
+  const weight = []; for (let k = 0; k < 14; k++) weight.push({ date: iso(todayN - 330 + k * 24), kg: 96 - k * 0.35 + Math.sin(k) * 0.6, bf: 24 - k * 0.15, muscleKg: 40 + k * 0.05 });
+  return { days, zones: Z, age: 37, bodyFat: 22, bodyFatDate: weight[13].date, weight, fitage: { age: 37, fitnessAge: 35.2, achievable: 31, comps: { rhr: { value: 48 }, vigorousDaysAvg: { value: 1.5, target: 3 }, vigorousMinutesAvg: { value: 40, target: 75 }, bodyFat: { value: 22, target: 18 } } },
+    fitageHist: [], sleepNeed: null, inputs: { checkin: {}, rpe: {} }, source: "sample", generated: new Date().toISOString() };
+}
+// Sample intraday for the day view (HR every 2 min shaped by sleep and sessions)
+export function sampleIntraday(d) {
+  const r = mulberry(d.n * 977), hr = [];
+  for (let m = 0; m < 1440; m += 2) {
+    const asleep = (d.onset != null && m >= d.onset + 1440) || (d.wake != null && m < d.wake);
+    let b = asleep ? d.rhr + 3 + gauss(r) * 2 : d.rhr + 22 + gauss(r) * 6 + (m > 720 && m < 840 ? 8 : 0);
+    for (const a of d.acts) if (m >= a.start && m < a.start + a.dur) b = a.avgHR + gauss(r) * 10;
+    hr.push([m, Math.round(b)]);
+  }
+  return { hr, rest: d.rhr, max: 193, strainCurve: d.strainCurve, strain: d.strain, strainT: d.strainT };
 }
 
 // ---------- load (F-LOAD-*) ----------
@@ -117,8 +139,9 @@ export function buildModel(src, cfg, overrides) {
   const age = cfg.birthYear ? thisYear - cfg.birthYear : src.age ?? 37;
   const conf = { ...cfg, age, sex: cfg.sex || "male", bodyFat: cfg.bodyFat ?? src.bodyFat, vo2: cfg.vo2, maxHR: Z.max };
   for (const d of days) {
-    const ci = overrides.checkin[d.date]; if (ci) d.checkin = { ...ci, mine: true };
-    for (const a of d.acts) if (overrides.rpe[a.id] != null) { a.rpe = overrides.rpe[a.id]; a.rpeUser = true; }
+    const srvIn = src.inputs || { checkin: {}, rpe: {} };
+    const ci = srvIn.checkin[d.date] || overrides.checkin[d.date]; if (ci) d.checkin = { ...ci, mine: true };
+    for (const a of d.acts) { const v = srvIn.rpe[a.id] ?? overrides.rpe[a.id]; if (v != null) { a.rpe = v; a.rpeUser = true; } }
   }
   const byDate = Object.fromEntries(days.map((d) => [d.date, d]));
   days.forEach((d, i) => { const w = days.slice(Math.max(0, i - 60), i).map((x) => x.rhr); d.rhrBase = w.filter(ok).length >= 14 ? mean(w) : d.rhr ?? Z.rest; });
@@ -246,7 +269,7 @@ export const HS_FACTORS = [
   { id: "rhr", group: "Fitness", name: "Resting HR", scale: [80, 40], target: "≤ 60 bpm", adj: 0.8, src: "Zhang 2016", ev: "Adapted", hr: (v) => (v > 60 ? Math.pow(1.09, (v - 60) / 10) : 1), fmt: (v) => v.toFixed(0) + " bpm", lever: (v) => v - 2, leverTxt: "−2 bpm resting HR" },
   { id: "lean", group: "Fitness", name: "Lean mass", scale: [60, 90], target: "≥ 80%", adj: 1, src: "Jayedi 2022", ev: "Adapted", manual: true, hrBF: (bf) => (bf > 20 ? Math.pow(1.11, (bf - 20) / 10) : 1), fmt: (v) => v.toFixed(0) + "%", lever: (v) => v + 2, leverTxt: "+2% lean mass" },
 ];
-function factorInputs(days, cfg) {
+export function factorInputs(days, cfg) {
   const wk = (k) => (mean(days.map((d) => d[k])) || 0) * 7;
   return { sleepDur: mean(days.map((d) => d.total)) / 60 || null, sri: mean(days.map((d) => d.sri)), steps: mean(days.map((d) => d.steps)),
     z13: wk("z13"), z45: wk("z45"), strength: wk("strengthMin"), vo2: cfg.vo2 || null, rhr: mean(days.map((d) => d.rhr)), lean: cfg.bodyFat ? 100 - cfg.bodyFat : null };
