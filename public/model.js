@@ -1,7 +1,12 @@
 // Health & Training Dashboard: data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
 
-export const MODEL = { load: "load v2", readiness: "readiness v2", sleep: "sleep v1", healthspan: "healthspan v1" };
+export const MODEL = { load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", healthspan: "healthspan v1" };
+// Strain v2 scale (same constants as src/sync.js): 21 · ln(1 + T/k) / ln(1 + Tmax/k)
+export const STRAIN_K = 220, STRAIN_TMAX = 930;
+export const strainScale = (T) => (T == null ? null : Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
+// Standard normal CDF (Abramowitz–Stegun 7.1.26)
+export const phi = (z) => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2); return z >= 0 ? (1 + y) / 2 : (1 - y) / 2; };
 
 // ---------- helpers ----------
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -87,7 +92,8 @@ export function sampleData(todayN, nDays = 365) {
       steps, stepGoal: 8500, stress: Math.round(clamp(30 + gauss(r) * 7 + dip * 2, 8, 80)), bbHigh, bbLow: Math.round(clamp(bbHigh - 50 - r() * 20, 5, 60)), bbLatest: null,
       resp: 14.5 + gauss(r) * 0.6, garminScore: Math.round(clamp(70 + (total - 420) / 4 + gauss(r) * 6, 30, 98)), checkin: null, acts: [] };
     d.mid = (onset + wake) / 2; d.sQ = { duration: total > 420 ? "EXCELLENT" : "FAIR", stress: "GOOD", awake: "GOOD", restless: "GOOD" }; d.sHR = d.rhr + 4; d.sStress = 15; d.sRespLo = 9; d.sRespHi = 18; d.sAwakeCount = 1;
-    d.bbPts = [[(n * 1440 + wake) * 6e4, bbHigh], [(n * 1440 + 1200) * 6e4, d.bbLow + 10]]; d.bbEv = [];
+    const T0 = n * 1440; d.bbPts = [[T0 * 6e4, d.bbLow + 4], [(T0 + wake) * 6e4, bbHigh], [(T0 + 780) * 6e4, Math.round((bbHigh + d.bbLow) / 2 + 8)], [(T0 + 1140) * 6e4, d.bbLow + 12], [(T0 + 1300) * 6e4, d.bbLow]];
+    d.bbEv = [{ type: "SLEEP", start: iso(n - 1) + "T" + new Date(((onset + 1440) % 1440) * 6e4).toISOString().slice(11, 19), offMin: 0, dur: wake - onset, impact: bbHigh - d.bbLow - 4, fb: "NONE" }, ...(r() < 0.4 ? [{ type: "STRESS", start: d.date + "T14:10:00", offMin: 0, dur: 35, impact: -6, fb: "NONE" }] : [])];
     d.stressHighMin = Math.round(clamp(30 + gauss(r) * 15, 0, 200)); d.stressMedMin = Math.round(clamp(110 + gauss(r) * 30, 0, 400)); d.stressLowMin = Math.round(clamp(260 + gauss(r) * 50, 0, 600)); d.restMin = Math.round(clamp(500 + gauss(r) * 40, 300, 700));
     if (recent > 0 && r() > 0.5) { const c = (b) => Math.round(clamp(b + gauss(r) * 0.7 - (recent <= 3 ? 0.8 : 0), 1, 5)); d.checkin = { energy: c(3.6), soreness: c(3.4) }; }
     const plan = { 1: ["strength"], 2: ["padel"], 3: ["strength"], 4: ["run"], 5: ["padel"], 6: ["padel", "walk"], 0: ["run"] }[dow];
@@ -102,8 +108,8 @@ export function sampleData(todayN, nDays = 365) {
     });
     days.push(d);
   }
-  for (const d of days) { const T = d.acts.reduce((s, a) => s + (a.dur * (a.cat === "walk" ? 0.15 : 1.1)), 0) + 15; d.strainT = T; d.strain = Math.round(21 * (1 - Math.exp(-T / 120)) * 10) / 10;
-    d.strainCurve = Array.from({ length: 24 }, (_, h) => Math.round(T * Math.min(1, Math.max(0, (h - 6) / 15)))); }
+  for (const d of days) { const T = d.acts.reduce((s, a) => s + (a.dur * (a.cat === "walk" ? 0.4 : 1.5)), 0) + 110 + (mulberry(d.n)() - 0.5) * 50; d.strainT = T; d.strain = Math.round(strainScale(T) * 10) / 10;
+    d.strainCurve = Array.from({ length: 24 }, (_, h) => Math.round(T * Math.min(1, Math.max(0, (h + 1) / 24) ** 1.2))); d.sleepNeedG = 450; }
   const weight = []; for (let k = 0; k < 14; k++) weight.push({ date: iso(todayN - 330 + k * 24), kg: 96 - k * 0.35 + Math.sin(k) * 0.6, bf: 24 - k * 0.15, muscleKg: 40 + k * 0.05 });
   return { days, zones: Z, age: 37, bodyFat: 22, bodyFatDate: weight[13].date, weight, fitage: { age: 37, fitnessAge: 35.2, achievable: 31, comps: { rhr: { value: 48 }, vigorousDaysAvg: { value: 1.5, target: 3 }, vigorousMinutesAvg: { value: 40, target: 75 }, bodyFat: { value: 22, target: 18 } } },
     fitageHist: [], sleepNeed: null, inputs: { checkin: {}, rpe: {} }, source: "sample", generated: new Date().toISOString() };
@@ -118,6 +124,13 @@ export function sampleIntraday(d) {
     hr.push([m, Math.round(b)]);
   }
   return { hr, rest: d.rhr, max: 193, strainCurve: d.strainCurve, strain: d.strain, strainT: d.strainT };
+}
+
+// Sample activity stream (same shape as /api/act): HR every 5 s, and a loop route for runs and walks
+export function sampleStream(a) {
+  const hr = a.hr || [], t = hr.map((_, i) => i * 5), poly = [];
+  if (a.cat === "run" || a.cat === "walk") { const r = mulberry(a.n); for (let k = 0; k <= 80; k++) { const th = (k / 80) * 2 * Math.PI; poly.push([54.716 + 0.006 * Math.sin(th) + (r() - 0.5) * 0.0004, -6.223 + 0.011 * Math.sin(th) * Math.cos(th) + 0.006 * (1 - Math.cos(th)) + (r() - 0.5) * 0.0006]); } }
+  return { t, hr, speed: hr.map(() => a.speed), poly };
 }
 
 // ---------- load (F-LOAD-*) ----------
@@ -195,10 +208,26 @@ export function buildModel(src, cfg, overrides) {
     const core = [hrvS, rhrS, ciS], reds = core.filter((s) => s === "red").length, ambers = core.filter((s) => s === "amber").length;
     d.ready = { hrv: hrvS, rhr: rhrS, checkin: ciS, ciFlags, status: d.hrvZ == null && d.rhrZ == null ? "insufficient" : reds || ambers >= 2 ? "red" : ambers === 1 ? "amber" : "green" };
     d.ready.glance = mean([d.hrvZ, d.rhrZ != null ? -d.rhrZ : null, ciZ]);
-    // 0–100 display score for the ring: z of −2..+1 mapped to 0..100 (presentation only)
-    d.ready.score = d.ready.glance == null ? null : Math.round(clamp(((d.ready.glance + 2) / 3) * 100, 0, 100));
+    // v3 number (F-RDY-5): last night's HRV and resting HR against your 60-day baseline, plus sleep against need.
+    const prior = days.slice(Math.max(0, i - 60), i), lnP2 = lnv(prior.map((x) => x.hrv)), rp2 = prior.map((x) => x.rhr).filter(ok);
+    const zH = lnP2.length >= 28 && ok(d.hrv) && d.hrv > 0 ? clamp((Math.log(d.hrv) - mean(lnP2)) / (sd(lnP2) || 1), -3, 3) : null;
+    const zR = rp2.length >= 28 && ok(d.rhr) ? clamp(-(d.rhr - mean(rp2)) / (sd(rp2) || 1), -3, 3) : null;
+    const need = d.sleepNeedG || 450, zS = ok(d.total) ? clamp((d.total - need) / 75, -2, 1) : null;
+    d.ready.parts = { hrv: zH, rhr: zR, sleep: zS, need };
+    d.ready.comb = combine(zH, zR, zS);
+    d.ready.score = null; // set below once the spread of the combined signal is known
     const y = days[i - 1];
     d.illness = d.rhrDailyZ != null && y && y.rhrDailyZ != null && d.rhrDailyZ > 2 && y.rhrDailyZ > 2;
+  });
+  // spread the v3 number: divide by the SD of your own combined signal over the prior 90 days, then normal CDF × 100
+  days.forEach((d, i) => {
+    const c = d.ready.comb; if (c == null) return;
+    const hist = days.slice(Math.max(0, i - 90), i).map((x) => x.ready.comb).filter(ok), s = hist.length >= 20 ? sd(hist) : 0.6, mu = hist.length >= 20 ? mean(hist) : 0;
+    // centre halfway between zero (your baseline) and your typical day, so a chronically short sleeper still sees it
+    const c0 = mu / 2, sc = (v) => Math.round(clamp(phi((v - c0) / (s || 0.6)) * 100, 1, 99));
+    d.ready.sd = s || 0.6; d.ready.mu = c0; d.ready.score = sc(c);
+    const P = d.ready.parts; d.ready.contrib = {};
+    for (const k of ["hrv", "rhr", "sleep"]) if (P[k] != null) { const o = { ...P, [k]: 0 }, cz = combine(o.hrv, o.rhr, o.sleep); d.ready.contrib[k] = d.ready.score - sc(cz); /* vs that signal sitting exactly at your normal */ }
   });
   // SRI over 7 nights from main sleep windows (F-SLP-3)
   days.forEach((d, i) => {
@@ -230,6 +259,11 @@ export function buildModel(src, cfg, overrides) {
     if (zs.every((z) => ok(z) && z >= 1) || zs.every((z) => ok(z) && z <= -1)) d.flags.push({ kind: "drift", label, z: zs[2] }); } });
   return { days, byDate, acts, today: days[days.length - 1], cfg: conf, Z, src };
 }
+
+// weights for the v3 readiness number; missing signals drop out and the rest are re-weighted
+const RW = { hrv: 0.45, rhr: 0.3, sleep: 0.25 };
+function combine(h, r, sl) { let w = 0, v = 0; for (const [k, z] of [["hrv", h], ["rhr", r], ["sleep", sl]]) if (z != null) { w += RW[k]; v += RW[k] * z; } return w ? v / w : null; }
+export const READY_W = RW;
 
 // ---------- bedtime planner (F-SLP-4) ----------
 export function planner(M) {
