@@ -5,7 +5,6 @@
 const BASE = "https://personal.connectapi.garmin.com";
 export const HISTORY_START = "2025-01-01";
 const BUDGET = 44; // external calls per run (Workers allow 50)
-const STRAIN_K = 120; // heuristic scale for the 0–21 day-strain number
 
 const ms = (d) => Date.parse(d + "T00:00:00Z");
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -78,8 +77,8 @@ async function mergeDays(env, patches) {
   const now = Date.now(), stmt = env.DB.prepare("INSERT OR REPLACE INTO day (date, json, updated_at) VALUES (?, ?, ?)");
   await env.DB.batch(dates.map((d) => stmt.bind(d, JSON.stringify({ ...(cur[d] || {}), ...patches[d], date: d }), now)));
 }
-const getMeta = async (env, k, d = null) => { const r = await env.DB.prepare("SELECT value FROM meta WHERE key=?").bind(k).first(); return r ? JSON.parse(r.value) : d; };
-const setMeta = (env, k, v) => env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind(k, JSON.stringify(v)).run();
+export const getMeta = async (env, k, d = null) => { const r = await env.DB.prepare("SELECT value FROM meta WHERE key=?").bind(k).first(); return r ? JSON.parse(r.value) : d; };
+export const setMeta = (env, k, v) => env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind(k, JSON.stringify(v)).run();
 
 // ---------- sync units ----------
 async function syncDays(g, env, start, end) {
@@ -99,22 +98,26 @@ async function syncDays(g, env, start, end) {
   return Object.keys(p).length;
 }
 
-// Day strain from 2-min HR: Banister TRIMP over samples ≥ 30% of HR reserve (heuristic: ignores sitting/standing)
-function strainFrom(hr, rest, max) {
+// Day strain v2 from 2-min HR: Banister-weighted time above that day's resting HR (every sample with x > 0,
+// so walking and daily life count), then a log scale so 21 is close to impossible.
+// Calibrated on Oct–Nov 2026 data: median rest day T ≈ 147 → ~6.5, median padel day T ≈ 284 → ~10.5, biggest day 484 → ~15.
+export const STRAIN_K = 220, STRAIN_TMAX = 930;
+export const strainScale = (T) => (T == null ? null : Math.round(Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)) * 10) / 10);
+export function strainFrom(hr, rest, max) {
   let T = 0; const curve = new Array(24).fill(0);
   for (let i = 0; i < hr.length; i++) {
     const [m, b] = hr[i], next = hr[i + 1] ? hr[i + 1][0] : m + 2, dt = Math.min(5, Math.max(0, next - m));
-    const x = (b - rest) / (max - rest); if (x >= 0.3) T += dt * x * 0.64 * Math.exp(1.92 * x);
+    const x = (b - rest) / (max - rest); if (x > 0) T += dt * x * 0.64 * Math.exp(1.92 * x);
     curve[Math.min(23, Math.floor(m / 60))] = T;
   }
   for (let h = 1; h < 24; h++) if (curve[h] < curve[h - 1]) curve[h] = curve[h - 1];
-  return { strainT: Math.round(T * 10) / 10, strain: Math.round(21 * (1 - Math.exp(-T / STRAIN_K)) * 10) / 10, strainCurve: curve.map((v) => Math.round(v)) };
+  return { strainT: Math.round(T * 10) / 10, strain: strainScale(T), strainCurve: curve.map((v) => Math.round(v)), strainV: 2 };
 }
 async function syncIntraday(g, env, dates, zones) {
   const res = await Promise.all(dates.map((d) => g.safe(`/wellness-service/wellness/dailyHeartRate?date=${d}`)));
   const days = await env.DB.prepare(`SELECT date, json FROM day WHERE date IN (${dates.map(() => "?").join(",")})`).bind(...dates).all();
   const dj = Object.fromEntries(days.results.map((r) => [r.date, JSON.parse(r.json)]));
-  const now = Date.now(), ins = env.DB.prepare("INSERT OR REPLACE INTO intraday (date, json, updated_at) VALUES (?, ?, ?)"), stmts = [], patches = {};
+  const now = Date.now(), ins = env.DB.prepare("INSERT OR REPLACE INTO intraday (date, json, updated_at) VALUES (?, ?, ?)"), stmts = [], patches = {}, upto = {};
   dates.forEach((d, i) => {
     const x = res[i]; if (!x || !x.heartRateValues) return;
     const off = Date.parse(x.startTimestampLocal + "Z") - Date.parse(x.startTimestampGMT + "Z"), mid = ms(d);
@@ -122,10 +125,13 @@ async function syncIntraday(g, env, dates, zones) {
     const day = dj[d] || {}, rest = day.rhr || x.restingHeartRate || 50, max = zones?.max || 190;
     const st = strainFrom(hr, rest, max);
     stmts.push(ins.bind(d, JSON.stringify({ hr, rest, max, ...st }), now));
-    patches[d] = st;
+    patches[d] = st; if (hr.length) upto[d] = hr[hr.length - 1][0];
   });
   if (stmts.length) await env.DB.batch(stmts);
   await mergeDays(env, patches);
+  // newest HR sample we hold (shown in the app as "data up to")
+  const newest = Object.keys(upto).sort().pop();
+  if (newest) { const cur = await getMeta(env, "hr_upto"); if (!cur || cur.date < newest || (cur.date === newest && cur.min < upto[newest])) await setMeta(env, "hr_upto", { date: newest, min: upto[newest] }); }
   return stmts.length;
 }
 async function syncActs(g, env, start, limit) {
@@ -145,6 +151,11 @@ export async function runSync(env, { reason = "cron" } = {}) {
   log.recent = await syncDays(g, env, addDays(today, -6), today);
   log.acts = (await syncActs(g, env, 0, 30)).n;
   log.intraday = await syncIntraday(g, env, [today, addDays(today, -1)], zones);
+  // 1b. streams for recent activities that don't have one yet (3 per run at most)
+  try {
+    const { results } = await env.DB.prepare("SELECT a.id FROM act a LEFT JOIN act_stream s ON s.id = a.id WHERE s.id IS NULL ORDER BY a.start_local DESC LIMIT 3").all();
+    log.streams = 0; for (const r of results) { if (g.limited || g.calls > 20) break; if (await actStream(env, r.id, g).catch(() => null)) log.streams++; }
+  } catch (e) { g.errors.push("streams " + e.message); }
   // 2. once a day: slow-moving data
   if ((await getMeta(env, "daily_done")) !== today) {
     const [w, fa, z, sl] = await Promise.all([g.safe(`/weight-service/weight/range/${addDays(today, -730)}/${today}?includeAll=true`), g.safe(`/fitnessage-service/fitnessage/v2/${today}`), g.safe(`/biometric-service/heartRateZones/v2`), g.safe(`/sleep-service/sleep/dailySleep?date=${today}`)]);
@@ -176,12 +187,37 @@ export async function readAll(env) {
   const [days, acts, metas, inputs] = await Promise.all([
     env.DB.prepare("SELECT json FROM day WHERE date >= ? ORDER BY date").bind(HISTORY_START).all(),
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(HISTORY_START).all(),
-    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','last_sync','bf_day','bf_hr')").all(),
+    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','last_sync','bf_day','bf_hr','hr_upto')").all(),
     env.DB.prepare("SELECT kind, key, value FROM input").all(),
   ]);
   const m = Object.fromEntries(metas.results.map((r) => [r.key, JSON.parse(r.value)]));
   const inp = { checkin: {}, rpe: {} }; for (const r of inputs.results) if (inp[r.kind]) inp[r.kind][r.key] = JSON.parse(r.value);
-  return { source: "garmin", generated: m.last_sync?.at || null, sync: { last: m.last_sync || null, bfDay: m.bf_day, bfHr: m.bf_hr },
+  return { source: "garmin", generated: m.last_sync?.at || null, sync: { last: m.last_sync || null, bfDay: m.bf_day, bfHr: m.bf_hr, hrUpto: m.hr_upto || null },
     days: days.results.map((r) => JSON.parse(r.json)), acts: acts.results.map((r) => JSON.parse(r.json)), weight: m.weight || [], fitage: m.fitage || null, fitageHist: m.fitage_hist || [],
     zones: m.zones || null, sleepNeed: m.sleepNeed || null, inputs: inp };
+}
+
+// ---------- activity streams (HR over time, GPS route) ----------
+// Garmin's activity details endpoint returns ~300 downsampled samples plus a polyline, as JSON, so no FIT parsing.
+export function streamFrom(x) {
+  const idx = Object.fromEntries((x?.metricDescriptors || []).map((m) => [m.key, m.metricsIndex]));
+  const get = (row, k) => (idx[k] == null ? null : row.metrics[idx[k]]);
+  const t0 = (x?.activityDetailMetrics || [])[0], ts0 = t0 ? get(t0, "directTimestamp") : null;
+  const pts = (x?.activityDetailMetrics || []).map((r) => {
+    const t = get(r, "sumElapsedDuration") ?? get(r, "sumDuration") ?? (get(r, "directTimestamp") != null && ts0 != null ? (get(r, "directTimestamp") - ts0) / 1000 : null);
+    return [t == null ? null : Math.round(t), get(r, "directHeartRate"), get(r, "directSpeed"), get(r, "directElevation"), get(r, "sumDistance")];
+  }).filter((p) => p[0] != null);
+  const r1 = (v, k = 1) => (v == null ? null : Math.round(v * k) / k);
+  const poly = (x?.geoPolylineDTO?.polyline || []).filter((p) => p.valid !== false && p.lat != null).map((p) => [r1(p.lat, 1e5), r1(p.lon, 1e5)]);
+  return { t: pts.map((p) => p[0]), hr: pts.map((p) => r1(p[1])), speed: pts.map((p) => r1(p[2], 100)), elev: pts.map((p) => r1(p[3], 10)), dist: pts.map((p) => r1(p[4])), poly };
+}
+export async function actStream(env, id, g = null) {
+  const row = await env.DB.prepare("SELECT json FROM act_stream WHERE id = ?").bind(id).first();
+  if (row) return JSON.parse(row.json);
+  g ||= new Garmin(env);
+  const x = await g.get(`/activity-service/activity/${encodeURIComponent(id)}/details?maxChartSize=400&maxPolylineSize=400`);
+  if (!x) return null;
+  const s = streamFrom(x);
+  await env.DB.prepare("INSERT OR REPLACE INTO act_stream (id, json, updated_at) VALUES (?, ?, ?)").bind(id, JSON.stringify(s), Date.now()).run();
+  return s;
 }

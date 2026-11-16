@@ -3,8 +3,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
-  // Hourly background sync from the Garmin Personal API into D1 (see src/sync.js)
-  "triggers": { "crons": ["17 * * * *"] },
+  // Background sync every 15 minutes from the Garmin Personal API into D1 (see src/sync.js)
+  "triggers": { "crons": ["*/15 * * * *"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "sandbox-health-dashboard", "database_id": "ab10cb4e-196c-42af-aa31-430d433a7458", "migrations_dir": "migrations" }
   ]
