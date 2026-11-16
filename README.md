@@ -29,15 +29,15 @@ wrangler secret put GARMIN_KEY   # Garmin Personal API key
 wrangler secret put VIEW_TOKEN   # random token; the private link is <url>/?k=<VIEW_TOKEN>
 ```
 
-Data flow (round 3): an hourly cron (`17 * * * *`) runs `src/sync.js`, which pulls the Garmin Personal API into
+Data flow (round 4): a cron every 15 minutes (`*/15 * * * *`) runs `src/sync.js`, which pulls the Garmin Personal API into
 D1 (`migrations/0001_init.sql`): `day` (one JSON row per date), `act`, `intraday` (2-min HR plus a derived strain
 curve), `meta` (token cache, cursors, weight, fitness age, zones, sync log) and `input` (check-ins and RPE, shared
 across devices). Each run refreshes the last 7 days and the 2 latest days of HR, then backfills history newest first
 within a 44-call budget; cursors only move when a slice succeeds, and a Garmin 429 stops the run.
-`GET /api/data`, `GET /api/day?date=`, `POST /api/sync` and `POST /api/input` all need the `x-view-token` header.
+`GET /api/data`, `GET /api/day?date=`, `GET /api/act?id=` (HR/GPS stream from Garmin's activity details endpoint, cached in `act_stream`), `POST /api/sync` (skipped if the last run is under 10 min old, unless `?force=1`) and `POST /api/input` all need the `x-view-token` header.
 Without a valid token the app shows sample data. `push_sub` is reserved for Web Push later.
 `npm run build` inlines `public/` into `src/assets.js`. `public/model.js` holds the sample-data generator and every
-calculation; `public/app.js` is the UI (vanilla JS, hand-rolled scrubbable SVG charts). Bump `BUILD` in `app.js`
+calculation; `public/ui.js` holds the chart, rings and explainer blocks; `public/app.js` is the pages and router (vanilla JS). Bump `BUILD` in `app.js`
 and the cache name in `sw.js` on each deploy.
 
 ## Preview link
@@ -81,3 +81,21 @@ and the cache name in `sw.js` on each deploy.
   tablet layouts (two columns from 760 px, nav rail from 1000 px). Charts render at container width.
 - Push notifications (not built): need a VAPID key pair as Worker secrets, the PWA to register a push
   subscription into `push_sub`, a `push` handler in `sw.js`, and rules evaluated at the end of the cron run.
+- 2026-11-16 (round 4): **three principles**, applied across the app and written on its "How to read this app" page:
+  1. *One navigation rule*: tabs are places; tapping any number, tile or chart opens that thing's detail page (with Back).
+     Nothing switches tab or expands in place. Sheets only for settings.
+  2. *Explanation first*: each detail page opens with what it is, what good looks like (your value placed on a
+     good/ok/poor scale) and what to do; the formula and inputs are folded under "How it's calculated".
+  3. *Readable charts*: labelled y-axis with units, gridlines both ways, a dashed "avg" line, a ring on today, shaded
+     good ranges, a one-line caption on every chart, axis text ≥ 11 px.
+  Also: sync every 15 min plus on open, "data up to HH:MM" from the newest HR sample, today's HR never cached;
+  strain v2 (all HR above resting, log scale 21·ln(1+T/220)/ln(1+930/220); rest ≈ 6, padel ≈ 10, history recomputed);
+  readiness v3 number (last night's HRV, RHR and sleep vs need, normal-CDF spread, contributions shown; the 7-day
+  status rule is unchanged); new pages: readiness, night (each sleep sub-score explained), load ratio (band chart,
+  1M–1Y), bedtime, about; day page with "Last 4h", 24-hour Body Battery with sleep/sessions/events, an estimated stress
+  timeline (HR above resting outside sleep and sessions) and stress minutes vs your 28-day typical; consistency with
+  bigger rows and the weekly window shifting over 3–6 months; activities with HR over time, comparison with the
+  average of the last 5/10 or a chosen session, a GPS route drawn as SVG, and dot strips with avg/you/rank plus an
+  effort summary. Visual pass: lifted cards, 10 px radius, hero number, one accent per domain.
+  Not possible from the API: a sleep-stage timeline (so awakening times), a minute-by-minute stress score.
+  Garmin's activity details endpoint returns JSON samples and a polyline, so no FIT parsing was needed.
