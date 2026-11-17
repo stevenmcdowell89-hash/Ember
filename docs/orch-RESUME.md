@@ -20,8 +20,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   refit to WHOOP walk/run) + B R1 (rec) / B R1 on current scale / C recal + strength as a separate hard-sets target.
   On A: brief B round 1 = recal + per-workout HR strain + Garmin exercise probe (deploy, build bump, live.cjs).
 - **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 13; reusable).
-- **Pending send_later:** `trig_01JfFEHtqxmTzTbUt8qmwpA8` (fires 19:44 UTC).
-- **Last poll:** 17 Nov 19:28 UTC (hand-back check).
+- **Pending send_later:** `trig_01RABj8nXUEdke4uDWC24aPF` (fires 20:06 UTC).
+- **Last poll:** 17 Nov 19:45 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
