@@ -6,3 +6,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 16:28 UTC: first poll. Created the Status task 6j37XWMhFmf2Fmpg. Promotion task waiting on Steven (Garmin key). No workers. Next wake 16:49.
 - 17 Nov 16:50: quiet. The desk moved the promotion task and the name subtask into Ember. No Steven comments. Next wake 17:11.
 - 17 Nov 17:13: Steven closed the promotion (keys rotated, old Worker deleted). New request 6j37jV87pfxqgMr8 (v2.0 workouts, strain question) picked up; worker session_01Rng7AGuWAULwMhCRpvsTty started (explain + options). Next wake 17:33.
+- 17 Nov 17:18: round 11 handed back (workout strain explained, A/B/C, rec B). Checked: task in Needs me with C_Review+C_Decision, artifact linked, handover pushed. Worker done. Wake 17:33 kept.

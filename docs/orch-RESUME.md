@@ -7,11 +7,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Orchestrator:** session_01Rng7AFxxkWRWRAV84FEiSw (lineage depth 5 of 8, so workers start at depth 6).
 - **Status task:** `6j37XWMhFmf2Fmpg` (In progress, C_Status). Live comment `6j37XWqgHchH4Cvg` (edit in place).
 - **Open items:** promotion task `6j2jcGjxf8X3fmH8` was completed by Steven at 16:53 (keys rotated, GARMIN_KEY set on `ember`,
-  old Worker deleted). New request `6j37jV87pfxqgMr8` (v2.0 = workouts; "how is strain calculated for a workout") is In progress,
-  as an explain + A/B/C round with no build.
-- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (task 6j37jV87pfxqgMr8, started 17:12).
+  old Worker deleted). Request `6j37jV87pfxqgMr8` (v2.0 = workouts; "how is strain calculated for a workout") was handed back at 17:17 by round 11
+  (comment 6j37qp24RFGppcf8, HANDOVER-r11.md): Needs me, C_Review + C_Decision, A keep+label / B per-workout strain (rec) / C muscular.
+  On his answer: B or C means a build round, briefed from HANDOVER-r11.
+- **Running workers:** none (round 11 session_01Rng7AGuWAULwMhCRpvsTty finished 17:17).
 - **Pending send_later:** `trig_01BAC2P3E2SCa51LGkkAasP2` (fires 17:33 UTC).
-- **Last poll:** 17 Nov 17:13 UTC.
+- **Last poll:** 17 Nov 17:18 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -30,4 +31,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, workout strain/load explanation + v2.0 options (started 17 Nov 17:12)
+- (none)
