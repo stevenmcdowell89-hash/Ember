@@ -10,3 +10,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 17:34: Steven 17:32 on 6j37jV87pfxqgMr8 (B likely; strength must count as real strain; research). Relayed round 12 (research, no build) to session_01Rng7AGuWAULwMhCRpvsTty; task to In progress. Next wake 17:55.
 - 17 Nov 17:39: round 12 handed back (strength strain proposal, A/B/C, rec B). Checked comment + Needs me labels. Status updated. Wake 17:55 kept.
 - 17 Nov 17:56: quiet. Waiting on Steven's A/B/C for strength strain. Next wake 18:17.
+- 17 Nov 18:18: quiet. Still waiting on Steven's A/B/C. Next wake 18:39 (20 min until 2 h after the 17:38 hand-back, then 90 min).
