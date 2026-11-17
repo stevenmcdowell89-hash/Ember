@@ -269,3 +269,11 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - **Garmin sets probe**: `/api/sets?id=` (token, read-only) → `exerciseSets` 404. The activity list's
     `summarizedExerciseSets` (now kept on each act) holds one auto-detected "set" per session (e.g. UNKNOWN, 5 reps, no
     weight). Logging has to happen in Ember (round 2).
+- **Round 17 (v8.4, 2026-11-17): B round 3, muscle part in strain.** Brief/findings in `docs/handovers/HANDOVER-r17.md`.
+  - `STRAIN-4` (Heuristic): logged sets → hard sets (RIR share; kettlebells by load against 6 × e1RM) × size × 0.7 for
+    ballistic KB × novelty (≤ 1.2×) × 4 units, added to the session's HR units and the day's before the v3 scale.
+    His 13:23 lift: session 5.7 → 8.3, day 10.4 → 11.3. Target band rules unchanged.
+  - New `#muscles` / `#muscle/<m>`: hard sets per muscle per Sun–Sat week against the shaded normal band (p25–p75 of
+    26 weeks, after 4 logged weeks); no band → dashed avg.
+  - Move IQ: not in the Personal API (`dailyEvents` 404, no events in daily summary or Body Battery). Read-only probe
+    `/api/events` kept. Cache `hd-v8.4`.

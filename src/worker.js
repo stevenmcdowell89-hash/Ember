@@ -1,5 +1,5 @@
 import assets from "./assets.js";
-import { runSync, readAll, getMeta, actStream, exerciseSets } from "./sync.js";
+import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from "./sync.js";
 
 // Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data).
 // Nothing secret is in this file, the repo or the bundle. Without a matching token the app shows sample data.
@@ -32,6 +32,13 @@ async function api(req, env, ctx, path) {
       if (!/^\d{1,20}$/.test(id)) return json({ error: "bad id" }, 400);
       if (!env.GARMIN_KEY) return json({ error: "GARMIN_KEY not set" }, 503);
       return json(await exerciseSets(env, id));
+    }
+    if (path === "/api/events") {
+      // Round 17 probe: Garmin's daily events (Move IQ) for one date, passed through read-only (nothing stored).
+      const d = url.searchParams.get("date") || "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return json({ error: "bad date" }, 400);
+      if (!env.GARMIN_KEY) return json({ error: "GARMIN_KEY not set" }, 503);
+      return json(await dailyEvents(env, d, url.searchParams.get("which") || "daily"));
     }
     if (path === "/api/sync" && req.method === "POST") {
       // Opening the app asks for a fresh pull; skip it if the last run was under 10 minutes ago (Garmin rate-limits bursts)

@@ -289,6 +289,13 @@ export async function actStream(env, id, g = null) {
   return s;
 }
 
+// Round 17 probe: does Garmin return Move IQ auto-detected events for a date? Read-only, nothing stored.
+export const EVENT_PATHS = { daily: (d) => `/wellness-service/wellness/dailyEvents?calendarDate=${d}`, summary: (d) => `/usersummary-service/usersummary/daily?calendarDate=${d}` };
+export async function dailyEvents(env, date, which = "daily") {
+  const g = new Garmin(env), f = EVENT_PATHS[which] || EVENT_PATHS.daily;
+  return { which, body: await g.safe(f(date)), calls: g.calls, errors: g.errors };
+}
+
 // Round 14 probe: what Garmin returns for a strength session's exercise sets. Read-only, nothing stored.
 export async function exerciseSets(env, id) {
   const g = new Garmin(env);

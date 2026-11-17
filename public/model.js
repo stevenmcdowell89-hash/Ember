@@ -1,8 +1,8 @@
 // Ember (health & training): data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
-import { sampleLift } from "./lift.js";
+import { sampleLift, liftInputs, exList, maxes, sessionLift, liftStrain } from "./lift.js";
 
-export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v3", target: "target v1", healthspan: "longevity v2" };
+export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v4", target: "target v1", healthspan: "longevity v2" };
 // Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
 // fitted to WHOOP's published activity values (1 h walking ≈ 6.5, 1 h running ≈ 12).
 export const STRAIN_TH = 0.2, STRAIN_K = 5, STRAIN_TMAX = 2300;
@@ -174,7 +174,18 @@ export function buildModel(src, cfg, overrides) {
     a.load = a.hrWeak && a.srpe != null ? Math.max(a.trimp, a.srpe * STRENGTH_K) : a.trimp; // F-LOAD-3
     a.loadFromRpe = a.hrWeak && a.srpe != null && a.srpe * STRENGTH_K > a.trimp;
     a.needsRpe = a.hrWeak && a.rpe == null;
+    a.hT = a.sT; a.mT = 0; a.wStrainHr = a.wStrain; // heart-rate part; the muscle part is added below (F-STRAIN-4)
     acts.push(a);
+  }
+  // Muscle part (F-STRAIN-4, round 17): logged sets → hard-set equivalents → the same Banister units as heart rate.
+  const LIn = liftInputs(src.inputs), EX = exList(LIn), dateOf = Object.fromEntries(acts.map((a) => [a.id, a.date])), aDate = (id) => dateOf[id] || null;
+  const MX = days.length ? maxes(LIn, aDate, days[days.length - 1].date) : {};
+  const logged = Object.entries(LIn.sets || {}).map(([id, log]) => ({ id, d: aDate(id), log, S: sessionLift(log, EX, MX) })).filter((x) => x.d && x.S);
+  for (const a of acts) {
+    const log = LIn.sets?.[a.id]; if (!log?.items?.length) continue;
+    const from = iso(a.n - 180), hist = logged.filter((x) => x.id !== a.id && x.d >= from && x.d < a.date).map((x) => x.S);
+    const LS = liftStrain(log, EX, MX, hist); if (!LS) continue;
+    a.lift = LS; a.mT = LS.units; a.sT = a.hT + a.mT; a.wStrain = strainScale(a.sT);
   }
   // Round 8 fix (F-STRAIN-2): Garmin uploads an activity straight after it's saved, but the all-day HR it's built from can
   // arrive an hour or more later. Any part of a session after the last all-day HR sample is added to day strain from the
@@ -182,10 +193,17 @@ export function buildModel(src, cfg, overrides) {
   for (const d of days) {
     if (d.hrEnd == null || !d.acts.length) continue;
     let extra = 0, endMax = 0;
-    for (const a of d.acts) { const end = a.start + a.dur, un = Math.min(a.dur, end - Math.max(a.start, d.hrEnd)); if (un > 1 && a.dur > 0) { extra += a.sT * (un / a.dur); endMax = Math.max(endMax, end); } }
+    for (const a of d.acts) { const end = a.start + a.dur, un = Math.min(a.dur, end - Math.max(a.start, d.hrEnd)); if (un > 1 && a.dur > 0) { extra += a.hT * (un / a.dur); endMax = Math.max(endMax, end); } }
     if (extra <= 0) continue;
     d.strainT = (d.strainT || 0) + extra; d.strain = Math.round(strainScale(d.strainT) * 10) / 10; d.strainEst = { extra, upTo: endMax };
     if (d.strainCurve) d.strainCurve = d.strainCurve.map((t, h) => (h >= Math.floor(Math.min(1439, endMax) / 60) ? t + extra : t));
+  }
+  // Logged sets add their muscle units to the day at the session's end (F-STRAIN-4). d.strainHr keeps the HR-only figure.
+  for (const d of days) {
+    const mT = d.acts.reduce((t, a) => t + (a.mT || 0), 0); d.strainM = mT; d.strainHr = d.strain; d.strainHrT = d.strainT;
+    if (!(mT > 0) || d.strainT == null) continue;
+    d.strainT += mT; d.strain = Math.round(strainScale(d.strainT) * 10) / 10;
+    if (d.strainCurve) for (const a of d.acts) if (a.mT > 0) { const h0 = Math.floor(Math.min(1439, a.start + a.dur) / 60); d.strainCurve = d.strainCurve.map((t, h) => (h >= h0 ? t + a.mT : t)); }
   }
   // What each session added to the day (F-STRAIN-3): day strain minus the day without the session's strain units.
   for (const d of days) for (const a of d.acts) { if (d.strainT == null) { a.added = null; continue; } const without = Math.max(0, d.strainT - Math.min(a.sT, d.strainT)); a.added = Math.round((strainScale(d.strainT) - strainScale(without)) * 10) / 10; }
