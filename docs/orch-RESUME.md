@@ -46,13 +46,15 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Round 17 handed back 23:01: **v8.4 · build 2026-11-17 22:57** live (curl-checked), sw hd-v8.4; comment 6j39f2G3Jv6CxgCg, screens
   https://claude.ai/artifact/JdGubKL1icAMDFKNVkcCJ2; Needs me C_Test. Lunchtime session 5.7→8.3, day 10.4→11.3. Move IQ NOT in the
   API (dailyEvents 404); HR-based detection proposed (~1 round), not built. Worker measured $5.30, 29% context.
-  23:03: v3.0 research (research only) relayed to the same worker; task 6j39R64mpgQfcfQg returns to Needs me C_Review.
+  23:03: v3.0 research (research only) relayed to the same worker. Done 23:05: task 6j39R64mpgQfcfQg in Needs me C_Review,
+  comment 6j39fX8vPx99j6gg, page https://claude.ai/artifact/4uw85NRe5oUw3Z2dhEPzzb, doc docs/research/v3-serving-the-data.md.
+  Plan A (rec) push → AI reviews (Opus ~$8.40/mo) → AI across app; B on Sonnet; C push only. No build until his go after v2.
 - **New placeholder tasks (Parked, 22:49):** v3.0 Serving the Data `6j39R64mpgQfcfQg` (research only: run research when v2 is
   done, then wait for his go to build), v4.0 Additional features `6j39RrMm8qXvhQ5g` (no work until he says), v5.0 Tidy Up
   `6j39VhM5Hw99px88` (his running list; no work until after v4). Read new comments on them each poll.
-- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (v3.0 RESEARCH, relayed 23:03; no deploy). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
+- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (~30% context), reusable for v8.4 fixes or v3. Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
 - **Pending send_later:** `trig_01MKSd6Myy7Nk3xTAEJzcX3u` (fires 23:10 UTC). Only one wake pending.
-- **Last poll:** 17 Nov 23:03 UTC (hand-back check).
+- **Last poll:** 17 Nov 23:05 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -71,4 +73,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AKEUjraeSkzkNQnWH7: v3.0 research on task 6j39R64mpgQfcfQg (relayed 17 Nov 23:03); r17 v8.4 done
+- (none; session_01Rng7AKEUjraeSkzkNQnWH7 idle, reusable)
