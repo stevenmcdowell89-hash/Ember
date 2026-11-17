@@ -1,7 +1,7 @@
 import { fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, biggestLever, factorInputs, HS_FACTORS, factorHR, vo2Target, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, STRAIN_K, STRAIN_TMAX, strainScale, mean, median, sd, circMean, circSD, dayNum } from "./model.js";
-import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, chart, legend, linreg, explain, scaleBar } from "./ui.js";
+import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v4.1 · build 2026-11-17 08:38";
+const BUILD = "v5.0 · build 2026-11-17 10:05";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -70,6 +70,7 @@ const F = {
   "RDY-5": { name: "Readiness number", v: MODEL.readiness, ev: "Heuristic", plain: "Three things from last night, each compared with your own last 60 days: HRV (higher is better), resting HR (lower is better) and sleep against what Garmin says you needed. They're combined, then compared with how your combined signal usually moves, so the number uses the whole 0–100 range.", tex: `z_HRV = (ln HRV_last night − mean₆₀ ln HRV) / SD₆₀        (clamped ±3)\nz_RHR = −(RHR_last night − mean₆₀) / SD₆₀\nz_sleep = (sleep − need) / 75 min                     (clamped −2…+1)\nc = ${READY_W.hrv}·z_HRV + ${READY_W.rhr}·z_RHR + ${READY_W.sleep}·z_sleep   (missing ones re-weighted)\nscore = 100 · Φ((c − ½·mean₉₀ c) / SD₉₀ c)\ncontribution of a signal = score − score without it`, src: "No validated composite exists. Inputs follow Plews 2013 (ln HRV vs baseline) and Buchheit 2014. Weights and scaling are my choices." },
   "RDY-4": { name: "Readiness status (the colour)", v: MODEL.readiness, ev: "Adapted", plain: "Uses 7-day averages, which smooth out single bad nights. This is the part the research supports for adjusting training.", tex: "HRV: z = (mean₇ ln HRV − mean₆₀ ln HRV) / SD₆₀; amber < −0.5, red < −1\nRHR: z = (mean₇ RHR − mean₆₀) / SD₆₀; amber > +0.5, red > +1\ncheck-in: one low item amber, two red\nstatus: red if any red or two amber; amber if one amber", src: "Vesterinen 2016; Plews 2013/2014; Radin 2020" },
   "STRAIN-1": { name: "Day strain", v: MODEL.strain, ev: "Heuristic", plain: "Every 2-minute heart-rate sample above that day's resting HR adds to a running total, weighted so harder minutes count more (Banister's TRIMP). The total goes through a log scale, so each extra point is harder to earn and 21 is close to impossible.", tex: `T = Σ Δt · x · 0.64 e^(1.92 x)   over all samples with x > 0\nx = (HR − RHR_day) / (HR_max − RHR_day)\nstrain = 21 · ln(1 + T/${STRAIN_K}) / ln(1 + ${STRAIN_TMAX}/${STRAIN_K})\ncalibrated on your Oct–Nov 2026 days: rest ≈ 6, padel ≈ 10, biggest day ≈ 15`, src: "Banister 1991 TRIMP over the whole day. WHOOP's formula is not published; the log shape follows its description." },
+  "TGT-1": { name: "Daily strain target", v: MODEL.target, ev: "Heuristic", plain: "Readiness picks one of three bands: Recover (under 34%), Maintain (34–66%) or Build (67%+). The bands come from your own last 90 days: Recover sits around your rest days, Maintain around a normal training day, Build at and above your usual hard day. Yesterday's load ratio is the guard-rail: above 1.3 the target drops one band, above 1.5 two bands, and a possible-illness flag means Recover. Today's training never moves today's target.", tex: "base band = Recover if readiness < 34, Maintain if 34–66, Build if 67+\nrest = median strain on days with no session (last 90 days)\nhard = 90th percentile strain · top = biggest day\nRecover = rest − 2 … rest + 1\nMaintain = rest + 1 … hard + 1\nBuild = hard … max(hard + 3, top − 0.5)\ncap: yesterday's ratio > 1.3 → one band lower, > 1.5 → two lower; illness flag → Recover\nprogress = today's day strain against the band", src: "WHOOP describes a recovery-steered strain target but doesn't publish it. Band logic and thresholds are my choices; the ratio thresholds follow the usual 0.8–1.3 / 1.5 load-ratio zones (Gabbett 2016), used as a guide only." },
   "LOAD-2": { name: "Session load (zone TRIMP)", v: MODEL.load, ev: "Adapted", plain: "Minutes in each Garmin heart-rate zone, weighted so time in higher zones counts much more.", tex: "TRIMP = Σ_zones (t_z / 60) · x · 0.64 e^(1.92 x)\nx = (HR_mid(z) − HR_rest) / (HR_max − HR_rest)", src: "Banister 1991, binned by Garmin time-in-zone" },
   "LOAD-3": { name: "Strength top-up from RPE", v: MODEL.load, ev: "Heuristic", plain: "Wrist HR misses short lifting sets, so a rated strength session uses the higher of its HR load and its rating.", tex: `strength load = max(TRIMP, RPE × minutes × ${STRENGTH_K})`, src: "Foster 2001 session-RPE" },
   "LOAD-4": { name: "Load ratio (acute ÷ chronic)", v: MODEL.load, ev: "Adapted", plain: "Acute = your load over roughly the last week, chronic = roughly the last month, both as daily averages that weight recent days more. The ratio says how this week compares with what you're used to.", tex: "acute = EWMA of daily TRIMP, λ = 2/(7+1)\nchronic = EWMA, λ = 2/(28+1)\nratio = acute / chronic\nband on the chart = 0.8–1.3 × chronic", src: "Williams 2017 (EWMA). Injury prediction is disputed (Impellizzeri 2020), so it's shown as context only." },
@@ -100,43 +101,67 @@ const readyWord = (s) => (s == null ? "–" : s >= 67 ? "Well recovered" : s >= 
 const lastNight = () => (M.today.total != null ? M.today : M.days[M.days.length - 2]);
 
 // ---------- TODAY ----------
+// Round 5: a calm first screen with four things (readiness, today's strain target, last night, load), then a clear
+// "More detail" break and everything else further down the scroll.
+const TGT_COL = [COL.red, COL.amber, COL.green];
+const tgtWord = (T) => (T ? ["Recover", "Maintain", "Build"][T.step] : "–");
+const tgtLine = (T, v, typNow) => {
+  if (!T) return "";
+  if (v == null) return "No strain data yet today.";
+  if (v < T.lo) return `${f1(T.lo - v)} to go to reach the band${typNow != null ? ` · a normal day has ${f1(typNow)} by now` : ""}`;
+  if (v <= T.hi) return `In the band. ${f1(T.hi - v)} of room left before you go over.`;
+  return `Over target by ${f1(v - T.hi)}. Keep the rest of the day easy.`;
+};
+const capTxt = (T) => (T.illness ? "Held at Recover: possible-illness flag" : T.cap ? `Lowered ${T.cap === 2 ? "two bands" : "one band"} from ${["Recover", "Maintain", "Build"][T.base]}: load ratio ${f2(T.ratioY)}× yesterday` : "");
+function targetBar(T, v, typNow, big = false) {
+  const P = (x) => Math.max(0, Math.min(100, (x / 21) * 100)), c = TGT_COL[T.step];
+  return `<div class="tbar ${big ? "big" : ""}"><div class="tb-track"><i class="tb-band" style="left:${P(T.lo)}%;width:${P(T.hi) - P(T.lo)}%;border-color:${c};background:${c}22"></i><i class="tb-fill" style="width:${P(v ?? 0)}%"></i>${typNow != null ? `<i class="tb-typ" style="left:${P(typNow)}%"></i>` : ""}<b style="left:${P(v ?? 0)}%"></b></div>
+    <div class="tb-ax"><span>0</span><span style="left:${P(7)}%">7</span><span style="left:${P(14)}%">14</span><span class="r">21</span></div></div>`;
+}
 function Home() {
-  const d = M.today, R = d.ready, P = planner(M), H = healthspan(M), y = M.days[M.days.length - 2], sl = lastNight();
+  const d = M.today, R = d.ready, P = planner(M), H = healthspan(M), y = M.days[M.days.length - 2], sl = lastNight(), T = d.target;
   const need = sl.sleepNeedG || P.need, bbNow = d.bbLatest ?? d.bbHigh;
   const typ = typicalCurve(d.date), hr = new Date().getHours(), typNow = typ ? strainScale(typ[Math.min(23, hr)]) : null;
   const un = M.days.slice(-3).flatMap((q) => q.acts).filter((a) => a.needsRpe), ciDone = !!d.checkin;
   const kpi = (go, l, v, sub, c = "") => `<a class="kpi tap" data-go="${go}"><span class="kl">${l}</span><span class="kv" ${c ? `style="color:${c}"` : ""}>${v}</span><span class="ks">${sub}</span></a>`;
   const delta = (v, base, good, fmt = f0) => v == null || base == null ? "" : `<span class="delta ${Math.abs(v - base) < 1e-6 ? "" : (v > base) === (good === "up") ? "c-green" : "c-amber"}">${v >= base ? "▲" : "▼"} ${fmt(Math.abs(v - base))}</span>`;
   const tile = (go, label, value, sub, sp, dl = "") => `<a class="tile tap" data-go="${go}"><div class="row sp"><span class="kl">${label}</span>${dl}</div><div class="tv">${value}</div>${sp}<div class="ks">${sub}</div></a>`;
-  const big = (go, pct, col, val, lab, sub) => `<a class="big3 tap" data-go="${go}">${ring(pct, col, 96, 8, `<div class="rv">${val}</div>`)}<div class="bl">${lab}</div><div class="ks">${sub}</div></a>`;
-  const ctr = R.contrib || {}, cchip = (k, l) => ctr[k] == null ? "" : `<span class="cchip ${ctr[k] >= 0 ? "pos" : "neg"}">${l} ${ctr[k] >= 0 ? "+" : "−"}${Math.abs(ctr[k])}</span>`;
+  const ratioWord = d.ratio == null ? "–" : d.ratio < 0.8 ? "backing off" : d.ratio <= 1.3 ? "your normal" : d.ratio <= 1.5 ? "building" : "sharp ramp";
+  const ratioCol = d.ratio == null ? COL.muted : d.ratio < 0.8 ? COL.blue : d.ratio <= 1.3 ? COL.green : d.ratio <= 1.5 ? COL.amber : COL.red;
+  const sleepPct = sl.total != null ? sl.total / need : null;
   let html = `<div class="dash">
   <a class="panel hero tap" data-go="readiness" style="--acc:${scoreCol(R.score)}">
     <div class="eyebrow">${dlong(d.date)}</div>
     <div class="hero-main"><div class="hero-num" style="color:${scoreCol(R.score)}">${R.score ?? "–"}<small>%</small></div>
       <div class="hero-txt"><div class="hero-l">Readiness</div><div class="hero-w">${readyWord(R.score)}</div><div class="ks">7-day status: <b style="color:${ST_COL[R.status]}">${stateTxt[R.status]}</b></div></div></div>
-    <div class="cchips">${cchip("hrv", "HRV")}${cchip("rhr", "Resting HR")}${cchip("sleep", "Sleep")}<span class="more">what's behind it ›</span></div>
   </a>
-  <section class="panel rings">
-    <div class="three">
-      ${big("day/" + d.date, (d.strain ?? 0) / 21, DOM.strain, f1(d.strain), "Day strain", typNow != null ? `typical by now ${f1(typNow)}` : "0–21")}
-      ${big("night/" + sl.date, sl.total != null ? sl.total / need : 0, DOM.sleep, hm(sl.total), "Sleep", sl.total != null ? `${f0((sl.total / need) * 100)}% of need` : "–")}
-      ${big("m/bb", (bbNow ?? 0) / 100, DOM.bb, f0(bbNow), "Body Battery", `peak ${f0(d.bbHigh)}`)}
-    </div>
-    <div class="kpis">${kpi("m/steps", "Steps", f0(d.steps), `goal ${f0(d.stepGoal || 8000)}`)}${kpi("load", "Load ratio", f2(d.ratio) + "×", d.ratio == null ? "–" : d.ratio < 0.8 ? "backing off" : d.ratio <= 1.3 ? "your normal" : d.ratio <= 1.5 ? "building" : "sharp ramp")}${kpi("m/stress", "Stress", f0(d.stress ?? y.stress), "avg today")}${kpi("day/" + d.date, "Data up to", isSample() ? "sample" : upTo() || "–", "tap for the day")}</div>
+  ${T ? `<a class="panel target tap" data-go="target" style="--acc:${TGT_COL[T.step]}">
+    <div class="row sp"><span class="kl">Today's strain target</span><span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
+    <div class="row sp t-main"><div class="t-num">${f1(T.lo)}–${f1(T.hi)}</div><div class="r"><div class="kv" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">strain so far</div></div></div>
+    ${targetBar(T, d.strain, typNow)}
+    <div class="ks t-line">${tgtLine(T, d.strain, typNow)}</div>${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
+  </a>` : ""}
+  <section class="key2">
+    <a class="panel tap keyc" data-go="night/${sl.date}">${ring(sleepPct ?? 0, DOM.sleep, 64, 6, `<div class="rv sm">${sleepPct != null ? f0(sleepPct * 100) + "%" : "–"}</div>`)}<div><div class="kl">Last night</div><div class="kv">${hmL(sl.total)}</div><div class="ks">of ${hmL(need)} needed</div></div></a>
+    <a class="panel tap keyc" data-go="load"><div class="keynum" style="color:${ratioCol}">${f2(d.ratio)}<small>×</small></div><div><div class="kl">Load ratio</div><div class="kv xs" style="color:${ratioCol}">${ratioWord}</div><div class="ks">week vs month</div></div></a>
+  </section>
+  <a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>
+  <div class="fold"><span>More detail</span></div>
+  <section class="panel kpirow">
+    <div class="kpis">${kpi("m/bb", "Body Battery", f0(bbNow), `peak ${f0(d.bbHigh)}`, DOM.bb)}${kpi("m/steps", "Steps", f0(d.steps), `goal ${f0(d.stepGoal || 8000)}`)}${kpi("m/stress", "Stress", f0(d.stress ?? y.stress), "avg today")}${kpi("day/" + d.date, "Data up to", isSample() ? "sample" : upTo() || "–", "the day ›")}</div>
   </section>
   <section class="tiles">
     ${tile("m/hrv", "HRV", `${f0(sl.hrv)}<small>ms</small>`, d.hrvBand ? `your normal ${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : "last night", spark(M.days.slice(-14).map((q) => q.hrv), DOM.hrv, { band: d.hrvBand }), delta(sl.hrv, d.hrv7, "up"))}
     ${tile("m/rhr", "Resting HR", `${f0(d.rhr ?? y.rhr)}<small>bpm</small>`, d.rhrBand ? `your normal ${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])}` : "", spark(M.days.slice(-14).map((q) => q.rhr), DOM.hr, { band: d.rhrBand }), delta(d.rhr ?? y.rhr, d.rhr7, "down"))}
     ${tile("consistency", "Sleep timing", clock(sl.mid), `midpoint · regularity ${f0(d.sri)}`, spark(M.days.slice(-14).map((q) => q.mid), DOM.sleep))}
-    ${tile("m/strain", "Strain, 14 days", f1(mean(M.days.slice(-14).map((q) => q.strain))), "daily average", spark(M.days.slice(-14).map((q) => q.strain), DOM.strain, { bars: true }))}
+    ${tile("target", "Target hit, 14 days", `${M.days.slice(-15, -1).filter((q) => q.target?.state === "in").length}<small>of 14</small>`, "days in your strain band", spark(M.days.slice(-14).map((q) => q.strain), DOM.strain, { bars: true }))}
   </section>
-  <a class="panel today-curve tap" data-go="day/${d.date}">${sec("Today so far", more("day detail ›"))}${slot("tc")}${legend([[DOM.strain, "strain today"], [COL.muted, "your typical day", "dash"]])}</a>
+  <a class="panel today-curve tap" data-go="day/${d.date}">${sec("Today so far", more("day detail ›"))}${slot("tc")}${legend([[DOM.strain, "strain today"], [COL.muted, "your typical day", "dash"], [TGT_COL[T?.step ?? 1] + "55", "target band"]])}</a>
   <section class="duo">
     <a class="panel tap" data-go="hs"><div class="kl">Healthspan age</div><div class="huge">${f1(H.hsAge)}</div><div class="ks ${H.hsAge <= H.age ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${H.hsAge <= H.age ? "younger" : "older"} than ${f0(H.age)}</div><div class="ks">pace ${f2(H.pace)}×</div></a>
     <a class="panel tap" data-go="bedtime"><div class="kl">Tonight</div><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">need ${hmL(P.need)}</div></a>
   </section>
-  <a class="panel week tap" data-go="load">${sec("Last 7 days", more("load ›"))}${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.green, "readiness"]])}</a>
+  <a class="panel week tap" data-go="target">${sec("Last 7 days", more("strain vs target ›"))}${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.green, "readiness"]])}</a>
   <section class="side">`;
   if (!ciDone || un.length) html += sec("Inputs", more("optional"));
   if (!ciDone) html += CheckinCard();
@@ -148,11 +173,14 @@ function Home() {
   view.innerHTML = html;
   const hrs = Array.from({ length: 24 }, (_, h) => h);
   charts.tc = (w) => chart({ w, x: hrs, h: 140, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
+    bands: T ? [{ lo: T.lo, hi: T.hi, c: TGT_COL[T.step], op: 0.12, label: "target" }] : [], yMax: Math.ceil(Math.max(T ? T.hi + 1 : 0, ...(typ || []).map(strainScale), ...(d.strainCurve || []).map(strainScale), 1) / 2) * 2,
     series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.muted, label: "Typical", dash: true, fmt: f1, w: 1.6 }, { v: (d.strainCurve || []).map((t, h) => (h <= hr ? strainScale(t) : null)), c: DOM.strain, label: "Today", area: true, fmt: f1 }],
-    you: Math.min(23, hr), youLabel: "now", caption: "Running total since midnight; dashed = your median day at each hour." });
+    you: Math.min(23, hr), youLabel: "now", caption: "Running total since midnight. Dashed: your median day. Band: today's target." });
   const last = M.days.slice(-7);
-  charts.wk = (w) => chart({ w, x: last.map((q) => q.date), xfmt: (s, full) => (full ? dlabel(s) : wday(s)), h: 140, y2: { min: 0, max: 100, fmt: f0 }, unit: "strain", yMin: 0,
-    series: [{ v: last.map((q) => q.strain), c: DOM.strain, label: "Strain", bars: true, fmt: f1, op: 0.85 }, { v: last.map((q) => q.ready.score), c: COL.green, label: "Readiness", axis2: true, dots: true, fmt: f0 }], fmt: f0, caption: "Bars: day strain (left axis). Dots: readiness % (right axis)." });
+  charts.wk = (w) => chart({ w, x: last.map((q) => q.date), xfmt: (s, full) => (full ? dlabel(s) : wday(s)), h: 150, y2: { min: 0, max: 100, fmt: f0 }, unit: "strain", yMin: 0,
+    series: [{ range: [last.map((q) => q.target?.lo ?? null), last.map((q) => q.target?.hi ?? null)], c: COL.muted, label: "Target", op: 0.22, fmt: f1, colorFn: (i) => TGT_COL[last[i].target?.step ?? 1] },
+      { v: last.map((q) => q.strain), c: DOM.strain, label: "Strain", dots: true, r: 4.5, w: 0.01, op: 0, fmt: f1 }, { v: last.map((q) => q.ready.score), c: COL.green, label: "Readiness", axis2: true, w: 1.2, op: 0.5, fmt: f0 }], fmt: f0,
+    caption: "Shaded: each day's strain target. Dots: the strain you did (left axis). Line: readiness % (right axis)." });
   mount(); bindCheckin(); bindRpe();
 }
 const actRow = (a) => `<a class="act tap" data-go="act/${a.id}"><span class="cat" style="--c:${CAT_COL[a.cat]}">${CAT_AB[a.cat]}</span><div class="grow"><div class="an">${esc(a.name || CATS[a.cat])}${a.pr ? ' <span class="pr">PR</span>' : ""}</div>
@@ -180,7 +208,7 @@ let rdyRange = store.get("rdyRange", 30);
 function Readiness() {
   const d = M.today, R = d.ready, P = R.parts || {}, C = R.contrib || {}, sl = lastNight();
   const lnBase = d.hrvBand ? Math.exp((Math.log(d.hrvBand[0]) + Math.log(d.hrvBand[1])) / 2) : null, rBase = d.rhrBand ? (d.rhrBand[0] + d.rhrBand[1]) / 2 : null;
-  const row = (k, name, val, base, why) => `<div class="contrib"><div class="row sp"><b>${name}</b><span class="cpts ${C[k] == null ? "" : C[k] >= 0 ? "c-green" : "c-red"}">${C[k] == null ? "not available" : (C[k] >= 0 ? "+" : "−") + Math.abs(C[k]) + " points"}</span></div><div class="row sp ks"><span>${val}</span><span>${base}</span></div><div class="cbar2"><i style="left:50%;width:${Math.min(50, Math.abs(P[k] ?? 0) * 16.6)}%;${(P[k] ?? 0) < 0 ? "transform:translateX(-100%);background:" + COL.red : "background:" + COL.green}"></i><b></b></div><div class="ks">${why}</div></div>`;
+  const row = (k, name, val, base, why) => `<div class="contrib"><div class="row sp"><b>${name}</b><span class="cpts ${C[k] == null ? "" : C[k] >= 0 ? "c-green" : "c-red"}">${C[k] == null ? "not available" : (C[k] >= 0 ? "+" : "−") + Math.abs(C[k]) + " points"}</span></div><div class="row sp ks"><span>${val}</span><span>${base}</span></div><div class="cbar2"><i style="left:50%;width:${Math.min(50, Math.abs(P[k] ?? 0) * 16.6)}%;${(P[k] ?? 0) < 0 ? "transform:translateX(-100%);background:" + COL.red : "background:" + COL.green}"></i><b></b></div></div>`;
   const ds = M.days.slice(-rdyRange);
   charts.rd = (w) => chart({ w, x: ds.map((q) => q.date), h: 210, yMin: 0, yMax: 100, ystep: 25, fmt: f0, unit: "%", series: [{ v: ds.map((q) => q.ready.score), c: COL.ink, label: "Readiness", w: 1.4, op: 0.5, dots: true, r: 3.4, colorFn: (v) => scoreCol(v), fmt: (v) => f0(v) + "%" }],
     bands: [{ lo: 67, hi: 100, c: COL.green, label: "well recovered 67+" }, { lo: 34, hi: 67, c: COL.amber, op: 0.05 }, { lo: 0, hi: 34, c: COL.red, label: "poorly recovered < 34" }], avg: mean(ds.map((q) => q.ready.score)), you: ds.length - 1, youLabel: "today",
@@ -192,18 +220,80 @@ function Readiness() {
     scale: { v: R.score, min: 0, max: 100, bands: [[0, 33, "poor", COL.red], [34, 66, "moderate", COL.amber], [67, 100, "good", COL.green]], fmt: (v) => v + "%", youLabel: "today" },
     todo: R.score >= 67 ? "Green light: a hard session or a big day fits well today." : R.score >= 34 ? "Middle of your range: train as planned, but let how the warm-up feels decide on intensity." : "Low for you: favour an easy session, technique work or rest, and protect tonight's sleep. One low morning is common; several in a row is the signal.",
     how: { fid: "RDY-5", inputs: { "HRV z": f2(P.hrv), "Resting HR z (inverted)": f2(P.rhr), "Sleep z": f2(P.sleep), Combined: f2(R.comb), "Your usual spread (SD)": f2(R.sd) } }, F })}
-  <section class="panel">${sec("What moved today's number")}
+  <section class="panel">${sec("What moved today's number", info("What moved today's number", `<p><b>HRV.</b> Higher than your normal is better: your nervous system has settled. Weighted most, because it reacts first to strain, alcohol, illness and stress.</p><p><b>Resting heart rate.</b> Lower than your normal is better. A rise of 3–5 bpm often comes with a hard day, a late meal, alcohol or a cold coming on.</p><p><b>Sleep vs need.</b> Each 75 minutes short of Garmin's sleep need counts like one SD on the other two.</p><p class="ks">The bar shows how far each sits from your normal (centre line); the points are what it added to or took off the number.</p>`))}
     ${row("hrv", "HRV", `${f0(sl.hrv)} ms last night`, lnBase ? `your normal ≈ ${f0(lnBase)} ms` : "", "Higher than your normal is better: your nervous system has settled. Weighted most, because it reacts first to strain, alcohol, illness and stress.")}
     ${row("rhr", "Resting heart rate", `${f0(d.rhr)} bpm`, rBase ? `your normal ≈ ${f1(rBase)} bpm` : "", "Lower than your normal is better. A rise of 3–5 bpm often comes with a hard day, a late meal, alcohol or a cold coming on.")}
     ${row("sleep", "Sleep vs need", `${hmL(sl.total)} slept`, `needed ${hmL(P.need)}`, "Each 75 minutes short of Garmin's sleep need counts like one SD on the other two.")}
-    <a class="link" data-go="night/${sl.date}">Last night's sleep in detail ›</a></section>
-  <section class="panel">${sec("The colour: 7-day status", badge("Adapted"))}<p class="ks">The number reacts to last night. The colour of the status uses 7-day averages instead, because single nights are noisy and the research on adjusting training uses the weekly trend.</p>
-    <table class="kv"><tr><td><i class="sw" style="background:${ST_COL[R.hrv]}"></i>HRV, 7-day vs normal</td><td>${sgn(d.hrvZ, 2)} SD</td></tr><tr><td><i class="sw" style="background:${ST_COL[R.rhr]}"></i>Resting HR, 7-day vs normal</td><td>${sgn(d.rhrZ, 2)} SD</td></tr><tr><td><i class="sw" style="background:${ST_COL[R.checkin]}"></i>Morning check-in</td><td>${R.checkin === "none" ? "not done" : R.ciFlags.length ? R.ciFlags.join(", ") + " low" : "fine"}</td></tr></table>
-    <details class="how"><summary>How the status is decided ${badge("Adapted")}</summary><p class="ks">${F["RDY-4"].plain}</p><pre class="formula">${esc(F["RDY-4"].tex)}</pre></details></section>
+    <a class="link" data-go="night/${sl.date}">Last night's sleep in detail ›</a> · <a class="link" data-go="target">Today's strain target ›</a></section>
+  <section class="panel">${sec("The colour: 7-day status", `<span class="row" style="gap:8px">${badge("Adapted")}${info("The colour: 7-day status", `<p>The number reacts to last night. The colour of the status uses 7-day averages instead, because single nights are noisy and the research on adjusting training uses the weekly trend.</p><div class="ex-h">How the status is decided</div><p class="ks">${F["RDY-4"].plain}</p><pre class="formula">${esc(F["RDY-4"].tex)}</pre>`)}</span>`)}
+    <table class="kv"><tr><td><i class="sw" style="background:${ST_COL[R.hrv]}"></i>HRV, 7-day vs normal</td><td>${sgn(d.hrvZ, 2)} SD</td></tr><tr><td><i class="sw" style="background:${ST_COL[R.rhr]}"></i>Resting HR, 7-day vs normal</td><td>${sgn(d.rhrZ, 2)} SD</td></tr><tr><td><i class="sw" style="background:${ST_COL[R.checkin]}"></i>Morning check-in</td><td>${R.checkin === "none" ? "not done" : R.ciFlags.length ? R.ciFlags.join(", ") + " low" : "fine"}</td></tr></table></section>
   <section class="panel wide">${sec("History", `<div class="seg">${[[14, "14d"], [30, "1M"], [91, "3M"]].map(([n, l]) => `<button data-rr="${n}" class="${rdyRange === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("rd")}</section>
   </div>${Footer()}`;
   mount();
   view.querySelectorAll("[data-rr]").forEach((b) => (b.onclick = () => { rdyRange = +b.dataset.rr; store.set("rdyRange", rdyRange); render(); }));
+}
+
+// ---------- STRAIN TARGET (round 5) ----------
+let tgtRange = store.get("tgtRange", 30);
+function Target() {
+  const d = M.today, T = d.target; if (!T) { location.hash = ""; return; }
+  const typ = typicalCurve(d.date), hr = new Date().getHours(), typNow = typ ? strainScale(typ[Math.min(23, hr)]) : null;
+  const ds = M.days.slice(-tgtRange), past = ds.slice(0, -1).filter((q) => q.target?.state), cnt = (k) => past.filter((q) => q.target.state === k).length;
+  const sCol = (q) => (q.target?.state === "in" ? COL.green : q.target?.state === "over" ? COL.orange : COL.muted);
+  charts.tg = (w) => chart({ w, x: ds.map((q) => q.date), h: 220, yMin: 0, fmt: f1, unit: "strain", xfmt: (s, f) => (f ? dlabel(s) : ds.length <= 14 ? wday(s) : short(s)),
+    series: [{ range: [ds.map((q) => q.target?.lo ?? null), ds.map((q) => q.target?.hi ?? null)], c: COL.muted, label: "Target", op: 0.3, fmt: f1, colorFn: (i) => TGT_COL[ds[i].target?.step ?? 1] },
+      { v: ds.map((q) => q.strain), c: DOM.strain, label: "Strain", dots: true, r: 4, w: 0.01, op: 0, fmt: f1, colorFn: (v, i) => sCol(ds[i]) }],
+    you: ds.length - 1, youLabel: "today", onPick: (i) => (location.hash = "day/" + ds[i].date), caption: "Bars: each day's target band (red Recover, amber Maintain, green Build). Dots: the strain you did; green = in the band, orange = over, grey = under. Tap a day to open it." });
+  const why = `<div class="ex-h">Strain target or load ratio?</div><p>WHOOP's idea, which you described, is the right one for a <b>daily</b> steer: recovery sets how much strain today can take, and hitting that target most days is how fitness builds without digging a hole. The load ratio answers a different question: whether this <b>week</b> is ramping faster than you're used to. So the app uses both: readiness picks today's band, and the load ratio can only lower it.</p>
+    <div class="ex-h">Why these numbers</div><p>The three bands are scaled to you, from the last 90 days: your rest days land around ${f1(T.rest)}, your hard days around ${f1(T.hard)} and your biggest day was ${f1(T.top)}. Recover sits around a rest day, Maintain around a normal training day, Build at and above your usual hard day. Strain counts the whole day, so walking about and normal life count towards it too.</p>`;
+  const row = (b, i) => `<tr class="${i === T.step ? "on" : ""}"><td><i class="sw" style="background:${TGT_COL[i]}"></i>${b.name} <span class="ks">${["readiness under 34%", "readiness 34–66%", "readiness 67%+"][i]}</span></td><td>${f1(b.lo)}–${f1(b.hi)}</td></tr>`;
+  view.innerHTML = back(badge("Heuristic")) + `<h1 class="ptitle">Strain target</h1><div class="cols">
+  <section class="panel hero-d" style="--acc:${TGT_COL[T.step]}"><div class="row sp"><div><div class="kl">Today · ${tgtWord(T)}</div><div class="t-num big">${f1(T.lo)}–${f1(T.hi)}</div></div><div class="r"><div class="hero-num sm" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">strain so far</div></div></div>
+    ${targetBar(T, d.strain, typNow, true)}${legend([[TGT_COL[T.step] + "55", "target band"], [DOM.strain, "strain so far"], ...(typNow != null ? [[COL.ink, "a normal day by now", "dash"]] : [])])}
+    <div class="ks t-line">${tgtLine(T, d.strain, typNow)}</div></section>
+  ${explain({ what: "A daily strain range to aim for, steered by how recovered you are this morning. On a good morning it asks for more, on a poor one it asks for less. Yesterday's load ratio can only lower it, so a run of hard days can't push you into a bigger one.",
+    todo: "Plan the day's training to land in the band. Below it is fine on a busy day; going well over it on a Recover day is the thing to avoid. If you're in the band most days and readiness holds up, you're building fitness without overreaching.", extra: why, how: { fid: "TGT-1", inputs: { "Readiness this morning": (d.ready.score ?? "–") + "%", "Load ratio yesterday": f2(T.ratioY) + "×", "Rest-day strain (median)": f1(T.rest), "Hard-day strain (90th pct)": f1(T.hard), "Biggest day": f1(T.top) } }, F })}
+  <section class="panel">${sec("How today's band was set")}<table class="kv">
+    <tr><td>Readiness this morning</td><td style="color:${scoreCol(d.ready.score)}">${d.ready.score ?? "–"}% → ${["Recover", "Maintain", "Build"][T.base]}</td></tr>
+    <tr><td>Guard-rail: load ratio yesterday</td><td>${f2(T.ratioY)}× → ${T.illness ? "illness flag: Recover" : T.cap ? `down ${T.cap}` : "no change"}</td></tr>
+    <tr><td><b>Today's band</b></td><td><b style="color:${TGT_COL[T.step]}">${tgtWord(T)} ${f1(T.lo)}–${f1(T.hi)}</b></td></tr></table>
+    <div class="ex-h" style="margin-top:14px">Your three bands ${T.personal ? "" : "(defaults until 30 days of data)"}</div><table class="kv">${T.bands.map(row).join("")}</table></section>
+  <section class="panel wide">${sec("Target vs what you did", `<div class="seg">${[[14, "14d"], [30, "1M"], [91, "3M"]].map(([n, l]) => `<button data-tr="${n}" class="${tgtRange === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("tg")}
+    <div class="statgrid tight"><div class="stat"><span class="kl">In the band</span><span class="kv c-green">${cnt("in")}<small>of ${past.length}</small></span></div><div class="stat"><span class="kl">Under</span><span class="kv">${cnt("below")}</span></div><div class="stat"><span class="kl">Over</span><span class="kv" style="color:${COL.orange}">${cnt("over")}</span></div><div class="stat"><span class="kl">Over on Recover days</span><span class="kv">${past.filter((q) => q.target.step === 0 && q.target.state === "over").length}</span></div></div></section>
+  <a class="panel tap" data-go="load">${sec("The guard-rail: load ratio", more(`${f2(d.ratio)}× now ›`))}<div class="ks">Above 1.3 lowers tomorrow's band by one, above 1.5 by two.</div></a>
+  </div>${Footer()}`;
+  mount();
+  view.querySelectorAll("[data-tr]").forEach((b) => (b.onclick = () => { tgtRange = +b.dataset.tr; store.set("tgtRange", tgtRange); render(); }));
+}
+
+// ---------- HOW TO USE IT (round 5) ----------
+function HowTo() {
+  const step = (go, t, s) => `<a class="hstep tap" data-go="${go}"><div><b>${t}</b><div class="ks">${s}</div></div><span class="more">›</span></a>`;
+  view.innerHTML = back() + `<h1 class="ptitle">How to use it</h1><div class="cols">
+  <section class="panel"><div class="ex-h">Morning · 1 minute</div>
+    ${step("readiness", "1. Readiness", "The number says how recovered you are from last night. The 7-day colour says whether to adjust training this week.")}
+    ${step("target", "2. Today's strain target", "Your range for today. Decide now roughly what the day's training will be.")}
+    ${step("night/" + lastNight().date, "3. Last night", "Short of your need? Protect tonight's bedtime rather than cancelling training.")}
+    ${step("", "4. Check-in (optional)", "Two taps, energy and soreness, on Today. It catches the days HRV misses.")}</section>
+  <section class="panel"><div class="ex-h">Before training</div>
+    ${step("target", "Strain so far against the target", "How much room is left. On a Recover day, keep the session easy or make it technique work.")}
+    ${step("load", "Load ratio, if it's above 1.3", "You're ramping up: cap the session even if you feel good. The target has already dropped a band.")}
+    ${step("m/bb", "Body Battery (optional)", "Under about 30 before an evening session: shorten it.")}</section>
+  <section class="panel"><div class="ex-h">After training</div>
+    ${step("training", "The session's page", "Heart rate against your last 5 of that type, and where you rank. A run also shows its map.")}
+    ${step("training", "Rate strength sessions", "Wrist HR misses lifting, so a 1–10 rating corrects the load. Other sports are rated from heart rate.")}
+    ${step("target", "Did you land in the band?", "Over on a Recover day is the one to avoid. Under on a busy day is fine.")}</section>
+  <section class="panel"><div class="ex-h">Evening</div>
+    ${step("bedtime", "Tonight's bedtime", "Aim for it, ±15 minutes. Regular timing matters as much as length.")}</section>
+  <section class="panel"><div class="ex-h">Once a week</div>
+    ${step("m/hrv", "HRV and resting HR trends", "Several days below your HRV band, or above your resting-HR band, means ease off and sleep more.")}
+    ${step("consistency", "Sleep consistency", "A tight window and regularity of 87+ are the goal.")}
+    ${step("target", "Target hit rate", "Most days in the band, and readiness holding up, means the training is working.")}</section>
+  <section class="panel"><div class="ex-h">Once a month</div>
+    ${step("m/rhr", "Resting HR over 3–6 months", "Slowly falling means you're getting fitter.")}
+    ${step("hs", "Healthspan", "The slow-moving picture and your biggest lever.")}</section>
+  <section class="panel wide"><p class="ks">Tap the <span class="info static">i</span> next to any title for what that thing is and how it's worked out.</p></section>
+  </div>${Footer()}`;
 }
 
 // ---------- DAY detail: HR, strain, Body Battery, stress ----------
@@ -271,12 +361,12 @@ async function DayView(date) {
     ${slot("hr")}${legend([["#a08bff55", "sleep"], ...[...new Set(d.acts.map((a) => a.cat))].map((c) => [CAT_COL[c] + "88", CATS[c]])])}
     <div class="statgrid tight">${[["Range", hrVals.length ? `${f0(Math.min(...hrVals))}–${f0(Math.max(...hrVals))}` : "–", "bpm in view"], ["Average", f0(mean(hrVals)), "bpm in view"], ["Resting", f0(d.rhr), "bpm, Garmin"], ["Max", f0(d.hrMax ?? Math.max(...(I.hr || [[0, 0]]).map((p) => p[1]))), "bpm, day"]].map(([l, v, s]) => `<div class="stat"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s}</span></div>`).join("")}</div></section>
   <a class="panel tap" data-go="m/strain">${sec("Day strain", more("what it means ›"))}
-    <div class="row" style="gap:14px">${ring((d.strain ?? 0) / 21, DOM.strain, 88, 8, `<div class="rv">${f1(d.strain)}</div>`)}<div><div class="ks">of 21 · ${typ ? `your typical full day ${f1(strainScale(typ[23]))}` : "building typical"}</div><div class="ks">Every minute above resting HR counts, harder minutes much more. Rest days ≈ 5–7, padel days ≈ 9–12.</div></div></div>${slot("st")}</a>
+    <div class="row" style="gap:14px">${ring((d.strain ?? 0) / 21, DOM.strain, 88, 8, `<div class="rv">${f1(d.strain)}</div>`)}<div><div class="ks">of 21 · ${typ ? `your typical full day ${f1(strainScale(typ[23]))}` : "building typical"}</div>${d.target ? `<div class="ks">target <b style="color:${TGT_COL[d.target.step]}">${tgtWord(d.target)} ${f1(d.target.lo)}–${f1(d.target.hi)}</b>${d.target.state && !isToday ? ` · ${{ in: "in the band", below: "under", over: "over" }[d.target.state]}` : ""}</div>` : ""}</div></div>${slot("st")}</a>
   <section class="panel">${sec("Body Battery", more(isToday ? "last 24 hours" : "this day"))}${slot("bb")}<div class="row sp ks"><span>charged +${f0(d.bbCharged)}</span><span>drained −${f0(d.bbDrained)}</span><a class="link" data-go="m/bb">trend ›</a></div></section>
-  <section class="panel wide">${sec("Stress through the day", badge("Heuristic"))}${slot("sx")}
+  <section class="panel wide">${sec("Stress through the day", `<span class="row" style="gap:8px">${badge("Heuristic")}${info("Stress through the day", `<p>${F["STRESS-1"].plain}</p><div class="ex-h">Garmin's stress minutes</div><p>Garmin's stress comes from HRV while you're still: 0–25 rest, 26–50 low, 51–75 medium, 76–100 high. Rest and low are good; a lot of high outside exercise usually means pressure, caffeine, illness or a short night.</p>`)}</span>`)}${slot("sx")}
     <div class="ex-h" style="margin-top:12px">Garmin's stress minutes</div><div class="stack">${mix.map(([l, k, c]) => `<i style="flex:${d[k] || 0};background:${c}"></i>`).join("")}</div>
     <table class="kv">${mix.map(([l, k, c]) => { const t = typOf(k); return `<tr><td><i class="sw" style="background:${c}"></i>${l}</td><td>${hmL(d[k])} <span class="ks">${t ? `typical ${hmL(t)}` : ""}</span></td></tr>`; }).join("")}</table>
-    <p class="ks">${hiV == null ? "" : hiT && hiV > hiT * 1.5 + 10 ? `<b class="c-amber">More high stress than usual</b> (${hmL(hiV)} vs your typical ${hmL(hiT)}).` : `<b class="c-green">High stress within your normal</b> (${hmL(hiV)} vs typical ${hmL(hiT)}).`} Garmin's stress comes from HRV: rest and low are good; a lot of high outside exercise usually means pressure, caffeine, illness or a short night. <a class="link" data-go="m/stress">Stress explained ›</a></p></section>
+    <p class="ks">${hiV == null ? "" : hiT && hiV > hiT * 1.5 + 10 ? `<b class="c-amber">More high stress than usual</b> (${hmL(hiV)} vs your typical ${hmL(hiT)}).` : `<b class="c-green">High stress within your normal</b> (${hmL(hiV)} vs typical ${hmL(hiT)}).`} <a class="link" data-go="m/stress">Stress trend ›</a></p></section>
   <section class="panel">${sec("Sessions")}${d.acts.map(actRow).join("") || '<div class="ks">No sessions.</div>'}<a class="link" data-go="night/${date}">Sleep that ended this morning ›</a></section>
   </div>${Footer()}`;
   if (pts.length) charts.hr = (w) => chart({ w, x: pts.map((p) => p[0]), xd: [dayPan, dayPan + len], xticks: timeTicks(dayPan, dayPan + len), xfmt: clock, h: 210, fmt: f0, unit: "bpm", ystep: 20,
@@ -301,16 +391,16 @@ function Night(date) {
   if (d.total == null) { view.innerHTML = navh + `<h1 class="ptitle">Sleep</h1><div class="panel ks">No sleep recorded for this night (the watch may not have been worn).</div>` + Footer(); bindPick("npick", "night/"); return; }
   const tot = (d.deep || 0) + (d.light || 0) + (d.rem || 0), pct = (v) => (tot ? ((v || 0) / tot) * 100 : null);
   const hrvB = d.hrvBand || M.today.hrvBand;
-  const item = (name, qual0, value, good, why) => `<div class="subscore"><div class="row sp"><b>${name}</b>${qual0 ? `<span class="q" style="color:${Q_COL[qual0] || COL.muted}">${qual(qual0)}</span>` : ""}</div><div class="row sp"><span class="kv sm">${value}</span><span class="ks r">good: ${good}</span></div><p class="ks">${why}</p></div>`;
+  const whys = []; const item = (name, qual0, value, good, why) => { whys.push(`<p><b>${name}.</b> ${why}</p>`); return `<div class="subscore"><div class="row sp"><b>${name}</b>${qual0 ? `<span class="q" style="color:${Q_COL[qual0] || COL.muted}">${qual(qual0)}</span>` : ""}</div><div class="row sp"><span class="kv sm">${value}</span><span class="ks r">good: ${good}</span></div></div>`; };
   const stage = (name, key, lo, hi, why) => { const p = pct(d[key]); return item(name, q[key === "deep" ? "deep" : key === "rem" ? "rem" : "light"], `${hmL(d[key])} · ${f0(p)}%`, `${lo}–${hi}% of sleep`, why); };
   view.innerHTML = navh + `<h1 class="ptitle">Sleep</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${DOM.sleep}"><div class="row sp"><div><div class="huge">${hmL(d.total)}</div><div class="ks">${clock(d.onset)} → ${clock(d.wake)} · ${f0((d.total / need) * 100)}% of need</div></div>${d.garminScore ? `<div class="r"><div class="kl">Garmin score</div><div class="kv" style="color:${d.garminScore >= 80 ? COL.green : d.garminScore >= 60 ? COL.amber : COL.red}">${d.garminScore}</div></div>` : ""}</div>
     <div class="stack tall">${[["deep", STG.deep], ["light", STG.light], ["rem", STG.rem], ["awake", STG.awake]].map(([k, c]) => `<i style="flex:${d[k] || 0};background:${c}"></i>`).join("")}</div>${legend([[STG.deep, "Deep"], [STG.light, "Light"], [STG.rem, "REM"], [STG.awake, "Awake"]])}
-    <p class="ks">Garmin's API shares the totals per stage but not the stage-by-stage timeline, so this bar shows proportions, not when each stage happened.</p></section>
-  ${explain({ what: "Your sleep ending on the morning of " + dlabel(date) + ". Garmin rates each part of the night; below, each rating comes with your value, what good looks like and why it matters.",
+</section>
+  ${explain({ what: "Your sleep ending on the morning of " + dlabel(date) + ". Garmin rates each part of the night; below, each rating comes with your value and what good looks like. The ⓘ on Sub-scores says why each matters. Garmin's API shares the totals per stage but not the stage-by-stage timeline, so the bar shows proportions, not when each stage happened.",
     scale: { v: d.total / 60, min: 4, max: 10, bands: [[4, 6, "short", COL.red], [6, 7, "a bit short", COL.amber], [7, 9, "7–9 h", COL.green], [9, 10, "long", COL.blue]], fmt: (v) => hm(v * 60), note: `Garmin's need for you that night: ${hmL(need)}. The adult guideline is 7–9 h (American Academy of Sleep Medicine).` },
     todo: d.total < need - 45 ? "Well short of what you needed: protect tonight. The Tonight card suggests a bedtime that pays some back without shifting your rhythm." : d.total < need ? `A little under your need (${hmL(need - d.total)} short). One night like this is fine; if it repeats, go to bed 20–30 minutes earlier.` : "You got what you needed. Keep the timing steady; regularity matters as much as length." })}
-  <section class="panel">${sec("Sub-scores")}
+  <section class="panel">${sec("Sub-scores", "<!--WHYS-->")}
     ${item("Duration", q.duration, hmL(d.total), `7–9 h, and near your need (${hmL(need)})`, d.total >= need ? "You slept at least what Garmin estimated you needed." : `You slept ${hmL(need - d.total)} less than Garmin estimated you needed.`)}
     ${item("Awakenings", q.awake, `${f0(d.sAwakeCount)} times · ${hmL(d.awake)} awake`, "2–3 or fewer longer awakenings", "Brief wake-ups are normal (most aren't remembered). Garmin rates it down when you have several, or long ones, because broken sleep loses deep and REM time. Common causes: alcohol, a late meal, a warm room, caffeine after midday, stress. The API doesn't give the times they happened.")}
     ${item("Restlessness", q.restless, qual(q.restless), "Good or better", "Movement during sleep, from the watch's accelerometer. A lot of it usually goes with awakenings and lighter sleep.")}
@@ -324,6 +414,7 @@ function Night(date) {
     <tr><td>Sleeping HR</td><td>${f0(d.sHR)} bpm</td></tr><tr><td><a class="link" data-go="m/resp">Breathing ›</a></td><td>${f1(d.resp)} br/min <span class="ks">${f0(d.sRespLo)}–${f0(d.sRespHi)}</span></td></tr></table>
     <p class="ks">These feed the morning's readiness. <a class="link" data-go="readiness">Readiness ›</a></p></section>
   </div>${Footer()}`;
+  view.innerHTML = view.innerHTML.replace("<!--WHYS-->", info("Why each sub-score matters", whys.join("")));
   bindPick("npick", "night/");
 }
 const bindPick = (id, prefix) => { const el = $("#" + id); if (el) el.onchange = (e) => { if (e.target.value) location.hash = prefix + e.target.value; }; };
@@ -450,9 +541,8 @@ function Load() {
     scale: { v: d.ratio, min: 0.4, max: 2, bands: [[0.4, 0.8, "backing off", COL.blue], [0.8, 1.3, "your normal", COL.green], [1.3, 1.5, "building", COL.amber], [1.5, 2, "sharp ramp", COL.red]], fmt: (v) => f2(v) + "×", youLabel: "now" },
     todo: "Spending most weeks in the band is the goal. Short spells above it are how you get fitter; staying above 1.5 for more than a week or two, especially on low-readiness mornings, is when people get run down. Below 0.8 is fine for a deload or holiday.",
     how: { fid: "LOAD-4", inputs: { "Acute (today)": f1(d.acute), "Chronic (today)": f1(d.chronic) } }, F })}
-  <section class="panel wide">${sec("Acute load against your normal band", `<div class="seg">${[[30, "1M"], [91, "3M"], [182, "6M"], [365, "1Y"]].map(([n, l]) => `<button data-lr="${n}" class="${loadRange === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("ld")}
-    ${legend([[COL.green + "55", "normal band 0.8–1.3×"], [COL.ink, "acute, 7-day"]])}
-    <p class="ks">Every point is a daily average: the chart shows ${loadRange} days, and each day's values look back 7 days (acute) and 28 days (chronic).</p></section>
+  <section class="panel wide">${sec("Acute load against your normal band", info("Reading the load chart", `<p>Every point is a daily average: the chart shows ${loadRange} days, and each day's values look back about 7 days (acute) and 28 days (chronic).</p><p>The green band is 0.8–1.3× your chronic load, the range you're used to. Short spells above it are how you get fitter; staying above 1.5 for a week or two is when people get run down.</p>`) + `<div class="seg">${[[30, "1M"], [91, "3M"], [182, "6M"], [365, "1Y"]].map(([n, l]) => `<button data-lr="${n}" class="${loadRange === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("ld")}
+    ${legend([[COL.green + "55", "normal band 0.8–1.3×"], [COL.ink, "acute, 7-day"]])}</section>
   <a class="panel tap" data-go="m/load">${sec("Daily load", more("sessions by day ›"))}<div class="ks">See the load from each day and week.</div></a>
   </div>${Footer()}`;
   mount();
@@ -514,8 +604,7 @@ function Consistency() {
     you: weeks.length - 1, youLabel: "this week", xfmt: (s, f) => (f ? "Week of " + short(s) : short(s)), caption: "Shaded: your average sleep window each week, from bedtime (bottom dots) to wake (top dots). A flat, even band means a steady rhythm." });
   const sri = M.today.sri;
   view.innerHTML = back(badge("Established")) + `<h1 class="ptitle">Sleep consistency</h1><div class="cols">
-  <section class="panel wide">${sec("Night by night", `<div class="seg">${[7, 14, 28].map((k) => `<button data-n="${k}" class="${conN === k ? "on" : ""}">${k}</button>`).join("")}</div>`)}${consistencyBlock(conN)}
-    <p class="ks">Each row is one night, from falling asleep to waking; the white tick is its midpoint. The outlined column is your average window over these nights and the labelled line is your average midpoint. The tighter the ticks sit on that line, the more regular your sleep.</p></section>
+  <section class="panel wide">${sec("Night by night", info("Reading the consistency chart", "<p>Each row is one night, from falling asleep to waking; the white tick is its midpoint. The outlined column is your average window over these nights and the labelled line is your average midpoint. The tighter the ticks sit on that line, the more regular your sleep.</p>") + `<div class="seg">${[7, 14, 28].map((k) => `<button data-n="${k}" class="${conN === k ? "on" : ""}">${k}</button>`).join("")}</div>`)}${consistencyBlock(conN)}</section>
   <section class="panel wide">${sec("How your window is shifting", `<div class="seg">${[[13, "3M"], [26, "6M"]].map(([k, l]) => `<button data-wk="${k}" class="${conWeeks === k ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("wkw")}${legend([[DOM.sleep + "55", "average sleep window"]])}</section>
   ${explain({ title: "Regularity (SRI)", what: F["SLP-3"].plain, scale: { v: sri, min: 40, max: 100, bands: [[40, 72, "higher risk", COL.red], [72, 87, "typical", COL.teal], [87, 100, "top fifth", COL.green]], fmt: f0, youLabel: "you" },
     todo: `In the UK Biobank study, people below about 72 had higher mortality risk and the top fifth were above about 87. ${sri >= 87 ? "You're in the top fifth: keep doing what you're doing." : sri >= 72 ? "You're in the typical range: steadier weekend wake times move it most." : "Below 72: the quickest fix is the same wake time every day, weekends included."}`, how: { fid: "SLP-3" }, F })}
@@ -540,8 +629,8 @@ function Training() {
   view.innerHTML = `<h1 class="ptitle">Training</h1><div class="cols">
   <a class="panel tap" data-go="load">${sec("Load ratio", more("what it means ›"))}<div class="row" style="gap:14px"><div class="hero-num sm" style="color:${st(d)}">${f2(d.ratio)}<small>×</small></div><div class="ks">This week against your last month. ${d.ratio == null ? "" : d.ratio < 0.8 ? "Backing off." : d.ratio <= 1.3 ? "Within your normal band." : d.ratio <= 1.5 ? "Building above your normal." : "A sharp ramp-up."}</div></div>${slot("ac")}</a>
   <a class="panel tap" data-go="m/load">${sec("Weekly load by sport", more("12 weeks ›"))}${slot("wk")}${legend(cats.map((c) => [CAT_COL[c], CATS[c]]))}</a>
-  <section class="panel">${sec("Time in zones · 28 days", more(`${f0(zt)} min`))}<div class="stack tall">${z.map((q, k) => `<i style="flex:${q};background:${zc[k]}"></i>`).join("")}</div>
-    <div class="legend">${z.map((q, k) => `<span><i style="background:${zc[k]}"></i>Z${k + 1} ${f0(q)}′</span>`).join("")}</div><p class="ks">Zones 1–3 build your aerobic base (most of your time should be here); zones 4–5 are hard efforts. Garmin zones${M.Z.method === "LACTATE_THRESHOLD" ? " (lactate threshold)" : ""}: ${M.Z.floors.join(" / ")} bpm.</p></section>
+  <section class="panel">${sec("Time in zones · 28 days", `<span class="row" style="gap:8px">${more(`${f0(zt)} min`)}${info("Time in zones", "<p>Zones 1–3 build your aerobic base, and most of your time should be there. Zones 4–5 are hard efforts. These are Garmin's zones for you" + (M.Z.method === "LACTATE_THRESHOLD" ? ", set from your lactate threshold" : "") + ".</p>")}</span>`)}<div class="stack tall">${z.map((q, k) => `<i style="flex:${q};background:${zc[k]}"></i>`).join("")}</div>
+    <div class="legend">${z.map((q, k) => `<span><i style="background:${zc[k]}"></i>Z${k + 1} ${f0(q)}′</span>`).join("")}</div><div class="ks">Zone floors: ${M.Z.floors.join(" / ")} bpm</div></section>
   <section class="panel">${sec("Records" + (actFilter !== "all" ? " · " + CATS[actFilter] : ""))}${Records(actFilter === "all" ? (cats.includes("padel") ? "padel" : cats[0]) : actFilter)}</section>
   <section class="panel wide">${sec("Sessions")}<div class="seg chips" id="af">${["all", ...cats].map((c) => `<button data-c="${c}" class="${actFilter === c ? "on" : ""}">${c === "all" ? "All" : CATS[c]}</button>`).join("")}</div><div class="list">${list.map(actRow).join("")}</div></section>
   </div>${Footer()}`;
@@ -576,6 +665,34 @@ function routeSvg(poly, color) {
     <circle cx="${sx}" cy="${sy}" r="6" fill="${COL.green}" stroke="#0b0e12" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="6" fill="${COL.red}" stroke="#0b0e12" stroke-width="2"/>
     <line x1="${W - 16 - bar}" x2="${W - 16}" y1="${H - 14}" y2="${H - 14}" stroke="${COL.ink}" stroke-width="2"/><text x="${W - 16 - bar / 2}" y="${H - 20}" text-anchor="middle" class="ax" style="fill:${COL.ink}">${barKm} km</text><text x="12" y="${H - 10}" class="ax">N ↑</text></svg>`;
 }
+// Real map (round 5): MapLibre from cdnjs with OpenFreeMap's dark style (free, no key, OpenStreetMap data), loaded only when
+// a session has GPS. Falls back to the plain SVG track if the library or tiles can't load (offline, or no WebGL).
+const MLB = "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/";
+let mlP = null;
+const loadMapLib = () => mlP || (mlP = new Promise((ok, no) => {
+  if (window.maplibregl) return ok(window.maplibregl);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = MLB + "maplibre-gl.min.css"; css.crossOrigin = "anonymous"; css.integrity = "sha384-K282sW/zFjTkrjR/+yr1H+gCukuy4OEYrkXRybV88g7pk+kZZYpNV6SAV59NcgFg"; document.head.appendChild(css);
+  const js = document.createElement("script"); js.src = MLB + "maplibre-gl.min.js"; js.crossOrigin = "anonymous"; js.integrity = "sha384-KKgyz2mG25bKJ1O2PyqTJPlAF8Kw2BpDmsLTNBXslICOBvhTAyF5F0XhLWF2ZovY";
+  js.onload = () => ok(window.maplibregl); js.onerror = () => { mlP = null; no(new Error("maplibre")); }; document.head.appendChild(js);
+}));
+async function routeMap(host, poly, color) {
+  const fallback = (why) => { host.innerHTML = routeSvg(poly, color) + `<p class="ks">The map couldn't load (${why}), so this is the GPS track on its own. Green = start, red = finish.</p>`; };
+  let ml; try { ml = await Promise.race([loadMapLib(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 10000))]); } catch { return fallback("offline?"); }
+  if (!host.isConnected) return;
+  if (ml.supported && !ml.supported()) return fallback("no WebGL");
+  host.innerHTML = `<div class="map"></div><p class="ks">Green = start, red = finish. ${matchMedia("(pointer: coarse)").matches ? "Two fingers to move and zoom." : "Drag to move, + / − to zoom."}</p>`;
+  const ll = poly.map(([la, lo]) => [lo, la]), bb = ll.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [180, 90, -180, -90]);
+  const map = new ml.Map({ container: host.querySelector(".map"), style: "https://tiles.openfreemap.org/styles/dark", bounds: [[bb[0], bb[1]], [bb[2], bb[3]]], fitBoundsOptions: { padding: { top: 28, left: 28, right: 48, bottom: 52 } }, attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches, dragRotate: false, pitchWithRotate: false });
+  map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+  map.on("error", () => {});
+  map.on("load", () => {
+    map.addSource("route", { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: ll } } });
+    map.addLayer({ id: "route-glow", type: "line", source: "route", paint: { "line-color": color, "line-width": 9, "line-opacity": 0.25 }, layout: { "line-join": "round", "line-cap": "round" } });
+    map.addLayer({ id: "route", type: "line", source: "route", paint: { "line-color": color, "line-width": 3.5 }, layout: { "line-join": "round", "line-cap": "round" } });
+    map.addSource("ends", { type: "geojson", data: { type: "FeatureCollection", features: [[ll[0], COL.green], [ll[ll.length - 1], COL.red]].map(([c, k]) => ({ type: "Feature", properties: { k }, geometry: { type: "Point", coordinates: c } })) } });
+    map.addLayer({ id: "ends", type: "circle", source: "ends", paint: { "circle-radius": 7, "circle-color": ["get", "k"], "circle-stroke-color": "#0b0e12", "circle-stroke-width": 2 } });
+  });
+}
 const normCurve = (S, n = 50) => { if (!S || !S.t || S.t.length < 10) return null; const T = S.t[S.t.length - 1] || 1; return Array.from({ length: n + 1 }, (_, k) => { const t0 = (k / n) * T, w = T / n; const v = S.t.map((t, i) => (Math.abs(t - t0) <= w ? S.hr[i] : null)).filter((q) => q != null); return v.length ? mean(v) : null; }); };
 async function Activity(id) {
   const a = M.acts.find((q) => q.id === id); if (!a) { location.hash = "training"; return; }
@@ -598,8 +715,8 @@ async function Activity(id) {
     <div class="ks">${a.hrWeak ? (a.rpe == null ? "Wrist HR under-reads this kind of session. Rate it to correct the load:" : `You rated it ${a.rpe}; load uses the higher of TRIMP and RPE × min × ${STRENGTH_K}.`) : "How hard did it feel? (optional)"}</div>
     <div class="rpe" data-rpe="${a.id}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => `<button data-v="${v}" class="${a.rpe === v ? "on" : ""}">${v}</button>`).join("")}</div></section>
   <section class="panel wide">${sec("Heart rate through the session")}<div class="row wrap" style="gap:8px;margin-bottom:8px"><span class="ks">Compare with</span><select id="cmpSel"><option value="avg" ${cmpWith === "avg" ? "selected" : ""}>average of last ${cmpN}</option><option value="none" ${cmpWith === "none" ? "selected" : ""}>nothing</option>${same.slice(-30).reverse().map((q) => `<option value="${q.id}" ${cmpWith === q.id ? "selected" : ""}>${short(q.date)} · ${Math.round(q.dur)} min</option>`).join("")}</select></div><div data-hrc><div class="ks">Loading heart rate…</div></div></section>
-  <section class="panel" data-map hidden>${sec("Route")}<div data-mapin></div></section>
-  <section class="panel wide">${sec(`Against your last ${prev.length || cmpN}`, `<div class="seg" id="cmp">${[5, 10].map((k) => `<button data-n="${k}" class="${cmpN === k ? "on" : ""}">${k}</button>`).join("")}</div>`)}${strips || '<div class="ks">No earlier sessions of this type yet.</div>'}<p class="ks">Grey ticks: your previous ${CATS[a.cat].toLowerCase()} sessions. White line: their average. Ring: this session. Rank 1st = highest${a.speed ? " (fastest for pace)" : ""}.</p></section>
+  <section class="panel wide" data-map hidden>${sec("Map")}<div data-mapin></div></section>
+  <section class="panel wide">${sec(`Against your last ${prev.length || cmpN}`, info("Reading the comparison", `<p>Grey ticks: your previous ${CATS[a.cat].toLowerCase()} sessions. White line: their average. Ring: this session. Rank 1st = highest${a.speed ? " (fastest for pace)" : ""}.</p>`) + `<div class="seg" id="cmp">${[5, 10].map((k) => `<button data-n="${k}" class="${cmpN === k ? "on" : ""}">${k}</button>`).join("")}</div>`)}${strips || '<div class="ks">No earlier sessions of this type yet.</div>'}</section>
   <section class="panel">${sec("Time in zones", more("tick = your typical"))}${a.zones.map((z, k) => `<div class="zrow"><span>Z${k + 1}</span><div class="bar"><i style="width:${(z / zt) * 100}%;background:${zc[k]}"></i>${typZ[k] != null ? `<b style="left:${typZ[k] * 100}%"></b>` : ""}</div><span class="num">${f1(z / 60)}′ ${f0((z / zt) * 100)}%</span></div>`).join("")}</section>
   </div>${Footer()}`;
   bindRpe();
@@ -607,7 +724,7 @@ async function Activity(id) {
   $("#cmpSel").onchange = (e) => { cmpWith = e.target.value; render(); };
   const S = await actStream(a); if (location.hash.slice(1) !== "act/" + id) return;
   const host = view.querySelector("[data-hrc]"), w = host.parentElement.clientWidth - 32;
-  if (S.poly && S.poly.length >= 5) { view.querySelector("[data-map]").hidden = false; view.querySelector("[data-mapin]").innerHTML = routeSvg(S.poly, CAT_COL[a.cat]) + `<p class="ks">Your GPS track, drawn without a map underneath. Green = start, red = finish.</p>`; }
+  if (S.poly && S.poly.length >= 5) { view.querySelector("[data-map]").hidden = false; routeMap(view.querySelector("[data-mapin]"), S.poly, CAT_COL[a.cat]); }
   if (!S.t || S.t.length < 10) { host.innerHTML = `<div class="ks">No heart-rate stream for this session.</div>`; return; }
   const T = S.t[S.t.length - 1], mins = S.t.map((t) => t / 60), series = [{ v: S.hr, c: DOM.hr, label: "This session", w: 1.8, fmt: (v) => f0(v) + " bpm" }];
   let cmpLabel = "", cmpVals = null;
@@ -669,9 +786,10 @@ function Factor(id) {
 // ---------- ABOUT: how to read this app ----------
 function About() {
   view.innerHTML = back() + `<h1 class="ptitle">How to read this app</h1><div class="cols">
+  <a class="panel wide tap" data-go="howto">${sec("How to use it", more("morning, before and after training ›"))}<div class="ks">What to look at, and when.</div></a>
   <section class="panel wide"><div class="ex-h">Three rules the whole app follows</div>
-    <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Healthspan) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. Pop-up sheets are only for settings.</li>
-    <li><b>Explanation first.</b> Every page opens with what the number is, what good looks like (with your value placed on the scale) and what to do about it. The formula and inputs sit underneath, folded away, under "How it's calculated".</li>
+    <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Healthspan) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. Pop-up sheets are used for two things only: Settings, and the <span class="info static">i</span> explainers.</li>
+    <li><b>Explanations on tap.</b> Your values, targets, normal bands and charts are always on the page, with your value placed on a good / ok / poor scale. The explanation (what it is, what to do about it, how it's calculated) sits behind the <span class="info static">i</span> next to a title, so pages stay light.</li>
     <li><b>Readable charts.</b> Every chart has a labelled axis with units, gridlines you can follow across, a ring on today and a caption saying how to read it. Each chart has one reference: where there's a shaded band (your normal or a good range), that band is it, with no average line on top. Charts without a band get a dashed "avg" line instead. Any other line has its own colour and is named in the caption.</li></ol></section>
   <section class="panel"><div class="ex-h">Colours</div><table class="kv"><tr><td><i class="sw" style="background:${COL.green}"></i>Recovery, good</td><td>readiness 67+</td></tr><tr><td><i class="sw" style="background:${COL.amber}"></i>Middle / take care</td><td>34–66</td></tr><tr><td><i class="sw" style="background:${COL.red}"></i>Low / back off</td><td>below 34</td></tr><tr><td><i class="sw" style="background:${DOM.strain}"></i>Strain</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.sleep}"></i>Sleep</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hr}"></i>Heart rate</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hrv}"></i>HRV</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.bb}"></i>Body Battery</td><td></td></tr></table></section>
   <section class="panel"><div class="ex-h">Evidence badges</div><p>${badge("Established")} a published method used as published.</p><p>${badge("Adapted")} a published method with our inputs or thresholds.</p><p>${badge("Heuristic")} my own construction, no published validation: treat as a guide.</p><p>${badge("Presentation")} Garmin's number shown as is.</p><p class="ks">Every formula is in the <a class="link" data-go="formulas">formula log</a>.</p></section>
@@ -709,20 +827,25 @@ let tabNow = "";
 function render() {
   chip();
   if (!M) { view.innerHTML = `<div class="loading">Loading your data…</div>`; return; }
-  closeSheet(); for (const k in charts) delete charts[k];
+  closeSheet(); resetInfo(); for (const k in charts) delete charts[k];
   const [r, arg] = location.hash.slice(1).split("/");
   if (TAB_OF[r] || !r) tabNow = TAB_OF[r] || ""; // detail pages keep the tab they were opened from
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.go === tabNow));
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
-  ({ "": Home, sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load,
+  ({ "": Home, sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
      act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), about: About, formulas: Formulas }[r || ""] || Home)();
 }
 document.addEventListener("click", (e) => {
+  const ib = e.target.closest("[data-info]");
+  if (ib) { e.preventDefault(); e.stopPropagation(); const x = INFO[ib.dataset.info]; if (x) sheet(`<div class="sh-h"><h3>${x.title || $("h1.ptitle")?.firstChild?.textContent || "About this"}</h3><button class="btn ghost sm" id="shX">Close</button></div><div class="ex-body">${x.body}</div>`); const c = $("#shX"); if (c) c.onclick = closeSheet; return; }
   if (e.target.closest("[data-back]")) { if (history.length > 1) history.back(); else location.hash = ""; return; }
   if (e.target.closest(".rpe,.ci-scale,#ci,.seg,.pan,.datepick,select,details,button.btn:not([data-go])")) return;
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); closeSheet(); const to = g.dataset.go; if (g.dataset.tab != null) tabNow = to; if (location.hash.slice(1) === to) render(); else location.hash = to; scrollTo(0, 0); }
 }, true);
 addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+// The page's own explainer (an explain() with no title) puts its ⓘ next to the page title, whenever a page renders (some render after an await)
+new MutationObserver(() => { const h = view.querySelector("h1.ptitle"); if (!h || h.querySelector(".info")) return; const id = Object.keys(INFO).find((k) => INFO[k].page); if (id) h.insertAdjacentHTML("beforeend", `<button class="info" data-info="${id}" aria-label="Explain this page">i</button>`); }).observe(view, { childList: true });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 render(); loadData();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

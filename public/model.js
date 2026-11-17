@@ -1,7 +1,7 @@
 // Health & Training Dashboard: data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
 
-export const MODEL = { load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", healthspan: "healthspan v1" };
+export const MODEL = { load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", target: "target v1", healthspan: "healthspan v1" };
 // Strain v2 scale (same constants as src/sync.js): 21 · ln(1 + T/k) / ln(1 + Tmax/k)
 export const STRAIN_K = 220, STRAIN_TMAX = 930;
 export const strainScale = (T) => (T == null ? null : Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
@@ -257,6 +257,21 @@ export function buildModel(src, cfg, overrides) {
   });
   days.forEach((d, i) => { for (const [k, label] of Object.entries(FK)) { const zs = [i - 2, i - 1, i].map((j) => days[j] && days[j]["z_" + k]);
     if (zs.every((z) => ok(z) && z >= 1) || zs.every((z) => ok(z) && z <= -1)) d.flags.push({ kind: "drift", label, z: zs[2] }); } });
+  // Daily strain target (F-TGT-1, Heuristic): readiness picks the band, the bands come from your own last 90 days of strain,
+  // and yesterday's load ratio (acute ÷ chronic) is the guard-rail that lowers it. Today's training never moves today's target.
+  const q = (a, p) => { const b = a.filter(ok).sort((x, y) => x - y); return b.length ? b[Math.round(p * (b.length - 1))] : null; };
+  const r5 = (v) => Math.round(clamp(v, 0, 21) * 2) / 2;
+  days.forEach((d, i) => {
+    const prior = days.slice(Math.max(0, i - 90), i).filter((x) => ok(x.strain) && x.strain > 0.5);
+    let rest = 6.5, hard = 10, top = 15, personal = false;
+    if (prior.length >= 30) { const st = prior.map((x) => x.strain), rd = prior.filter((x) => !x.acts.length).map((x) => x.strain);
+      rest = rd.length >= 8 ? median(rd) : q(st, 0.3); hard = Math.max(rest + 2, q(st, 0.9)); top = Math.max(hard + 2, Math.max(...st)); personal = true; }
+    const bands = [{ k: "recover", name: "Recover", lo: r5(rest - 2), hi: r5(rest + 1) }, { k: "maintain", name: "Maintain", lo: r5(rest + 1), hi: r5(hard + 1) }, { k: "build", name: "Build", lo: r5(hard), hi: r5(Math.max(hard + 3, top - 0.5)) }];
+    const s = d.ready.score, st0 = d.ready.status, base = s != null ? (s >= 67 ? 2 : s >= 34 ? 1 : 0) : st0 === "red" ? 0 : st0 === "green" ? 2 : 1;
+    const ry = i > 0 ? days[i - 1].ratio : null, cap = d.illness ? 2 : ry != null && ry > 1.5 ? 2 : ry != null && ry > 1.3 ? 1 : 0, step = Math.max(0, base - cap);
+    const b = bands[step], v = d.strain, state = !ok(v) ? null : v < b.lo ? "below" : v <= b.hi ? "in" : "over";
+    d.target = { ...b, step, base, cap, ratioY: ry, illness: !!d.illness, bands, rest, hard, top, personal, state };
+  });
   return { days, byDate, acts, today: days[days.length - 1], cfg: conf, Z, src };
 }
 

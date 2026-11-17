@@ -137,10 +137,18 @@ export function scaleBar(sc) {
   return `<div class="scalebar"><div class="sb-track">${bands.map(([a, b, l, c]) => `<i style="left:${Math.min(P(a), P(b))}%;width:${Math.abs(P(b) - P(a))}%;background:${c}"></i>`).join("")}${v != null ? `<b style="left:${P(v)}%"><span>${sc.youLabel || "you"} ${fmt(v)}</span></b>` : ""}</div>
     <div class="sb-lbl">${bands.map(([a, b, l, c]) => `<span style="left:${(P(a) + P(b)) / 2}%;color:${c}">${l}</span>`).join("")}</div>${vb ? `<div class="sb-verdict" style="color:${vb[3]}">${sc.verdict || vb[2]}</div>` : ""}${sc.note ? `<div class="ks">${sc.note}</div>` : ""}</div>`;
 }
-export function explain({ title = "What this is", what, scale, todo, how, F }) {
-  const f = how && F ? F[how.fid] : null;
-  return `<section class="panel explain"><div class="ex-h">${title}</div><p class="ex-what">${what}</p>
-    ${scale ? `<div class="ex-h">What good looks like</div>${scaleBar(scale)}` : ""}
-    ${todo ? `<div class="ex-h">What to do with it</div><p class="ex-do">${todo}</p>` : ""}
-    ${f ? `<details class="how"><summary>How it's calculated ${badge(f.ev)}</summary><p class="ks">${f.plain || ""}</p><pre class="formula">${esc(f.tex)}</pre>${how.inputs && Object.keys(how.inputs).length ? `<table class="kv">${Object.entries(how.inputs).map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>` : ""}<p class="note">Source: ${esc(f.src)} · ${how.fid} · ${f.v}</p></details>` : ""}</section>`;
+// ---------- ⓘ explainers (principle 2, round 5): values, targets, bands and charts stay on the page; the explanation text
+// opens in a bottom sheet from an ⓘ button. info() registers a body and returns the button; app.js opens the sheet.
+export const INFO = {}; let infoN = 0;
+export const resetInfo = () => { for (const k in INFO) delete INFO[k]; infoN = 0; };
+export const info = (title, body, page = false) => { const id = "i" + ++infoN; INFO[id] = { title, body, page }; return `<button class="info" data-info="${id}" aria-label="Explain ${esc(String(title || "this").replace(/<[^>]+>/g, ""))}">i</button>`; };
+const howBlock = (how, F) => { const f = how && F ? F[how.fid] : null; if (!f) return "";
+  return `<div class="ex-h">How it's calculated ${badge(f.ev)}</div><p class="ks">${f.plain || ""}</p><details class="how"><summary>Formula and inputs</summary><pre class="formula">${esc(f.tex)}</pre>${how.inputs && Object.keys(how.inputs).length ? `<table class="kv">${Object.entries(how.inputs).map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>` : ""}<p class="note">Source: ${esc(f.src)} · ${how.fid} · ${f.v}</p></details>`; };
+// explain(): with no title it is the page's explainer (ⓘ next to the page title); with a title it is a section's.
+// The scale (your value placed on good / ok / poor) stays visible; what / what to do / how move into the sheet.
+export function explain({ title, what, scale, todo, how, F, extra = "" }) {
+  const body = `${what ? `<p class="ex-what">${what}</p>` : ""}${todo ? `<div class="ex-h">What to do with it</div><p class="ex-do">${todo}</p>` : ""}${extra}${howBlock(how, F)}`;
+  const btn = info(title || null, body, !title);
+  if (!scale) return title ? `<section class="panel explain"><div class="sec"><span>${title}</span>${btn}</div></section>` : "";
+  return `<section class="panel explain"><div class="sec"><span>${title || "Where you are"}</span>${title ? btn : ""}</div>${scaleBar(scale)}</section>`;
 }

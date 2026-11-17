@@ -107,3 +107,29 @@ and the cache name in `sw.js` on each deploy.
   (the band is 0.8–1.3× chronic), the weekly sleep-window chart lost its midpoint line, and sleep duration, SRI,
   strain, steps, readiness history and activity HR (zone bands) lost the avg line. The day HR chart keeps only the
   dotted resting-HR line. Averages stay in the stat tiles under each chart.
+- 2026-11-17 (round 5, v5.0): from Steven's 09:34 note.
+  - **Calmer Today.** The first screen holds four things: readiness, today's strain target with progress, last night's
+    sleep, and the load ratio, plus a "How to use this" link. A "More detail" break (64 px of space) separates them from
+    Body Battery, steps, stress, the trend tiles, the day curve, the week chart, healthspan, bedtime, inputs and sessions.
+  - **Strain target** (`d.target` in `model.js`, page `#target`, formula `TGT-1`, Heuristic). Readiness picks one of
+    three bands: Recover (< 34%), Maintain (34–66%) or Build (67%+). The bands are scaled to the last 90 days of
+    strain: Recover = rest−2…rest+1, Maintain = rest+1…hard+1, Build = hard…max(hard+3, top−0.5). Here rest is the
+    median strain on no-session days, hard is the 90th percentile and top is the biggest day. On his data that's
+    ≈ 4.5–7.5 / 7.5–11.5 / 10.5–13.5. The guard-rail is **yesterday's** load ratio: above 1.3 drops one band, above
+    1.5 drops two, and the illness flag forces Recover. Today's training never moves today's target. Progress is
+    today's `d.strain` against the band, alongside "a normal day by now". The page shows how the band was set, the
+    three bands, a target-vs-actual chart (14d/1M/3M) and hit-rate counts.
+  - **Principle 2 is now "Explanations on tap".** Values, targets, "you" markers, bands and charts stay on the page.
+    The explanation text (what / what to do / how it's calculated) opens in a bottom sheet from an ⓘ button next to
+    the page title, or next to a section title. `explain()` and `info()` live in `public/ui.js`, and a
+    MutationObserver in `app.js` pins the page ⓘ to `h1.ptitle`. **Principle 1 changes too: sheets are allowed for
+    Settings and for ⓘ explainers.** Prose moved behind ⓘ: readiness contributions and 7-day status, day stress, night
+    sub-score reasons, load chart, consistency chart, zones, activity comparison. Chart captions stay.
+  - **How to use it** page (`#howto`), linked from Today and About, covering morning, before training, after
+    training, evening, weekly and monthly.
+  - **Map.** CARTO's free basemaps now return "API KEY REQUIRED" tiles, and OSM's own tile servers aren't meant for
+    apps, so routes use **MapLibre GL 4.7.1 (cdnjs, with SRI) and OpenFreeMap's dark style**. Both are free, need no
+    key and use OSM data with attribution. MapLibre loads only on an activity page with GPS. On touch screens it uses
+    two-finger gestures so the page still scrolls. If the library can't load or there's no WebGL, it falls back to the
+    v4 SVG track. Example: run `25005934103` (8 Nov). The service worker now only handles same-origin requests, so it
+    doesn't cache tiles or the library (cache `hd-v5`).
