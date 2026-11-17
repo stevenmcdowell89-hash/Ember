@@ -1,9 +1,10 @@
 // Ember (health & training): data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
 
-export const MODEL = { health: "health monitor v1", load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", target: "target v1", healthspan: "longevity v2" };
-// Strain v2 scale (same constants as src/sync.js): 21 · ln(1 + T/k) / ln(1 + Tmax/k)
-export const STRAIN_K = 220, STRAIN_TMAX = 930;
+export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v3", target: "target v1", healthspan: "longevity v2" };
+// Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
+// fitted to WHOOP's published activity values (1 h walking ≈ 6.5, 1 h running ≈ 12).
+export const STRAIN_TH = 0.2, STRAIN_K = 5, STRAIN_TMAX = 2300;
 export const strainScale = (T) => (T == null ? null : Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
 // Standard normal CDF (Abramowitz–Stegun 7.1.26)
 export const phi = (z) => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2); return z >= 0 ? (1 + y) / 2 : (1 - y) / 2; };
@@ -57,7 +58,7 @@ export function fromGarmin(raw) {
     const [hh, mm] = a.startLocal.slice(11, 16).split(":").map(Number);
     d.acts.push({ id: a.id, n: d.n, date, name: a.name, cat: TYPE_MAP[a.type] || "other", type: a.type, start: hh * 60 + mm, dur: a.dur,
       zones: a.zones, avgHR: a.avgHR, maxHR: a.maxHR, gLoad: a.gLoad, aeTE: a.aeTE, anTE: a.anTE, teLabel: a.teLabel,
-      dist: a.dist && a.dist > 0.3 ? a.dist : null, speed: a.dist && a.dist > 0.3 ? a.speed : null, kcal: a.kcal, bbImpact: a.bbImpact, pr: a.pr, rpe: null });
+      dist: a.dist && a.dist > 0.3 ? a.dist : null, speed: a.dist && a.dist > 0.3 ? a.speed : null, kcal: a.kcal, bbImpact: a.bbImpact, pr: a.pr, rpe: null, sx: a.sx || null, sets: a.sets || null });
   }
   raw.weight = (raw.weight || []).map((q) => ({ ...q, bf: q.bf > 0 ? q.bf : null }));
   const w = raw.weight.filter((q) => q.bf != null).pop();
@@ -108,7 +109,7 @@ export function sampleData(todayN, nDays = 365) {
     });
     days.push(d);
   }
-  for (const d of days) { const T = d.acts.reduce((s, a) => s + (a.dur * (a.cat === "walk" ? 0.4 : 1.5)), 0) + 110 + (mulberry(d.n)() - 0.5) * 50; d.strainT = T; d.strain = Math.round(strainScale(T) * 10) / 10;
+  for (const d of days) { const T = Math.max(5, d.acts.reduce((s, a) => s + (a.dur * (a.cat === "walk" ? 0.45 : 1.0)), 0) + 38 + (mulberry(d.n)() - 0.5) * 40); d.strainT = T; d.strain = Math.round(strainScale(T) * 10) / 10;
     d.strainCurve = Array.from({ length: 24 }, (_, h) => Math.round(T * Math.min(1, Math.max(0, (h + 1) / 24) ** 1.2))); d.sleepNeedG = 450; }
   const weight = []; for (let k = 0; k < 14; k++) weight.push({ date: iso(todayN - 330 + k * 24), kg: 96 - k * 0.35 + Math.sin(k) * 0.6, bf: 24 - k * 0.15, muscleKg: 40 + k * 0.05 });
   return { days, zones: Z, age: 37, bodyFat: 22, bodyFatDate: weight[13].date, weight, fitage: { age: 37, fitnessAge: 35.2, achievable: 31, comps: { rhr: { value: 48 }, vigorousDaysAvg: { value: 1.5, target: 3 }, vigorousMinutesAvg: { value: 40, target: 75 }, bodyFat: { value: 22, target: 18 } } },
@@ -135,15 +136,22 @@ export function sampleStream(a) {
 
 // ---------- load (F-LOAD-*) ----------
 export const STRENGTH_K = 0.25; // TRIMP units per sRPE unit, heuristic (F-LOAD-3)
-// Zone-binned Banister TRIMP from Garmin time-in-zone (F-LOAD-2). Time below zone 1 counted at min(avgHR, zone-1 floor).
+// Session load and workout strain (F-LOAD-2, F-STRAIN-3). With the session's own HR recording (a.sx, worked out by the
+// sync): load = Banister TRIMP over every second above resting, strain units sT = the same weighting on HR at or above
+// 20% of reserve. Without one (older sessions, sample data): estimated from Garmin's time in each zone, with time below
+// zone 1 counted at min(avgHR, zone-1 floor) — the round-11 quirk the recording fixes.
 export function actMetrics(a, rest, Z) {
   const f = Z.floors, mx = Z.max, mids = [(f[0] + f[1]) / 2, (f[1] + f[2]) / 2, (f[2] + f[3]) / 2, (f[3] + f[4]) / 2, (f[4] + mx) / 2];
-  const tr = (hr, sec) => { const x = clamp((hr - rest) / (mx - rest), 0, 1); return (sec / 60) * x * 0.64 * Math.exp(1.92 * x); };
-  const zsum = a.zones.reduce((s, z) => s + z, 0), below = Math.max(0, a.dur * 60 - zsum);
-  let trimp = a.zones.reduce((s, z, k) => s + tr(mids[k], z), 0) + (a.avgHR ? tr(Math.min(a.avgHR, f[0] - 1), below) : 0);
+  const xr = (hr) => clamp((hr - rest) / (mx - rest), 0, 1), bw = (x) => x * 0.64 * Math.exp(1.92 * x);
+  const tr = (hr, sec, th = 0) => { const x = xr(hr); return x >= th && x > 0 ? (sec / 60) * bw(x) : 0; };
+  const zsum = a.zones.reduce((s, z) => s + z, 0), below = Math.max(0, a.dur * 60 - zsum), belowHR = a.avgHR ? Math.min(a.avgHR, f[0] - 1) : null;
+  const zTrimp = a.zones.reduce((s, z, k) => s + tr(mids[k], z), 0) + (belowHR ? tr(belowHR, below) : 0);
+  const zST = a.zones.reduce((s, z, k) => s + tr(mids[k], z, STRAIN_TH), 0) + (belowHR ? tr(belowHR, below, STRAIN_TH) : 0);
+  const fromRec = !!(a.sx && a.sx.trimp != null);
+  const trimp = fromRec ? a.sx.trimp : zTrimp, sT = fromRec ? a.sx.sT : zST;
   const zoneShare = zsum / (a.dur * 60 || 1);
   const hrWeak = a.cat === "strength" || (a.cat === "other" && a.dur >= 15 && zoneShare < 0.05);
-  return { trimp, zoneShare, hrWeak, z13: (a.zones[0] + a.zones[1] + a.zones[2]) / 60, z45: (a.zones[3] + a.zones[4]) / 60 };
+  return { trimp, sT, wStrain: strainScale(sT), fromRec, top: fromRec ? a.sx.top : null, zoneShare, hrWeak, z13: (a.zones[0] + a.zones[1] + a.zones[2]) / 60, z45: (a.zones[3] + a.zones[4]) / 60 };
 }
 
 export function buildModel(src, cfg, overrides) {
@@ -169,15 +177,17 @@ export function buildModel(src, cfg, overrides) {
   }
   // Round 8 fix (F-STRAIN-2): Garmin uploads an activity straight after it's saved, but the all-day HR it's built from can
   // arrive an hour or more later. Any part of a session after the last all-day HR sample is added to day strain from the
-  // session's own zone times (same Banister weighting, so the units match), until the HR catches up and replaces it.
+  // session's own strain units (same weighting and threshold, so the units match), until the HR catches up and replaces it.
   for (const d of days) {
     if (d.hrEnd == null || !d.acts.length) continue;
     let extra = 0, endMax = 0;
-    for (const a of d.acts) { const end = a.start + a.dur, un = Math.min(a.dur, end - Math.max(a.start, d.hrEnd)); if (un > 1 && a.dur > 0) { extra += a.trimp * (un / a.dur); endMax = Math.max(endMax, end); } }
+    for (const a of d.acts) { const end = a.start + a.dur, un = Math.min(a.dur, end - Math.max(a.start, d.hrEnd)); if (un > 1 && a.dur > 0) { extra += a.sT * (un / a.dur); endMax = Math.max(endMax, end); } }
     if (extra <= 0) continue;
     d.strainT = (d.strainT || 0) + extra; d.strain = Math.round(strainScale(d.strainT) * 10) / 10; d.strainEst = { extra, upTo: endMax };
     if (d.strainCurve) d.strainCurve = d.strainCurve.map((t, h) => (h >= Math.floor(Math.min(1439, endMax) / 60) ? t + extra : t));
   }
+  // What each session added to the day (F-STRAIN-3): day strain minus the day without the session's strain units.
+  for (const d of days) for (const a of d.acts) { if (d.strainT == null) { a.added = null; continue; } const without = Math.max(0, d.strainT - Math.min(a.sT, d.strainT)); a.added = Math.round((strainScale(d.strainT) - strainScale(without)) * 10) / 10; }
   // daily load + EWMA acute/chronic (F-LOAD-4)
   const la = 2 / 8, lc = 2 / 29; let A = 0, C = 0;
   days.forEach((d) => {

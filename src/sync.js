@@ -65,7 +65,8 @@ function fromAct(a) {
   return { id: String(a.activityId), name: a.activityName, type: a.activityType?.typeKey, startLocal: a.startTimeLocal, dur: (a.duration || 0) / 60,
     avgHR: a.averageHR ?? null, maxHR: a.maxHR ?? null, zones: [1, 2, 3, 4, 5].map((k) => a[`hrTimeInZone_${k}`] || 0), gLoad: a.activityTrainingLoad ?? null,
     aeTE: a.aerobicTrainingEffect ?? null, anTE: a.anaerobicTrainingEffect ?? null, teLabel: a.trainingEffectLabel ?? null, dist: a.distance ? a.distance / 1000 : null,
-    speed: a.averageSpeed ?? null, kcal: a.calories ?? null, bbImpact: a.differenceBodyBattery ?? null, cadence: a.averageRunningCadenceInStepsPerMinute ?? null, elev: a.elevationGain ?? null, pr: !!a.pr, vo2: a.vO2MaxValue ?? null };
+    speed: a.averageSpeed ?? null, kcal: a.calories ?? null, bbImpact: a.differenceBodyBattery ?? null, cadence: a.averageRunningCadenceInStepsPerMinute ?? null, elev: a.elevationGain ?? null, pr: !!a.pr, vo2: a.vO2MaxValue ?? null,
+    sets: a.summarizedExerciseSets ?? null, totalSets: a.totalSets ?? null, activeSets: a.activeSets ?? null, totalReps: a.totalReps ?? null };
 }
 
 // ---------- D1 helpers ----------
@@ -98,20 +99,59 @@ async function syncDays(g, env, start, end) {
   return Object.keys(p).length;
 }
 
-// Day strain v2 from 2-min HR: Banister-weighted time above that day's resting HR (every sample with x > 0,
-// so walking and daily life count), then a log scale so 21 is close to impossible.
-// Calibrated on Oct–Nov 2026 data: median rest day T ≈ 147 → ~6.5, median padel day T ≈ 284 → ~10.5, biggest day 484 → ~15.
-export const STRAIN_K = 220, STRAIN_TMAX = 930;
+// Day strain v3 (round 14): Banister-weighted time with HR at or above 20% of heart-rate reserve (walking, stairs and
+// chores count; sitting at 65–75 bpm doesn't), then a log scale fitted to WHOOP's published activity values:
+// 1 h walking ≈ 6.5 and 1 h running ≈ 12 (his own walk T ≈ 28, run T ≈ 161 per hour). 21 stays close to impossible.
+// v2 counted every sample above resting, so quiet hours made up 80–95% of a rest day and sessions barely showed.
+export const STRAIN_TH = 0.2, STRAIN_K = 5, STRAIN_TMAX = 2300, STRAIN_V = 3;
 export const strainScale = (T) => (T == null ? null : Math.round(Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)) * 10) / 10);
+const bw = (x) => x * 0.64 * Math.exp(1.92 * x);
 export function strainFrom(hr, rest, max) {
   let T = 0; const curve = new Array(24).fill(0);
   for (let i = 0; i < hr.length; i++) {
     const [m, b] = hr[i], next = hr[i + 1] ? hr[i + 1][0] : m + 2, dt = Math.min(5, Math.max(0, next - m));
-    const x = (b - rest) / (max - rest); if (x > 0) T += dt * x * 0.64 * Math.exp(1.92 * x);
+    const x = (b - rest) / (max - rest); if (x >= STRAIN_TH) T += dt * bw(x);
     curve[Math.min(23, Math.floor(m / 60))] = T;
   }
   for (let h = 1; h < 24; h++) if (curve[h] < curve[h - 1]) curve[h] = curve[h - 1];
-  return { strainT: Math.round(T * 10) / 10, strain: strainScale(T), strainCurve: curve.map((v) => Math.round(v)), strainV: 2, hrEnd: hr.length ? hr[hr.length - 1][0] : null };
+  return { strainT: Math.round(T * 10) / 10, strain: strainScale(T), strainCurve: curve.map((v) => Math.round(v)), strainV: STRAIN_V, hrEnd: hr.length ? hr[hr.length - 1][0] : null };
+}
+// Session metrics from the activity's own HR recording (round 14). sT: strain units (same threshold as day strain),
+// trimp: full Banister TRIMP for load (every second above resting, so lifting sets count at their real HR),
+// top: the 10-minute stretch that gave the most strain, as a share of the session.
+export function sessMetrics(s, rest, max) {
+  if (!s || !s.t || s.t.length < 10) return null;
+  let sT = 0, trimp = 0; const pts = [];
+  for (let i = 0; i < s.t.length - 1; i++) {
+    const b = s.hr[i]; if (b == null) continue; const dt = Math.max(0, Math.min(60, s.t[i + 1] - s.t[i])) / 60, x = (b - rest) / (max - rest);
+    if (x > 0) trimp += dt * bw(Math.min(1, x)); const v = x >= STRAIN_TH ? dt * bw(Math.min(1, x)) : 0; sT += v; pts.push([s.t[i], v]);
+  }
+  let best = { from: 0, to: 0, v: 0 }, j = 0, run = 0;
+  for (let i = 0; i < pts.length; i++) { run += pts[i][1]; while (pts[i][0] - pts[j][0] > 600) { run -= pts[j][1]; j++; } if (run > best.v) best = { from: pts[j][0], to: pts[i][0], v: run }; }
+  const r = (v) => Math.round(v * 10) / 10;
+  return { sT: r(sT), trimp: r(trimp), rest, max, top: sT > 0 ? { from: best.from, to: best.to, share: Math.round((best.v / sT) * 100) / 100 } : null, v: STRAIN_V };
+}
+async function actSx(env, id, s) {
+  const a = await env.DB.prepare("SELECT start_local FROM act WHERE id = ?").bind(id).first(); if (!a) return;
+  const d = a.start_local.slice(0, 10), day = await env.DB.prepare("SELECT json FROM day WHERE date = ?").bind(d).first(), z = await getMeta(env, "zones");
+  const rest = (day && JSON.parse(day.json).rhr) || z?.rest || 50, max = z?.max || 190, mx = sessMetrics(s, rest, max); if (!mx) return;
+  const all = await getMeta(env, "act_sx", {}); all[id] = mx; await setMeta(env, "act_sx", all);
+}
+// One-off recompute when the strain formula changes: every stored day of 2-min HR and every stored session recording.
+// Only derived numbers are rewritten (strain, curve; session metrics); the HR itself is untouched.
+export async function recomputeStrain(env) {
+  if ((await getMeta(env, "strain_v")) === STRAIN_V) return null;
+  const rows = (await env.DB.prepare("SELECT date, json FROM intraday").all()).results, now = Date.now(), patches = {}, stmts = [];
+  const ins = env.DB.prepare("INSERT OR REPLACE INTO intraday (date, json, updated_at) VALUES (?, ?, ?)");
+  for (const r of rows) { const j = JSON.parse(r.json); if (!j.hr) continue; const st = strainFrom(j.hr, j.rest, j.max); stmts.push(ins.bind(r.date, JSON.stringify({ ...j, ...st }), now)); patches[r.date] = st; }
+  for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+  await mergeDays(env, patches);
+  const z = await getMeta(env, "zones"), max = z?.max || 190, sx = {};
+  const acts = (await env.DB.prepare("SELECT a.id, a.start_local, s.json FROM act a JOIN act_stream s ON s.id = a.id").all()).results;
+  const rhr = Object.fromEntries((await env.DB.prepare("SELECT date, json FROM day WHERE date >= ?").bind(HISTORY_START).all()).results.map((r) => [r.date, JSON.parse(r.json).rhr]));
+  for (const a of acts) { const mx = sessMetrics(JSON.parse(a.json), rhr[a.start_local.slice(0, 10)] || z?.rest || 50, max); if (mx) sx[a.id] = mx; }
+  await setMeta(env, "act_sx", sx); await setMeta(env, "strain_v", STRAIN_V);
+  return { days: stmts.length, sessions: Object.keys(sx).length };
 }
 async function syncIntraday(g, env, dates, zones) {
   const res = await Promise.all(dates.map((d) => g.safe(`/wellness-service/wellness/dailyHeartRate?date=${d}`)));
@@ -149,6 +189,7 @@ export async function runSync(env, { reason = "cron" } = {}) {
   if (!env.GARMIN_KEY) return { reason, skipped: true, error: "GARMIN_KEY not set" };
   const g = new Garmin(env), t0 = Date.now(), today = londonToday(), log = { reason, at: new Date().toISOString() };
   const zones = await getMeta(env, "zones");
+  try { const rc = await recomputeStrain(env); if (rc) log.recompute = rc; } catch (e) { log.recomputeErr = String(e.message || e); }
   // 1. recent window (late syncs and edits land here)
   log.recent = await syncDays(g, env, addDays(today, -6), today);
   log.acts = (await syncActs(g, env, 0, 30)).n;
@@ -212,13 +253,13 @@ export async function readAll(env) {
   const [days, acts, metas, inputs] = await Promise.all([
     env.DB.prepare("SELECT json FROM day WHERE date >= ? ORDER BY date").bind(HISTORY_START).all(),
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(HISTORY_START).all(),
-    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','vo2','vo2_hist','last_sync','bf_day','bf_hr','hr_upto')").all(),
+    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','vo2','vo2_hist','last_sync','bf_day','bf_hr','hr_upto','act_sx')").all(),
     env.DB.prepare("SELECT kind, key, value FROM input").all(),
   ]);
   const m = Object.fromEntries(metas.results.map((r) => [r.key, JSON.parse(r.value)]));
   const inp = { checkin: {}, rpe: {} }; for (const r of inputs.results) if (inp[r.kind]) inp[r.kind][r.key] = JSON.parse(r.value);
   return { source: "garmin", generated: m.last_sync?.at || null, sync: { last: m.last_sync || null, bfDay: m.bf_day, bfHr: m.bf_hr, hrUpto: m.hr_upto || null },
-    days: days.results.map((r) => JSON.parse(r.json)), acts: acts.results.map((r) => JSON.parse(r.json)), weight: m.weight || [], fitage: m.fitage || null, fitageHist: m.fitage_hist || [],
+    days: days.results.map((r) => JSON.parse(r.json)), acts: acts.results.map((r) => { const a = JSON.parse(r.json); if (m.act_sx?.[a.id]) a.sx = m.act_sx[a.id]; return a; }), weight: m.weight || [], fitage: m.fitage || null, fitageHist: m.fitage_hist || [],
     zones: m.zones || null, sleepNeed: m.sleepNeed || null, vo2: m.vo2 || null, vo2Hist: m.vo2_hist || [], inputs: inp };
 }
 
@@ -244,5 +285,12 @@ export async function actStream(env, id, g = null) {
   if (!x) return null;
   const s = streamFrom(x);
   await env.DB.prepare("INSERT OR REPLACE INTO act_stream (id, json, updated_at) VALUES (?, ?, ?)").bind(id, JSON.stringify(s), Date.now()).run();
+  await actSx(env, id, s).catch(() => null);
   return s;
+}
+
+// Round 14 probe: what Garmin returns for a strength session's exercise sets. Read-only, nothing stored.
+export async function exerciseSets(env, id) {
+  const g = new Garmin(env);
+  return { exerciseSets: await g.safe(`/activity-service/activity/${encodeURIComponent(id)}/exerciseSets`), calls: g.calls, errors: g.errors };
 }
