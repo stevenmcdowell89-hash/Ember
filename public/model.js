@@ -323,11 +323,21 @@ function combine(h, r, sl) { let w = 0, v = 0; for (const [k, z] of [["hrv", h],
 export const READY_W = RW;
 
 // ---------- bedtime planner (F-SLP-4) ----------
+// Sleep debt (F-SLP-5, v7.2): a recency-weighted sum of the last 7 nights' shortfall. A night's shortfall counts in full
+// the next morning and halves every 2 nights (1, .71, .5, .35, .25, .18, .13), so it has mostly faded after ~4 nights
+// (Kitamura 2016: about 4 nights of extra sleep to repay 1 h of debt) but a run of short nights still stacks
+// (Van Dongen 2003: deficits accumulate). A steady 1 h a night short settles at about 3 h instead of growing forever.
+export const DEBT_W = Array.from({ length: 7 }, (_, k) => 0.5 ** (k / 2));
+export function debtAt(days, i, B) {
+  let s = 0, any = false;
+  for (let k = 0; k < DEBT_W.length && i - k >= 0; k++) { const d = days[i - k]; if (d.total != null) { any = true; s += DEBT_W[k] * Math.max(0, B - d.total); } }
+  return any ? s : null;
+}
 export function planner(M) {
   const days = M.days, i = days.length - 1, last28 = days.slice(i - 27, i + 1).filter((d) => d.total != null && d.onset != null), last7 = days.slice(i - 6, i + 1);
   const habitual = median(last28.map((d) => d.total));
   const B = Math.max(420, habitual + 30);
-  const shortfall = last7.reduce((s, d) => s + (d.total != null ? Math.max(0, B - d.total) : 0), 0);
+  const shortfall = debtAt(days, days[i].total != null ? i : i - 1, B) || 0; // weighted sleep debt (SLP-5)
   const naps = days[i].nap || 0;
   const debt = Math.max(0, Math.min(0.25 * shortfall, 45) - naps);
   const meanLoad28 = mean(days.slice(i - 27, i + 1).map((d) => d.load));
@@ -371,12 +381,13 @@ function score(inputs, age, sex) {
   for (const f of HS_FACTORS) { const h = factorHR(f, inputs[f.id], age, sex), dt = 10 * Math.log(h); parts[f.id] = { v: inputs[f.id], hr: h, dt, adjDt: f.adj * dt }; adj += f.adj * dt; raw += dt; }
   return { adj, raw, parts };
 }
-// Round 6: the score is weekly. It is computed from data up to the end of the last complete week (Sunday), so it
+// Round 6: the score is weekly. v7.2: weeks run Sunday–Saturday, so the last complete week ends on Saturday and the score
+// and review land on Sunday morning (Steven reviews on Sundays). Computed from data up to that Saturday, so it
 // only moves once a week and can be compared with last week. The 6-month part sets the age; the 30-day part is where
 // your current habits are taking it (pace and direction of travel).
 export function weekEndIdx(M, weeksBack = 0) {
   const days = M.days; let i = days.length - 2; // never today: today's week isn't finished
-  while (i > 0 && days[i].dow !== 0) i--;
+  while (i > 0 && days[i].dow !== 6) i--; // last Saturday before today
   return Math.max(0, i - 7 * weeksBack);
 }
 export function healthspan(M, endIdx = weekEndIdx(M)) {

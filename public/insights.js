@@ -1,7 +1,7 @@
 // Round 8: insights that serve the data rather than show it. Everything here reads the built model (buildModel) and
 // returns plain words plus the numbers behind them. Nothing is fetched; nothing is stored.
 // Date convention: d.hrv and d.rhr belong to the night ending on morning d, so behaviour on day d shows up on day d + 1.
-import { mean, sd, planner, weekEndIdx, HM_SIGNALS } from "./model.js";
+import { mean, sd, planner, weekEndIdx, debtAt, HM_SIGNALS } from "./model.js";
 
 const ok = (x) => x != null && Number.isFinite(x);
 const clk = (m) => { const v = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`; };
@@ -9,10 +9,10 @@ const hmL = (min) => { const m = Math.round(Math.abs(min)); return m < 60 ? `${m
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const lateOnset = (d) => d.onset != null && d.onset > 0 && d.onset < 600; // asleep after midnight (onset is minutes from that morning's midnight)
 
-// ---------- sleep debt (F-SLP-5): this week's shortfall against your baseline need, night by night ----------
+// ---------- sleep debt (F-SLP-5): last 7 nights' shortfall against your baseline need, recent nights weighted most ----------
 export function sleepDebt(M) {
   const P = planner(M), B = P.B;
-  M.days.forEach((d, i) => { const w = M.days.slice(Math.max(0, i - 6), i + 1); d.debt7 = w.some((q) => q.total != null) ? w.reduce((s, q) => s + (q.total != null ? Math.max(0, B - q.total) : 0), 0) : null; });
+  M.days.forEach((d, i) => { d.debt7 = debtAt(M.days, i, B); });
   return { B, debt7: M.today.total != null ? M.today.debt7 : M.days[M.days.length - 2].debt7, payback: P.debt, P };
 }
 
@@ -90,23 +90,6 @@ export function trendSentence(M) {
   return { txt: "This week: HRV and resting HR at your normal", tone: "" };
 }
 
-// ---------- the daily "what to do" line (F-INS-2) ----------
-export function whatToDo(M, debt = sleepDebt(M)) {
-  const d = M.today, s = d.ready.score, T = d.target, H = d.health, P = debt.P, bits = [], act = [];
-  const rec = s == null ? null : s >= 67 ? "Well recovered" : s >= 34 ? "Moderately recovered" : "Low recovery";
-  const ry = T?.ratioY, load = ry == null ? null : ry > 1.5 ? "load is ramping sharply" : ry > 1.3 ? "load is ramping" : ry < 0.8 ? "load is light" : "load is normal";
-  if (H?.level === "red") return { txt: `${H.off} health signals are outside your normal: rest today, drink water and watch for a cold. Bed by ${clk(P.bedtime)}.`, tone: "bad" };
-  if (rec) bits.push(rec + (load ? ` and ${load}` : ""));
-  else if (load) bits.push(load[0].toUpperCase() + load.slice(1));
-  const v = d.strain, so = ok(v) && d.acts.length ? ` (${r1(v)} so far)` : "";
-  if (T && T.state === "in" && d.acts.length) act.push(`You're in today's band at ${r1(v)}; anything more is optional`);
-  else if (T && T.state === "over") act.push(`You're over today's band at ${r1(v)}: keep the rest of the day easy`);
-  else if (T) act.push((T.step === 2 ? `A hard session fits; aim for ${r1(T.lo)}–${r1(T.hi)}` : T.step === 1 ? `Train as planned; aim for ${r1(T.lo)}–${r1(T.hi)}` : `Keep it easy; aim for ${r1(T.lo)}–${r1(T.hi)}`) + so);
-  const bed = `Bed by ${clk(P.bedtime)}` + (debt.debt7 >= 60 ? `, you're ${hmL(debt.debt7)} short this week` : "");
-  const watch = H?.level === "amber" ? ` ${H.off === 1 ? "One health signal is" : "Two health signals are"} off, so don't push past the band.` : "";
-  return { txt: `${bits.join("")}. ${act.join("")}.${watch} ${bed}.`.replace(/^\. /, ""), tone: s == null ? "" : s >= 67 ? "good" : s < 34 ? "bad" : "" };
-}
-
 // ---------- health monitor summary for a day ----------
 export function healthSummary(d) {
   const H = d.health; if (!H || H.level === "none") return { word: "Building baseline", sub: "needs 14 nights of each signal", level: "none" };
@@ -114,13 +97,13 @@ export function healthSummary(d) {
     sub: H.level === "green" ? `${H.counted} signals at your normal` : H.level === "amber" ? H.signals.filter((q) => q.off).map((q) => HM_SIGNALS.find((S) => S.k === q.k).name).join(", ") : H.rhrTwo ? "resting HR high two mornings running" : `${H.off} of ${H.counted} signals off` };
 }
 
-// ---------- Monday weekly review (F-INS-3) ----------
+// ---------- Sunday weekly review (F-INS-3): week = Sun–Sat ----------
 export function weeklyReview(M, weeksBack = 0) {
   const e = weekEndIdx(M, weeksBack), wk = M.days.slice(Math.max(0, e - 6), e + 1), pv = M.days.slice(Math.max(0, e - 13), Math.max(0, e - 6));
   const B = planner(M).B, cards = whyCards(M);
   const stat = (w) => {
     const sl = w.map((d) => d.total).filter(ok), tg = w.filter((d) => d.target?.state);
-    return { sleep: mean(sl), debt: w.reduce((s, d) => s + (d.total != null ? Math.max(0, B - d.total) : 0), 0), sri: w[w.length - 1]?.sri, hit: tg.filter((d) => d.target.state === "in").length, hitOf: tg.length,
+    return { sleep: mean(sl), debt: w.length ? debtAt(M.days, M.days.indexOf(w[w.length - 1]), B) : null, sri: w[w.length - 1]?.sri, hit: tg.filter((d) => d.target.state === "in").length, hitOf: tg.length,
       overRecover: tg.filter((d) => d.target.step === 0 && d.target.state === "over").length, hrv: mean(w.map((d) => d.hrv)), rhr: mean(w.map((d) => d.rhr)), ready: mean(w.map((d) => d.ready.score)),
       load: w.reduce((s, d) => s + (d.load || 0), 0), sessions: w.reduce((s, d) => s + d.acts.length, 0), evening: w.filter((d) => d.acts.some((a) => a.start >= 19 * 60 && a.dur >= 20)).length, late: w.filter((d) => lateOnset(d)).length,
       health: w.filter((d) => d.health?.level === "red" || d.health?.level === "amber").length };

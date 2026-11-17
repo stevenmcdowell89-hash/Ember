@@ -358,10 +358,12 @@ button.info { position: relative; } button.info::after { content: ""; position: 
 .lsum .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
 
 /* ---------- round 8: what-to-do line, health monitor, trends, weekly review ---------- */
-.todo { display: block; margin: 2px 0 14px; padding: 12px 14px 13px; border-left: 3px solid var(--line2); background: var(--panel); border-radius: var(--r); }
-.todo.c-green { border-left-color: var(--green); } .todo.c-amber { border-left-color: var(--amber); }
-.todo .kl { display: block; margin-bottom: 2px; }
-.todo .todo-t { display: block; color: var(--ink); font-size: 15.5px; line-height: 1.45; }
+/* v7.2: date header on Today, like a date picker (‹ Today ›) */
+.dayhead { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px auto 14px; max-width: 420px; }
+.dayhead .datepick { flex: 1; font: 600 15px var(--num); padding: 8px 10px; }
+.dayhead .datepick .ks { font-weight: 400; }
+.dayhead .btn { min-width: 44px; min-height: 38px; font-size: 18px; }
+.chg-line { margin: 10px 0 0; }
 .hmdots { display: grid; grid-template-columns: repeat(3, 12px); gap: 6px; flex: none; padding: 4px; }
 .hmdots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
 .hero-d .hmdots { grid-template-columns: repeat(3, 16px); gap: 8px; } .hero-d .hmdots i { width: 16px; height: 16px; }
@@ -377,9 +379,6 @@ button.info { position: relative; } button.info::after { content: ""; position: 
 .hmgrid .hmc { display: flex; justify-content: center; padding: 2px 0; }
 .hmgrid .hmc i { width: 11px; height: 11px; border-radius: 50%; display: block; }
 .hmgrid .hmc i.sq { border-radius: 3px; width: 13px; height: 13px; }
-.callouts { padding-bottom: 6px; }
-.callout { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0 9px 11px; border-left: 3px solid var(--line2); margin: 6px 0; color: var(--ink); font-size: 14px; }
-.callout.c-green { border-left-color: var(--green); } .callout.c-amber { border-left-color: var(--amber); } .callout .more { color: var(--muted); }
 .cause { padding: 9px 0; border-bottom: 1px solid var(--line); } .cause:last-child { border-bottom: 0; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
 .grid3 .mini { background: var(--panel2); border-radius: 8px; padding: 8px 10px; min-width: 0; display: flex; flex-direction: column; }

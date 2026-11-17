@@ -1,8 +1,8 @@
-import { fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, STRAIN_K, STRAIN_TMAX, strainScale, mean, median, sd, circMean, circSD, dayNum } from "./model.js";
-import { sleepDebt, whyCards, yesterdayCauses, callouts, trendSentence, whatToDo, healthSummary, weeklyReview } from "./insights.js";
+import { debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, STRAIN_K, STRAIN_TMAX, strainScale, mean, median, sd, circMean, circSD, dayNum } from "./model.js";
+import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v7.1 · build 2026-11-17 14:20";
+const BUILD = "v7.2 · build 2026-11-17 16:00";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -73,9 +73,8 @@ const nowMin = () => { const t = new Date(); return t.getHours() * 60 + t.getMin
 const F = {
   "HM-1": { name: "Health monitor", v: MODEL.health, ev: "Adapted", plain: "Each overnight signal (HRV, resting HR, sleeping HR, breathing rate, sleep stress, and blood oxygen if Garmin has it) is compared with your own last 60 nights. Your normal is your average ± 2 SD, never narrower than a set floor. A signal counts as off only when it's outside in the direction illness pushes it. 0 off: in range. 1–2: watch. 3 or more, or resting HR above +2 SD two mornings running: possible illness, and the strain target is held at Recover.", tex: "normal = mean₆₀ ± max(2·SD₆₀, floor)   (HRV on ln scale)\nfloors: HRV ±12%, RHR ±3, sleeping HR ±3, breathing ±1, sleep stress ±6, SpO₂ ±2\noff = outside normal in the illness direction\nlevel = red if off ≥ 3 or RHR z > 2 two mornings; amber if off ≥ 1" },
   "INS-1": { name: "Why it moved", v: "insights v1", ev: "Heuristic", plain: "For each behaviour (evening session, strain 11+, high-stress day, asleep after midnight), compare the next morning's HRV, resting HR or readiness on days with and without it, over your last 240 days. A card shows only with 6+ examples on each side and a gap of at least 0.5 SD.", tex: "gap = (mean_yes − mean_no) / SD_all;  show if n_yes ≥ 6, n_no ≥ 6, |gap| ≥ 0.5, in the bad direction" },
-  "INS-2": { name: "What to do today", v: "insights v1", ev: "Heuristic", plain: "One sentence joining readiness (well / moderately / poorly recovered), yesterday's load ratio, today's strain target band, tonight's bedtime and, if over an hour, this week's sleep debt. If the Health monitor is red it says rest instead.", tex: "—" },
-  "INS-3": { name: "Weekly review", v: "insights v1", ev: "Heuristic", plain: "Last complete week (Mon–Sun) against the week before. The focus is the first of: several health-monitor days off, sleep 30+ min under need, going over on Recover days, 2+ evening sessions (if that costs you HRV), 3+ nights asleep after midnight (if that costs you), regularity under 80, fewer than 3 days in the strain band.", tex: "—" },
-  "SLP-5": { name: "Sleep debt, 7 nights", v: MODEL.sleep, ev: "Adapted", plain: "The sum over the last 7 nights of how far each night fell short of your baseline need (your usual sleep + 30 min, at least 7 h). Longer nights don't cancel short ones.", tex: "debt₇ = Σ_last 7 nights max(0, B − sleep),  B = max(7 h, median₂₈ sleep + 30 min)" },
+  "INS-3": { name: "Weekly review", v: "insights v1", ev: "Heuristic", plain: "Last complete week (Sun–Sat, ready on Sunday morning) against the week before. The focus is the first of: several health-monitor days off, sleep 30+ min under need, going over on Recover days, 2+ evening sessions (if that costs you HRV), 3+ nights asleep after midnight (if that costs you), regularity under 80, fewer than 3 days in the strain band.", tex: "—" },
+  "SLP-5": { name: "Sleep debt", v: MODEL.sleep, ev: "Adapted", plain: "Each of the last 7 nights' shortfall against your baseline need (your usual sleep + 30 min, at least 7 h), with recent nights counting most: last night in full, then halving every 2 nights (71%, 50%, 35%, 25%, 18%, 13%). A short night has mostly faded after about 4 nights, which matches how long recovery sleep takes in the lab (Kitamura 2016: about 4 nights to repay 1 h of debt), but a run of short nights still stacks up, because deficits accumulate (Van Dongen 2003). A steady 1 h a night short settles at about 3 h rather than growing for ever. Longer nights don't cancel short ones directly; time does.", tex: "debt = Σ_k=0..6 w_k · max(0, B − sleep_k),  w_k = 0.5^(k/2)  (k = nights ago)\nB = max(7 h, median₂₈ sleep + 30 min)", src: "Weights: half-life 2 nights, set from Kitamura et al. 2016 (Sci Rep 6:35812) and Van Dongen et al. 2003 (Sleep 26:117)" },
   "RDY-5": { name: "Readiness number", v: MODEL.readiness, ev: "Heuristic", plain: "Three things from last night, each compared with your own last 60 days: HRV (higher is better), resting HR (lower is better) and sleep against what Garmin says you needed. They're combined, then compared with how your combined signal usually moves, so the number uses the whole 0–100 range.", tex: `z_HRV = (ln HRV_last night − mean₆₀ ln HRV) / SD₆₀        (clamped ±3)\nz_RHR = −(RHR_last night − mean₆₀) / SD₆₀\nz_sleep = (sleep − need) / 75 min                     (clamped −2…+1)\nc = ${READY_W.hrv}·z_HRV + ${READY_W.rhr}·z_RHR + ${READY_W.sleep}·z_sleep   (missing ones re-weighted)\nscore = 100 · Φ((c − ½·mean₉₀ c) / SD₉₀ c)\ncontribution of a signal = score − score without it`, src: "No validated composite exists. Inputs follow Plews 2013 (ln HRV vs baseline) and Buchheit 2014. Weights and scaling are my choices." },
   "RDY-4": { name: "Readiness status (the colour)", v: MODEL.readiness, ev: "Adapted", plain: "Uses 7-day averages, which smooth out single bad nights. This is the part the research supports for adjusting training.", tex: "HRV: z = (mean₇ ln HRV − mean₆₀ ln HRV) / SD₆₀; amber < −0.5, red < −1\nRHR: z = (mean₇ RHR − mean₆₀) / SD₆₀; amber > +0.5, red > +1\ncheck-in: one low item amber, two red\nstatus: red if any red or two amber; amber if one amber", src: "Vesterinen 2016; Plews 2013/2014; Radin 2020" },
   "STRAIN-1": { name: "Day strain", v: MODEL.strain, ev: "Heuristic", plain: "Every 2-minute heart-rate sample above that day's resting HR adds to a running total, weighted so harder minutes count more (Banister's TRIMP). The total goes through a log scale, so each extra point is harder to earn and 21 is close to impossible.", tex: `T = Σ Δt · x · 0.64 e^(1.92 x)   over all samples with x > 0\nx = (HR − RHR_day) / (HR_max − RHR_day)\nstrain = 21 · ln(1 + T/${STRAIN_K}) / ln(1 + ${STRAIN_TMAX}/${STRAIN_K})\ncalibrated on your Oct–Nov 2026 days: rest ≈ 6, padel ≈ 10, biggest day ≈ 15`, src: "Banister 1991 TRIMP over the whole day. WHOOP's formula is not published; the log shape follows its description." },
@@ -87,8 +86,8 @@ const F = {
   "BB-1": { name: "Body Battery 24 hours", v: "bb v2", ev: "Presentation", plain: "Garmin's own score. The API gives about six turning points a day plus events (sleep, activity, stress, recovery); the line joins those points.", tex: "line = Garmin key points, joined\nshaded: sleep (violet), sessions (sport colour)\nmarkers: Garmin events with their impact", src: "Garmin Personal API: bodyBattery reports" },
   "SLP-2": { name: "Sleep consistency", v: MODEL.sleep, ev: "Established", plain: "Bedtimes and wake times are averaged on a clock (so 23:50 and 00:10 average to midnight, not noon).", tex: "midpoint = (sleep start + wake) / 2\nmeans and SDs on circular clock time\nweekly window = circular mean bedtime and wake per week", src: "Circular statistics" },
   "SLP-3": { name: "Sleep Regularity Index", v: MODEL.sleep, ev: "Adapted", plain: "Take every minute of the last 7 days and ask: were you in the same state (asleep or awake) at the same minute the day before? 100 = identical every day, 0 = random.", tex: "SRI = −100 + 200 · P(same state 24 h apart), 7 days, main sleep only", src: "Phillips 2017; Windred 2024 (UK Biobank, 60,977 people)" },
-  "SLP-4": { name: "Bedtime planner", v: MODEL.sleep, ev: "Adapted", plain: "Your usual need plus a share of the week's shortfall, divided by how efficiently you sleep, counted back from your usual wake time. Kept within 30 minutes of your usual bedtime so it doesn't wreck consistency.", tex: "need = B + min(0.25 × 7-day shortfall, 45) − naps\nbedtime = wake target − need / SE, clamped usual −30/+15", src: "Klerman & Dijk 2005; Kitamura 2016" },
-  "HS-2": { name: "Longevity age", v: MODEL.healthspan, ev: "Adapted", plain: "Worked out once a week, from data up to the end of Sunday. Each factor's 6-month average is read off a published risk curve (a hazard ratio against someone at target), turned into years with 10 × ln(HR), shrunk by its overlap weight, and the years are added to your age. At target a factor is worth exactly 0 years.", tex: "week end = last Sunday before today\nyears_i = a_i · 10 ln HR_i(6-month mean_i)\nlongevity age = age + Σ years_i\nheading for = age + Σ a_i · 10 ln HR_i(30-day mean_i)", src: "Method after the WHOOP white paper; curves rebuilt from the cited studies; the overlap weights a_i are judgement" },
+  "SLP-4": { name: "Bedtime planner", v: MODEL.sleep, ev: "Adapted", plain: "Your usual need plus a quarter of your sleep debt (at most 45 min), divided by how efficiently you sleep, counted back from your usual wake time. Kept within 30 minutes of your usual bedtime so it doesn't wreck consistency.", tex: "need = B + min(0.25 × sleep debt (SLP-5), 45) − naps\nbedtime = wake target − need / SE, clamped usual −30/+15", src: "Klerman & Dijk 2005; Kitamura 2016" },
+  "HS-2": { name: "Longevity age", v: MODEL.healthspan, ev: "Adapted", plain: "Worked out once a week, on Sunday, from data up to the end of Saturday. Each factor's 6-month average is read off a published risk curve (a hazard ratio against someone at target), turned into years with 10 × ln(HR), shrunk by its overlap weight, and the years are added to your age. At target a factor is worth exactly 0 years.", tex: "week end = last Saturday before today (weeks run Sun–Sat)\nyears_i = a_i · 10 ln HR_i(6-month mean_i)\nlongevity age = age + Σ years_i\nheading for = age + Σ a_i · 10 ln HR_i(30-day mean_i)", src: "Method after the WHOOP white paper; curves rebuilt from the cited studies; the overlap weights a_i are judgement" },
   "HS-3": { name: "Pace of ageing", v: MODEL.healthspan, ev: "Adapted", plain: "How your last 30 days compare with your last 6 months, as a speed: 1.0× is one year per year, lower is better.", tex: "pace = (0.5 + (Σ₃₀ − Σ₆ₘ)) / 0.5, clamped [−1, 3]", src: "WHOOP definition" },
   "HS-4": { name: "Levers and direction of travel", v: MODEL.healthspan, ev: "Heuristic", plain: "Lever: starting from your last 30 days, one set step on each factor (e.g. +10 min zone 4–5 a week), valued on the curve after overlap; the biggest gain wins and the list is re-ranked weekly. Direction: a factor is improving if its 30-day years are at least 0.1 better than its 6-month years, slipping if 0.1 worse, otherwise steady.", tex: "gain_i = a_i · 10 (ln HR_i(v30 + step_i) − ln HR_i(v30))\nlever = argmin gain_i\ndirection_i = years_i(30 d) − years_i(6 mo): < −0.1 improving, > +0.1 slipping", src: "My heuristic" },
   "FLAG-1": { name: "Outlier and drift flags", v: "trends v1", ev: "Heuristic", plain: "A value 2 SD from your 60-day normal, or 3 days in a row 1 SD the same way.", tex: "|z| ≥ 2 vs 60-day baseline; drift = 3 days ≥ 1 SD same way", src: "Heuristic" },
@@ -105,6 +104,11 @@ function chip() {
   el.innerHTML = loadState.status === "loading" ? `<span class="src">loading</span>` : isSample() ? `<span class="src sample">Sample data</span>`
     : `<span class="src live">${loadState.msg === "refreshing" ? "refreshing…" : upTo() ? (actsTo() ? `HR to ${upTo()} · session to ${clock(actsTo())}` : "data to " + upTo()) : "Garmin"}${loadState.msg && loadState.msg !== "refreshing" ? " · " + loadState.msg : ""}</span>`;
 }
+// "A normal day by now" (v7.2): the typical cumulative strain at the minute today's data reaches (HR, or a session estimated
+// past it), not at the end of the current clock hour. Before v7.2 it read typ[hour] = "by the end of this hour", while the
+// HR feed often lags 30–60 min, so a normal day always looked ahead of you.
+const typAt = (typ, min) => { if (!typ || min == null) return null; const h = min / 60 - 1, a = Math.floor(h), f = h - a, v = (k) => (k < 0 ? 0 : typ[Math.min(23, k)]); return strainScale(v(a) + (v(a + 1) - v(a)) * f); };
+const dataMin = (d) => { const u = SRC?.sync?.hrUpto, hrM = u && u.date === d.date ? u.min : d.hrEnd; const now = new Date(), nowM = now.getHours() * 60 + now.getMinutes(); return Math.min(nowM, Math.max(hrM ?? nowM, d.strainEst?.upTo ?? 0)); };
 const typicalCurve = (date, n = 28) => { const ds = M.days.filter((d) => d.date < date && d.strainCurve).slice(-n); return ds.length >= 5 ? Array.from({ length: 24 }, (_, h) => median(ds.map((d) => d.strainCurve[h]))) : null; };
 const stateTxt = { green: "Ready to train", amber: "Take care", red: "Back off", none: "No data", high: "Unusually high", insufficient: "Building baseline" };
 const readyWord = (s) => (s == null ? "–" : s >= 67 ? "Well recovered" : s >= 34 ? "Moderately recovered" : "Poorly recovered");
@@ -133,76 +137,86 @@ const HM_COL = { green: COL.green, amber: COL.amber, red: COL.red, none: COL.mut
 const HM_DOT = (q) => (!q || q.state === "none" ? COL.grey : q.off ? COL.red : q.state === "in" ? COL.green : COL.blue);
 // five small dots, one per health signal, for the Today card
 const hmDots = (d) => `<div class="hmdots">${(d.health?.signals || []).filter((q) => q.k !== "spo2" || q.state !== "none").map((q) => `<i style="background:${HM_DOT(q)}"></i>`).join("")}</div>`;
-function weekCard() {
+function weekCard(M) {
   const W = weeklyReview(M), a = W.a, b = W.b, dm = (x, y, f, good) => (x == null || y == null ? "" : `<span class="${(x > y) === (good === "up") ? "c-green" : "c-amber"}">${x >= y ? "▲" : "▼"} ${f(Math.abs(x - y))}</span>`);
   return `<a class="panel tap weekc" data-go="week">${sec("Your week · " + short(W.start) + "–" + short(W.end), more("review ›"))}
     <div class="grid3"><div class="mini"><span class="kl">Sleep</span><span class="kv sm">${hmL(a.sleep)}</span><span class="ks">${dm(a.sleep, b.sleep, hmL, "up")}</span></div><div class="mini"><span class="kl">In target</span><span class="kv sm">${a.hit}<small>/${a.hitOf}</small></span><span class="ks">was ${b.hit}</span></div><div class="mini"><span class="kl">HRV</span><span class="kv sm">${f0(a.hrv)}</span><span class="ks">${dm(a.hrv, b.hrv, f0, "up")}</span></div></div>
     <div class="ks focus"><b>Focus:</b> ${esc(W.focus.txt)}</div></a>`;
 }
-function Home() {
-  const d = M.today, R = d.ready, P = planner(M), H = healthspan(M), y = M.days[M.days.length - 2], sl = lastNight(), T = d.target;
-  const need = sl.sleepNeedG || P.need, bbNow = d.bbLatest ?? d.bbHigh;
-  const typ = typicalCurve(d.date), hr = new Date().getHours(), typNow = typ ? strainScale(typ[Math.min(23, hr)]) : null;
-  const un = M.days.slice(-3).flatMap((q) => q.acts).filter((a) => a.needsRpe), ciDone = !!d.checkin;
+// v7.2: the date header steps Today back through past days (#d/<date>), in place on the Today tab like a date picker.
+// A past day shows what that morning and day looked like: no live "by now", no bedtime for tonight, no inputs.
+const dayWord = (date) => (date === M.today.date ? "Today" : date === M.days[M.days.length - 2]?.date ? "Yesterday" : null);
+const curM = () => M; // Home shadows M with the model as it stood on the chosen day
+function Home(date) {
+  const GM = curM(), idx = date ? GM.days.findIndex((q) => q.date === date) : GM.days.length - 1;
+  if (idx < 0 || (date && idx === GM.days.length - 1)) { location.hash = ""; return; }
+  const live = idx === GM.days.length - 1;
+  const M = live ? GM : { ...GM, days: GM.days.slice(0, idx + 1), today: GM.days[idx] }; // the model as it stood that day
+  const d = M.today, R = d.ready, P = planner(M), H = healthspan(M), y = M.days[M.days.length - 2], sl = d.total != null ? d : y, T = d.target;
+  const need = sl.sleepNeedG || P.need, bbNow = live ? d.bbLatest ?? d.bbHigh : d.bbHigh;
+  const debt = live ? DEBT.debt7 : debtAt(M.days, M.days.indexOf(sl), P.B);
+  const typ = typicalCurve(d.date), hr = live ? new Date().getHours() : 23, typNow = live ? typAt(typ, dataMin(d)) : null;
+  const un = live ? M.days.slice(-3).flatMap((q) => q.acts).filter((a) => a.needsRpe) : [], ciDone = !!d.checkin;
   const kpi = (go, l, v, sub, c = "") => `<a class="kpi tap" data-go="${go}"><span class="kl">${l}</span><span class="kv" ${c ? `style="color:${c}"` : ""}>${v}</span><span class="ks">${sub}</span></a>`;
   const delta = (v, base, good, fmt = f0) => v == null || base == null ? "" : `<span class="delta ${Math.abs(v - base) < 1e-6 ? "" : (v > base) === (good === "up") ? "c-green" : "c-amber"}">${v >= base ? "▲" : "▼"} ${fmt(Math.abs(v - base))}</span>`;
   const tile = (go, label, value, sub, sp, dl = "") => `<a class="tile tap" data-go="${go}"><div class="row sp"><span class="kl">${label}</span>${dl}</div><div class="tv">${value}</div>${sp}<div class="ks">${sub}</div></a>`;
-  const ratioWord = d.ratio == null ? "–" : d.ratio < 0.8 ? "backing off" : d.ratio <= 1.3 ? "your normal" : d.ratio <= 1.5 ? "building" : "sharp ramp";
-  const ratioCol = d.ratio == null ? COL.muted : d.ratio < 0.8 ? COL.blue : d.ratio <= 1.3 ? COL.green : d.ratio <= 1.5 ? COL.amber : COL.red;
   const sleepPct = sl.total != null ? sl.total / need : null;
-  const TS = trendSentence(M), TD = whatToDo(M, DEBT), HS = healthSummary(d), CO = callouts(M), monday = d.dow === 1;
+  const TS = trendSentence(M), HS = healthSummary(d), sunday = d.dow === 0;
   const ry = T?.ratioY, loadChip = ry == null ? "" : `<span class="ks">· load <b class="${ry > 1.3 ? "c-amber" : ry < 0.8 ? "" : "c-green"}">${ry > 1.3 ? "ramping" : ry < 0.8 ? "light" : "OK"}</b> ${f2(ry)}×</span>`;
+  const prev = GM.days[idx - 1], next = GM.days[idx + 1], vo2 = (SRC?.vo2Hist || []).filter((q) => q.date <= d.date).pop();
+  const pastLine = (T, v) => (v == null ? "No strain data that day." : v < T.lo ? `Finished ${f1(T.lo - v)} under the band.` : v <= T.hi ? "Finished in the band." : `Finished ${f1(v - T.hi)} over the band.`);
+  const last = M.days.slice(-7);
   let html = `<div class="dash">
-  <a class="todo tap ${toneCls(TD.tone)}" data-go="readiness"><span class="kl">Today</span><span class="todo-t">${esc(TD.txt)}</span></a>
-  <a class="panel hero tap" data-go="readiness" style="--acc:${scoreCol(R.score)}">
-    <div class="eyebrow">${dlong(d.date)}</div>
+  <div class="dayhead"><button class="btn ghost sm" ${prev ? `data-go="d/${prev.date}"` : "disabled"} aria-label="Previous day">‹</button><label class="datepick">${(() => { const w = live ? "Today" : dayWord(d.date); return w ? `${w}<span class="ks"> · ${dlong(d.date)}</span>` : dlong(d.date); })()}<input type="date" id="hpick" value="${d.date}" min="${GM.days[0].date}" max="${GM.today.date}"></label><button class="btn ghost sm" ${next ? `data-go="${next.date === GM.today.date ? "" : "d/" + next.date}"` : "disabled"} aria-label="Next day">›</button></div>
+  <a class="panel hero tap" data-go="${live ? "readiness" : "night/" + d.date}" style="--acc:${scoreCol(R.score)}">
     <div class="hero-main"><div class="hero-num" style="color:${scoreCol(R.score)}">${R.score ?? "–"}<small>%</small></div>
       <div class="hero-txt"><div class="hero-l">Readiness</div><div class="hero-w" style="color:${scoreCol(R.score)}">${readyWord(R.score)}</div><div class="ks ${toneCls(TS.tone)}">${esc(TS.txt)}</div></div></div>
   </a>
-  ${T ? `<a class="panel target tap" data-go="target" style="--acc:${TGT_COL[T.step]}">
-    <div class="row sp"><span class="kl">Today's strain target</span><span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
-    <div class="row sp t-main"><div class="t-num">${f1(T.lo)}–${f1(T.hi)}</div><div class="r"><div class="kv" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">strain so far</div></div></div>
+  ${T ? `<a class="panel target tap" data-go="${live ? "target" : "day/" + d.date}" style="--acc:${TGT_COL[T.step]}">
+    <div class="row sp"><span class="kl">${live ? "Today's strain target" : "Strain target"}</span><span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
+    <div class="row sp t-main"><div class="t-num">${f1(T.lo)}–${f1(T.hi)}</div><div class="r"><div class="kv" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">${live ? "strain so far" : "day strain"}</div></div></div>
     ${targetBar(T, d.strain, typNow)}
-    <div class="ks t-line">${tgtLine(T, d.strain, typNow)} ${loadChip}</div>${d.strainEst ? `<div class="ks">Includes ${f1(d.strain - strainScale(d.strainT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day HR catches up.</div>` : ""}${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
+    <div class="ks t-line">${live ? tgtLine(T, d.strain, typNow) : pastLine(T, d.strain)} ${loadChip}</div>${live && d.strainEst ? `<div class="ks">Includes ${f1(d.strain - strainScale(d.strainT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day HR catches up.</div>` : ""}${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
   </a>` : ""}
   <section class="key2">
-    <a class="panel tap keyc" data-go="night/${sl.date}">${ring(sleepPct ?? 0, DOM.sleep, 64, 6, `<div class="rv sm">${sleepPct != null ? f0(sleepPct * 100) + "%" : "–"}</div>`)}<div><div class="kl">Last night</div><div class="kv">${hmL(sl.total)}</div><div class="ks">of ${hmL(need)} needed</div><div class="ks">${DEBT.debt7 != null ? `week's sleep debt <b class="${DEBT.debt7 >= 120 ? "c-amber" : ""}">${hmL(DEBT.debt7)}</b>` : ""}</div></div></a>
+    <a class="panel tap keyc" data-go="night/${sl.date}">${ring(sleepPct ?? 0, DOM.sleep, 64, 6, `<div class="rv sm">${sleepPct != null ? f0(sleepPct * 100) + "%" : "–"}</div>`)}<div><div class="kl">${live ? "Last night" : "Night before"}</div><div class="kv">${hmL(sl.total)}</div><div class="ks">of ${hmL(need)} needed</div><div class="ks">${debt != null ? `sleep debt <b class="${debt >= 120 ? "c-amber" : ""}">${hmL(debt)}</b>` : ""}</div></div></a>
     <a class="panel tap keyc" data-go="health">${hmDots(d)}<div><div class="kl">Health monitor</div><div class="kv xs" style="color:${HM_COL[HS.level]}">${HS.word}</div><div class="ks">${esc(HS.sub)}</div></div></a>
   </section>
-  ${monday ? weekCard() : ""}
-  <a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>
+  ${sunday ? weekCard(M) : ""}
+  ${live ? `<a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>` : ""}
   <div class="fold"><span>More detail</span></div>
-  ${CO.length ? `<section class="panel callouts">${sec("Trends", info("Trends", "<p>Plain-words notes from the flag engine: a signal sitting at least 1 SD on the same side of your normal for 3 days or more, a night 2 SD or more from your normal, and slow changes (your last 14 days against the same 14 days three months ago). Green is good news, amber is worth watching.</p>"))}${CO.map((c) => `<a class="callout tap ${toneCls(c.tone)}" data-go="${c.go}"><span>${esc(c.txt)}</span><span class="more">›</span></a>`).join("")}</section>` : ""}
   <section class="panel kpirow">
-    <div class="kpis">${kpi("m/bb", "Body Battery", f0(bbNow), "now", DOM.bb)}${kpi("m/steps", "Steps", f0(d.steps), `goal ${f0(d.stepGoal || 8000)}`)}${kpi("vo2", "VO₂ max", M.cfg.vo2 ? f1(M.cfg.vo2) : "–", M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend ›")}${kpi("day/" + d.date, actsTo() ? "HR up to" : "Data up to", isSample() ? "sample" : upTo() || "–", actsTo() ? `session to ${clock(actsTo())}` : "the day ›")}</div>
+    <div class="kpis">${kpi("m/bb", "Body Battery", f0(bbNow), live ? "now" : "high")}${kpi("m/steps", "Steps", f0(d.steps), `goal ${f0(d.stepGoal || 8000)}`)}${kpi("vo2", "VO₂ max", vo2 ? f1(vo2.v) : M.cfg.vo2 ? f1(M.cfg.vo2) : "–", vo2 ? short(vo2.date) : M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend ›")}${live ? kpi("day/" + d.date, actsTo() ? "HR up to" : "Data up to", isSample() ? "sample" : upTo() || "–", actsTo() ? `session to ${clock(actsTo())}` : "the day ›") : kpi("day/" + d.date, "Sessions", d.acts.length, "the day ›")}</div>
   </section>
   <section class="tiles">
     ${tile("m/hrv", "HRV", `${f0(sl.hrv)}<small>ms</small>`, d.hrvBand ? `your normal ${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : "last night", spark(M.days.slice(-14).map((q) => q.hrv), DOM.hrv, { band: d.hrvBand }), delta(sl.hrv, d.hrv7, "up"))}
     ${tile("m/rhr", "Resting HR", `${f0(d.rhr ?? y.rhr)}<small>bpm</small>`, d.rhrBand ? `your normal ${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])}` : "", spark(M.days.slice(-14).map((q) => q.rhr), DOM.hr, { band: d.rhrBand }), delta(d.rhr ?? y.rhr, d.rhr7, "down"))}
     ${tile("consistency", "Sleep regularity", f0(d.sri), "SRI, last 7 days · 87+ is top fifth", spark(M.days.slice(-14).map((q) => q.sri), DOM.sleep))}
-    ${tile("target", "Target hit, 14 days", `${M.days.slice(-15, -1).filter((q) => q.target?.state === "in").length}<small>of 14</small>`, "days in your strain band", spark(M.days.slice(-14).map((q) => q.strain), DOM.strain, { bars: true }))}
+    ${tile("target", "Target hit, 14 days", `${M.days.slice(live ? -15 : -14, live ? -1 : undefined).filter((q) => q.target?.state === "in").length}<small>of 14</small>`, "days in your strain band", spark(M.days.slice(-14).map((q) => q.strain), DOM.strain, { bars: true }))}
   </section>
-  <a class="panel today-curve tap" data-go="day/${d.date}">${sec("Today so far", more("day detail ›"))}${slot("tc")}${legend([[DOM.strain, "strain today"], [COL.muted, "your typical day", "dash"], [TGT_COL[T?.step ?? 1] + "55", "target band"]])}</a>
+  <a class="panel today-curve tap" data-go="day/${d.date}">${sec(live ? "Today so far" : "Through the day", more("day detail ›"))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.muted, "your typical day", "dash"], [TGT_COL[T?.step ?? 1] + "55", "target band"]])}</a>
   <section class="duo">
-    <a class="panel tap" data-go="hs"><div class="kl">Longevity age</div><div class="huge">${f1(H.hsAge)}</div><div class="ks ${H.hsAge <= H.age ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${H.hsAge <= H.age ? "younger" : "older"} than ${f0(H.age)}</div><div class="ks">${(() => { const d = H.hsAge - healthspan(M, weekEndIdx(M, 1)).hsAge; return `${sgn(d, 2)} yr vs last week ${dirTag(d < -0.05 ? "better" : d > 0.05 ? "worse" : "steady")}`; })()}</div></a>
-    <a class="panel tap" data-go="bedtime"><div class="kl">Tonight</div><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">need ${hmL(P.need)}</div></a>
+    <a class="panel tap" data-go="hs"><div class="kl">Longevity age</div><div class="huge">${f1(H.hsAge)}</div><div class="ks ${H.hsAge <= H.age ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${H.hsAge <= H.age ? "younger" : "older"} than ${f0(H.age)}</div><div class="ks">${(() => { const dd = H.hsAge - healthspan(M, weekEndIdx(M, 1)).hsAge; return `${sgn(dd, 2)} yr vs ${live ? "last" : "the previous"} week ${dirTag(dd < -0.05 ? "better" : dd > 0.05 ? "worse" : "steady")}`; })()}</div></a>
+    ${live ? `<a class="panel tap" data-go="bedtime"><div class="kl">Tonight</div><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">need ${hmL(P.need)}</div></a>`
+      : `<a class="panel tap" data-go="night/${next ? next.date : d.date}"><div class="kl">Bed that night</div><div class="huge">${next?.onset != null ? clock(next.onset) : "–"}</div><div class="ks">asleep${next?.total != null ? `, ${hmL(next.total)}` : ""}</div><div class="ks">suggested ${clock(P.bedtime)}</div></a>`}
   </section>
-  <a class="panel week tap" data-go="target">${sec("Last 7 days", more("strain vs target ›"))}${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.green, "readiness"]])}</a>
-  ${monday ? "" : `<a class="howto tap" data-go="week"><span>Weekly review: last week against the week before</span><span class="more">›</span></a>`}
+  <a class="panel week tap" data-go="target">${sec(live ? "Last 7 days" : "7 days to " + short(d.date), more("strain vs target ›"))}${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.green, "readiness"]])}</a>
+  ${sunday ? "" : `<a class="howto tap" data-go="week"><span>Weekly review (Sundays): last week against the week before</span><span class="more">›</span></a>`}
   <section class="side">`;
   if (un.length) html += sec("Inputs", more("optional"));
   html += un.map((a) => `<div class="panel"><div class="act-h"><span class="cat" style="--c:${CAT_COL[a.cat]}">${CAT_AB[a.cat]}</span><b>${esc(a.name || CATS[a.cat])}</b><span class="ks">${dlabel(a.date)} · ${Math.round(a.dur)} min</span></div>
     <div class="ks" style="margin:6px 0">Wrist HR under-reads lifting. How hard was it?</div><div class="rpe" data-rpe="${a.id}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => `<button data-v="${v}">${v}</button>`).join("")}</div></div>`).join("");
-  html += sec("Recent sessions") + `<div class="panel list">${M.acts.slice(-4).reverse().map(actRow).join("") || '<div class="ks">No sessions yet.</div>'}</div>`;
-  html += `<a class="howto tap" data-go="checkin"><span>Morning check-in (optional)${ciDone ? " · done today" : ""}</span><span class="more">›</span></a>`;
+  html += live ? sec("Recent sessions") + `<div class="panel list">${M.acts.slice(-4).reverse().map(actRow).join("") || '<div class="ks">No sessions yet.</div>'}</div>`
+    : sec("Sessions that day") + `<div class="panel list">${d.acts.map(actRow).join("") || '<div class="ks">No sessions that day.</div>'}</div>`;
+  if (live) html += `<a class="howto tap" data-go="checkin"><span>Morning check-in (optional)${ciDone ? " · done today" : ""}</span><span class="more">›</span></a>`;
   html += `</section></div>` + Footer();
   view.innerHTML = html;
-  const hrs = Array.from({ length: 24 }, (_, h) => h);
+  const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) location.hash = v >= GM.today.date ? "" : "d/" + v; };
+const hrs = Array.from({ length: 24 }, (_, h) => h);
   charts.tc = (w) => chart({ w, x: hrs, h: 140, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
     bands: T ? [{ lo: T.lo, hi: T.hi, c: TGT_COL[T.step], op: 0.12, label: "target" }] : [], yMax: Math.ceil(Math.max(T ? T.hi + 1 : 0, ...(typ || []).map(strainScale), ...(d.strainCurve || []).map(strainScale), 1) / 2) * 2,
     series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.muted, label: "Typical", dash: true, fmt: f1, w: 1.6 }, { v: (d.strainCurve || []).map((t, h) => (h <= hr ? strainScale(t) : null)), c: DOM.strain, label: "Today", area: true, fmt: f1 }],
-    you: Math.min(23, hr), youLabel: "now", caption: "Running total since midnight. Dashed: your median day. Band: today's target." });
-  const last = M.days.slice(-7);
+    you: live ? Math.max(0, Math.min(23, Math.floor(dataMin(d) / 60) - 1)) : null, youLabel: "data to", caption: live ? "Running total since midnight. Dashed: your median day over the last 28 days. Band: today's target." : "Running total through the day. Dashed: your median day over the 28 days before. Band: that day's target." });
   charts.wk = (w) => chart({ w, x: last.map((q) => q.date), xfmt: (s, full) => (full ? dlabel(s) : wday(s)), h: 150, y2: { min: 0, max: 100, fmt: f0 }, unit: "strain", yMin: 0,
     series: [{ range: [last.map((q) => q.target?.lo ?? null), last.map((q) => q.target?.hi ?? null)], c: COL.muted, label: "Target", op: 0.22, fmt: f1, colorFn: (i) => TGT_COL[last[i].target?.step ?? 1] },
       { v: last.map((q) => q.strain), c: DOM.strain, label: "Strain", dots: true, r: 4.5, w: 0.01, op: 0, fmt: f1 }, { v: last.map((q) => q.ready.score), c: COL.green, label: "Readiness", axis2: true, w: 1.2, op: 0.5, fmt: f0 }], fmt: f0,
@@ -304,7 +318,6 @@ function HowTo() {
     ${step("readiness", "1. Readiness", "The number says how recovered you are from last night. The 7-day colour says whether to adjust training this week.")}
     ${step("target", "2. Today's strain target", "Your range for today. Decide now roughly what the day's training will be.")}
     ${step("night/" + lastNight().date, "3. Last night", "Short of your need? Protect tonight's bedtime rather than cancelling training.")}
-    ${step("", "0. The line at the top", "One sentence joining all of the below: how recovered you are, how hard today can be, and when to go to bed.")}
     ${step("health", "4. Health monitor", "All in range: nothing to do. Signals off: don't push past the target. Possible illness: rest.")}
     ${step("checkin", "5. Check-in (optional)", "Two taps, energy and soreness. It catches the days HRV misses.")}</section>
   <section class="panel"><div class="ex-h">Before training</div>
@@ -318,13 +331,13 @@ function HowTo() {
   <section class="panel"><div class="ex-h">Evening</div>
     ${step("bedtime", "Tonight's bedtime", "Aim for it, ±15 minutes. Regular timing matters as much as length.")}</section>
   <section class="panel"><div class="ex-h">Once a week</div>
-    ${step("week", "Weekly review (Monday)", "Last week against the week before, your best and worst day, and one focus.")}
+    ${step("week", "Weekly review (Sunday)", "Last week against the week before, your best and worst day, and one focus.")}
     ${step("m/hrv", "HRV and resting HR trends", "Several days below your HRV band, or above your resting-HR band, means ease off and sleep more.")}
     ${step("consistency", "Sleep consistency", "A tight window and regularity of 87+ are the goal.")}
     ${step("target", "Target hit rate", "Most days in the band, and readiness holding up, means the training is working.")}</section>
   <section class="panel"><div class="ex-h">Once a month</div>
     ${step("m/rhr", "Resting HR over 3–6 months", "Slowly falling means you're getting fitter.")}
-    ${step("hs", "Longevity", "Updated weekly on Monday: the slow-moving picture, which way each factor is heading, and your biggest lever.")}</section>
+    ${step("hs", "Longevity", "Updated weekly on Sunday: the slow-moving picture, which way each factor is heading, and your biggest lever.")}</section>
   <section class="panel wide"><p class="ks">Tap the <span class="info static">i</span> next to any title for what that thing is and how it's worked out.</p></section>
   </div>${Footer()}`;
 }
@@ -505,9 +518,9 @@ const METRICS = {
   sStress: { name: "Sleep stress", c: COL.amber, fn: (d) => d.sStress, fmt: f0, ev: "Presentation", good: "down", pickNight: true, yMin: 0,
     what: "Garmin's stress score averaged over the night (0–100). It's worked out from your HRV while asleep, so it's an overnight recovery signal rather than how stressed you felt.",
     todo: "Low and steady is good. A night well above your normal usually follows alcohol, a late session or illness. It's one of the Health monitor signals.", caption: "Dots: each night's average sleep stress." },
-  debt: { name: "Sleep debt, 7 nights", c: DOM.sleep, fn: (d) => (d.debt7 == null ? null : d.debt7 / 60), fmt: (v) => hmL(v * 60), yfmt: (v) => f0(v) + "h", bars: true, yMin: 0, ev: "Adapted", fid: "SLP-5", good: "down", pickNight: true,
-    what: "How far short of your baseline need you've slept over the last 7 nights, added up. Your baseline need is your usual sleep plus 30 minutes, at least 7 hours. Nights you slept more don't cancel short ones: sleep debt is repaid slowly.",
-    todo: "Under about 2 hours is fine. Above that, tonight's bedtime target already adds a share of it back. A steady earlier bedtime clears it faster than one long lie-in.", caption: "Bars: each day's running 7-night total." },
+  debt: { name: "Sleep debt", c: DOM.sleep, fn: (d) => (d.debt7 == null ? null : d.debt7 / 60), fmt: (v) => hmL(v * 60), yfmt: (v) => f0(v) + "h", bars: true, yMin: 0, ev: "Adapted", fid: "SLP-5", good: "down", pickNight: true,
+    what: "How far short of your baseline need you've slept recently, with recent nights counting most: last night in full, the night before at 71%, then halving every 2 nights, so a short night fades out over about a week. Your baseline need is your usual sleep plus 30 minutes, at least 7 hours.",
+    todo: "Under about 2 hours is fine. Above that, tonight's bedtime target already adds a share of it back. A steady earlier bedtime clears it faster than one long lie-in.", caption: "Bars: each morning's sleep debt (recent nights weighted most)." },
   weight: { name: "Weight", unit: "kg", c: COL.ink, fnD: () => weightAt("kg"), fmt: f1, connect: true, ev: "Presentation", good: "down", what: "From your Index scale. Sparse: only days you weighed in.", caption: "Dots: weigh-ins, joined." },
   bf: { name: "Body fat", unit: "%", c: COL.amber, fnD: () => weightAt("bf"), fmt: f1, connect: true, ev: "Presentation", good: "down", what: "From your Index scale (bioimpedance; the trend matters more than the number). Feeds the lean-mass longevity factor.", caption: "Dots: weigh-ins, joined." },
   muscle: { name: "Muscle mass", unit: "kg", c: COL.green, fnD: () => weightAt("muscleKg"), fmt: f1, connect: true, ev: "Presentation", good: "up", what: "From your Index scale (bioimpedance).", caption: "Dots: weigh-ins, joined." },
@@ -555,7 +568,8 @@ async function Metric(key) {
     <div class="stat"><span class="kl">${m.sum ? "Daily average" : "Average"}</span><span class="kv">${m.fmt(avg)}${unit}</span></div>
     <div class="stat"><span class="kl">Low – high</span><span class="kv">${cur.length ? `${m.fmt(Math.min(...cur))}–${m.fmt(Math.max(...cur))}` : "–"}</span></div>
     <div class="stat"><span class="kl">vs previous ${range}</span><span class="kv ${goodDir(chg)}">${chg == null ? "–" : sgn(chg, 1) + "%"}</span></div>
-    <div class="stat"><span class="kl">Trend over period</span><span class="kv ${goodDir(tchg)}">${tchg == null ? "–" : m.fmt === clock ? sgn(tchg, 0) + " min" : sgn(tchg, Math.abs(tchg) < 10 ? 1 : 0)}${tchg == null || m.fmt === clock ? "" : unit}</span></div></div></section>
+    <div class="stat"><span class="kl">Change over ${range}</span><span class="kv ${goodDir(tchg)}">${tchg == null ? "–" : m.fmt === clock ? sgn(tchg, 0) + " min" : sgn(tchg, Math.abs(tchg) < 10 ? 1 : 0)}${tchg == null || m.fmt === clock ? "" : unit}</span></div></div>
+    ${tchg != null && ds.length >= 28 ? `<p class="ks chg-line">Over these ${{ "1M": "4 weeks", "3M": "3 months", "6M": "6 months", "1Y": "12 months", All: "months" }[range] || range}, ${m.name.toLowerCase().startsWith("hrv") ? "HRV" : m.name.toLowerCase()} is <b class="${m.fmt(reg.a) === m.fmt(reg.a + tchg) ? "" : goodDir(tchg)}">${m.fmt(reg.a) === m.fmt(reg.a + tchg) ? "about level" : `${tchg > 0 ? "up" : "down"} ${m.fmt === clock ? f0(Math.abs(tchg)) + " min" : (Math.abs(tchg) < 10 ? f1(Math.abs(tchg)) : f0(Math.abs(tchg))) + (m.unit ? " " + m.unit : "")}`}</b> on the trend line, from ${m.fmt(reg.a)} to ${m.fmt(reg.a + tchg)}.</p>` : ""}</section>
   ${key === "load" ? `<a class="panel tap" data-go="load">${sec("Load ratio", more("this week vs your normal ›"))}<div class="kv">${f2(M.today.ratio)}×</div></a>` : ""}
   </div>${Footer()}`;
   mount();
@@ -605,7 +619,7 @@ function Sleep() {
   <a class="panel tap" data-go="bedtime">${sec("Tonight", more("how it's worked out ›"))}<div class="row sp"><div><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, to wake at ${clock(P.wakeTarget)}</div></div><div class="r"><div class="kl">need</div><div class="kv">${hmL(P.need)}</div></div></div></a>
   <a class="panel wide tap" data-go="consistency">${sec("Consistency · 14 nights", more("full view ›"))}${consistencyBlock(14, true)}</a>
   <section class="panel wide">${sec("Duration and stages")}${slot("dur")}${legend([[STG.deep, "Deep"], [STG.light, "Light"], [STG.rem, "REM"]])}</section>
-  <section class="statgrid">${[["m/sleep", "Duration", hmL(d.sleep7), "7-night avg"], ["m/sri", "Regularity", f0(M.today.sri), "SRI, 7 days"], ["m/debt", "Sleep debt", hmL(DEBT.debt7), "last 7 nights"], ["m/resp", "Breathing", f1(d.resp), "br/min"]].map(([g, l, v, s]) => `<a class="stat tap" data-go="${g}"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s} ›</span></a>`).join("")}</section>
+  <section class="statgrid">${[["m/sleep", "Duration", hmL(d.sleep7), "7-night avg"], ["m/sri", "Regularity", f0(M.today.sri), "SRI, 7 days"], ["m/debt", "Sleep debt", hmL(DEBT.debt7), "recent nights weighted"], ["m/resp", "Breathing", f1(d.resp), "br/min"]].map(([g, l, v, s]) => `<a class="stat tap" data-go="${g}"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s} ›</span></a>`).join("")}</section>
   </div>${Footer()}`;
   mount();
 }
@@ -613,8 +627,8 @@ function Bedtime() {
   const P = planner(M);
   view.innerHTML = back(badge("Adapted")) + `<h1 class="ptitle">Tonight's bedtime</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${DOM.sleep}"><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, to wake at ${clock(P.wakeTarget)} · need ${hmL(P.need)}${P.garminNeed ? ` (Garmin says ${hmL(P.garminNeed)})` : ""}</div></section>
-  ${explain({ what: "A suggested time to be in bed tonight: enough time to get your usual need plus a share of this week's shortfall, counted back from your usual wake time and allowing for time awake in bed.", todo: "Treat it as a target window, ±15 minutes. If it's much earlier than you can manage, go to bed at your usual time: consistency is worth more than a one-off early night.", how: { fid: "SLP-4" }, F })}
-  <section class="panel">${sec("Tonight's numbers")}<table class="kv"><tr><td>Baseline need <span class="ks">your habitual ${hmL(P.habitual)} + 30 min, at least 7 h</span></td><td>${hmL(P.B)}</td></tr><tr><td>Paying back <span class="ks">25% of this week's ${hmL(P.shortfall)} shortfall, max 45 min</span></td><td>+${f0(P.debt)} min</td></tr><tr><td>Sleep efficiency <span class="ks">share of time in bed asleep</span></td><td>${f0(P.SE * 100)}%</td></tr><tr><td>Usual wake</td><td>${clock(P.wakeTarget)}</td></tr><tr><td>Kept near your usual bedtime</td><td>${P.clamped ? `moved from ${clock(P.raw)}` : "no change needed"}</td></tr></table></section></div>${Footer()}`;
+  ${explain({ what: "A suggested time to be in bed tonight: enough time to get your usual need plus a share of your sleep debt, counted back from your usual wake time and allowing for time awake in bed.", todo: "Treat it as a target window, ±15 minutes. If it's much earlier than you can manage, go to bed at your usual time: consistency is worth more than a one-off early night.", how: { fid: "SLP-4" }, F })}
+  <section class="panel">${sec("Tonight's numbers")}<table class="kv"><tr><td>Baseline need <span class="ks">your habitual ${hmL(P.habitual)} + 30 min, at least 7 h</span></td><td>${hmL(P.B)}</td></tr><tr><td>Paying back <span class="ks">25% of your ${hmL(P.shortfall)} sleep debt, max 45 min</span></td><td>+${f0(P.debt)} min</td></tr><tr><td>Sleep efficiency <span class="ks">share of time in bed asleep</span></td><td>${f0(P.SE * 100)}%</td></tr><tr><td>Usual wake</td><td>${clock(P.wakeTarget)}</td></tr><tr><td>Kept near your usual bedtime</td><td>${P.clamped ? `moved from ${clock(P.raw)}` : "no change needed"}</td></tr></table></section></div>${Footer()}`;
 }
 let conN = store.get("conN", 14), conWeeks = store.get("conWeeks", 13);
 const relM = (m) => (m > 720 ? m - 1440 : m);
@@ -784,7 +798,7 @@ async function Activity(id) {
 }
 
 // ---------- LONGEVITY (was "Healthspan"; round 6) ----------
-// Weekly, not live: scored from data up to the last complete week (Sunday), compared with the week before.
+// Weekly, not live: scored from data up to the last complete week (Sun–Sat, so it lands on Sunday), compared with the week before.
 // Main page: one headline, one lever, one ledger of factors (value · direction · years), one trend chart. Detail per factor.
 const TGT = { sleepDur: 7, sri: 71.6, steps: 8000, z13: 75, z45: 10, strength: 40, rhr: 60, lean: 80 };
 const tgtOf = (f, H) => (f.id === "vo2" ? vo2Target(H.age, M.cfg.sex) : TGT[f.id]);
@@ -810,7 +824,7 @@ const hrPlain = (h) => (h == null ? "–" : Math.abs(h - 1) < 0.005 ? "same risk
 const factorInfo = (f) => { const x = FX[f.id] || {}; return `<p class="ex-what">${x.what || ""}</p><div class="ex-h">Why it matters</div><p>${x.why || ""}</p><div class="ex-h">How it counts here</div><p>${x.how || ""}</p>${x.lim ? `<div class="ex-h">Limits</div><p class="ks">${x.lim}</p>` : ""}<p class="note">Curve source: ${f.src} · ${f.ev}</p>`; };
 const HR_INFO = `<p><b>Hazard ratio</b> is how studies compare risk. It is your chance of dying in any given year divided by the chance for an otherwise similar person who sits at the target. 1.00 means the same risk; 1.06 means 6% higher; 0.90 means 10% lower.</p><p><b>Turning it into years.</b> Adult risk of death rises about 10% for every year you age (it roughly doubles every 7–8 years). So a 10% higher risk is like being about one year older. In the app: years = 10 × ln(hazard ratio), so 1.00 is exactly 0 years, 1.06 ≈ +0.6 years and 0.90 ≈ −1.1 years, before the overlap weight.</p>`;
 const OV_INFO = `<p>Each curve comes from a separate study, and the things they measure overlap. Someone who walks a lot also tends to have more zone-time minutes and a lower resting heart rate. Each study already picks up part of the others' effect, so adding all nine at full strength would count the same benefit twice.</p><p>The <b>overlap weight</b> shrinks each factor's years by how much it overlaps the rest: ×1.0 counts in full, ×0.65 counts 65%. Steps and sleep duration overlap most (×0.65), resting HR ×0.8, sleep regularity ×0.85, the rest count in full. The weights are my judgement, not from a study.</p>`;
-const WEEK_INFO = `<p>The score updates once a week, on Monday, from data up to the end of Sunday. That way it doesn't wobble day to day, and you can compare it with last week.</p><p><b>Two time windows.</b> Your <b>longevity age</b> uses your 6-month averages: that's the slow, honest picture. The <b>30-day</b> figures show where your current habits are taking it. If the 30-day value is better than the 6-month one, the factor is <span class="c-green">improving</span> and the 6-month figure will follow.</p>`;
+const WEEK_INFO = `<p>The score updates once a week, on Sunday morning, from data up to the end of Saturday (weeks run Sunday to Saturday). That way it doesn't wobble day to day, and you can compare it with last week.</p><p><b>Two time windows.</b> Your <b>longevity age</b> uses your 6-month averages: that's the slow, honest picture. The <b>30-day</b> figures show where your current habits are taking it. If the 30-day value is better than the 6-month one, the factor is <span class="c-green">improving</span> and the 6-month figure will follow.</p>`;
 const LEVER_INFO = `<p>The lever is the <b>one realistic change</b> worth the most years, starting from what you've done in the last 30 days. Each factor has a set step (e.g. +10 min of zone 4–5 a week, +20 min of sleep a night), and the app reads the gain off that factor's curve, after the overlap weight.</p><div class="ex-h">Short or long term?</div><p><b>Long term.</b> The years are what the change is worth once it is your 6-month average. Make the change today and the 30-day figure shows it within about a month, but the headline only moves gradually: about a sixth of the gain after one month, half after three, all of it after six.</p><p><b>Will it stay the lever?</b> Until you reach that factor's target, usually yes, because the curves are steepest below target. Once you're past it the curve flattens and another factor takes over. It's re-ranked every week.</p>`;
 
 function Healthspan(pushed = false) {
@@ -910,7 +924,7 @@ function Week() {
   view.innerHTML = back(badge("Heuristic")) + `<h1 class="ptitle">Weekly review</h1><div class="cols">
   <section class="panel hero-d"><div class="row sp"><div><div class="kl">Week</div><div class="huge">${short(W.start)}–${short(W.end)}</div><div class="ks">against the week before</div></div>
     <div class="seg"><button data-wb="1" ${wkBack >= 7 ? "disabled" : ""}>‹</button><button data-wb="-1" ${wkBack === 0 ? "disabled" : ""}>›</button></div></div></section>
-  ${explain({ what: "Last complete week (Monday to Sunday) against the week before, so you can see whether the habits that matter moved. It's ready each Monday, and shows on Today that day.", todo: "Read the focus, then pick one thing for the week. The best and worst day show what helped and what cost you.", how: { fid: "INS-3" }, F })}
+  ${explain({ what: "Last complete week (Sunday to Saturday) against the week before, so you can see whether the habits that matter moved. It's ready each Sunday morning, and shows on Today that day.", todo: "Read the focus, then pick one thing for the week. The best and worst day show what helped and what cost you.", how: { fid: "INS-3" }, F })}
   <section class="panel focusp">${sec("One focus for this week")}<a class="tap" data-go="${W.focus.go}"><div class="kv sm">${esc(W.focus.txt)}</div></a></section>
   <section class="panel wide">${sec("This week vs last")}<table class="kv wk4"><tr class="ks"><td></td><td>this</td><td>last</td><td>change</td></tr>
     ${row("m/sleep", "Sleep, average a night", a.sleep, b.sleep, hmL, "up")}
@@ -966,7 +980,7 @@ function About() {
   view.innerHTML = back() + `<h1 class="ptitle">How to read this app</h1><div class="cols">
   <a class="panel wide tap" data-go="howto">${sec("How to use it", more("morning, before and after training ›"))}<div class="ks">What to look at, and when.</div></a>
   <section class="panel wide"><div class="ex-h">Three rules the whole app follows</div>
-    <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. Pop-up sheets are used for two things only: Settings, and the <span class="info static">i</span> explainers.</li>
+    <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. The one control that changes a page in place is the date: the ‹ › arrows at the top of Today (and on day, night and metric pages) step through dates like a date picker, and Back steps back through the dates you visited. Pop-up sheets are used for two things only: Settings, and the <span class="info static">i</span> explainers.</li>
     <li><b>Explanations on tap.</b> Your values, targets, normal bands and charts are always on the page, with your value placed on a good / ok / poor scale. The explanation (what it is, what to do about it, how it's calculated) sits behind the <span class="info static">i</span> next to a title, so pages stay light.</li>
     <li><b>Readable charts.</b> Every chart has a labelled axis with units, gridlines you can follow across, a ring on today and a caption saying how to read it. Each chart has one reference: where there's a shaded band (your normal or a good range), that band is it, with no average line on top. Charts without a band get a dashed "avg" line instead. Any other line has its own colour and is named in the caption.</li></ol></section>
   <section class="panel"><div class="ex-h">Colours</div><table class="kv"><tr><td><i class="sw" style="background:${COL.green}"></i>Recovery, good</td><td>readiness 67+</td></tr><tr><td><i class="sw" style="background:${COL.amber}"></i>Middle / take care</td><td>34–66</td></tr><tr><td><i class="sw" style="background:${COL.red}"></i>Low / back off</td><td>below 34</td></tr><tr><td><i class="sw" style="background:${DOM.strain}"></i>Strain</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.sleep}"></i>Sleep</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hr}"></i>Heart rate</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hrv}"></i>HRV</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.bb}"></i>Body Battery</td><td></td></tr></table></section>
@@ -1007,12 +1021,12 @@ function render() {
   if (!M) { view.innerHTML = `<div class="loading">Loading your data…</div>`; return; }
   closeSheet(); resetInfo(); for (const k in charts) delete charts[k];
   const [r, arg] = location.hash.slice(1).split("/");
-  if (TAB_OF[r] || !r) tabNow = TAB_OF[r] || ""; // detail pages keep the tab they were opened from
+  if (TAB_OF[r] || !r || r === "d") tabNow = TAB_OF[r] || ""; // detail pages keep the tab they were opened from
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.go === tabNow));
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
-  ({ "": Home, sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas }[r || ""] || Home)();
+  ({ "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas }[r || ""] || (() => Home()))();
 }
 document.addEventListener("click", (e) => {
   const ib = e.target.closest("[data-info]");

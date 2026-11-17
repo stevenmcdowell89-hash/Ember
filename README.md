@@ -181,7 +181,7 @@ and the cache name in `sw.js` on each deploy.
     Off = outside in the illness direction. 0 off green, 1–2 amber, 3+ or resting HR > +2 SD two mornings red. It
     replaces the old illness flag (`d.illness` = red), which still holds the strain target at Recover. 2+ was tried
     first and fired 16 times in 8 months (HRV, sleeping HR and sleep stress move together after heavy nights).
-  - **Insights** (`public/insights.js`): `whatToDo` (the line at the top of Today, `INS-2`), `whyCards` +
+  - **Insights** (`public/insights.js`): `whatToDo` (removed in v7.2), `whyCards` +
     `yesterdayCauses` (Readiness page, `INS-1`: shown when n ≥ 6 both sides and gap ≥ 0.5 SD; on his data evening
     session, strain 11+ and high-stress day pass; asleep after midnight doesn't), `callouts` (plain-words Trends on
     Today: runs of ≥ 3 days ≥ 1 SD, single nights ≥ 2 SD, 3-month resting HR / HRV change, SRI best/lowest in 2 months,
@@ -206,3 +206,38 @@ and the cache name in `sw.js` on each deploy.
   from real HR). The chip and the KPI say "HR to 13:26 · session to 13:52" when the session is newer than the HR. The
   what-to-do line now counts what's done ("4.1 so far", "in the band", "over the band"). Load and the RPE prompt
   already counted the session.
+- **Round 9 (v7.2, 2026-11-17): v1.0 wrap-up tweaks.** Feedback is comments `6j377Mfv9qXRmVfg`, `6j377X4QHfHm7vMg`,
+  `6j377jXgjPhvX27g`; brief in `HANDOVER-r9.md`. Worker session_01Rng7AJfc4N2rYuGCcvMB3j. Longevity untouched apart
+  from its weekly day.
+  - **Workout strain: as designed, parked for a workout phase.** Strain counts HR above resting on a log scale; the
+    29-min lift averaged 105 bpm (wrist HR under-reads sets), TRIMP 26.5, so it added about 1.1 (2.9 → 4.0 by 14:00).
+    By 15:00 the day was 4.6 against a typical 4.0 (median of the last 28 days, 10 of them session days). One real bug
+    in the comparison was fixed: "a normal day by now" read the typical curve at the *end of the current clock hour*,
+    while the HR feed lags 30–60 min, so the normal day always looked ahead. It now reads the typical curve at the
+    minute the data reaches (`typAt`, `dataMin` in `app.js`), interpolated, and the Today chart's marker sits there.
+  - **Trends off Today.** The callouts section is gone from Today (`callouts()` stays in insights.js only as the source
+    of the readiness card's "3 days running" sentence). Metric pages now say the change in words under the chart,
+    e.g. "Over these 6 months, resting heart rate is up 1.5 bpm on the trend line, from 47 to 48", and the tile is
+    "Change over 6M".
+  - **The "Today" what-to-do line is removed** (`whatToDo` and `INS-2` deleted). Its parts already live on the cards.
+  - **Sleep debt decays** (`SLP-5`, `debtAt`/`DEBT_W` in `model.js`): last 7 nights' shortfall against the baseline need,
+    weighted 1, .71, .5, .35, .25, .18, .13 (half-life 2 nights). Basis: Kitamura et al. 2016 (Sci Rep 6:35812: about
+    4 nights of extra sleep to repay 1 h of debt) and Van Dongen et al. 2003 (deficits accumulate, so a run of short
+    nights must still stack). A steady 1 h/night short settles at ~3 h. Commercial apps do the same shape (RISE: 14
+    nights, recent weighted most; weights unpublished). On his data: 1h 42m now (was 3h 30m as a plain sum); 120-day
+    median 2h 09m, max 5h 27m. The bedtime planner's payback is now 25% of this debt, max 45 min (was 25% of the plain
+    7-night sum), so both agree. The weekly review's debt row is the debt at the week's last night.
+  - **Weekly day → Sunday.** Weeks run Sunday–Saturday: `weekEndIdx` = last Saturday before today, so the weekly
+    review and the Longevity score land on Sunday morning with complete data (a Mon–Sun week would be half-done on
+    Sunday). Today shows the week card on Sundays. How-to, `WEEK_INFO`, `HS-2`, `INS-3` reworded.
+  - **Date header on Today** (`.dayhead`): ‹ Today · Tuesday 17 November ›, tap the label for a date picker. Past days
+    are `#d/<date>` on the Today tab, so Back works. `Home(date)` renders the model as it stood that day (days sliced to
+    that date): readiness, target with "Finished in/under/over the band", the night before, health monitor, that day's
+    curve against the 28 days before it, the bedtime that night against the suggestion, sessions that day. No live
+    "by now", no RPE inputs or check-in on past days. The About page's one navigation rule now names the date arrows as
+    the one in-place control.
+  - Cache `hd-v7-2`. Checked locally (all routes) and live at 412 / 800 / 1280: no errors, no overflow.
+  - **Moving out of sandbox** (Steven sets up the repo once it's named): rotate the Garmin key first (it was posted in a
+    task comment on 16 Nov); re-create the Worker under the new name with the D1 binding, the 15-minute cron and secrets
+    `GARMIN_KEY` and `VIEW_TOKEN`; Cloudflare Access instead of the link token; optional custom domain; export/import
+    D1 or re-sync from 2025-01-01 (a few hours of cron runs); the owner deletes `sandbox-health-dashboard`.
