@@ -16,3 +16,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 19:23: Steven 19:02 (B fine + calibration questions). Relayed round 13 (research/answers, no build); task to In progress. Next wake 19:44.
 - 17 Nov 19:28: round 13 handed back (WHOOP recal, answers, A/B/C rec A). Checked. Wake 19:44 kept.
 - 17 Nov 19:45: quiet. Waiting on Steven's A/B/C (calibration). Next wake 20:06.
+- 17 Nov 20:07: quiet. Waiting on Steven's calibration A/B/C. Next wake 20:28.
