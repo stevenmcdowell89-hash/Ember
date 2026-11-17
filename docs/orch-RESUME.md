@@ -26,8 +26,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   → round 2 = logging in Ember (exercise list, routines, sets afterwards, TM = 90% e1RM, load-based KB). Pre-existing failing
   scripts/test/insights.mjs + longevity.mjs (ERR_MODULE_NOT_FOUND), not from r14: fix in round 2.
 - **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 14; reusable).
-- **Pending send_later:** `trig_019iZEJyJ4kjqcHb8VooZ27W` (fires 20:50 UTC).
-- **Last poll:** 17 Nov 20:39 UTC (hand-back check).
+- **Pending send_later:** `trig_01HWUSJouqv9GjPHtYFNASW6` (fires 21:12 UTC).
+- **Last poll:** 17 Nov 20:51 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 

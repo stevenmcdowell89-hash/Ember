@@ -19,3 +19,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 20:07: quiet. Waiting on Steven's calibration A/B/C. Next wake 20:28.
 - 17 Nov 20:29: Steven 20:17 "A works" (+ training maxes, KB muscle load). Task to Decided; round 14 BUILD v8.1 relayed. Next wake 20:50.
 - 17 Nov 20:39: round 14 handed back, v8.1 · build 2026-11-17 20:35 live (curl-checked). Needs me C_Test. Wake 20:50 kept.
+- 17 Nov 20:51: quiet. Waiting on Steven's v8.1 test. Next wake 21:12.
