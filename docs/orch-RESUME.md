@@ -13,9 +13,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   group, kg, % max, vs 6-month avg, KBs); research. Relayed 17:34 as round 12 (research + design, no build) to the same worker.
   Round 12 handed back 17:38 (comment 6j37x7gFrf4Cv2q8, HANDOVER-r12.md): Needs me C_Review + C_Decision. A Garmin sets only / B routines +
   pre-fill, 3 rounds (rec; round 1 = per-workout HR strain + Garmin sets probe, needs a deploy) / C lifting-only rating.
-- **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 12; reusable while its context is low).
-- **Pending send_later:** `trig_01KHhCRpvuRecZi74gMXEqNs` (fires 19:21 UTC).
-- **Last poll:** 17 Nov 19:00 UTC.
+  19:02 Steven (not completed): "B is fine" (needs exercise list, saved routines, add weights/sets afterwards in Ember) + questions:
+  padel 10.5?, lift+padel ≈13?, dog walk ≈ workout?, calibrate vs WHOOP (4 = nothing), does it make sense, how is max found.
+  Relayed 19:23 as round 13 (calibration research + answers, no build) to the same worker.
+- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (round 13, relayed 19:23).
+- **Pending send_later:** `trig_01JfFEHtqxmTzTbUt8qmwpA8` (fires 19:44 UTC).
+- **Last poll:** 17 Nov 19:23 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -34,4 +37,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- (none; round 12 worker idle)
+- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, round 13 WHOOP calibration + answers (relayed 17 Nov 19:23)
