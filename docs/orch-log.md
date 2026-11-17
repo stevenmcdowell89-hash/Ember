@@ -23,3 +23,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 21:13: Steven 20:55 asked for his private link on Status: added (Status comment only, not in repo). Replied on task. Waiting on v8.1 test. Next wake 21:34.
 - 17 Nov 21:35: quiet. Waiting on v8.1 test. Next wake 21:55.
 - 17 Nov 21:56: Steven 21:37 v8.1 feels better. Round 15 (B round 2 logging, v8.2) relayed. Corrected Status to measured cost/context ($15.41 worker, $10.05 orch, 40%). Next wake 22:17.
+- 17 Nov 22:05: round 15 handed back, v8.2 · build 2026-11-17 22:02 live (curl-checked). Needs me C_Test, asks for training maxes. Worker $22.38 measured. Next wake 22:26.

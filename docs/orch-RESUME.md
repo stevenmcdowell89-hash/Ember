@@ -30,9 +30,13 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   21:37 Steven: "These numbers feel much better yes." → round 15 (B round 2: logging, v8.2) relayed 21:56; task → Decided.
   **Measure, don't guess:** read cost/context from get_session (usage.cost_usd, context_usage). At 21:56: worker $15.41 /
   44%, orchestrator $10.05 / 40%.
-- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (round 15 build v8.2, relayed 21:56; context 44%).
-- **Pending send_later:** `trig_01NNkP5SXGyoXnH13CVcPzzm` (fires 22:17 UTC).
-- **Last poll:** 17 Nov 21:56 UTC.
+  Round 15 handed back 22:04: **v8.2 · build 2026-11-17 22:02** live (curl-checked), sw hd-v8.2b; comment 6j39HWfCFFgPHF78,
+  screens https://claude.ai/artifact/Hhyjyh7MuCAoYKzK9gmSK1; Needs me C_Test. Asks Steven for training maxes (kg). Worker now
+  $22.38 / 50% context. Next = B round 3 (muscle part in strain, KB by load, weekly hard sets vs 6-month normal) once he tests
+  or replies; if he sends maxes, the worker can enter them (his data, his ask) or he types them on the Training maxes page.
+- **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 15; 50% context, reusable for one more round).
+- **Pending send_later:** `trig_01AKgbyxfQjvcGXAszezU5FW` (fires 22:26 UTC).
+- **Last poll:** 17 Nov 22:05 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -51,4 +55,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, round 15 BUILD v8.2 logging (relayed 17 Nov 21:56)
+- (none; round 15 worker idle, 50% context)
