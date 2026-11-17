@@ -21,3 +21,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 20:39: round 14 handed back, v8.1 · build 2026-11-17 20:35 live (curl-checked). Needs me C_Test. Wake 20:50 kept.
 - 17 Nov 20:51: quiet. Waiting on Steven's v8.1 test. Next wake 21:12.
 - 17 Nov 21:13: Steven 20:55 asked for his private link on Status: added (Status comment only, not in repo). Replied on task. Waiting on v8.1 test. Next wake 21:34.
+- 17 Nov 21:35: quiet. Waiting on v8.1 test. Next wake 21:55.
