@@ -16,9 +16,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   19:02 Steven (not completed): "B is fine" (needs exercise list, saved routines, add weights/sets afterwards in Ember) + questions:
   padel 10.5?, lift+padel ≈13?, dog walk ≈ workout?, calibrate vs WHOOP (4 = nothing), does it make sense, how is max found.
   Relayed 19:23 as round 13 (calibration research + answers, no build) to the same worker.
-- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (round 13, relayed 19:23).
+  Round 13 handed back 19:27 (comment 6j38VMHq6cpgjm58, HANDOVER-r13.md): Needs me C_Review + C_Decision. A recal (HR ≥20% HRR,
+  refit to WHOOP walk/run) + B R1 (rec) / B R1 on current scale / C recal + strength as a separate hard-sets target.
+  On A: brief B round 1 = recal + per-workout HR strain + Garmin exercise probe (deploy, build bump, live.cjs).
+- **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 13; reusable).
 - **Pending send_later:** `trig_01JfFEHtqxmTzTbUt8qmwpA8` (fires 19:44 UTC).
-- **Last poll:** 17 Nov 19:23 UTC.
+- **Last poll:** 17 Nov 19:28 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -37,4 +40,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, round 13 WHOOP calibration + answers (relayed 17 Nov 19:23)
+- (none; round 13 worker idle)
