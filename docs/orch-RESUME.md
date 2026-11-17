@@ -41,7 +41,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   before/after https://claude.ai/artifact/X9GG5pKFJ5Gkkpj5C5fsKQ; Needs me C_Test. His lunchtime sets intact (activity 25108537421:
   4 exercises, 25 sets, 3,716 kg). Worker ~50% context; one more round OK, then fresh worker from HANDOVER-r16.
 - **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 16; ~50% context).
-- **Pending send_later:** `trig_01AKgbyxfQjvcGXAszezU5FW` (fires 22:26 UTC).
+- **Pending send_later:** `trig_01Go6KAw3BoFwPzAKubGgSZn` (fires 22:47 UTC). Only one wake pending.
 - **Last poll:** 17 Nov 22:25 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
