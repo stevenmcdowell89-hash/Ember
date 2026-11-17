@@ -46,7 +46,7 @@ export const RIR = [{ k: "0-1", label: "0–1", eff: 1.0, rir: 0.5 }, { k: "2-3"
 export const rirOf = (k) => RIR.find((r) => r.k === k) || null;
 export const TM_SHARE = 0.9; // a training max ≈ 90% of the estimated 1-rep max (5/3/1 convention)
 
-const empty = () => ({ sets: {}, routine: {}, exercise: {}, tm: {} });
+const empty = () => ({ sets: {}, routine: {}, exercise: {}, tm: {}, rmtest: {} });
 export const liftInputs = (inp) => ({ ...empty(), ...Object.fromEntries(Object.entries(inp || {}).filter(([k]) => k in empty())) });
 export const exList = (L) => ({ ...EXERCISES, ...Object.fromEntries(Object.entries(L.exercise || {}).filter(([, v]) => v && v.name)) });
 export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "x";
@@ -64,10 +64,16 @@ export function sessionLift(log, EX) {
 }
 // Estimated 1-rep max (Epley, with reps left added). Sets over 12 reps say little about a max, so they're skipped.
 export const e1rm = (kg, reps, rir = 2.5) => (kg > 0 && reps > 0 && reps <= 12 ? kg * (1 + (reps + rir) / 30) : null);
-// Per exercise: entered training max, best estimate from logged sets in the last 180 days, and which one is used.
+// Rep-max test ("24 kg × N reps, as many as possible"): Epley with reps capped at 15, because beyond that a rep test
+// measures endurance more than strength and Epley runs high. Total weight (× bells) for kettlebells.
+export const TEST_CAP = 15;
+export const testE1rm = (t) => (t && +t.kg > 0 && +t.reps > 0 ? +t.kg * (t.bells || 1) * (1 + Math.min(+t.reps, TEST_CAP) / 30) : null);
+// Per exercise: entered training max (optional), rep-max test, best estimate from logged sets in the last 180 days,
+// and which one is used (the highest).
 export function maxes(L, actDate, todayIso) {
   const out = {}, cutoff = new Date(Date.parse(todayIso) - 180 * 864e5).toISOString().slice(0, 10);
   for (const [ex, tm] of Object.entries(L.tm || {})) if (+tm > 0) out[ex] = { tm: +tm, fromTm: +tm / TM_SHARE };
+  for (const [ex, t] of Object.entries(L.rmtest || {})) { const v = testE1rm(t); if (v) Object.assign((out[ex] ||= {}), { test: t, fromTest: v }); }
   for (const [id, log] of Object.entries(L.sets || {})) {
     const d = actDate(id); if (!d || d < cutoff || !log?.items) continue;
     for (const it of log.items) for (const s of it.sets || []) {
@@ -75,7 +81,7 @@ export function maxes(L, actDate, todayIso) {
       const o = (out[it.ex] ||= {}); if (!o.fromLogs || v > o.fromLogs) { o.fromLogs = v; o.logDate = d; }
     }
   }
-  for (const o of Object.values(out)) { const a = o.fromTm || 0, b = o.fromLogs || 0; o.used = Math.max(a, b) || null; o.source = !o.used ? null : b > a ? "logged sets" : "training max"; }
+  for (const o of Object.values(out)) { const c = [["training max", o.fromTm || 0], ["test", o.fromTest || 0], ["logged sets", o.fromLogs || 0]].sort((x, y) => y[1] - x[1])[0]; o.used = c[1] || null; o.source = o.used ? c[0] : null; }
   return out;
 }
 // The newest logged session (optionally for one routine) strictly before `beforeDate`, for pre-filling.

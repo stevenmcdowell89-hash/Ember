@@ -64,7 +64,7 @@ export function fromGarmin(raw) {
   raw.weight = (raw.weight || []).map((q) => ({ ...q, bf: q.bf > 0 ? q.bf : null }));
   const w = raw.weight.filter((q) => q.bf != null).pop();
   return { days, zones: raw.zones || SAMPLE_ZONES, age: raw.fitage?.age ?? null, bodyFat: w ? w.bf : null, bodyFatDate: w ? w.date : null,
-    weight: raw.weight || [], vo2: raw.vo2 || null, vo2Hist: raw.vo2Hist || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: { checkin: {}, rpe: {}, sets: {}, routine: {}, exercise: {}, tm: {}, ...(raw.inputs || {}) }, sync: raw.sync, source: "garmin", generated: raw.generated };
+    weight: raw.weight || [], vo2: raw.vo2 || null, vo2Hist: raw.vo2Hist || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: { checkin: {}, rpe: {}, sets: {}, routine: {}, exercise: {}, tm: {}, rmtest: {}, ...(raw.inputs || {}) }, sync: raw.sync, source: "garmin", generated: raw.generated };
 }
 
 // ---------- synthetic sample data (used when no view token) ----------

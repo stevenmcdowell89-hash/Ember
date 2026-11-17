@@ -398,3 +398,33 @@ table.wk4 tr.tap td:first-child { color: var(--ink); }
 .stp input { width: 58px; height: 36px; text-align: center; border-radius: 8px; border: 1px solid var(--line2); background: transparent; color: var(--ink); font: 500 15px var(--num); }
 .stp small { color: var(--muted); }
 .lg-ex { padding-bottom: 12px; }
+/* round 16: sets entry redesign */
+.lg-card h3 { margin: 0; font-size: 17px; }
+.lg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.lg-bells, .lg-rir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+.lg-bells > span, .lg-rir > span { color: var(--muted); font-size: 13px; }
+.seg.big button { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.lg-table { display: grid; gap: 6px; }
+.lg-th, .lg-tr { display: grid; grid-template-columns: 26px 1fr 1fr 34px; align-items: center; gap: 8px; }
+.lg-th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.lg-th span:nth-child(2), .lg-th span:nth-child(3) { text-align: center; }
+.lg-n { color: var(--muted); font: 500 14px var(--num); text-align: center; }
+.lg-tr .stp { justify-content: center; gap: 0; }
+.lg-tr .stp button { width: 40px; height: 44px; border-radius: 0; }
+.lg-tr .stp button:first-child { border-radius: 8px 0 0 8px; }
+.lg-tr .stp button:last-child { border-radius: 0 8px 8px 0; }
+.lg-tr .stp input { width: 100%; min-width: 0; max-width: 64px; height: 44px; border-radius: 0; border-left: 0; border-right: 0; font-size: 16px; }
+.lg-x { width: 34px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 20px; }
+.lg-addset { margin-top: 10px; width: 100%; min-height: 44px; }
+.lg-save { width: 100%; min-height: 52px; font-size: 17px; margin: 4px 0 16px; }
+.lg-routine h3 { margin: 0 0 6px; font-size: 16px; }
+.lg-rnew { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.lg-rnew input { flex: 1 1 160px; min-height: 44px; }
+.lg-rnew .btn { min-height: 44px; }
+.btn.wide { width: 100%; min-height: 44px; }
+input[type=text], input:not([type]) { background: var(--bg); color: var(--ink); border: 1px solid var(--line2); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 15px; }
+input:not([type])::placeholder { color: var(--muted); }
+.lg-card select, .panel .f select { min-height: 40px; font-size: 15px; }
+.kvrow input { width: 84px; }
+.panel label.f:last-child, .panel label.f:only-child { border-bottom: 0; }
+label.f > span { white-space: nowrap; }
