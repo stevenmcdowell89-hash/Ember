@@ -25,3 +25,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 21:56: Steven 21:37 v8.1 feels better. Round 15 (B round 2 logging, v8.2) relayed. Corrected Status to measured cost/context ($15.41 worker, $10.05 orch, 40%). Next wake 22:17.
 - 17 Nov 22:05: round 15 handed back, v8.2 · build 2026-11-17 22:02 live (curl-checked). Needs me C_Test, asks for training maxes. Worker $22.38 measured. Next wake 22:26.
 - 17 Nov 22:19: Steven 22:17 fix ask (sets entry rough; partial maxes; KB rep-max test). Round 16 FIX v8.3 relayed; task to In progress. Wake 22:26 pending (duplicate 22:17 wake used for this poll).
+- 17 Nov 22:25: round 16 handed back, v8.3 · build 2026-11-17 22:22 live (curl-checked). Needs me C_Test. Wake 22:26 pending.

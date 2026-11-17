@@ -37,9 +37,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   22:17 Steven: logged REAL sets on the lunchtime session (keep intact); maxes only for some lifts; KB = 24 kg press max-reps
   test; sets entry screen "very rough, messy, not capitalised, no clear way to save a routine". → round 16 FIX (v8.3) relayed
   22:19; task → In progress. Round 3 (strain from sets) after that.
-- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (round 16 fix v8.3, relayed 22:19; ~50% context).
+  Round 16 handed back 22:25: **v8.3 · build 2026-11-17 22:22** live (curl-checked), sw hd-v8.3; comment 6j39Pwh8PcPGHwxg,
+  before/after https://claude.ai/artifact/X9GG5pKFJ5Gkkpj5C5fsKQ; Needs me C_Test. His lunchtime sets intact (activity 25108537421:
+  4 exercises, 25 sets, 3,716 kg). Worker ~50% context; one more round OK, then fresh worker from HANDOVER-r16.
+- **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 16; ~50% context).
 - **Pending send_later:** `trig_01AKgbyxfQjvcGXAszezU5FW` (fires 22:26 UTC).
-- **Last poll:** 17 Nov 22:19 UTC. (A duplicate 22:17 wake fired; the 22:26 one is the live wake.)
+- **Last poll:** 17 Nov 22:25 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -58,4 +61,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, round 16 FIX v8.3 sets entry (relayed 17 Nov 22:19)
+- (none; round 16 worker idle)
