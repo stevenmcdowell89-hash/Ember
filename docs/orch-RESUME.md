@@ -9,10 +9,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Open items:** promotion task `6j2jcGjxf8X3fmH8` was completed by Steven at 16:53 (keys rotated, GARMIN_KEY set on `ember`,
   old Worker deleted). Request `6j37jV87pfxqgMr8` (v2.0 = workouts; "how is strain calculated for a workout") was handed back at 17:17 by round 11
   (comment 6j37qp24RFGppcf8, HANDOVER-r11.md): Needs me, C_Review + C_Decision, A keep+label / B per-workout strain (rec) / C muscular.
-  On his answer: B or C means a build round, briefed from HANDOVER-r11.
-- **Running workers:** none (round 11 session_01Rng7AGuWAULwMhCRpvsTty finished 17:17).
-- **Pending send_later:** `trig_01BAC2P3E2SCa51LGkkAasP2` (fires 17:33 UTC).
-- **Last poll:** 17 Nov 17:18 UTC (hand-back check).
+  17:32 Steven (not completed): strain > load, "B is the likely choice", but strength must measure real strain (exercises, muscle
+  group, kg, % max, vs 6-month avg, KBs); research. Relayed 17:34 as round 12 (research + design, no build) to the same worker.
+- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (round 12, task 6j37jV87pfxqgMr8, relayed 17:34).
+- **Pending send_later:** `trig_01Qknr6CycbTW27p6JaW9N5S` (fires 17:55 UTC).
+- **Last poll:** 17 Nov 17:34 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -31,4 +32,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- (none)
+- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, round 12 strength-strain research (relayed 17 Nov 17:34)
