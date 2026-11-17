@@ -43,12 +43,16 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   22:31 Steven: "Yes this works well. Round 3 please". 22:41: Garmin auto-detected activities (Move IQ): turn them into real
   activities if Ember can see them. → old worker was at 58% / $25.75, so a FRESH worker session_01Rng7AKEUjraeSkzkNQnWH7 started
   22:49 for round 3 (v8.4: muscle part in strain, weekly hard sets page, Move IQ check). Task → Decided.
+  Round 17 handed back 23:01: **v8.4 · build 2026-11-17 22:57** live (curl-checked), sw hd-v8.4; comment 6j39f2G3Jv6CxgCg, screens
+  https://claude.ai/artifact/JdGubKL1icAMDFKNVkcCJ2; Needs me C_Test. Lunchtime session 5.7→8.3, day 10.4→11.3. Move IQ NOT in the
+  API (dailyEvents 404); HR-based detection proposed (~1 round), not built. Worker measured $5.30, 29% context.
+  23:03: v3.0 research (research only) relayed to the same worker; task 6j39R64mpgQfcfQg returns to Needs me C_Review.
 - **New placeholder tasks (Parked, 22:49):** v3.0 Serving the Data `6j39R64mpgQfcfQg` (research only: run research when v2 is
   done, then wait for his go to build), v4.0 Additional features `6j39RrMm8qXvhQ5g` (no work until he says), v5.0 Tidy Up
   `6j39VhM5Hw99px88` (his running list; no work until after v4). Read new comments on them each poll.
-- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (round 3 / r17 build v8.4, started 22:49). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
+- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (v3.0 RESEARCH, relayed 23:03; no deploy). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
 - **Pending send_later:** `trig_01MKSd6Myy7Nk3xTAEJzcX3u` (fires 23:10 UTC). Only one wake pending.
-- **Last poll:** 17 Nov 22:49 UTC.
+- **Last poll:** 17 Nov 23:03 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -67,4 +71,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AKEUjraeSkzkNQnWH7: task 6j37jV87pfxqgMr8, v2 round 3 (r17) BUILD v8.4 (started 17 Nov 22:49)
+- session_01Rng7AKEUjraeSkzkNQnWH7: v3.0 research on task 6j39R64mpgQfcfQg (relayed 17 Nov 23:03); r17 v8.4 done

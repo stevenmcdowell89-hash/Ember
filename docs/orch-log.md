@@ -28,3 +28,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 22:25: round 16 handed back, v8.3 · build 2026-11-17 22:22 live (curl-checked). Needs me C_Test. Wake 22:26 pending.
 - 17 Nov 22:26: wake 1 min after last poll; no re-poll. Next wake 22:47 (single pending).
 - 17 Nov 22:49: Steven 22:31 round 3 go; 22:41 Move IQ ask; new v3/v4/v5 placeholder tasks → Parked with notes. Fresh worker session_01Rng7AKEUjraeSkzkNQnWH7 for round 3 (v8.4). Next wake 23:10.
+- 17 Nov 23:03: round 17 handed back, v8.4 · build 2026-11-17 22:57 live (curl-checked), worker $5.30. v3.0 research relayed to the same worker. Wake 23:10 pending.
