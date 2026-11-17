@@ -2,6 +2,16 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 17 Nov 2026 16:28 UTC (orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, first poll)
+
+- **Orchestrator:** session_01Rng7AFxxkWRWRAV84FEiSw (lineage depth 5 of 8, so workers start at depth 6).
+- **Status task:** `6j37XWMhFmf2Fmpg` (In progress, C_Status). Live comment `6j37XWqgHchH4Cvg` (edit in place).
+- **Open items:** promotion task `6j2jcGjxf8X3fmH8` sits in Ember Needs me with C_Test. It waits on Steven: rotate the
+  Garmin key, add GARMIN_KEY to `ember`, revoke the old key, then delete the old Worker. No Steven comments since 15:44.
+- **Running workers:** none.
+- **Pending send_later:** `trig_01CxUTnobxCMZTVXa639K2a3` (fires 16:49 UTC).
+- **Last poll:** 17 Nov 16:28 UTC.
+
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
 - **Ember v8.0 is live:** https://ember.steven-mcdowell-89.workers.dev (Worker `ember`, cron `*/15`, D1
