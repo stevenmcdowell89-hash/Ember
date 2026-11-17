@@ -255,3 +255,17 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   Build v8.0, cache `hd-v8`. `scripts/test/live.cjs` takes `U=` and defaults to the Ember URL. Handovers moved to
   `docs/handovers/`; orchestrator docs in `docs/orch-*.md`. Answers given on the task: no day strain before 1 Jul 2026 is a
   Garmin limit (its all-day HR detail only reaches back ~4–5 months; from now on D1 keeps it).
+- **Round 14 (v8.1, 2026-11-17): workout strain, B round 1.** Task `6j37jV87pfxqgMr8`; brief and findings in
+  `docs/handovers/HANDOVER-r11..r14.md`.
+  - **Strain v3** (`STRAIN-1`): day strain counts 2-min HR at or above 20% of HR reserve (≈76 bpm for him), same Banister
+    weighting, scale `21·ln(1+T/5)/ln(1+2300/5)` fitted to WHOOP's published values (1 h walk ≈ 6.5, 1 h run ≈ 12). v2
+    counted every sample above resting, so quiet hours were 80–95% of a rest day. History recomputed once from the stored
+    HR (`recomputeStrain`, meta `strain_v` = 3). Rest days ≈ 7, padel days ≈ 12; strength target bands rescale themselves.
+    Strain page scale = WHOOP's bands (light < 10, moderate 10–13, high 14–17, all out 18+); the "strain 11+" insight is now 13+.
+  - **Workout strain** (`STRAIN-3`): each session gets its own 0–21 strain from its recording (`sessMetrics`, meta
+    `act_sx`), "added to day", and the hardest 10 minutes' share in the HR chart caption. Activity lists show strain.
+  - **Load** (`LOAD-2`) uses the recording's every-second HR (fixes time below zone 1 being counted at the session avg);
+    zone estimate only without a recording. Load = HR + rating; strain = HR only for now.
+  - **Garmin sets probe**: `/api/sets?id=` (token, read-only) → `exerciseSets` 404. The activity list's
+    `summarizedExerciseSets` (now kept on each act) holds one auto-detected "set" per session (e.g. UNKNOWN, 5 reps, no
+    weight). Logging has to happen in Ember (round 2).

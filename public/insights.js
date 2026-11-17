@@ -23,7 +23,7 @@ export const RULES = [
   { id: "evening", what: "an evening session (starting 19:00 or later)", short: "evening session", pred: (d) => d.acts.some((a) => a.start >= 19 * 60 && a.dur >= 20), out: "hrv", next: true, bad: -1,
     detail: (d) => { const a = d.acts.filter((q) => q.start >= 19 * 60 && q.dur >= 20).pop(); return a ? `${(a.name || a.cat).toLowerCase()} at ${clk(a.start)}` : ""; } },
   { id: "eveningRhr", what: "an evening session (starting 19:00 or later)", short: "evening session", pred: (d) => d.acts.some((a) => a.start >= 19 * 60 && a.dur >= 20), out: "rhr", next: true, bad: 1, merge: "evening" },
-  { id: "strain", what: "a strain 11+ day", short: "high strain", pred: (d) => ok(d.strain) && d.strain >= 11, out: "ready", next: true, bad: -1, detail: (d) => `strain ${r1(d.strain)}` },
+  { id: "strain", what: "a strain 13+ day", short: "high strain", pred: (d) => ok(d.strain) && d.strain >= 13, out: "ready", next: true, bad: -1, detail: (d) => `strain ${r1(d.strain)}` },
   { id: "stress", what: "a high-stress day (Garmin average 35+)", short: "high stress", pred: (d) => ok(d.stress) && d.stress >= 35, out: "hrv", next: true, bad: -1, detail: (d) => `stress average ${Math.round(d.stress)}` },
   { id: "late", what: "going to sleep after midnight", short: "late bedtime", pred: (d, n) => lateOnset(n), out: "hrv", next: true, bad: -1, detail: (d, n) => `asleep at ${clk(n.onset)}` },
 ];

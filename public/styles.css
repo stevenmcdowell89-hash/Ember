@@ -387,3 +387,4 @@ button.info { position: relative; } button.info::after { content: ""; position: 
 table.wk4 td:nth-child(n+2) { text-align: right; white-space: nowrap; padding-left: 8px; }
 table.wk4 tr.tap td:first-child { color: var(--ink); }
 .seg button[disabled] { opacity: .35; }
+[hidden]{display:none!important}
