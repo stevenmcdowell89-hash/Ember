@@ -31,3 +31,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 23:03: round 17 handed back, v8.4 · build 2026-11-17 22:57 live (curl-checked), worker $5.30. v3.0 research relayed to the same worker. Wake 23:10 pending.
 - 17 Nov 23:05: v3.0 research handed back (Needs me C_Review). Waiting on Steven: v8.4 test + v3 review. Wake 23:10 pending.
 - 17 Nov 23:11: quiet (bot activity only). Waiting on v8.4 test + v3 review. Next wake 23:32.
+- 17 Nov 23:34: Steven 23:12 asked for v4.0 research now (I'd misread it as park). v4.0 research relayed; task to In progress. Next wake 23:55.

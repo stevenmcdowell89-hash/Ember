@@ -52,9 +52,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **New placeholder tasks (Parked, 22:49):** v3.0 Serving the Data `6j39R64mpgQfcfQg` (research only: run research when v2 is
   done, then wait for his go to build), v4.0 Additional features `6j39RrMm8qXvhQ5g` (no work until he says), v5.0 Tidy Up
   `6j39VhM5Hw99px88` (his running list; no work until after v4). Read new comments on them each poll.
-- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (~30% context), reusable for v8.4 fixes or v3. Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
-- **Pending send_later:** `trig_01Lcmp9CQfQwZR1ruEAViyyA` (fires 23:32 UTC). Only one wake pending.
-- **Last poll:** 17 Nov 23:11 UTC.
+  23:12 Steven on v4.0: "Please reread my last paragraph - research and suggest ideas also" (I'd misread it as park-only). v4.0
+  research relayed 23:34 to session_01Rng7AKEUjraeSkzkNQnWH7; task → In progress, back to Needs me C_Review. **Lesson: his
+  placeholder tasks want RESEARCH now, BUILD later.** v5.0 is a list to act on after v4, so no research is needed there.
+- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (v4.0 RESEARCH, relayed 23:34; no deploy). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
+- **Pending send_later:** `trig_018JduEQYs4e3p516UmojfNV` (fires 23:55 UTC). Only one wake pending.
+- **Last poll:** 17 Nov 23:34 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -73,4 +76,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- (none; session_01Rng7AKEUjraeSkzkNQnWH7 idle, reusable)
+- session_01Rng7AKEUjraeSkzkNQnWH7: v4.0 research on task 6j39RrMm8qXvhQ5g (relayed 17 Nov 23:34)
