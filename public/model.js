@@ -1,7 +1,7 @@
 // Health & Training Dashboard: data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
 
-export const MODEL = { load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", target: "target v1", healthspan: "longevity v2" };
+export const MODEL = { health: "health monitor v1", load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", target: "target v1", healthspan: "longevity v2" };
 // Strain v2 scale (same constants as src/sync.js): 21 · ln(1 + T/k) / ln(1 + Tmax/k)
 export const STRAIN_K = 220, STRAIN_TMAX = 930;
 export const strainScale = (T) => (T == null ? null : Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
@@ -48,7 +48,7 @@ export function fromGarmin(raw) {
       resp: x.sResp ?? x.resp ?? null, kcal: x.kcal, kcalActive: x.kcalActive, imMod: x.imMod, imVig: x.imVig, imGoal: x.imGoal, floors: x.floors,
       strain: x.strain ?? null, strainT: x.strainT ?? null, strainCurve: x.strainCurve || null, stressMax: x.stressMax, activityStressMin: x.activityStressMin,
       sQ: x.sQ || null, sAwakeCount: x.sAwakeCount, sRespLo: x.sRespLo, sRespHi: x.sRespHi, sStress: x.sStress, sHR: x.sHR, sFeedback: x.sFeedback, align: x.align || null,
-      hrv5mHigh: x.hrv5mHigh, bbPts: x.bbPts || [], bbEv: x.bbEv || [], checkin: null, acts: [] };
+      spo2: x.spo2 ?? null, hrv5mHigh: x.hrv5mHigh, bbPts: x.bbPts || [], bbEv: x.bbEv || [], checkin: null, acts: [] };
     d.mid = d.onset != null && d.wake != null ? (d.onset + d.wake) / 2 : null;
     days.push(d); byDate[d.date] = d;
   }
@@ -62,7 +62,7 @@ export function fromGarmin(raw) {
   raw.weight = (raw.weight || []).map((q) => ({ ...q, bf: q.bf > 0 ? q.bf : null }));
   const w = raw.weight.filter((q) => q.bf != null).pop();
   return { days, zones: raw.zones || SAMPLE_ZONES, age: raw.fitage?.age ?? null, bodyFat: w ? w.bf : null, bodyFatDate: w ? w.date : null,
-    weight: raw.weight || [], vo2: raw.vo2 || null, fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: raw.inputs || { checkin: {}, rpe: {} }, sync: raw.sync, source: "garmin", generated: raw.generated };
+    weight: raw.weight || [], vo2: raw.vo2 || null, vo2Hist: raw.vo2Hist || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: raw.inputs || { checkin: {}, rpe: {} }, sync: raw.sync, source: "garmin", generated: raw.generated };
 }
 
 // ---------- synthetic sample data (used when no view token) ----------
@@ -112,7 +112,7 @@ export function sampleData(todayN, nDays = 365) {
     d.strainCurve = Array.from({ length: 24 }, (_, h) => Math.round(T * Math.min(1, Math.max(0, (h + 1) / 24) ** 1.2))); d.sleepNeedG = 450; }
   const weight = []; for (let k = 0; k < 14; k++) weight.push({ date: iso(todayN - 330 + k * 24), kg: 96 - k * 0.35 + Math.sin(k) * 0.6, bf: 24 - k * 0.15, muscleKg: 40 + k * 0.05 });
   return { days, zones: Z, age: 37, bodyFat: 22, bodyFatDate: weight[13].date, weight, fitage: { age: 37, fitnessAge: 35.2, achievable: 31, comps: { rhr: { value: 48 }, vigorousDaysAvg: { value: 1.5, target: 3 }, vigorousMinutesAvg: { value: 40, target: 75 }, bodyFat: { value: 22, target: 18 } } },
-    fitageHist: [], sleepNeed: null, inputs: { checkin: {}, rpe: {} }, source: "sample", generated: new Date().toISOString() };
+    fitageHist: [], vo2Hist: Array.from({ length: 30 }, (_, k) => ({ date: iso(todayN - 350 + k * 12), v: Math.round((44.5 + k * 0.08 + Math.sin(k / 3) * 0.6) * 10) / 10 })), sleepNeed: null, inputs: { checkin: {}, rpe: {} }, source: "sample", generated: new Date().toISOString() };
 }
 // Sample intraday for the day view (HR every 2 min shaped by sleep and sessions)
 export function sampleIntraday(d) {
@@ -216,8 +216,6 @@ export function buildModel(src, cfg, overrides) {
     d.ready.parts = { hrv: zH, rhr: zR, sleep: zS, need };
     d.ready.comb = combine(zH, zR, zS);
     d.ready.score = null; // set below once the spread of the combined signal is known
-    const y = days[i - 1];
-    d.illness = d.rhrDailyZ != null && y && y.rhrDailyZ != null && d.rhrDailyZ > 2 && y.rhrDailyZ > 2;
   });
   // spread the v3 number: divide by the SD of your own combined signal over the prior 90 days, then normal CDF × 100
   days.forEach((d, i) => {
@@ -244,6 +242,28 @@ export function buildModel(src, cfg, overrides) {
     const on = (w) => w.map((x) => (x.onset == null ? null : (x.onset + 1440) % 1440)), wk = (w) => w.map((x) => x.wake);
     d.sleep7 = mean(w7.map((x) => x.total)); d.onsetSD7 = circSD(on(w7)); d.wakeSD7 = circSD(wk(w7)); d.onsetSD28 = circSD(on(w28)); d.wakeSD28 = circSD(wk(w28));
   });
+  // Health monitor (F-HM-1, round 8): overnight signals, each against your own last 60 nights. A signal is out of range
+  // when it sits beyond 2 SD of your normal (with a floor, because breathing rate comes in whole numbers). "Off" counts
+  // only the illness direction (HRV down; resting HR, sleeping HR, breathing and sleep stress up; SpO₂ down).
+  // Overall: 0 off = in range, 1–2 = watch, 3+ = possible illness or a heavy night (HRV, sleeping HR and sleep stress move
+  // together after alcohol or a late hard session, so 2 is too eager: on his data 2+ fired 16 times in 8 months). It absorbs the old illness flag
+  // (resting HR above +2 SD two mornings running), which still counts as "possible illness" on its own.
+  days.forEach((d, i) => {
+    const prior = days.slice(Math.max(0, i - 60), i), out = [];
+    for (const S of HM_SIGNALS) {
+      const tf = S.log ? (v) => Math.log(v) : (v) => v, back = S.log ? Math.exp : (v) => v;
+      const hist = prior.map((x) => x[S.k]).filter((v) => ok(v) && (!S.log || v > 0)).map(tf), v = d[S.k];
+      if (hist.length < 14) { out.push({ k: S.k, v: ok(v) ? v : null, state: "none" }); continue; }
+      const m = mean(hist), half = Math.max(2 * (sd(hist) || 0), S.floor), lo = back(m - half), hi = back(m + half), base = back(m);
+      const state = !ok(v) || (S.log && v <= 0) ? "none" : v < lo ? "low" : v > hi ? "high" : "in";
+      out.push({ k: S.k, v: ok(v) ? v : null, base, lo, hi, state, off: state === S.bad, z: ok(v) && v > 0 ? (tf(v) - m) / (sd(hist) || 1) : null });
+    }
+    const off = out.filter((q) => q.off).length, counted = out.filter((q) => q.state !== "none").length;
+    const rhrTwo = d.rhrDailyZ != null && days[i - 1]?.rhrDailyZ != null && d.rhrDailyZ > 2 && days[i - 1].rhrDailyZ > 2;
+    const level = counted < 3 ? "none" : off >= 3 || rhrTwo ? "red" : off >= 1 ? "amber" : "green";
+    d.health = { signals: out, off, counted, rhrTwo, level };
+    d.illness = level === "red";
+  });
   // outlier and drift flags (F-FLAG-1)
   const FK = { hrv: "HRV", rhr: "Resting HR", total: "Total sleep", onset: "Sleep onset", resp: "Respiration" };
   days.forEach((d, i) => {
@@ -253,7 +273,7 @@ export function buildModel(src, cfg, overrides) {
       const z = (d[k] - mean(pv)) / (sd(pv) || 1); d["z_" + k] = z;
       if (Math.abs(z) >= 2) d.flags.push({ kind: "outlier", label, z });
     }
-    if (d.illness) d.flags.push({ kind: "illness", label: "Possible illness: resting HR above +2 SD two nights running" });
+    if (d.illness) d.flags.push({ kind: "illness", label: d.health.rhrTwo ? "Possible illness: resting HR above +2 SD two nights running" : `Possible illness: ${d.health.off} health-monitor signals outside your normal` });
   });
   days.forEach((d, i) => { for (const [k, label] of Object.entries(FK)) { const zs = [i - 2, i - 1, i].map((j) => days[j] && days[j]["z_" + k]);
     if (zs.every((z) => ok(z) && z >= 1) || zs.every((z) => ok(z) && z <= -1)) d.flags.push({ kind: "drift", label, z: zs[2] }); } });
@@ -274,6 +294,17 @@ export function buildModel(src, cfg, overrides) {
   });
   return { days, byDate, acts, today: days[days.length - 1], cfg: conf, Z, src };
 }
+
+// Health monitor signals (F-HM-1). k = day field, bad = the illness direction, floor = minimum half-width of "your normal".
+// SpO₂ only appears if Garmin returns it (sleep Pulse Ox on); skin temperature isn't in the Personal API.
+export const HM_SIGNALS = [
+  { k: "hrv", name: "HRV", unit: "ms", bad: "low", log: true, floor: 0.12, d: 0 },
+  { k: "rhr", name: "Resting HR", unit: "bpm", bad: "high", floor: 3, d: 0 },
+  { k: "sHR", name: "Sleeping HR", unit: "bpm", bad: "high", floor: 3, d: 0 },
+  { k: "resp", name: "Breathing rate", unit: "br/min", bad: "high", floor: 1, d: 1 },
+  { k: "sStress", name: "Sleep stress", unit: "", bad: "high", floor: 6, d: 0 },
+  { k: "spo2", name: "Blood oxygen", unit: "%", bad: "low", floor: 2, d: 0 },
+];
 
 // weights for the v3 readiness number; missing signals drop out and the rest are re-weighted
 const RW = { hrv: 0.45, rhr: 0.3, sleep: 0.25 };

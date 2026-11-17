@@ -4,7 +4,7 @@ const { chromium } = require("playwright"); const http = require("http"), fs = r
 const PUB = process.argv[2], FX = process.argv[3], OUT = process.argv[4], only = process.argv[5];
 const T = { js: "text/javascript", css: "text/css", html: "text/html", svg: "image/svg+xml", webmanifest: "application/json" };
 const srv = http.createServer((q, r) => { let p = q.url.split("?")[0]; if (p === "/" || !fs.existsSync(path.join(PUB, p))) p = "/index.html"; r.writeHead(200, { "content-type": T[p.split(".").pop()] || "text/plain" }); r.end(fs.readFileSync(path.join(PUB, p))); }).listen(8787);
-const routes = ["", "target", "howto", "readiness", "day/2026-11-17", "night/2026-11-17", "m/hrv", "m/strain", "load", "consistency", "sleep", "training", "act/25005934103", "about", "bedtime", "healthspan", "factor/rhr", "factor/sleepDur", "factor/steps", "factor/vo2", "factor/z45"];
+const routes = ["", "target", "howto", "readiness", "day/2026-11-17", "night/2026-11-17", "m/hrv", "m/strain", "load", "consistency", "sleep", "training", "act/25005934103", "about", "bedtime", "healthspan", "factor/rhr", "factor/sleepDur", "factor/steps", "factor/vo2", "factor/z45", "health", "week", "vo2", "checkin", "m/debt", "m/sHR"];
 const VP = [["phone", 412, 915], ["tablet", 800, 1280], ["desk", 1280, 800]];
 (async () => {
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } : undefined;
@@ -24,7 +24,7 @@ const VP = [["phone", 412, 915], ["tablet", 800, 1280], ["desk", 1280, 800]];
       const nm = (rt || "today").replace(/\//g, "_");
       await pg.screenshot({ path: `${OUT}/${vn}-${nm}.png`, fullPage: vn !== "desk" || rt === "" });
       if (rt === "" && vn === "phone") await pg.screenshot({ path: `${OUT}/${vn}-today-fold.png` });
-      if (["readiness", "target", "night/2026-11-17", "healthspan", "factor/rhr"].includes(rt) && vn === "phone") { const btn = await pg.$("h1.ptitle button.info"); if (!btn) errs.push(`${rt} no title info`); else { await btn.click(); await pg.waitForTimeout(300); await pg.screenshot({ path: `${OUT}/${vn}-${nm}-info.png` }); await pg.keyboard.press("Escape"); } }
+      if (["readiness", "target", "night/2026-11-17", "healthspan", "factor/rhr", "health", "week"].includes(rt) && vn === "phone") { const btn = await pg.$("h1.ptitle button.info"); if (!btn) errs.push(`${rt} no title info`); else { await btn.click(); await pg.waitForTimeout(300); await pg.screenshot({ path: `${OUT}/${vn}-${nm}-info.png` }); await pg.keyboard.press("Escape"); } }
     }
     await ctx.close();
   }

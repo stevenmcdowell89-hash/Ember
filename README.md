@@ -168,3 +168,32 @@ and the cache name in `sw.js` on each deploy.
   - Only the latest VO₂ value is used, so its 6-month and 30-day figures are the same number. The maxmet daily
     history could feed real averages later.
   - The metrics audit and insights review went in as a 🤖 comment (suggestions only, nothing built).
+- **Round 8 (v7.0, 2026-11-17): option A plus a Health monitor.** Decision is comment `6j36JHQCG7jmCwpg`; brief in
+  `HANDOVER-r8.md`. Worker session_01Rng7AK1yfDMHg4fVrVGN5o. Longevity untouched apart from a link to the VO₂ max trend.
+  - **Garmin probe (what the Personal API exposes for the health monitor).** Breathing rate while asleep: yes
+    (`dailySleep`, whole numbers). Sleeping HR and sleep stress: yes (already parsed). **SpO₂: no readings**:
+    `/wellness-service/wellness/daily/spo2/{date}` is 404 and the daily summary's `pulseOx` holds only
+    `avgAltitudeInMeters` (sleep Pulse Ox is likely off on the watch). `fromDaily` now keeps `pulseOx.avgValue` if it
+    ever appears, and the monitor adds it by itself. **Skin temperature: not exposed** (`skinTemp` 404, no fields in the
+    sleep responses). Training status (`trainingstatus/aggregated`) is 404 too. The probe step was removed after one run.
+  - **Health monitor** (`#health`, `d.health` in `model.js`, `HM_SIGNALS`, formula `HM-1`): HRV, resting HR, sleeping HR,
+    breathing rate, sleep stress (+ SpO₂ if present), each against the last 60 nights; normal = mean ± max(2 SD, floor).
+    Off = outside in the illness direction. 0 off green, 1–2 amber, 3+ or resting HR > +2 SD two mornings red. It
+    replaces the old illness flag (`d.illness` = red), which still holds the strain target at Recover. 2+ was tried
+    first and fired 16 times in 8 months (HRV, sleeping HR and sleep stress move together after heavy nights).
+  - **Insights** (`public/insights.js`): `whatToDo` (the line at the top of Today, `INS-2`), `whyCards` +
+    `yesterdayCauses` (Readiness page, `INS-1`: shown when n ≥ 6 both sides and gap ≥ 0.5 SD; on his data evening
+    session, strain 11+ and high-stress day pass; asleep after midnight doesn't), `callouts` (plain-words Trends on
+    Today: runs of ≥ 3 days ≥ 1 SD, single nights ≥ 2 SD, 3-month resting HR / HRV change, SRI best/lowest in 2 months,
+    VO₂ max over 6 months), `weeklyReview` (`#week`, `INS-3`; a card on Today on Mondays, a link otherwise).
+  - **Clean-up:** Body Battery tile shows "now" with no peak; stress off the Today tiles (metric page kept, input to
+    insights); Today's midpoint tile is now Sleep regularity (SRI); the Sleep tab's consistency block shows SRI only
+    (bed/wake/midpoint ± SD stay on the Consistency page); Sleep tab leads with % of need (Garmin's score on the night
+    page only); readiness colour follows the number, the 7-day status is a sentence ("This week: …"); the load ratio
+    card is gone from the first screen (load OK / ramping / light sits in the target card, from yesterday's ratio like
+    the target); the **check-in moved off Today** to `#checkin` (link at the bottom of Today), data path unchanged.
+  - **Added:** sleep debt (`SLP-5`, `d.debt7`, sum of last 7 nights below the planner's baseline need) on the Today sleep
+    card, the Sleep tab and `#m/debt`; **VO₂ max trend** (`#vo2`): `syncVo2()` now stores the maxmet daily history in
+    meta `vo2_hist` (first run 2 × 360-day slices: the endpoint 400s over a year; then 60 days) and keeps the last good
+    value if every source misses. 117 points back to Dec 2024. Longevity still scores the latest value only.
+  - New metric pages: `m/sHR`, `m/sStress`, `m/debt`. How-to page updated. Cache `hd-v7`.

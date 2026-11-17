@@ -1,6 +1,6 @@
 // Network-first; falls back to cache so Today opens offline with the last data.
-const C = "hd-v6-1";
-self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/app.js", "/model.js", "/ui.js", "/styles.css", "/icon.svg"]))); });
+const C = "hd-v7";
+self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/app.js", "/model.js", "/ui.js", "/insights.js", "/styles.css", "/icon.svg"]))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
