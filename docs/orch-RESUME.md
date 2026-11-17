@@ -27,9 +27,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   screens https://claude.ai/artifact/HFb5uwkd7NUDdaLfFwoNyr; Needs me C_Test. Garmin: exerciseSets 404, summary = 1 auto set/no weight
   → round 2 = logging in Ember (exercise list, routines, sets afterwards, TM = 90% e1RM, load-based KB). Pre-existing failing
   scripts/test/insights.mjs + longevity.mjs (ERR_MODULE_NOT_FOUND), not from r14: fix in round 2.
-- **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 14; reusable).
-- **Pending send_later:** `trig_01JgknefdR4UfzzyUu7uNHVo` (fires 21:55 UTC).
-- **Last poll:** 17 Nov 21:35 UTC.
+  21:37 Steven: "These numbers feel much better yes." → round 15 (B round 2: logging, v8.2) relayed 21:56; task → Decided.
+  **Measure, don't guess:** read cost/context from get_session (usage.cost_usd, context_usage). At 21:56: worker $15.41 /
+  44%, orchestrator $10.05 / 40%.
+- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (round 15 build v8.2, relayed 21:56; context 44%).
+- **Pending send_later:** `trig_01NNkP5SXGyoXnH13CVcPzzm` (fires 22:17 UTC).
+- **Last poll:** 17 Nov 21:56 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -48,4 +51,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- (none; round 14 worker idle)
+- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, round 15 BUILD v8.2 logging (relayed 17 Nov 21:56)
