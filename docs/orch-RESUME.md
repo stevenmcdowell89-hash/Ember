@@ -55,9 +55,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   23:12 Steven on v4.0: "Please reread my last paragraph - research and suggest ideas also" (I'd misread it as park-only). v4.0
   research relayed 23:34 to session_01Rng7AKEUjraeSkzkNQnWH7; task → In progress, back to Needs me C_Review. **Lesson: his
   placeholder tasks want RESEARCH now, BUILD later.** v5.0 is a list to act on after v4, so no research is needed there.
-- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (v4.0 RESEARCH, relayed 23:34; no deploy). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
+  v4.0 research done 23:37: Needs me C_Review, page https://claude.ai/artifact/UEVxzCpzRZbGz8kpnooUMC, doc docs/research/v4-additional-features.md.
+  Worker session_01Rng7AKEUjraeSkzkNQnWH7 total $7.09 measured. Workers today $32.84.
+- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (reusable; check context first). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
 - **Pending send_later:** `trig_018JduEQYs4e3p516UmojfNV` (fires 23:55 UTC). Only one wake pending.
-- **Last poll:** 17 Nov 23:34 UTC.
+- **Last poll:** 17 Nov 23:37 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -76,4 +78,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AKEUjraeSkzkNQnWH7: v4.0 research on task 6j39RrMm8qXvhQ5g (relayed 17 Nov 23:34)
+- (none)

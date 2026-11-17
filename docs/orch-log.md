@@ -32,3 +32,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 23:05: v3.0 research handed back (Needs me C_Review). Waiting on Steven: v8.4 test + v3 review. Wake 23:10 pending.
 - 17 Nov 23:11: quiet (bot activity only). Waiting on v8.4 test + v3 review. Next wake 23:32.
 - 17 Nov 23:34: Steven 23:12 asked for v4.0 research now (I'd misread it as park). v4.0 research relayed; task to In progress. Next wake 23:55.
+- 17 Nov 23:37: v4.0 research handed back (Needs me C_Review). Waiting on Steven: v8.4 test, v3 + v4 reviews. Wake 23:55 pending.
