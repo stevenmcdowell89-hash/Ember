@@ -5,3 +5,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 17:00 · setup (promotion worker, not a poll): app + full history moved from sandbox `experiments/health-dashboard` to Ember main; Worker `ember` deployed (v8.0) on the same D1 and verified; README, CLAUDE.md, orch-PROMPT/RESUME/log written · orchestrator not started yet (the desk starts it)
 - 17 Nov 16:28 UTC: first poll. Created the Status task 6j37XWMhFmf2Fmpg. Promotion task waiting on Steven (Garmin key). No workers. Next wake 16:49.
 - 17 Nov 16:50: quiet. The desk moved the promotion task and the name subtask into Ember. No Steven comments. Next wake 17:11.
+- 17 Nov 17:13: Steven closed the promotion (keys rotated, old Worker deleted). New request 6j37jV87pfxqgMr8 (v2.0 workouts, strain question) picked up; worker session_01Rng7AGuWAULwMhCRpvsTty started (explain + options). Next wake 17:33.
