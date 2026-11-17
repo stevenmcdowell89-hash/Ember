@@ -157,3 +157,14 @@ and the cache name in `sw.js` on each deploy.
   - **Research (suggested, not added).** VO₂ max is the strongest factor and is already in the model, but needs a
     value (Garmin's API returned none). The rest overlap what's counted: intensity minutes, sedentary time, HRV,
     BMI or waist, Garmin fitness age, and short vigorous bursts. Details are in the round-6 hand-back comment.
+- **Round 7 (v6.1, 2026-11-17): VO₂ max pulled from Garmin, plus a review.** Feedback is comment `6j365jHq4V5V7m88`.
+  - `syncVo2()` in `src/sync.js` runs once a day (meta key `vo2_day`). It tries these in order and takes the first
+    value: `/metrics-service/metrics/maxmet/daily/{start}/{end}` (this one works: 40.8, dated 2026-11-08), then
+    `maxmet/latest`, then `userprofile-service/.../user-settings`, then `vO2MaxValue` on activity summaries (none of
+    his have one). It stores `{value, date, source, tried}` in meta `vo2`, and `/api/data` returns it as `vo2`.
+  - `buildModel`: Garmin's value wins and the manual entry under Settings is only a fallback (`cfg.vo2Src`, `cfg.vo2Date`).
+  - Effect: the VO₂ factor now counts +0.84 yr (40.8 against the age target 42.9). The target formula
+    (45 − 0.3/yr after 30, men) is still the v1 placeholder.
+  - Only the latest VO₂ value is used, so its 6-month and 30-day figures are the same number. The maxmet daily
+    history could feed real averages later.
+  - The metrics audit and insights review went in as a 🤖 comment (suggestions only, nothing built).

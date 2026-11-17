@@ -62,7 +62,7 @@ export function fromGarmin(raw) {
   raw.weight = (raw.weight || []).map((q) => ({ ...q, bf: q.bf > 0 ? q.bf : null }));
   const w = raw.weight.filter((q) => q.bf != null).pop();
   return { days, zones: raw.zones || SAMPLE_ZONES, age: raw.fitage?.age ?? null, bodyFat: w ? w.bf : null, bodyFatDate: w ? w.date : null,
-    weight: raw.weight || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: raw.inputs || { checkin: {}, rpe: {} }, sync: raw.sync, source: "garmin", generated: raw.generated };
+    weight: raw.weight || [], vo2: raw.vo2 || null, fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: raw.inputs || { checkin: {}, rpe: {} }, sync: raw.sync, source: "garmin", generated: raw.generated };
 }
 
 // ---------- synthetic sample data (used when no view token) ----------
@@ -150,7 +150,7 @@ export function buildModel(src, cfg, overrides) {
   const days = src.days, Z = { ...src.zones, max: cfg.maxHR || src.zones.max };
   const thisYear = new Date().getFullYear();
   const age = cfg.birthYear ? thisYear - cfg.birthYear : src.age ?? 37;
-  const conf = { ...cfg, age, sex: cfg.sex || "male", bodyFat: cfg.bodyFat ?? src.bodyFat, vo2: cfg.vo2, maxHR: Z.max };
+  const conf = { ...cfg, age, sex: cfg.sex || "male", bodyFat: cfg.bodyFat ?? src.bodyFat, vo2: src.vo2?.value || cfg.vo2 || null, vo2Src: src.vo2?.value ? "garmin" : cfg.vo2 ? "manual" : null, vo2Date: src.vo2?.value ? src.vo2.date : null, maxHR: Z.max };
   for (const d of days) {
     const srvIn = src.inputs || { checkin: {}, rpe: {} };
     const ci = srvIn.checkin[d.date] || overrides.checkin[d.date]; if (ci) d.checkin = { ...ci, mine: true };

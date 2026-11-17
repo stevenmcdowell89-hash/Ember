@@ -65,7 +65,7 @@ function fromAct(a) {
   return { id: String(a.activityId), name: a.activityName, type: a.activityType?.typeKey, startLocal: a.startTimeLocal, dur: (a.duration || 0) / 60,
     avgHR: a.averageHR ?? null, maxHR: a.maxHR ?? null, zones: [1, 2, 3, 4, 5].map((k) => a[`hrTimeInZone_${k}`] || 0), gLoad: a.activityTrainingLoad ?? null,
     aeTE: a.aerobicTrainingEffect ?? null, anTE: a.anaerobicTrainingEffect ?? null, teLabel: a.trainingEffectLabel ?? null, dist: a.distance ? a.distance / 1000 : null,
-    speed: a.averageSpeed ?? null, kcal: a.calories ?? null, bbImpact: a.differenceBodyBattery ?? null, cadence: a.averageRunningCadenceInStepsPerMinute ?? null, elev: a.elevationGain ?? null, pr: !!a.pr };
+    speed: a.averageSpeed ?? null, kcal: a.calories ?? null, bbImpact: a.differenceBodyBattery ?? null, cadence: a.averageRunningCadenceInStepsPerMinute ?? null, elev: a.elevationGain ?? null, pr: !!a.pr, vo2: a.vO2MaxValue ?? null };
 }
 
 // ---------- D1 helpers ----------
@@ -166,6 +166,9 @@ export async function runSync(env, { reason = "cron" } = {}) {
     if (sl) { await setMeta(env, "sleepNeed", { need: sl.nextSleepNeed?.actual ?? sl.sleepNeed?.actual, bedStart: sl.nextSleepNeed?.recommendedBedtimeStartMins }); await mergeDays(env, { [today]: fromSleep(sl) }); }
     if (w || fa) await setMeta(env, "daily_done", today);
   }
+  // 2b. once a day: VO₂ max (round 7). Tries Garmin's maxmet endpoints, then user settings, then the newest activity
+  // that carries one. Records what each source returned (path + status only) so a miss can be explained.
+  if ((await getMeta(env, "vo2_day")) !== today && !g.limited) { try { await syncVo2(g, env, today); await setMeta(env, "vo2_day", today); } catch (e) { g.errors.push("vo2 " + e.message); } }
   // 3. backfill, newest first, one bounded slice per run
   // Cursors only advance when a slice succeeds; a 429 stops the backfill until the next run.
   let bfDay = await getMeta(env, "bf_day", addDays(today, -7)); const dayCap = g.calls + 16;
@@ -182,19 +185,32 @@ export async function runSync(env, { reason = "cron" } = {}) {
   return log;
 }
 
+async function syncVo2(g, env, today) {
+  const tried = [], probe = async (path) => { try { const x = await g.get(path); tried.push([path.split("?")[0].replace(/\d{4}-\d\d-\d\d/g, "{date}"), x == null ? "404/empty" : "ok"]); return x; } catch (e) { tried.push([path.split("?")[0].replace(/\d{4}-\d\d-\d\d/g, "{date}"), String(e.message).split(" ").pop()]); return null; } };
+  let best = null; const take = (value, date, source) => { if (value > 10 && value < 90 && (!best || (date || "") > (best.date || ""))) best = { value, date, source }; };
+  const daily = await probe(`/metrics-service/metrics/maxmet/daily/${addDays(today, -365)}/${today}`);
+  for (const r of Array.isArray(daily) ? daily : []) { const q = r.generic || r; take(q.vo2MaxPreciseValue ?? q.vo2MaxValue, q.calendarDate, "maxmet daily"); }
+  if (!best) { const l = await probe(`/metrics-service/metrics/maxmet/latest/${today}`); const q = l?.generic || l?.[0]?.generic || l; if (q) take(q.vo2MaxPreciseValue ?? q.vo2MaxValue, q.calendarDate, "maxmet latest"); }
+  if (!best) { const u = await probe(`/userprofile-service/userprofile/user-settings`); const d = u?.userData; if (d) take(d.vo2MaxRunning ?? d.vo2MaxCycling, null, "user settings"); }
+  const { results } = await env.DB.prepare("SELECT json FROM act ORDER BY start_local DESC LIMIT 200").all();
+  for (const r of results) { const a = JSON.parse(r.json); if (a.vo2) { if (!best || !best.date) take(a.vo2, a.startLocal.slice(0, 10), "activity " + a.id); tried.push(["activity summaries", "ok"]); break; } }
+  if (!results.some((r) => JSON.parse(r.json).vo2)) tried.push(["activity summaries (vO2MaxValue)", "none"]);
+  await setMeta(env, "vo2", { ...(best || { value: null }), checked: today, tried });
+}
+
 // ---------- read side ----------
 export async function readAll(env) {
   const [days, acts, metas, inputs] = await Promise.all([
     env.DB.prepare("SELECT json FROM day WHERE date >= ? ORDER BY date").bind(HISTORY_START).all(),
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(HISTORY_START).all(),
-    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','last_sync','bf_day','bf_hr','hr_upto')").all(),
+    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','vo2','last_sync','bf_day','bf_hr','hr_upto')").all(),
     env.DB.prepare("SELECT kind, key, value FROM input").all(),
   ]);
   const m = Object.fromEntries(metas.results.map((r) => [r.key, JSON.parse(r.value)]));
   const inp = { checkin: {}, rpe: {} }; for (const r of inputs.results) if (inp[r.kind]) inp[r.kind][r.key] = JSON.parse(r.value);
   return { source: "garmin", generated: m.last_sync?.at || null, sync: { last: m.last_sync || null, bfDay: m.bf_day, bfHr: m.bf_hr, hrUpto: m.hr_upto || null },
     days: days.results.map((r) => JSON.parse(r.json)), acts: acts.results.map((r) => JSON.parse(r.json)), weight: m.weight || [], fitage: m.fitage || null, fitageHist: m.fitage_hist || [],
-    zones: m.zones || null, sleepNeed: m.sleepNeed || null, inputs: inp };
+    zones: m.zones || null, sleepNeed: m.sleepNeed || null, vo2: m.vo2 || null, inputs: inp };
 }
 
 // ---------- activity streams (HR over time, GPS route) ----------
