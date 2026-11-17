@@ -21,13 +21,17 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   On A: brief B round 1 = recal + per-workout HR strain + Garmin exercise probe (deploy, build bump, live.cjs).
   20:17 Steven: "A works" + can give training maxes; heavy KB (100 C&P 2×24 kg) is real muscle load. Task → Decided – awaiting
   results. Round 14 (BUILD, v8.1) relayed 20:29 to the same worker; KB + training-max notes for rounds 2–3.
-- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (round 14 build v8.1, relayed 20:29).
+  Round 14 handed back 20:38: **v8.1 · build 2026-11-17 20:35** live (curl-checked by orch), sw hd-v8.1b; comment 6j38v8PppHPx6H6g,
+  screens https://claude.ai/artifact/HFb5uwkd7NUDdaLfFwoNyr; Needs me C_Test. Garmin: exerciseSets 404, summary = 1 auto set/no weight
+  → round 2 = logging in Ember (exercise list, routines, sets afterwards, TM = 90% e1RM, load-based KB). Pre-existing failing
+  scripts/test/insights.mjs + longevity.mjs (ERR_MODULE_NOT_FOUND), not from r14: fix in round 2.
+- **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 14; reusable).
 - **Pending send_later:** `trig_019iZEJyJ4kjqcHb8VooZ27W` (fires 20:50 UTC).
-- **Last poll:** 17 Nov 20:29 UTC.
+- **Last poll:** 17 Nov 20:39 UTC (hand-back check).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
-- **Ember v8.0 is live:** https://ember.steven-mcdowell-89.workers.dev (Worker `ember`, cron `*/15`, D1
+- **(superseded: v8.1 live since 20:35)** Ember v8.0 was live: https://ember.steven-mcdowell-89.workers.dev (Worker `ember`, cron `*/15`, D1
   `ab10cb4e-196c-42af-aa31-430d433a7458`, still named `sandbox-health-dashboard`). Footer should read
   `v8.0 · build 2026-11-17 16:45`. Verified: `/api/data` identical to the old Worker (686 days, 218 activities).
 - **Secrets:** `VIEW_TOKEN` is set (new private link in the 🤖 hand-back comment on task `6j2jcGjxf8X3fmH8`). `GARMIN_KEY` is
@@ -42,4 +46,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, round 14 BUILD v8.1 (relayed 17 Nov 20:29)
+- (none; round 14 worker idle)
