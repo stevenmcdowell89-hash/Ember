@@ -8,11 +8,12 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 async function api(req, env, ctx, path) {
   const url = new URL(req.url);
   const tok = req.headers.get("x-view-token") || url.searchParams.get("k");
-  if (!env.VIEW_TOKEN || !env.GARMIN_KEY || tok !== env.VIEW_TOKEN) return json({ error: "no access" }, 401);
+  // Reads come from D1, so they need only the view token; syncing also needs GARMIN_KEY (see runSync).
+  if (!env.VIEW_TOKEN || tok !== env.VIEW_TOKEN) return json({ error: "no access" }, 401);
   try {
     if (path === "/api/data") {
       let data = await readAll(env);
-      if (!data.days.length) { await runSync(env, { reason: "first-open" }); data = await readAll(env); }
+      if (!data.days.length && env.GARMIN_KEY) { await runSync(env, { reason: "first-open" }); data = await readAll(env); }
       return json(data);
     }
     if (path === "/api/day") {

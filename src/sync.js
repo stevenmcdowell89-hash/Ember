@@ -145,6 +145,8 @@ async function syncActs(g, env, start, limit) {
 
 // ---------- one run ----------
 export async function runSync(env, { reason = "cron" } = {}) {
+  // No Garmin key yet (e.g. a fresh Worker): skip without touching cursors or the sync log.
+  if (!env.GARMIN_KEY) return { reason, skipped: true, error: "GARMIN_KEY not set" };
   const g = new Garmin(env), t0 = Date.now(), today = londonToday(), log = { reason, at: new Date().toISOString() };
   const zones = await getMeta(env, "zones");
   // 1. recent window (late syncs and edits land here)

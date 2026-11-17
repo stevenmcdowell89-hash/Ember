@@ -1,48 +1,54 @@
-# Health & Training Dashboard
+# Ember
 
-<!-- The landing page (landing/) reads: the heading, Goal, Status, Started, and the first https:// URL under Preview link. Keep those formats. -->
+Steven's phone-first health and training app: readiness, sleep and bedtime, day strain, training load, activities and a
+weekly longevity (healthspan) age, every number with its workings. It reads his Garmin Personal API data into Cloudflare D1
+on a 15-minute cron and serves it through one Worker; without the private key in the link it shows labelled sample data.
 
-**Goal:** Phone-first Health & Training Dashboard from the v1 spec: readiness, sleep and bedtime planner, training load, activities, and a weekly longevity age (healthspan), every number with its workings. Reads live Garmin Personal API data through the Worker; falls back to labelled sample data.
+Promoted out of the sandbox (`experiments/health-dashboard`, Todoist label `CX_HealthDashboard`) on 17 Nov 2026 at v8.0, with
+its full history. Rules for every session are in `CLAUDE.md`; the Todoist orchestrator runs on `docs/orch-PROMPT.md`.
 
-**Status:** active <!-- active | paused | promoted | dead -->
+**Status:** active · **Started:** 2026-11-15 · **Todoist project:** Ember `6j37VCQrmCvMX8Mg`
 
-**Started:** 2026-11-15
+## Live link
 
-**Todoist label:** `CX_HealthDashboard`
+<https://ember.steven-mcdowell-89.workers.dev>. Steven's private link adds `?k=<VIEW_TOKEN>`; it is in his Todoist task
+comments only, never in this repo. The phone saves the key after the first open.
 
-**Todoist task:** `6j2jcGjxf8X3fmH8`
-
-## How to run
+## How to run and deploy
 
 ```bash
-cd experiments/health-dashboard
 npm install
 npx wrangler dev            # local: http://localhost:8787
 export CLOUDFLARE_ACCOUNT_ID=$(curl -sS https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
-CLOUDFLARE_API_TOKEN=proxy-injected npx wrangler deploy
+CLOUDFLARE_API_TOKEN=proxy-injected npm run deploy     # npm run build inlines public/ into src/assets.js, then deploys
 ```
 
-Secrets live on the Worker only (never in this repo or the bundle):
+Cloudflare pieces (all on the workers.dev subdomain, no routes):
 
-```bash
-wrangler secret put GARMIN_KEY   # Garmin Personal API key
-wrangler secret put VIEW_TOKEN   # random token; the private link is <url>/?k=<VIEW_TOKEN>
-```
+| Piece | Name | Notes |
+|---|---|---|
+| Worker | `ember` | cron `*/15 * * * *`, binding `DB` |
+| D1 | `sandbox-health-dashboard` (`ab10cb4e-196c-42af-aa31-430d433a7458`) | all his data; kept its old name because D1 has no safe rename |
+| Secret | `VIEW_TOKEN` | the `?k=` key in his private link. Not a Garmin or Cloudflare credential |
+| Secret | `GARMIN_KEY` | Garmin Personal API key; Steven adds it. Without it reads still work and the sync skips |
 
-Data flow (round 4): a cron every 15 minutes (`*/15 * * * *`) runs `src/sync.js`, which pulls the Garmin Personal API into
-D1 (`migrations/0001_init.sql`): `day` (one JSON row per date), `act`, `intraday` (2-min HR plus a derived strain
-curve), `meta` (token cache, cursors, weight, fitness age, zones, sync log) and `input` (check-ins and RPE, shared
-across devices). Each run refreshes the last 7 days and the 2 latest days of HR, then backfills history newest first
-within a 44-call budget; cursors only move when a slice succeeds, and a Garmin 429 stops the run.
-`GET /api/data`, `GET /api/day?date=`, `GET /api/act?id=` (HR/GPS stream from Garmin's activity details endpoint, cached in `act_stream`), `POST /api/sync` (skipped if the last run is under 10 min old, unless `?force=1`) and `POST /api/input` all need the `x-view-token` header.
-Without a valid token the app shows sample data. `push_sub` is reserved for Web Push later.
-`npm run build` inlines `public/` into `src/assets.js`. `public/model.js` holds the sample-data generator and every
-calculation; `public/ui.js` holds the chart, rings and explainer blocks; `public/app.js` is the pages and router (vanilla JS). Bump `BUILD` in `app.js`
-and the cache name in `sw.js` on each deploy.
+Secrets live on the Worker only (never in this repo or the bundle): `wrangler secret put GARMIN_KEY` / `VIEW_TOKEN`.
 
-## Preview link
+Data flow: the cron runs `src/sync.js`, which pulls the Garmin Personal API into D1 (`migrations/`): `day` (one JSON row per
+date), `act`, `act_stream`, `intraday` (2-min HR plus a derived strain curve), `meta` (token cache, cursors, weight, fitness
+age, zones, sync log) and `input` (check-ins and RPE, shared across devices). Each run refreshes the last 7 days and the 2
+latest days of HR, then backfills history newest first within a 44-call budget; cursors only move when a slice succeeds, and
+a Garmin 429 stops the run. `GET /api/data`, `GET /api/day?date=`, `GET /api/act?id=`, `POST /api/sync` (skipped if the last
+run is under 10 min old, unless `?force=1`) and `POST /api/input` all need the `x-view-token` header.
 
-<https://sandbox-health-dashboard.steven-mcdowell-89.workers.dev>
+Code: `public/model.js` holds the sample-data generator and every calculation; `public/ui.js` the charts, rings and
+explainers; `public/insights.js` the insight lines; `public/app.js` the pages and router (vanilla JS, no framework). Bump
+`BUILD` in `app.js` and the cache name in `sw.js` on each deploy (keep the `hd-` prefix and the `hd.*` storage keys).
+
+Checks: `K=<token> node scripts/test/live.cjs <outDir>` (optionally `U=<base url>`) screenshots Today at 412 / 800 / 1280
+and reports the build stamp, page errors and sideways scroll. `scripts/test/*.mjs` are model tests.
+
+History: round notes below; the per-round briefs are in `docs/handovers/`.
 
 ## Notes
 
@@ -241,3 +247,11 @@ and the cache name in `sw.js` on each deploy.
     task comment on 16 Nov); re-create the Worker under the new name with the D1 binding, the 15-minute cron and secrets
     `GARMIN_KEY` and `VIEW_TOKEN`; Cloudflare Access instead of the link token; optional custom domain; export/import
     D1 or re-sync from 2025-01-01 (a few hours of cron runs); the owner deletes `sandbox-health-dashboard`.
+
+- 2026-11-17 (round 10, v8.0): **promoted to Ember.** Moved from sandbox `experiments/health-dashboard` with its history
+  (subtree split) to this repo's root. New Worker `ember` on the same D1 (bound by id, no data moved) and cron; fresh
+  `VIEW_TOKEN`, so a new private link. Reads now need only `VIEW_TOKEN`; the sync skips cleanly until `GARMIN_KEY` is set.
+  Visible name is Ember (title, header, manifest, About heading); storage keys `hd.*` and the `hd-` cache prefix unchanged.
+  Build v8.0, cache `hd-v8`. `scripts/test/live.cjs` takes `U=` and defaults to the Ember URL. Handovers moved to
+  `docs/handovers/`; orchestrator docs in `docs/orch-*.md`. Answers given on the task: no day strain before 1 Jul 2026 is a
+  Garmin limit (its all-day HR detail only reaches back ~4–5 months; from now on D1 keeps it).

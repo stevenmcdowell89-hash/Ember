@@ -1,6 +1,6 @@
-// Live check: K=<private token> node scripts/test/live.cjs <outDir>. The token comes from the session prompt; never commit it.
+// Live check: [U=<base url>] K=<private token> node scripts/test/live.cjs <outDir>. The token comes from the session prompt; never commit it.
 const { chromium } = require("playwright");
-const U = "https://sandbox-health-dashboard.steven-mcdowell-89.workers.dev", K = process.env.K, OUT = process.argv[2];
+const U = process.env.U || "https://ember.steven-mcdowell-89.workers.dev", K = process.env.K, OUT = process.argv[2];
 (async () => {
   const b = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY }, args: ["--ignore-certificate-errors"] }); const errs = [];
   for (const [vn, w, h] of [["phone", 412, 915], ["tablet", 800, 1280], ["desk", 1280, 800]]) {

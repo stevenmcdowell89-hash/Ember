@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Todoist__*"
+    ],
+    "deny": [
+      "mcp__Todoist__delete-object"
+    ]
+  }
+}

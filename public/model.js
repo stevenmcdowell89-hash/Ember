@@ -1,4 +1,4 @@
-// Health & Training Dashboard: data adapters (real Garmin data or synthetic sample) and every calculation.
+// Ember (health & training): data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
 
 export const MODEL = { health: "health monitor v1", load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", target: "target v1", healthspan: "longevity v2" };

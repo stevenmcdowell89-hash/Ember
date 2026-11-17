@@ -2,7 +2,7 @@ import { debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildMode
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v7.2 · build 2026-11-17 16:00";
+const BUILD = "v8.0 · build 2026-11-17 16:45";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -977,7 +977,7 @@ function Checkin() {
 
 // ---------- ABOUT: how to read this app ----------
 function About() {
-  view.innerHTML = back() + `<h1 class="ptitle">How to read this app</h1><div class="cols">
+  view.innerHTML = back() + `<h1 class="ptitle">How to read Ember</h1><div class="cols">
   <a class="panel wide tap" data-go="howto">${sec("How to use it", more("morning, before and after training ›"))}<div class="ks">What to look at, and when.</div></a>
   <section class="panel wide"><div class="ex-h">Three rules the whole app follows</div>
     <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. The one control that changes a page in place is the date: the ‹ › arrows at the top of Today (and on day, night and metric pages) step through dates like a date picker, and Back steps back through the dates you visited. Pop-up sheets are used for two things only: Settings, and the <span class="info static">i</span> explainers.</li>
