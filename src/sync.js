@@ -45,7 +45,7 @@ function fromDaily(x) {
     stress: s.avgLevel ?? null, stressMax: s.maxLevel ?? null, stressQual: s.qualifier ?? null,
     stressLowMin: min(s.lowStressDurationInMillis), stressMedMin: min(s.mediumStressDurationInMillis), stressHighMin: min(s.highStressDurationInMillis), restMin: min(s.restDurationInMillis), activityStressMin: min(s.activityDurationInMillis),
     bbHigh: bb.maxValue ?? null, bbLow: bb.minValue ?? null, bbLatest: bb.latestValue ?? null, bbCharged: bb.chargedValue ?? null, bbDrained: bb.drainedValue ?? null,
-    resp: x.respiration?.avgValue ?? null, kcal: c.burnedTotal ?? null, kcalActive: c.burnedActive ?? null, kcalRest: c.burnedResting ?? null,
+    resp: x.respiration?.avgValue ?? null, spo2: x.pulseOx?.avgValue ?? x.pulseOx?.averageValue ?? null, spo2Lo: x.pulseOx?.minValue ?? x.pulseOx?.lowestValue ?? null, kcal: c.burnedTotal ?? null, kcalActive: c.burnedActive ?? null, kcalRest: c.burnedResting ?? null,
     imMod: im.moderate ?? null, imVig: im.vigorous ?? null, imGoal: im.goal ?? null, floors: m.floorsAscended?.value ?? null };
 }
 function fromSleep(x) {
@@ -168,7 +168,7 @@ export async function runSync(env, { reason = "cron" } = {}) {
   }
   // 2b. once a day: VO₂ max (round 7). Tries Garmin's maxmet endpoints, then user settings, then the newest activity
   // that carries one. Records what each source returned (path + status only) so a miss can be explained.
-  if ((await getMeta(env, "vo2_day")) !== today && !g.limited) { try { await syncVo2(g, env, today); await setMeta(env, "vo2_day", today); } catch (e) { g.errors.push("vo2 " + e.message); } }
+  if ((await getMeta(env, "vo2_day3")) !== today && !g.limited) { try { await syncVo2(g, env, today); await setMeta(env, "vo2_day3", today); } catch (e) { g.errors.push("vo2 " + e.message); } }
   // 3. backfill, newest first, one bounded slice per run
   // Cursors only advance when a slice succeeds; a 429 stops the backfill until the next run.
   let bfDay = await getMeta(env, "bf_day", addDays(today, -7)); const dayCap = g.calls + 16;
@@ -188,14 +188,21 @@ export async function runSync(env, { reason = "cron" } = {}) {
 async function syncVo2(g, env, today) {
   const tried = [], probe = async (path) => { try { const x = await g.get(path); tried.push([path.split("?")[0].replace(/\d{4}-\d\d-\d\d/g, "{date}"), x == null ? "404/empty" : "ok"]); return x; } catch (e) { tried.push([path.split("?")[0].replace(/\d{4}-\d\d-\d\d/g, "{date}"), String(e.message).split(" ").pop()]); return null; } };
   let best = null; const take = (value, date, source) => { if (value > 10 && value < 90 && (!best || (date || "") > (best.date || ""))) best = { value, date, source }; };
-  const daily = await probe(`/metrics-service/metrics/maxmet/daily/${addDays(today, -365)}/${today}`);
-  for (const r of Array.isArray(daily) ? daily : []) { const q = r.generic || r; take(q.vo2MaxPreciseValue ?? q.vo2MaxValue, q.calendarDate, "maxmet daily"); }
+  // The endpoint refuses ranges over a year (400), so the first run backfills two 360-day slices; later runs fetch 60 days.
+  const have = await getMeta(env, "vo2_hist"), slices = have?.length ? [[addDays(today, -60), today]] : [[addDays(today, -359), today], [addDays(today, -719), addDays(today, -360)]];
+  const rows = [];
+  for (const [a, b] of slices) { const x = await probe(`/metrics-service/metrics/maxmet/daily/${a}/${b}`); if (Array.isArray(x)) rows.push(...x); }
+  const hist = [];
+  for (const r of rows) { const q = r.generic || r, v = q.vo2MaxPreciseValue ?? q.vo2MaxValue; take(v, q.calendarDate, "maxmet daily"); if (v > 10 && v < 90 && q.calendarDate) hist.push({ date: q.calendarDate, v: Math.round(v * 10) / 10 }); }
+  // round 8: keep the daily history for the VO₂ max trend (merged with what we already hold, newest wins per date)
+  if (hist.length) { const old = await getMeta(env, "vo2_hist", []), byD = Object.fromEntries(old.map((h) => [h.date, h])); for (const h of hist) byD[h.date] = h; await setMeta(env, "vo2_hist", Object.values(byD).sort((a, b) => a.date.localeCompare(b.date)).slice(-800)); }
   if (!best) { const l = await probe(`/metrics-service/metrics/maxmet/latest/${today}`); const q = l?.generic || l?.[0]?.generic || l; if (q) take(q.vo2MaxPreciseValue ?? q.vo2MaxValue, q.calendarDate, "maxmet latest"); }
   if (!best) { const u = await probe(`/userprofile-service/userprofile/user-settings`); const d = u?.userData; if (d) take(d.vo2MaxRunning ?? d.vo2MaxCycling, null, "user settings"); }
   const { results } = await env.DB.prepare("SELECT json FROM act ORDER BY start_local DESC LIMIT 200").all();
   for (const r of results) { const a = JSON.parse(r.json); if (a.vo2) { if (!best || !best.date) take(a.vo2, a.startLocal.slice(0, 10), "activity " + a.id); tried.push(["activity summaries", "ok"]); break; } }
   if (!results.some((r) => JSON.parse(r.json).vo2)) tried.push(["activity summaries (vO2MaxValue)", "none"]);
-  await setMeta(env, "vo2", { ...(best || { value: null }), checked: today, tried });
+  const prev = await getMeta(env, "vo2"); // keep the last good value if every source misses today
+  await setMeta(env, "vo2", { ...(best || (prev?.value ? { value: prev.value, date: prev.date, source: prev.source } : { value: null })), checked: today, tried });
 }
 
 // ---------- read side ----------
@@ -203,14 +210,14 @@ export async function readAll(env) {
   const [days, acts, metas, inputs] = await Promise.all([
     env.DB.prepare("SELECT json FROM day WHERE date >= ? ORDER BY date").bind(HISTORY_START).all(),
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(HISTORY_START).all(),
-    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','vo2','last_sync','bf_day','bf_hr','hr_upto')").all(),
+    env.DB.prepare("SELECT key, value FROM meta WHERE key IN ('weight','fitage','fitage_hist','zones','sleepNeed','vo2','vo2_hist','last_sync','bf_day','bf_hr','hr_upto')").all(),
     env.DB.prepare("SELECT kind, key, value FROM input").all(),
   ]);
   const m = Object.fromEntries(metas.results.map((r) => [r.key, JSON.parse(r.value)]));
   const inp = { checkin: {}, rpe: {} }; for (const r of inputs.results) if (inp[r.kind]) inp[r.kind][r.key] = JSON.parse(r.value);
   return { source: "garmin", generated: m.last_sync?.at || null, sync: { last: m.last_sync || null, bfDay: m.bf_day, bfHr: m.bf_hr, hrUpto: m.hr_upto || null },
     days: days.results.map((r) => JSON.parse(r.json)), acts: acts.results.map((r) => JSON.parse(r.json)), weight: m.weight || [], fitage: m.fitage || null, fitageHist: m.fitage_hist || [],
-    zones: m.zones || null, sleepNeed: m.sleepNeed || null, vo2: m.vo2 || null, inputs: inp };
+    zones: m.zones || null, sleepNeed: m.sleepNeed || null, vo2: m.vo2 || null, vo2Hist: m.vo2_hist || [], inputs: inp };
 }
 
 // ---------- activity streams (HR over time, GPS route) ----------
