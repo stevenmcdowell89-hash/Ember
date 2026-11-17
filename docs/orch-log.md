@@ -17,3 +17,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 19:28: round 13 handed back (WHOOP recal, answers, A/B/C rec A). Checked. Wake 19:44 kept.
 - 17 Nov 19:45: quiet. Waiting on Steven's A/B/C (calibration). Next wake 20:06.
 - 17 Nov 20:07: quiet. Waiting on Steven's calibration A/B/C. Next wake 20:28.
+- 17 Nov 20:29: Steven 20:17 "A works" (+ training maxes, KB muscle load). Task to Decided; round 14 BUILD v8.1 relayed. Next wake 20:50.

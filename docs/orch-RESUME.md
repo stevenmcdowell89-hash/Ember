@@ -19,9 +19,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Round 13 handed back 19:27 (comment 6j38VMHq6cpgjm58, HANDOVER-r13.md): Needs me C_Review + C_Decision. A recal (HR ≥20% HRR,
   refit to WHOOP walk/run) + B R1 (rec) / B R1 on current scale / C recal + strength as a separate hard-sets target.
   On A: brief B round 1 = recal + per-workout HR strain + Garmin exercise probe (deploy, build bump, live.cjs).
-- **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 13; reusable).
-- **Pending send_later:** `trig_0115SK9CWJoffhxEsNyqKbAQ` (fires 20:28 UTC).
-- **Last poll:** 17 Nov 20:07 UTC.
+  20:17 Steven: "A works" + can give training maxes; heavy KB (100 C&P 2×24 kg) is real muscle load. Task → Decided – awaiting
+  results. Round 14 (BUILD, v8.1) relayed 20:29 to the same worker; KB + training-max notes for rounds 2–3.
+- **Running workers:** session_01Rng7AGuWAULwMhCRpvsTty (round 14 build v8.1, relayed 20:29).
+- **Pending send_later:** `trig_019iZEJyJ4kjqcHb8VooZ27W` (fires 20:50 UTC).
+- **Last poll:** 17 Nov 20:29 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -40,4 +42,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- (none; round 13 worker idle)
+- session_01Rng7AGuWAULwMhCRpvsTty: task 6j37jV87pfxqgMr8, round 14 BUILD v8.1 (relayed 17 Nov 20:29)
