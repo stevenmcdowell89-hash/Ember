@@ -197,3 +197,12 @@ and the cache name in `sw.js` on each deploy.
     meta `vo2_hist` (first run 2 × 360-day slices: the endpoint 400s over a year; then 60 days) and keeps the last good
     value if every source misses. 117 points back to Dec 2024. Longevity still scores the latest value only.
   - New metric pages: `m/sHR`, `m/sStress`, `m/debt`. How-to page updated. Cache `hd-v7`.
+- **v7.1 (2026-11-17 14:20): new sessions before the all-day HR arrives.** Steven's 14:07 report (comment
+  `6j36r4Q7pmrcH3Q8`): a 13:23 strength session was listed but "data to 13:26" and strain ignored it. The sync wasn't
+  stuck (runs at 13:47 and 14:03 fetched the activity). Garmin uploads an activity straight away, but the all-day HR
+  that day strain is built from arrived later (it reached 14:02 at 14:10). Fix: the sync stores `hrEnd` (last HR minute)
+  per day; `buildModel` adds the part of any session after `hrEnd` to day strain from the session's own zone TRIMP
+  (`d.strainEst`, same Banister units; replaced by real HR once it lands; on his data the estimate gave 4.0 against 4.1
+  from real HR). The chip and the KPI say "HR to 13:26 · session to 13:52" when the session is newer than the HR. The
+  what-to-do line now counts what's done ("4.1 so far", "in the band", "over the band"). Load and the RPE prompt
+  already counted the session.

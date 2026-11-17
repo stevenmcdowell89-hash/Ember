@@ -98,7 +98,10 @@ export function whatToDo(M, debt = sleepDebt(M)) {
   if (H?.level === "red") return { txt: `${H.off} health signals are outside your normal: rest today, drink water and watch for a cold. Bed by ${clk(P.bedtime)}.`, tone: "bad" };
   if (rec) bits.push(rec + (load ? ` and ${load}` : ""));
   else if (load) bits.push(load[0].toUpperCase() + load.slice(1));
-  if (T) act.push(T.step === 2 ? `A hard session fits; aim for ${r1(T.lo)}–${r1(T.hi)}` : T.step === 1 ? `Train as planned; aim for ${r1(T.lo)}–${r1(T.hi)}` : `Keep it easy; aim for ${r1(T.lo)}–${r1(T.hi)}`);
+  const v = d.strain, so = ok(v) && d.acts.length ? ` (${r1(v)} so far)` : "";
+  if (T && T.state === "in" && d.acts.length) act.push(`You're in today's band at ${r1(v)}; anything more is optional`);
+  else if (T && T.state === "over") act.push(`You're over today's band at ${r1(v)}: keep the rest of the day easy`);
+  else if (T) act.push((T.step === 2 ? `A hard session fits; aim for ${r1(T.lo)}–${r1(T.hi)}` : T.step === 1 ? `Train as planned; aim for ${r1(T.lo)}–${r1(T.hi)}` : `Keep it easy; aim for ${r1(T.lo)}–${r1(T.hi)}`) + so);
   const bed = `Bed by ${clk(P.bedtime)}` + (debt.debt7 >= 60 ? `, you're ${hmL(debt.debt7)} short this week` : "");
   const watch = H?.level === "amber" ? ` ${H.off === 1 ? "One health signal is" : "Two health signals are"} off, so don't push past the band.` : "";
   return { txt: `${bits.join("")}. ${act.join("")}.${watch} ${bed}.`.replace(/^\. /, ""), tone: s == null ? "" : s >= 67 ? "good" : s < 34 ? "bad" : "" };

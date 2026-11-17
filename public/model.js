@@ -46,7 +46,7 @@ export function fromGarmin(raw) {
       stressLowMin: x.stressLowMin, stressMedMin: x.stressMedMin, stressHighMin: x.stressHighMin, restMin: x.restMin,
       bbHigh: x.bbHigh ?? null, bbLow: x.bbLow ?? null, bbLatest: x.bbLatest ?? null, bbCharged: x.bbCharged ?? null, bbDrained: x.bbDrained ?? null,
       resp: x.sResp ?? x.resp ?? null, kcal: x.kcal, kcalActive: x.kcalActive, imMod: x.imMod, imVig: x.imVig, imGoal: x.imGoal, floors: x.floors,
-      strain: x.strain ?? null, strainT: x.strainT ?? null, strainCurve: x.strainCurve || null, stressMax: x.stressMax, activityStressMin: x.activityStressMin,
+      strain: x.strain ?? null, strainT: x.strainT ?? null, hrEnd: x.hrEnd ?? null, strainCurve: x.strainCurve || null, stressMax: x.stressMax, activityStressMin: x.activityStressMin,
       sQ: x.sQ || null, sAwakeCount: x.sAwakeCount, sRespLo: x.sRespLo, sRespHi: x.sRespHi, sStress: x.sStress, sHR: x.sHR, sFeedback: x.sFeedback, align: x.align || null,
       spo2: x.spo2 ?? null, hrv5mHigh: x.hrv5mHigh, bbPts: x.bbPts || [], bbEv: x.bbEv || [], checkin: null, acts: [] };
     d.mid = d.onset != null && d.wake != null ? (d.onset + d.wake) / 2 : null;
@@ -166,6 +166,17 @@ export function buildModel(src, cfg, overrides) {
     a.loadFromRpe = a.hrWeak && a.srpe != null && a.srpe * STRENGTH_K > a.trimp;
     a.needsRpe = a.hrWeak && a.rpe == null;
     acts.push(a);
+  }
+  // Round 8 fix (F-STRAIN-2): Garmin uploads an activity straight after it's saved, but the all-day HR it's built from can
+  // arrive an hour or more later. Any part of a session after the last all-day HR sample is added to day strain from the
+  // session's own zone times (same Banister weighting, so the units match), until the HR catches up and replaces it.
+  for (const d of days) {
+    if (d.hrEnd == null || !d.acts.length) continue;
+    let extra = 0, endMax = 0;
+    for (const a of d.acts) { const end = a.start + a.dur, un = Math.min(a.dur, end - Math.max(a.start, d.hrEnd)); if (un > 1 && a.dur > 0) { extra += a.trimp * (un / a.dur); endMax = Math.max(endMax, end); } }
+    if (extra <= 0) continue;
+    d.strainT = (d.strainT || 0) + extra; d.strain = Math.round(strainScale(d.strainT) * 10) / 10; d.strainEst = { extra, upTo: endMax };
+    if (d.strainCurve) d.strainCurve = d.strainCurve.map((t, h) => (h >= Math.floor(Math.min(1439, endMax) / 60) ? t + extra : t));
   }
   // daily load + EWMA acute/chronic (F-LOAD-4)
   const la = 2 / 8, lc = 2 / 29; let A = 0, C = 0;

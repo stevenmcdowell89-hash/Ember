@@ -2,7 +2,7 @@ import { fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, plann
 import { sleepDebt, whyCards, yesterdayCauses, callouts, trendSentence, whatToDo, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v7.0 · build 2026-11-17 14:30";
+const BUILD = "v7.1 · build 2026-11-17 14:20";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -64,6 +64,8 @@ async function actStream(a) {
   try { const r = await fetch("/api/act?id=" + a.id, { headers: { "x-view-token": token() } }); if (r.ok) return (streamCache[a.id] = await r.json()); } catch {}
   return { t: [], hr: [], poly: [] };
 }
+// Round 8 fix: when a session has landed but the all-day HR hasn't caught up, say both.
+const actsTo = () => { const t = M?.today; if (!t || !t.acts.length) return null; const e = Math.max(...t.acts.map((a) => a.start + a.dur)); const u = SRC?.sync?.hrUpto; return u && u.date === t.date && e > u.min + 2 ? e : null; };
 const upTo = () => { const u = SRC?.sync?.hrUpto; if (!u) return null; return u.date === M.today.date ? clock(u.min) : `${short(u.date)} ${clock(u.min)}`; };
 const nowMin = () => { const t = new Date(); return t.getHours() * 60 + t.getMinutes(); };
 
@@ -101,7 +103,7 @@ const back = (extra = "") => `<div class="pagehead"><button class="btn ghost sm"
 function chip() {
   const el = $("#srcChip"); if (!el) return;
   el.innerHTML = loadState.status === "loading" ? `<span class="src">loading</span>` : isSample() ? `<span class="src sample">Sample data</span>`
-    : `<span class="src live">${loadState.msg === "refreshing" ? "refreshing…" : upTo() ? "data to " + upTo() : "Garmin"}${loadState.msg && loadState.msg !== "refreshing" ? " · " + loadState.msg : ""}</span>`;
+    : `<span class="src live">${loadState.msg === "refreshing" ? "refreshing…" : upTo() ? (actsTo() ? `HR to ${upTo()} · session to ${clock(actsTo())}` : "data to " + upTo()) : "Garmin"}${loadState.msg && loadState.msg !== "refreshing" ? " · " + loadState.msg : ""}</span>`;
 }
 const typicalCurve = (date, n = 28) => { const ds = M.days.filter((d) => d.date < date && d.strainCurve).slice(-n); return ds.length >= 5 ? Array.from({ length: 24 }, (_, h) => median(ds.map((d) => d.strainCurve[h]))) : null; };
 const stateTxt = { green: "Ready to train", amber: "Take care", red: "Back off", none: "No data", high: "Unusually high", insufficient: "Building baseline" };
@@ -161,7 +163,7 @@ function Home() {
     <div class="row sp"><span class="kl">Today's strain target</span><span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
     <div class="row sp t-main"><div class="t-num">${f1(T.lo)}–${f1(T.hi)}</div><div class="r"><div class="kv" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">strain so far</div></div></div>
     ${targetBar(T, d.strain, typNow)}
-    <div class="ks t-line">${tgtLine(T, d.strain, typNow)} ${loadChip}</div>${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
+    <div class="ks t-line">${tgtLine(T, d.strain, typNow)} ${loadChip}</div>${d.strainEst ? `<div class="ks">Includes ${f1(d.strain - strainScale(d.strainT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day HR catches up.</div>` : ""}${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
   </a>` : ""}
   <section class="key2">
     <a class="panel tap keyc" data-go="night/${sl.date}">${ring(sleepPct ?? 0, DOM.sleep, 64, 6, `<div class="rv sm">${sleepPct != null ? f0(sleepPct * 100) + "%" : "–"}</div>`)}<div><div class="kl">Last night</div><div class="kv">${hmL(sl.total)}</div><div class="ks">of ${hmL(need)} needed</div><div class="ks">${DEBT.debt7 != null ? `week's sleep debt <b class="${DEBT.debt7 >= 120 ? "c-amber" : ""}">${hmL(DEBT.debt7)}</b>` : ""}</div></div></a>
@@ -172,7 +174,7 @@ function Home() {
   <div class="fold"><span>More detail</span></div>
   ${CO.length ? `<section class="panel callouts">${sec("Trends", info("Trends", "<p>Plain-words notes from the flag engine: a signal sitting at least 1 SD on the same side of your normal for 3 days or more, a night 2 SD or more from your normal, and slow changes (your last 14 days against the same 14 days three months ago). Green is good news, amber is worth watching.</p>"))}${CO.map((c) => `<a class="callout tap ${toneCls(c.tone)}" data-go="${c.go}"><span>${esc(c.txt)}</span><span class="more">›</span></a>`).join("")}</section>` : ""}
   <section class="panel kpirow">
-    <div class="kpis">${kpi("m/bb", "Body Battery", f0(bbNow), "now", DOM.bb)}${kpi("m/steps", "Steps", f0(d.steps), `goal ${f0(d.stepGoal || 8000)}`)}${kpi("vo2", "VO₂ max", M.cfg.vo2 ? f1(M.cfg.vo2) : "–", M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend ›")}${kpi("day/" + d.date, "Data up to", isSample() ? "sample" : upTo() || "–", "the day ›")}</div>
+    <div class="kpis">${kpi("m/bb", "Body Battery", f0(bbNow), "now", DOM.bb)}${kpi("m/steps", "Steps", f0(d.steps), `goal ${f0(d.stepGoal || 8000)}`)}${kpi("vo2", "VO₂ max", M.cfg.vo2 ? f1(M.cfg.vo2) : "–", M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend ›")}${kpi("day/" + d.date, actsTo() ? "HR up to" : "Data up to", isSample() ? "sample" : upTo() || "–", actsTo() ? `session to ${clock(actsTo())}` : "the day ›")}</div>
   </section>
   <section class="tiles">
     ${tile("m/hrv", "HRV", `${f0(sl.hrv)}<small>ms</small>`, d.hrvBand ? `your normal ${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : "last night", spark(M.days.slice(-14).map((q) => q.hrv), DOM.hrv, { band: d.hrvBand }), delta(sl.hrv, d.hrv7, "up"))}

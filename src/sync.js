@@ -111,7 +111,7 @@ export function strainFrom(hr, rest, max) {
     curve[Math.min(23, Math.floor(m / 60))] = T;
   }
   for (let h = 1; h < 24; h++) if (curve[h] < curve[h - 1]) curve[h] = curve[h - 1];
-  return { strainT: Math.round(T * 10) / 10, strain: strainScale(T), strainCurve: curve.map((v) => Math.round(v)), strainV: 2 };
+  return { strainT: Math.round(T * 10) / 10, strain: strainScale(T), strainCurve: curve.map((v) => Math.round(v)), strainV: 2, hrEnd: hr.length ? hr[hr.length - 1][0] : null };
 }
 async function syncIntraday(g, env, dates, zones) {
   const res = await Promise.all(dates.map((d) => g.safe(`/wellness-service/wellness/dailyHeartRate?date=${d}`)));
