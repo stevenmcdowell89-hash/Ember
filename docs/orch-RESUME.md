@@ -9,8 +9,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Open items:** promotion task `6j2jcGjxf8X3fmH8` sits in Ember Needs me with C_Test. It waits on Steven: rotate the
   Garmin key, add GARMIN_KEY to `ember`, revoke the old key, then delete the old Worker. No Steven comments since 15:44.
 - **Running workers:** none.
-- **Pending send_later:** `trig_01CxUTnobxCMZTVXa639K2a3` (fires 16:49 UTC).
-- **Last poll:** 17 Nov 16:28 UTC.
+- **Pending send_later:** `trig_01DNxq3PmJQA7imCUearcB5o` (fires 17:11 UTC).
+- **Last poll:** 17 Nov 16:50 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
