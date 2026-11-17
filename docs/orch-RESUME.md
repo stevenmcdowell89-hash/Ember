@@ -14,8 +14,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Round 12 handed back 17:38 (comment 6j37x7gFrf4Cv2q8, HANDOVER-r12.md): Needs me C_Review + C_Decision. A Garmin sets only / B routines +
   pre-fill, 3 rounds (rec; round 1 = per-workout HR strain + Garmin sets probe, needs a deploy) / C lifting-only rating.
 - **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 12; reusable while its context is low).
-- **Pending send_later:** `trig_01Qknr6CycbTW27p6JaW9N5S` (fires 17:55 UTC).
-- **Last poll:** 17 Nov 17:39 UTC (hand-back check).
+- **Pending send_later:** `trig_018upJpqBeWuohVDYW35GXFN` (fires 18:17 UTC).
+- **Last poll:** 17 Nov 17:56 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
