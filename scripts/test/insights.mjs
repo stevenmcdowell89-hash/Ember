@@ -1,7 +1,9 @@
 import fs from "fs";
 // Behaviour → outcome probe on real data: node scripts/test/insights.mjs $PWD/public/model.js <fixtures>/data.json
-const m = await import(process.argv[2]);
-const M = m.buildModel(m.fromGarmin(JSON.parse(fs.readFileSync(process.argv[3]))), { ...m.DEFAULT_CONFIG }, { rpe: {}, checkin: {} });
+// Defaults (round 15): the repo's model.js, and sample data when no data file is given.
+const m = await import(process.argv[2] || new URL("../../public/model.js", import.meta.url).href);
+const RAW = process.argv[3] ? RAW : m.sampleData(Math.floor(Date.now() / 864e5));
+const M = m.buildModel(RAW, { ...m.DEFAULT_CONFIG }, { rpe: {}, checkin: {} });
 const D = M.days.filter(d => d.date >= "2026-03-01"), nx = (i) => D[i + 1];
 const grp = (name, pred, val) => { const a = [], b = []; D.forEach((d, i) => { const n = nx(i); if (!n) return; const v = val(d, n); if (v == null || Number.isNaN(v)) return; (pred(d, n) ? a : b).push(v); }); console.log(name.padEnd(40), "yes", a.length, m.mean(a)?.toFixed(2), "| no", b.length, m.mean(b)?.toFixed(2)); };
 const hrvZ = (d, n) => n.hrv && d.hrvBand ? (Math.log(n.hrv) - Math.log((n.hrvBand?.[0] + n.hrvBand?.[1]) / 2 || n.hrv)) * 10 : null;

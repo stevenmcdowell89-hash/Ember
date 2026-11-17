@@ -1,8 +1,9 @@
 import { debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, STRAIN_K, STRAIN_TMAX, STRAIN_TH, strainScale, mean, median, sd, circMean, circSD, dayNum } from "./model.js";
+import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill } from "./lift.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v8.1 · build 2026-11-17 20:35";
+const BUILD = "v8.2 · build 2026-11-17 22:00";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -45,8 +46,9 @@ async function loadData({ fresh = true } = {}) {
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && M && !isSample() && Date.now() - lastFetch > 5 * 60e3) loadData(); });
 async function saveInput(kind, key, value) {
-  overrides[kind][key] = value; store.set(kind, overrides[kind]);
-  if (SRC && SRC.inputs) SRC.inputs[kind][key] = value;
+  const lift = ["sets", "routine", "exercise", "tm"].includes(kind);
+  if (!lift) { overrides[kind][key] = value; store.set(kind, overrides[kind]); } // lifting logs: server only (sample mode: memory only)
+  if (SRC && SRC.inputs) (SRC.inputs[kind] ||= {})[key] = value;
   if (token() && !isSample()) fetch("/api/input", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key, value }) }).catch(() => {});
 }
 // Past days are cached for the session; today is always refetched (the v3 cache froze the HR line at 17:06)
@@ -683,7 +685,7 @@ function Training() {
   const z = [0, 0, 0, 0, 0]; M.days.slice(-28).flatMap((q) => q.acts).forEach((a) => a.zones.forEach((s, k) => (z[k] += s / 60)));
   const zt = z.reduce((s, q) => s + q, 0) || 1, zc = [COL.blue, COL.green, COL.amber, COL.orange, COL.red];
   const list = M.acts.slice().reverse().filter((a) => actFilter === "all" || a.cat === actFilter).slice(0, 40);
-  view.innerHTML = `<h1 class="ptitle">Training</h1><div class="cols">
+  view.innerHTML = `<h1 class="ptitle">Training</h1><div class="row wrap" style="gap:8px;margin:-4px 0 12px"><a class="btn ghost sm" data-go="routines">Routines ›</a><a class="btn ghost sm" data-go="exercises">Exercise list ›</a><a class="btn ghost sm" data-go="maxes">Training maxes ›</a></div><div class="cols">
   <a class="panel tap" data-go="load">${sec("Load ratio", more("what it means ›"))}<div class="row" style="gap:14px"><div class="hero-num sm" style="color:${st(d)}">${f2(d.ratio)}<small>×</small></div><div class="ks">This week against your last month. ${d.ratio == null ? "" : d.ratio < 0.8 ? "Backing off." : d.ratio <= 1.3 ? "Within your normal band." : d.ratio <= 1.5 ? "Building above your normal." : "A sharp ramp-up."}</div></div>${slot("ac")}</a>
   <a class="panel tap" data-go="m/load">${sec("Weekly load by sport", more("12 weeks ›"))}${slot("wk")}${legend(cats.map((c) => [CAT_COL[c], CATS[c]]))}</a>
   <section class="panel">${sec("Time in zones · 28 days", `<span class="row" style="gap:8px">${more(`${f0(zt)} min`)}${info("Time in zones", "<p>Zones 1–3 build your aerobic base, and most of your time should be there. Zones 4–5 are hard efforts. These are Garmin's zones for you" + (M.Z.method === "LACTATE_THRESHOLD" ? ", set from your lactate threshold" : "") + ".</p>")}</span>`)}<div class="stack tall">${z.map((q, k) => `<i style="flex:${q};background:${zc[k]}"></i>`).join("")}</div>
@@ -774,6 +776,7 @@ async function Activity(id) {
     <div class="ks">${a.hrWeak ? (a.rpe == null ? "Wrist HR under-reads this kind of session. Rate it to correct the load:" : `You rated it ${a.rpe}; load uses the higher of TRIMP and RPE × min × ${STRENGTH_K}.`) : "How hard did it feel? (optional)"}</div>
     <div class="rpe" data-rpe="${a.id}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => `<button data-v="${v}" class="${a.rpe === v ? "on" : ""}">${v}</button>`).join("")}</div></section>
   <section class="panel wide">${sec("Heart rate through the session")}<div class="row wrap" style="gap:8px;margin-bottom:8px"><span class="ks">Compare with</span><select id="cmpSel"><option value="avg" ${cmpWith === "avg" ? "selected" : ""}>average of last ${cmpN}</option><option value="none" ${cmpWith === "none" ? "selected" : ""}>nothing</option>${same.slice(-30).reverse().map((q) => `<option value="${q.id}" ${cmpWith === q.id ? "selected" : ""}>${short(q.date)} · ${Math.round(q.dur)} min</option>`).join("")}</select></div><div data-hrc><div class="ks">Loading heart rate…</div></div></section>
+  ${SetsPanel(a)}
   <section class="panel wide" data-map hidden>${sec("Map")}<div data-mapin></div></section>
   <section class="panel wide">${sec(`Against your last ${prev.length || cmpN}`, info("Reading the comparison", `<p>Grey ticks: your previous ${CATS[a.cat].toLowerCase()} sessions. White line: their average. Ring: this session. Rank 1st = highest${a.speed ? " (fastest for pace)" : ""}.</p>`) + `<div class="seg" id="cmp">${[5, 10].map((k) => `<button data-n="${k}" class="${cmpN === k ? "on" : ""}">${k}</button>`).join("")}</div>`)}${strips || '<div class="ks">No earlier sessions of this type yet.</div>'}</section>
   <section class="panel">${sec("Time in zones", more("tick = your typical"))}${a.zones.map((z, k) => `<div class="zrow"><span>Z${k + 1}</span><div class="bar"><i style="width:${(z / zt) * 100}%;background:${zc[k]}"></i>${typZ[k] != null ? `<b style="left:${typZ[k] * 100}%"></b>` : ""}</div><span class="num">${f1(z / 60)}′ ${f0((z / zt) * 100)}%</span></div>`).join("")}</section>
@@ -798,6 +801,116 @@ async function Activity(id) {
     bands: Zb.map((f, k) => ({ lo: f, hi: Zb[k + 1] ?? M.Z.max, c: zcol[k], op: 0.07, label: "Z" + (k + 1) })), series, avg: a.avgHR, avgFmt: (v) => f0(v) + " bpm",
     caption: `Minutes into the session. Faint bands are your HR zones. ${a.top && a.top.share > 0 ? `The work: ${f0(a.top.from / 60)}–${f0(Math.max(a.top.from / 60 + 1, a.top.to / 60))} min gave ${f0(a.top.share * 100)}% of this session's strain. ` : ""}${cmpLabel ? `Dashed: ${cmpLabel}, stretched to the same length so the shapes line up.` : ""}` });
   host.replaceWith(el);
+}
+
+// ---------- LIFTING LOGS (round 15, v8.2): log sets afterwards, routines, exercise list, training maxes ----------
+// Data lives in D1 `input` rows (kinds sets / routine / exercise / tm) via saveInput; sample mode keeps it in memory only.
+const LI = () => liftInputs(SRC.inputs);
+const actDateOf = (id) => M.acts.find((q) => q.id === id)?.date || null;
+const isLift = (a) => a.cat === "strength" || a.hrWeak;
+const kgStep = (t) => (t === "barbell" ? 2.5 : t === "bodyweight" ? 1 : 2);
+const exName = (EX, id) => esc(EX[id]?.name || id);
+const lines = (sets) => { const out = []; for (const s of sets || []) { const l = out[out.length - 1]; if (l && l.kg === +s.kg && l.reps === +s.reps) l.n++; else out.push({ n: 1, kg: +s.kg, reps: +s.reps }); } return out; };
+const unlines = (ls) => ls.flatMap((l) => Array.from({ length: Math.max(0, l.n) }, () => ({ kg: l.kg, reps: l.reps })));
+const setTxt = (it, EX) => lines(it.sets).map((l) => `${l.n}×${l.reps}${l.kg ? ` @ ${it.bells > 1 ? it.bells + "×" : ""}${f1(l.kg).replace(/\.0$/, "")} kg` : ""}`).join(", ");
+const liftSummary = (S) => !S ? "" : `<div class="figs">${[[f0(S.vol), "kg moved"], [f1(S.hard), "hard sets"], [S.sets, "sets"]].map(([v, l]) => `<div class="fig"><span class="kv">${v}</span><span class="kl">${l}</span></div>`).join("")}</div>
+  <div class="ex-h">Hard sets per muscle group</div>${Object.entries(S.byM).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<div class="zrow"><span style="width:84px">${m}</span><div class="bar"><i style="width:${Math.min(100, (v / 10) * 100)}%;background:${COL.green}"></i></div><span class="num">${f1(v)}</span></div>`).join("") || '<div class="ks">No sets with reps yet.</div>'}
+  <p class="ks">Bar scale: 10 hard sets a week per muscle is the usual well-studied dose; this is one session. ${S.defaultRir ? "Exercises without a reps-left tap count as 2–3 left." : ""} Strain doesn't include this yet.</p>`;
+const liftInfo = () => info("Volume and hard sets", `<p><b>kg moved</b> = weight × reps (× bells for kettlebells), added load only for bodyweight moves.</p><p><b>Hard sets</b> count how close to failure each set was, from your reps-left tap: 0–1 left = 1 hard set, 2–3 = 0.75, 4–5 = 0.4, 6+ = 0.15. Each set counts for every primary muscle the exercise works.</p><p>Display only for now: the muscle part of strain comes next.</p>`);
+function SetsPanel(a) {
+  if (!isLift(a)) return "";
+  const L = LI(), EX = exList(L), log = L.sets[a.id], S = sessionLift(log, EX);
+  return `<section class="panel wide">${sec("Sets", liftInfo() + `<a class="btn ghost sm" data-go="log/${a.id}">${log ? "Edit sets ›" : "Log sets ›"}</a>`)}
+  ${log ? `${log.routine && L.routine[log.routine] ? `<div class="ks">${esc(L.routine[log.routine].name)}</div>` : ""}${log.items.map((it) => `<div class="kvrow"><span>${exName(EX, it.ex)}</span><span class="num">${setTxt(it, EX)}${it.rir ? ` · ${rirOf(it.rir).label} left` : ""}</span></div>`).join("")}${liftSummary(S)}`
+  : `<p class="ks">Garmin records the session but not the exercises. Add what you did to see kg moved and hard sets per muscle group.</p><a class="btn" data-go="log/${a.id}">Log sets</a>`}</section>`;
+}
+const drafts = {};
+function LogSets(id) {
+  const a = M.acts.find((q) => q.id === id); if (!a) { location.hash = "training"; return; }
+  const L = LI(), EX = exList(L), routines = Object.entries(L.routine).filter(([, r]) => !r.archived);
+  const last = lastLog(L, actDateOf, a.date + "T", null);
+  let D = drafts[id];
+  if (!D) D = drafts[id] = L.sets[id] ? JSON.parse(JSON.stringify(L.sets[id])) : last ? (last.log.routine && L.routine[last.log.routine] ? prefill(L, actDateOf, a.date + "T", last.log.routine) : { routine: null, from: last.d, items: last.log.items.map((it) => ({ ...it, rir: null, sets: it.sets.map((s) => ({ ...s })) })) }) : { routine: null, items: [] };
+  const S = sessionLift(D, EX), opt = (v, t, on) => `<option value="${v}" ${on ? "selected" : ""}>${t}</option>`;
+  const exOpts = TYPES.map((t) => `<optgroup label="${t}">${Object.entries(EX).filter(([, e]) => e.type === t).map(([k, e]) => opt(k, esc(e.name))).join("")}</optgroup>`).join("");
+  view.innerHTML = back() + `<h1 class="ptitle">Log sets</h1><div class="ks" style="margin:-6px 0 12px">${esc(a.name || CATS[a.cat])} · ${dlong(a.date)} · ${clock(a.start)} · ${Math.round(a.dur)} min</div>
+  <section class="panel"><label class="f"><span>Start from</span><select id="lg-from">${opt("", L.sets[id] ? "what you saved" : D.from ? `same as last time (${short(D.from)})` : "blank", true)}${routines.map(([k, r]) => opt("r:" + k, "Routine: " + esc(r.name))).join("")}${opt("blank", "blank")}</select></label>
+  ${D.routine && L.routine[D.routine] ? `<div class="ks">Routine: ${esc(L.routine[D.routine].name)}${D.from ? ` · pre-filled from ${short(D.from)}` : " · its default sets"}</div>` : ""}</section>
+  ${D.items.map((it, i) => { const e = EX[it.ex] || { name: it.ex, type: "dumbbell", muscles: [] }; return `<section class="panel lg-ex" data-i="${i}"><div class="row" style="justify-content:space-between;align-items:baseline"><b>${esc(e.name)}</b><button class="btn ghost sm" data-act="rm">Remove</button></div><div class="ks">${e.type} · ${(e.muscles || []).join(", ")}</div>
+    ${e.type === "kb" ? `<div class="row" style="gap:8px;margin:8px 0"><span class="ks">Bells</span><div class="seg">${[1, 2].map((b) => `<button data-act="bells" data-v="${b}" class="${(it.bells || 1) === b ? "on" : ""}">${b}</button>`).join("")}</div></div>` : ""}
+    ${lines(it.sets).map((l, j) => `<div class="lg-line" data-j="${j}">${[["n", l.n, "sets", 1], ["reps", l.reps, "reps", 1], ["kg", l.kg, e.type === "kb" && (it.bells || 1) > 1 ? "kg each" : "kg", kgStep(e.type)]].map(([f, v, u, st]) => `<span class="stp"><button data-act="dec" data-f="${f}" data-s="${st}">−</button><input inputmode="decimal" data-f="${f}" value="${v}"><button data-act="inc" data-f="${f}" data-s="${st}">+</button><small>${u}</small></span>`).join("")}</div>`).join("")}
+    <div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost sm" data-act="line">+ line with a different weight</button></div>
+    <div class="row wrap" style="gap:8px;margin-top:8px"><span class="ks">Reps left at the end</span><div class="seg">${RIR.map((r) => `<button data-act="rir" data-v="${r.k}" class="${it.rir === r.k ? "on" : ""}">${r.label}</button>`).join("")}</div></div></section>`; }).join("")}
+  <section class="panel"><div class="row wrap" style="gap:8px"><select id="lg-add"><option value="">Add an exercise…</option>${exOpts}</select><a class="link" data-go="exercises">exercise list ›</a></div></section>
+  <section class="panel">${sec("This session", liftInfo())}${liftSummary(S) || '<div class="ks">Nothing logged yet.</div>'}
+  ${!D.routine ? `<label class="f" style="margin-top:10px"><span>Save these exercises as a routine (optional)</span><input id="lg-rname" placeholder="e.g. Full body A"></label>` : ""}
+  <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="lg-save">Save sets</button><button class="btn ghost" id="lg-cancel">Cancel</button></div>${isSample() ? '<p class="ks">Sample mode: saves stay on this screen only.</p>' : ""}</section>${Footer()}`;
+  $("#lg-from").onchange = (e) => { const v = e.target.value; if (!v) return; drafts[id] = v === "blank" ? { routine: null, items: [] } : prefill(L, actDateOf, a.date + "T", v.slice(2)); render(); };
+  $("#lg-add").onchange = (e) => { const ex = e.target.value; if (!ex) return; const p = [...D.items].reverse().find((q) => q.ex === ex); D.items.push({ ex, bells: 1, rir: null, sets: p ? p.sets.map((s) => ({ ...s })) : [{ kg: 0, reps: 8 }, { kg: 0, reps: 8 }, { kg: 0, reps: 8 }] }); render(); };
+  view.querySelectorAll(".lg-ex").forEach((box) => {
+    const it = D.items[+box.dataset.i];
+    const setLine = (j, f, v) => { const ls = lines(it.sets); if (!ls[j]) return; ls[j][f] = Math.max(f === "n" ? 0 : 0, Math.round(v * 100) / 100); it.sets = unlines(ls); };
+    box.onclick = (e) => { const b = e.target.closest("button[data-act]"); if (!b) return; const act = b.dataset.act, j = +(b.closest(".lg-line")?.dataset.j ?? -1);
+      if (act === "rm") D.items.splice(+box.dataset.i, 1);
+      else if (act === "bells") it.bells = +b.dataset.v;
+      else if (act === "rir") it.rir = it.rir === b.dataset.v ? null : b.dataset.v;
+      else if (act === "line") { const ls = lines(it.sets), l = ls[ls.length - 1] || { kg: 0, reps: 8 }; ls.push({ n: 1, kg: l.kg + kgStep((EX[it.ex] || {}).type), reps: l.reps }); it.sets = unlines(ls); }
+      else if (act === "inc" || act === "dec") { const f = b.dataset.f, cur = lines(it.sets)[j][f]; setLine(j, f, cur + (act === "inc" ? 1 : -1) * (+b.dataset.s || 1)); }
+      render(); };
+    box.querySelectorAll("input[data-f]").forEach((inp) => (inp.onchange = () => { const v = parseFloat(inp.value.replace(",", ".")); if (Number.isFinite(v)) setLine(+inp.closest(".lg-line").dataset.j, inp.dataset.f, v); render(); }));
+  });
+  $("#lg-cancel").onclick = () => { delete drafts[id]; history.back(); };
+  $("#lg-save").onclick = () => {
+    const items = D.items.map((it) => ({ ex: it.ex, bells: it.bells || 1, rir: it.rir || null, sets: it.sets.filter((s) => +s.reps > 0) })).filter((it) => it.sets.length);
+    let rid = D.routine; const nm = $("#lg-rname")?.value.trim();
+    if (!rid && nm && items.length) { rid = slug(nm); while (L.routine[rid]) rid += "-2"; saveInput("routine", rid, { name: nm, archived: false, items: items.map((it) => ({ ex: it.ex, sets: it.sets.length, reps: it.sets[0].reps, kg: it.sets[0].kg, bells: it.bells })) }); }
+    saveInput("sets", id, { routine: rid || null, items, at: new Date().toISOString() }); delete drafts[id]; location.hash = "act/" + id; };
+}
+function Routines() {
+  const L = LI(), EX = exList(L), all = Object.entries(L.routine), act = all.filter(([, r]) => !r.archived), arch = all.filter(([, r]) => r.archived);
+  const lastDone = (k) => { const x = lastLog(L, actDateOf, "9999", k); return x ? "last " + short(x.d) : "not done yet"; };
+  const row = ([k, r]) => `<a class="kvrow" data-go="routine/${k}"><span>${esc(r.name)}<div class="ks">${r.items.map((it) => exName(EX, it.ex)).join(" · ")}</div></span><span class="ks">${r.items.length} ex · ${lastDone(k)} ›</span></a>`;
+  view.innerHTML = back() + `<h1 class="ptitle">Routines ${info("Routines", "<p>A routine is an ordered list of exercises with default sets, reps and weight. When you log a session from a routine, Ember fills in what you did the last time you ran it (or the defaults the first time); you only change what's different.</p><p>Routines are archived, never deleted, so old sessions keep their names.</p>")}</h1>
+  <section class="panel">${act.map(row).join("") || '<div class="ks">No routines yet. Make one here, or save one from a logged session.</div>'}
+  <div class="row wrap" style="gap:8px;margin-top:12px"><input id="rt-name" placeholder="New routine name"><button class="btn" id="rt-new">Create</button></div></section>
+  ${arch.length ? `<section class="panel">${sec("Archived")}${arch.map(row).join("")}</section>` : ""}
+  <div class="row wrap" style="gap:8px"><a class="btn ghost" data-go="exercises">Exercise list</a><a class="btn ghost" data-go="maxes">Training maxes</a></div>${Footer()}`;
+  $("#rt-new").onclick = () => { const nm = $("#rt-name").value.trim(); if (!nm) return; let k = slug(nm); while (L.routine[k]) k += "-2"; saveInput("routine", k, { name: nm, archived: false, items: [] }); location.hash = "routine/" + k; };
+}
+function RoutineEdit(k) {
+  const L = LI(), EX = exList(L), r0 = L.routine[k]; if (!r0) { location.hash = "routines"; return; }
+  const R = drafts["r:" + k] ||= JSON.parse(JSON.stringify(r0));
+  const exOpts = (sel) => TYPES.map((t) => `<optgroup label="${t}">${Object.entries(EX).filter(([, e]) => e.type === t).map(([x, e]) => `<option value="${x}" ${x === sel ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</optgroup>`).join("");
+  view.innerHTML = back() + `<h1 class="ptitle">Routine</h1><section class="panel"><label class="f"><span>Name</span><input id="re-name" value="${esc(R.name)}"></label></section>
+  ${R.items.map((it, i) => `<section class="panel re-it" data-i="${i}"><div class="row wrap" style="gap:8px"><select data-f="ex">${exOpts(it.ex)}</select><button class="btn ghost sm" data-act="up">↑</button><button class="btn ghost sm" data-act="down">↓</button><button class="btn ghost sm" data-act="rm">Remove</button></div>
+    <div class="lg-line">${[["sets", it.sets || 3, "sets"], ["reps", it.reps || 8, "reps"], ["kg", it.kg ?? 0, "kg"], ...(EX[it.ex]?.type === "kb" ? [["bells", it.bells || 1, "bells"]] : [])].map(([f, v, u]) => `<span class="stp"><input inputmode="decimal" data-f="${f}" value="${v}"><small>${u}</small></span>`).join("")}</div></section>`).join("")}
+  <section class="panel"><select id="re-add"><option value="">Add an exercise…</option>${exOpts("")}</select>
+  <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="re-save">Save routine</button><button class="btn ghost" id="re-arch">${r0.archived ? "Restore" : "Archive"}</button></div></section>${Footer()}`;
+  view.querySelectorAll(".re-it").forEach((box) => { const i = +box.dataset.i, it = R.items[i];
+    box.querySelector('select[data-f="ex"]').onchange = (e) => { it.ex = e.target.value; render(); };
+    box.querySelectorAll("input[data-f]").forEach((inp) => (inp.onchange = () => { const v = parseFloat(inp.value.replace(",", ".")); if (Number.isFinite(v)) it[inp.dataset.f] = v; }));
+    box.onclick = (e) => { const b = e.target.closest("button[data-act]"); if (!b) return; const a = b.dataset.act; if (a === "rm") R.items.splice(i, 1); else { const j = a === "up" ? i - 1 : i + 1; if (j >= 0 && j < R.items.length) [R.items[i], R.items[j]] = [R.items[j], R.items[i]]; } render(); }; });
+  $("#re-name").onchange = (e) => (R.name = e.target.value.trim() || R.name);
+  $("#re-add").onchange = (e) => { if (e.target.value) { R.items.push({ ex: e.target.value, sets: 3, reps: 8, kg: 0, bells: 1 }); render(); } };
+  $("#re-save").onclick = () => { saveInput("routine", k, { ...R, name: $("#re-name").value.trim() || R.name }); delete drafts["r:" + k]; location.hash = "routines"; };
+  $("#re-arch").onclick = () => { saveInput("routine", k, { ...r0, archived: !r0.archived }); delete drafts["r:" + k]; location.hash = "routines"; };
+}
+function Exercises() {
+  const L = LI(), EX = exList(L);
+  view.innerHTML = back() + `<h1 class="ptitle">Exercise list ${info("Exercise list", "<p>Each exercise has its primary muscle groups (what the hard-sets count uses), a movement size (big compound or isolation) and a type. Kettlebell moves take a bell count, so 2 × 24 kg counts as 48 kg.</p>")}</h1>
+  ${TYPES.map((t) => `<section class="panel">${sec(t)}${Object.entries(EX).filter(([, e]) => e.type === t).map(([k, e]) => `<div class="kvrow"><span>${esc(e.name)}${L.exercise[k] ? ' <span class="ks">· yours</span>' : ""}</span><span class="ks">${e.muscles.join(", ")} · ${e.size}</span></div>`).join("")}</section>`).join("")}
+  <section class="panel">${sec("Add your own")}<label class="f"><span>Name</span><input id="ex-name" placeholder="e.g. KB windmill"></label>
+  <label class="f">Type <select id="ex-type">${TYPES.map((t) => `<option>${t}</option>`).join("")}</select></label><label class="f">Size <select id="ex-size"><option>compound</option><option>isolation</option></select></label>
+  <div class="ks" style="margin:6px 0">Muscle groups</div><div class="row wrap" style="gap:10px">${MUSCLES.map((m) => `<label class="ks"><input type="checkbox" value="${m}" class="ex-m"> ${m}</label>`).join("")}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="ex-add">Add exercise</button></div></section>${Footer()}`;
+  $("#ex-add").onclick = () => { const nm = $("#ex-name").value.trim(), ms = [...view.querySelectorAll(".ex-m:checked")].map((c) => c.value); if (!nm || !ms.length) return; let k = "my-" + slug(nm); while (EX[k]) k += "-2"; saveInput("exercise", k, { name: nm, muscles: ms, size: $("#ex-size").value, type: $("#ex-type").value }); render(); };
+}
+function Maxes() {
+  const L = LI(), EX = exList(L), MX = maxes(L, actDateOf, M.today.date);
+  const ids = Object.keys(EX).filter((k) => MX[k] || EX[k].size === "compound");
+  view.innerHTML = back() + `<h1 class="ptitle">Training maxes ${info("Training maxes", `<p>A training max is a deliberately conservative max you train from. Ember treats it as ${f0(TM_SHARE * 100)}% of your estimated 1-rep max, so a 90 kg training max means about 100 kg.</p><p>Once your logged sets (12 reps or fewer, with your reps-left tap) point to a higher max in the last 6 months, that takes over. Each row says which source is used.</p><p>For kettlebells, enter the total: 2 × 24 kg = 48.</p>`)}</h1>
+  <section class="panel"><div class="ks" style="margin-bottom:8px">Enter yours in kg; leave blank if you don't know.</div>${ids.map((k) => { const o = MX[k] || {}; return `<div class="kvrow"><span>${exName(EX, k)}<div class="ks">${o.used ? `≈ ${f0(o.used)} kg 1-rep max, from ${o.source}${o.fromLogs ? ` · sets say ${f0(o.fromLogs)} (${short(o.logDate)})` : ""}` : "no max yet"}</div></span><input class="tm" data-ex="${k}" inputmode="decimal" placeholder="TM kg" value="${o.tm ?? ""}" style="width:84px"></div>`; }).join("")}</section>${Footer()}`;
+  view.querySelectorAll("input.tm").forEach((inp) => (inp.onchange = () => { const v = parseFloat(inp.value.replace(",", ".")); saveInput("tm", inp.dataset.ex, Number.isFinite(v) && v > 0 ? v : null); render(); }));
 }
 
 // ---------- LONGEVITY (was "Healthspan"; round 6) ----------
@@ -1005,7 +1118,7 @@ function Inputs() {
   <label class="f"><span>VO₂ max <span class="ks">not in the Garmin API</span></span><input type="number" id="i-vo2" value="${cfg.vo2 ?? ""}" placeholder="none"></label>
   <label class="f"><span>Body fat % <span class="ks">${SRC.bodyFat ? `scale ${SRC.bodyFat}%` : ""}</span></span><input type="number" id="i-bf" value="${cfg.bodyFat ?? ""}" placeholder="${SRC.bodyFat ?? "none"}"></label>
   <label class="f">Bedtime load term (+15 min) <input type="checkbox" id="i-lt" ${cfg.loadTerm ? "checked" : ""}></label>
-  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
+  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="maxes">Training maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
   $("#i-save").onclick = () => { const n = (id) => { const v = $(id).value; return v === "" ? null : +v; }; cfg = { ...cfg, birthYear: n("#i-by"), sex: $("#i-sex").value, vo2: n("#i-vo2"), bodyFat: n("#i-bf"), loadTerm: $("#i-lt").checked }; store.set("cfg", cfg); rebuild(); closeSheet(); render(); };
   $("#i-reset").onclick = () => { cfg = { ...DEFAULT_CONFIG }; store.set("cfg", {}); rebuild(); closeSheet(); render(); };
   const s = $("#i-sync"); if (s) s.onclick = async () => { s.textContent = "Syncing…"; try { await fetch("/api/sync?force=1", { method: "POST", headers: { "x-view-token": token() } }); } catch {} closeSheet(); loadData({ fresh: false }); };
@@ -1029,7 +1142,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   ({ "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas }[r || ""] || (() => Home()))();
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes }[r || ""] || (() => Home()))();
 }
 document.addEventListener("click", (e) => {
   const ib = e.target.closest("[data-info]");

@@ -41,7 +41,8 @@ async function api(req, env, ctx, path) {
     }
     if (path === "/api/input" && req.method === "POST") {
       const b = await req.json();
-      if (!["checkin", "rpe"].includes(b.kind) || typeof b.key !== "string" || b.key.length > 40) return json({ error: "bad input" }, 400);
+      // round 15: lifting logs (sets / routine / exercise / tm) share the same table; nothing is ever deleted
+      if (!["checkin", "rpe", "sets", "routine", "exercise", "tm"].includes(b.kind) || typeof b.key !== "string" || !b.key || b.key.length > 40 || JSON.stringify(b.value ?? null).length > 20000) return json({ error: "bad input" }, 400);
       await env.DB.prepare("INSERT OR REPLACE INTO input (kind, key, value, updated_at) VALUES (?, ?, ?, ?)").bind(b.kind, b.key, JSON.stringify(b.value ?? null), Date.now()).run();
       return json({ ok: true });
     }

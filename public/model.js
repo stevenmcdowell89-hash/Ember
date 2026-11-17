@@ -1,5 +1,6 @@
 // Ember (health & training): data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
+import { sampleLift } from "./lift.js";
 
 export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v3", target: "target v1", healthspan: "longevity v2" };
 // Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
@@ -63,7 +64,7 @@ export function fromGarmin(raw) {
   raw.weight = (raw.weight || []).map((q) => ({ ...q, bf: q.bf > 0 ? q.bf : null }));
   const w = raw.weight.filter((q) => q.bf != null).pop();
   return { days, zones: raw.zones || SAMPLE_ZONES, age: raw.fitage?.age ?? null, bodyFat: w ? w.bf : null, bodyFatDate: w ? w.date : null,
-    weight: raw.weight || [], vo2: raw.vo2 || null, vo2Hist: raw.vo2Hist || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: raw.inputs || { checkin: {}, rpe: {} }, sync: raw.sync, source: "garmin", generated: raw.generated };
+    weight: raw.weight || [], vo2: raw.vo2 || null, vo2Hist: raw.vo2Hist || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: { checkin: {}, rpe: {}, sets: {}, routine: {}, exercise: {}, tm: {}, ...(raw.inputs || {}) }, sync: raw.sync, source: "garmin", generated: raw.generated };
 }
 
 // ---------- synthetic sample data (used when no view token) ----------
@@ -113,7 +114,7 @@ export function sampleData(todayN, nDays = 365) {
     d.strainCurve = Array.from({ length: 24 }, (_, h) => Math.round(T * Math.min(1, Math.max(0, (h + 1) / 24) ** 1.2))); d.sleepNeedG = 450; }
   const weight = []; for (let k = 0; k < 14; k++) weight.push({ date: iso(todayN - 330 + k * 24), kg: 96 - k * 0.35 + Math.sin(k) * 0.6, bf: 24 - k * 0.15, muscleKg: 40 + k * 0.05 });
   return { days, zones: Z, age: 37, bodyFat: 22, bodyFatDate: weight[13].date, weight, fitage: { age: 37, fitnessAge: 35.2, achievable: 31, comps: { rhr: { value: 48 }, vigorousDaysAvg: { value: 1.5, target: 3 }, vigorousMinutesAvg: { value: 40, target: 75 }, bodyFat: { value: 22, target: 18 } } },
-    fitageHist: [], vo2Hist: Array.from({ length: 30 }, (_, k) => ({ date: iso(todayN - 350 + k * 12), v: Math.round((44.5 + k * 0.08 + Math.sin(k / 3) * 0.6) * 10) / 10 })), sleepNeed: null, inputs: { checkin: {}, rpe: {} }, source: "sample", generated: new Date().toISOString() };
+    fitageHist: [], vo2Hist: Array.from({ length: 30 }, (_, k) => ({ date: iso(todayN - 350 + k * 12), v: Math.round((44.5 + k * 0.08 + Math.sin(k / 3) * 0.6) * 10) / 10 })), sleepNeed: null, inputs: { checkin: {}, rpe: {}, ...sampleLift(days.flatMap((d) => d.acts).filter((a) => a.cat === "strength").map((a) => a.id)) }, source: "sample", generated: new Date().toISOString() };
 }
 // Sample intraday for the day view (HR every 2 min shaped by sleep and sessions)
 export function sampleIntraday(d) {
