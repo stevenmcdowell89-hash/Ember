@@ -86,8 +86,11 @@ and the cache name in `sw.js` on each deploy.
      Nothing switches tab or expands in place. Sheets only for settings.
   2. *Explanation first*: each detail page opens with what it is, what good looks like (your value placed on a
      good/ok/poor scale) and what to do; the formula and inputs are folded under "How it's calculated".
-  3. *Readable charts*: labelled y-axis with units, gridlines both ways, a dashed "avg" line, a ring on today, shaded
-     good ranges, a one-line caption on every chart, axis text ≥ 11 px.
+  3. *Readable charts*: labelled y-axis with units, gridlines both ways, a ring on today, a one-line caption on every
+     chart, axis text ≥ 11 px. **One reference per chart** (v4.1, after feedback): where there's a band (your normal or
+     a good range) the band is the reference and no avg/7-day dashed line is drawn over it; charts without a band get
+     a dashed "avg" line. Any other line has its own colour and is named in the caption. `chart()` in `public/ui.js`
+     enforces the avg rule.
   Also: sync every 15 min plus on open, "data up to HH:MM" from the newest HR sample, today's HR never cached;
   strain v2 (all HR above resting, log scale 21·ln(1+T/220)/ln(1+930/220); rest ≈ 6, padel ≈ 10, history recomputed);
   readiness v3 number (last night's HRV, RHR and sleep vs need, normal-CDF spread, contributions shown; the 7-day
@@ -99,3 +102,8 @@ and the cache name in `sw.js` on each deploy.
   effort summary. Visual pass: lifted cards, 10 px radius, hero number, one accent per domain.
   Not possible from the API: a sleep-stage timeline (so awakening times), a minute-by-minute stress score.
   Garmin's activity details endpoint returns JSON samples and a polyline, so no FIT parsing was needed.
+- 2026-11-17 (v4.1): Steven found two white dashed lines (period avg + 7-day avg) inside the HRV band confusing.
+  Band charts now carry no extra dashed lines: HRV and resting HR lost both, the load-ratio chart lost the chronic line
+  (the band is 0.8–1.3× chronic), the weekly sleep-window chart lost its midpoint line, and sleep duration, SRI,
+  strain, steps, readiness history and activity HR (zone bands) lost the avg line. The day HR chart keeps only the
+  dotted resting-HR line. Averages stay in the stat tiles under each chart.

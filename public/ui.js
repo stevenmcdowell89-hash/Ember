@@ -57,7 +57,7 @@ export function spark(vals, color, { w = 140, h = 34, band, bars = false } = {})
 // x: index labels (dates, minutes...) — or, with xd: [a, b], numeric x values placed on a continuous axis.
 // series: { v, c, label, bars, stack, range: [lo[], hi[]], dots, area, step, dash, w, colorFn, axis2, hideTip, fmt }
 // env: [lo[], hi[]] shaded envelope (baseline / load band) · bands: [{ lo, hi, c, label }] horizontal good ranges
-// avg: number → dashed "avg" line · you: index → marker labelled youLabel · shade: [{ a, b, c, label }] x-ranges
+// avg: number → dashed "avg" line, only on charts without a band (the band is the single reference) · you: index → marker labelled youLabel · shade: [{ a, b, c, label }] x-ranges
 // marks: [{ x, label, c }] vertical event markers · caption: one line under the chart
 const tipEl = () => document.getElementById("tip");
 const niceStep = (span, n) => { const raw = span / n, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
@@ -99,11 +99,12 @@ export function chart(o) {
       pts.forEach((p, i) => { if (!p || (se.gap && i && x[i] - x[i - 1] > se.gap)) { if (cur.length && (!se.connect || p)) { segs.push(cur); cur = []; } if (!p) return; } cur.push(p); }); if (cur.length) segs.push(cur);
       segs.forEach((sg) => { const d = se.step ? sg.map((p, j) => (j ? `H${p[0].toFixed(1)}V${p[1].toFixed(1)}` : `M${p[0].toFixed(1)},${p[1].toFixed(1)}`)).join("") : sg.map((p, j) => `${j ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
         if (se.area) s += `<path d="${d}L${sg[sg.length - 1][0]},${pad.t + ih}L${sg[0][0]},${pad.t + ih}Z" fill="${se.c}" opacity="${se.areaOp ?? 0.14}"/>`;
-        s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w || 2}" stroke-linejoin="round" stroke-linecap="round" ${se.dash ? 'stroke-dasharray="5 4"' : ""} ${se.op ? `opacity="${se.op}"` : ""}/>`; });
+        s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w || 2}" stroke-linejoin="round" stroke-linecap="round" ${se.dash ? 'stroke-dasharray="5 4"' : ""} ${se.op != null ? `opacity="${se.op}"` : ""}/>`; });
       if (se.dots) pts.forEach((p, i) => { if (p) s += `<circle cx="${p[0]}" cy="${p[1]}" r="${se.r || 2.8}" fill="${se.colorFn ? se.colorFn(se.v[i], i) : se.c}"/>`; }); }
   });
   refs.forEach((r) => (s += `<line x1="${pad.l}" x2="${W0 - pad.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${r.c || COL.muted}" stroke-dasharray="2 4" stroke-width="1.4"/><text class="ax lbl" x="${W0 - pad.r - 3}" y="${Y(r.y) - 5}" text-anchor="end" style="fill:${r.c || COL.muted}">${r.label || ""}</text>`));
-  if (avg != null && Number.isFinite(avg)) s += `<line x1="${pad.l}" x2="${W0 - pad.r}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="${COL.ink}" stroke-opacity=".75" stroke-dasharray="6 4" stroke-width="1.3"/><text class="ax lbl" x="${pad.l + 4}" y="${Y(avg) - 5}" style="fill:${COL.ink}">avg ${(o.avgFmt || fmt)(avg)}</text>`;
+  // One reference per chart: a band (normal / good range) wins, so no avg line is drawn on top of it
+  if (avg != null && Number.isFinite(avg) && !env && !bands.length) s += `<line x1="${pad.l}" x2="${W0 - pad.r}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="${COL.ink}" stroke-opacity=".75" stroke-dasharray="6 4" stroke-width="1.3"/><text class="ax lbl" x="${pad.l + 4}" y="${Y(avg) - 5}" style="fill:${COL.ink}">avg ${(o.avgFmt || fmt)(avg)}</text>`;
   marks.forEach((m) => { const px = XV(m.x); s += `<line x1="${px}" x2="${px}" y1="${pad.t}" y2="${pad.t + ih}" stroke="${m.c || COL.ink}" stroke-width="1.4" stroke-dasharray="2 3"/><circle cx="${px}" cy="${pad.t + 3}" r="3.5" fill="${m.c || COL.ink}"/>${m.label ? `<text class="ax lbl" x="${px + 6}" y="${pad.t + 7 + (m.row || 0) * 13}" style="fill:${m.c || COL.ink}">${m.label}</text>` : ""}`; });
   if (you != null && you >= 0 && you < n) { const se = series.find((q) => !q.axis2 && !q.range && q.v[you] != null) || series[0]; let v = se.range ? se.range[1][you] : se.v[you]; if (se.stack) v = primary.filter((q) => q.stack).reduce((a, q) => a + (q.v[you] || 0), 0);
     if (v != null) { const px = X(you), py = Y(v), right = px > pad.l + iw * 0.8; s += `<circle cx="${px}" cy="${py}" r="5.5" fill="none" stroke="${COL.ink}" stroke-width="2"/><text class="ax lbl you" x="${right ? px - 9 : px + 9}" y="${Math.max(pad.t + 9, py - 8)}" text-anchor="${right ? "end" : "start"}">${youLabel} ${(se.fmt || fmt)(v)}</text>`; } }
