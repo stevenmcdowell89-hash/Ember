@@ -6,6 +6,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Orchestrator:** session_01Rng7AFxxkWRWRAV84FEiSw (lineage depth 5 of 8, so workers start at depth 6).
 - **Status task:** `6j37XWMhFmf2Fmpg` (In progress, C_Status). Live comment `6j37XWqgHchH4Cvg` (edit in place).
+  **Steven asked (20:55) for his private ?k= link on the Status comment: keep the "Your private link:" line on every edit.**
+  Copy it from the current Status comment or the promotion hand-back 6j37XCW7cvp5rCG8; never write the key in this repo.
 - **Open items:** promotion task `6j2jcGjxf8X3fmH8` was completed by Steven at 16:53 (keys rotated, GARMIN_KEY set on `ember`,
   old Worker deleted). Request `6j37jV87pfxqgMr8` (v2.0 = workouts; "how is strain calculated for a workout") was handed back at 17:17 by round 11
   (comment 6j37qp24RFGppcf8, HANDOVER-r11.md): Needs me, C_Review + C_Decision, A keep+label / B per-workout strain (rec) / C muscular.
@@ -26,8 +28,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   → round 2 = logging in Ember (exercise list, routines, sets afterwards, TM = 90% e1RM, load-based KB). Pre-existing failing
   scripts/test/insights.mjs + longevity.mjs (ERR_MODULE_NOT_FOUND), not from r14: fix in round 2.
 - **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 14; reusable).
-- **Pending send_later:** `trig_01HWUSJouqv9GjPHtYFNASW6` (fires 21:12 UTC).
-- **Last poll:** 17 Nov 20:51 UTC.
+- **Pending send_later:** `trig_01KHmEFbmor48NT5HFGRdMmG` (fires 21:34 UTC).
+- **Last poll:** 17 Nov 21:13 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
