@@ -3,7 +3,7 @@ import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, sl
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v8.2 · build 2026-11-17 22:00";
+const BUILD = "v8.2 · build 2026-11-17 22:02";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -820,7 +820,7 @@ const liftInfo = () => info("Volume and hard sets", `<p><b>kg moved</b> = weight
 function SetsPanel(a) {
   if (!isLift(a)) return "";
   const L = LI(), EX = exList(L), log = L.sets[a.id], S = sessionLift(log, EX);
-  return `<section class="panel wide">${sec("Sets", liftInfo() + `<a class="btn ghost sm" data-go="log/${a.id}">${log ? "Edit sets ›" : "Log sets ›"}</a>`)}
+  return `<section class="panel wide">${sec("Sets", liftInfo() + (log ? `<a class="btn ghost sm" data-go="log/${a.id}">Edit sets ›</a>` : ""))}
   ${log ? `${log.routine && L.routine[log.routine] ? `<div class="ks">${esc(L.routine[log.routine].name)}</div>` : ""}${log.items.map((it) => `<div class="kvrow"><span>${exName(EX, it.ex)}</span><span class="num">${setTxt(it, EX)}${it.rir ? ` · ${rirOf(it.rir).label} left` : ""}</span></div>`).join("")}${liftSummary(S)}`
   : `<p class="ks">Garmin records the session but not the exercises. Add what you did to see kg moved and hard sets per muscle group.</p><a class="btn" data-go="log/${a.id}">Log sets</a>`}</section>`;
 }
