@@ -1,7 +1,7 @@
 // Health & Training Dashboard: data adapters (real Garmin data or synthetic sample) and every calculation.
 // Formula ids (F-xxx) match the in-app Formula log.
 
-export const MODEL = { load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", target: "target v1", healthspan: "healthspan v1" };
+export const MODEL = { load: "load v2", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v2", target: "target v1", healthspan: "longevity v2" };
 // Strain v2 scale (same constants as src/sync.js): 21 · ln(1 + T/k) / ln(1 + Tmax/k)
 export const STRAIN_K = 220, STRAIN_TMAX = 930;
 export const strainScale = (T) => (T == null ? null : Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
@@ -315,7 +315,7 @@ export const HS_FACTORS = [
   { id: "z45", group: "Activity", name: "Zone 4–5 time", scale: [0, 60], target: "10 min/wk", adj: 1, src: "Ahmadi 2022", ev: "Adapted", hr: pw([[2, 1.13], [10, 1.0], [15, 0.93], [54, 0.72]]), fmt: (v) => Math.round(v) + " min/wk", lever: (v) => v + 10, leverTxt: "+10 min zone 4–5 a week" },
   { id: "strength", group: "Activity", name: "Strength time", scale: [0, 120], target: "40–120 min/wk", adj: 1, src: "Momma 2022", ev: "Adapted", hr: pw([[0, 1.2], [20, 1.09], [40, 1.0], [120, 1.0]]), fmt: (v) => Math.round(v) + " min/wk", lever: (v) => v + 20, leverTxt: "+20 min strength a week" },
   { id: "vo2", group: "Fitness", name: "VO₂ max", scale: [15, 70], target: "age target", adj: 1, src: "Kodama 2009", ev: "Adapted", manual: true, hrAge: (v, age, sex) => Math.max(0.7, Math.pow(0.87, (v - vo2Target(age, sex)) / 3.5)), fmt: (v) => v.toFixed(0), lever: (v) => v + 2, leverTxt: "+2 VO₂ max" },
-  { id: "rhr", group: "Fitness", name: "Resting HR", scale: [80, 40], target: "≤ 60 bpm", adj: 0.8, src: "Zhang 2016", ev: "Adapted", hr: (v) => (v > 60 ? Math.pow(1.09, (v - 60) / 10) : 1), fmt: (v) => v.toFixed(0) + " bpm", lever: (v) => v - 2, leverTxt: "−2 bpm resting HR" },
+  { id: "rhr", group: "Fitness", name: "Resting HR", scale: [80, 40], target: "≤ 60 bpm", adj: 0.8, src: "Zhang 2016", ev: "Adapted", hr: (v) => Math.pow(1.09, (Math.max(50, v) - 60) / 10), fmt: (v) => v.toFixed(0) + " bpm", lever: (v) => v - 2, leverTxt: "−2 bpm resting HR" },
   { id: "lean", group: "Fitness", name: "Lean mass", scale: [60, 90], target: "≥ 80%", adj: 1, src: "Jayedi 2022", ev: "Adapted", manual: true, hrBF: (bf) => (bf > 20 ? Math.pow(1.11, (bf - 20) / 10) : 1), fmt: (v) => v.toFixed(0) + "%", lever: (v) => v + 2, leverTxt: "+2% lean mass" },
 ];
 export function factorInputs(days, cfg) {
@@ -329,16 +329,38 @@ function score(inputs, age, sex) {
   for (const f of HS_FACTORS) { const h = factorHR(f, inputs[f.id], age, sex), dt = 10 * Math.log(h); parts[f.id] = { v: inputs[f.id], hr: h, dt, adjDt: f.adj * dt }; adj += f.adj * dt; raw += dt; }
   return { adj, raw, parts };
 }
-export function healthspan(M, endIdx = M.days.length - 1) {
-  const { days, cfg } = M, age = cfg.age;
-  const six = days.slice(Math.max(0, endIdx - 181), endIdx + 1), thirty = days.slice(Math.max(0, endIdx - 29), endIdx + 1);
-  const s6 = score(factorInputs(six, cfg), age, cfg.sex), s30 = score(factorInputs(thirty, cfg), age, cfg.sex);
-  return { age, hsAge: age + s6.adj, s6, s30, pace: clamp((0.5 + (s30.adj - s6.adj)) / 0.5, -1, 3), enough: six.length >= 182 };
+// Round 6: the score is weekly. It is computed from data up to the end of the last complete week (Sunday), so it
+// only moves once a week and can be compared with last week. The 6-month part sets the age; the 30-day part is where
+// your current habits are taking it (pace and direction of travel).
+export function weekEndIdx(M, weeksBack = 0) {
+  const days = M.days; let i = days.length - 2; // never today: today's week isn't finished
+  while (i > 0 && days[i].dow !== 0) i--;
+  return Math.max(0, i - 7 * weeksBack);
 }
-export function biggestLever(M) {
-  const h = healthspan(M); let best = null;
-  for (const f of HS_FACTORS) { const v = h.s6.parts[f.id].v; if (v == null) continue;
-    const gain = f.adj * 10 * (Math.log(factorHR(f, f.lever(v), h.age, M.cfg.sex)) - Math.log(factorHR(f, v, h.age, M.cfg.sex)));
-    if (!best || gain < best.gain) best = { f, gain }; }
-  return best;
+export function healthspan(M, endIdx = weekEndIdx(M)) {
+  const { days, cfg } = M, age = cfg.age;
+  const six = days.slice(Math.max(0, endIdx - 181), endIdx + 1), thirty = days.slice(Math.max(0, endIdx - 29), endIdx + 1), seven = days.slice(Math.max(0, endIdx - 6), endIdx + 1);
+  const s6 = score(factorInputs(six, cfg), age, cfg.sex), s30 = score(factorInputs(thirty, cfg), age, cfg.sex);
+  return { age, hsAge: age + s6.adj, hsAge30: age + s30.adj, s6, s30, w7: factorInputs(seven, cfg), pace: clamp((0.5 + (s30.adj - s6.adj)) / 0.5, -1, 3), enough: six.length >= 182, endIdx, end: days[endIdx]?.date, start: days[Math.max(0, endIdx - 6)]?.date };
+}
+// Direction of travel for one factor: the 30-day contribution against the 6-month one (in years, after overlap).
+// Negative = fewer years = better. "steady" inside ±0.1 yr, or when both sit on the flat part of the curve.
+export function direction(H, id) { const a = H.s6.parts[id], b = H.s30.parts[id]; if (a.v == null || b.v == null) return { dir: "none", d: null }; const d = b.adjDt - a.adjDt; return { dir: d < -0.1 ? "better" : d > 0.1 ? "worse" : "steady", d }; }
+// Levers (F-HS-4): starting from your last 30 days (current habits), what one realistic step on each factor is worth
+// once it has become your 6-month average. Long-term by design: the headline uses the 6-month average.
+export function levers(M, H = healthspan(M)) {
+  const out = [];
+  for (const f of HS_FACTORS) { const v = H.s30.parts[f.id].v ?? H.s6.parts[f.id].v; if (v == null) continue;
+    const gain = f.adj * 10 * (Math.log(factorHR(f, f.lever(v), H.age, M.cfg.sex)) - Math.log(factorHR(f, v, H.age, M.cfg.sex)));
+    if (gain < -0.01) out.push({ f, gain, from: v, to: f.lever(v) }); }
+  return out.sort((a, b) => a.gain - b.gain);
+}
+export function biggestLever(M) { return levers(M)[0] || null; }
+// Weekly series of one factor's rolling 6-month and 30-day averages (for its detail chart)
+export function factorWeekly(M, id, weeks = 26) {
+  const out = [], e0 = weekEndIdx(M);
+  for (let w = weeks - 1; w >= 0; w--) { const e = e0 - w * 7; if (e < 29) continue;
+    const six = M.days.slice(Math.max(0, e - 181), e + 1), thirty = M.days.slice(e - 29, e + 1);
+    out.push({ date: M.days[e].date, v6: factorInputs(six, M.cfg)[id], v30: factorInputs(thirty, M.cfg)[id] }); }
+  return out;
 }

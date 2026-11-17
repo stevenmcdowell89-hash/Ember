@@ -2,7 +2,7 @@
 
 <!-- The landing page (landing/) reads: the heading, Goal, Status, Started, and the first https:// URL under Preview link. Keep those formats. -->
 
-**Goal:** Phone-first Health & Training Dashboard from the v1 spec: readiness, sleep and bedtime planner, training load, activities, and a WHOOP-style healthspan age, every number with its workings. Reads live Garmin Personal API data through the Worker; falls back to labelled sample data.
+**Goal:** Phone-first Health & Training Dashboard from the v1 spec: readiness, sleep and bedtime planner, training load, activities, and a weekly longevity age (healthspan), every number with its workings. Reads live Garmin Personal API data through the Worker; falls back to labelled sample data.
 
 **Status:** active <!-- active | paused | promoted | dead -->
 
@@ -133,3 +133,27 @@ and the cache name in `sw.js` on each deploy.
     two-finger gestures so the page still scrolls. If the library can't load or there's no WebGL, it falls back to the
     v4 SVG track. Example: run `25005934103` (8 Nov). The service worker now only handles same-origin requests, so it
     doesn't cache tiles or the library (cache `hd-v5`).
+- **Round 6 (v6.0, 2026-11-17): healthspan → "Longevity".** Feedback is comment `6j35qV43jJj3H268`; v5.0 elsewhere is
+  accepted and unchanged. Worker session_01Rng7AGJk8m5hXSmpvcAKyK.
+  - **Name.** The tab, page and Today card now say "Longevity" / "Longevity age". The alternatives offered were
+    "Vitality age" and "Long game". Routes stay `#healthspan`, `#hs` and `#factor/<id>` so links keep working.
+  - **Weekly, not live.** `weekEndIdx(M, k)` in `model.js` is the last Sunday before today, minus k weeks.
+    `healthspan(M)` defaults to it, so the score moves once a week (on Monday) and is compared with last week.
+    `hsAge30` is the same score on 30-day means ("heading for").
+  - **Resting HR.** The curve was flat below 60 (HR = 1), so it could only cost years. It now credits 9% per 10 bpm
+    below 60 down to a floor at 50 bpm: `1.09^((max(50,v)−60)/10)`. On his 47 bpm that's −0.69 yr.
+  - **Direction of travel.** `direction(H, id)` compares 30-day years with 6-month years (±0.1 yr → improving or
+    slipping, otherwise steady). It's shown on every factor row, on the factor page, and for the headline vs last week.
+  - **Levers.** `levers(M)` starts from the last 30 days, values one set step per factor on the curve after the
+    overlap weight, and ranks them. Shows the top lever and the next two. Long-term: worth that much once it's the
+    6-month average. Formula `HS-4`.
+  - **Main page.** Headline (ring, vs last week, heading for, pace), lever, a single "ledger" of nine rows (value ·
+    target · years · direction) that sums to the age, the 12-month weekly trend, and Garmin fitness age as a cross-check.
+    The marker bars are gone.
+  - **Factor page.** 6 mo / 30 d / this week / target; "What it's worth" in years with a plain-words hazard ratio and
+    the overlap weight; the chart "6 months vs last 30 days" (weekly rolling 6-month and 30-day means over a target
+    band; this fixes the repeated "7" y labels); and "The curve" in **years** (0 = at target), with 6-month and
+    30-day markers. A ⓘ on each page holds what it is, why it matters (evidence in plain words), how it counts, and its limits (`FX` in `app.js`).
+  - **Research (suggested, not added).** VO₂ max is the strongest factor and is already in the model, but needs a
+    value (Garmin's API returned none). The rest overlap what's counted: intensity minutes, sedentary time, HRV,
+    BMI or waist, Garmin fitness age, and short vigorous bursts. Details are in the round-6 hand-back comment.

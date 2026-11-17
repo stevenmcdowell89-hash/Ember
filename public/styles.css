@@ -337,3 +337,22 @@ button.info { position: relative; } button.info::after { content: ""; position: 
 .keyc .kv { white-space: nowrap; }
 .keynum { font-size: 28px; min-width: 0; }
 .dash { grid-auto-flow: row dense; }
+/* longevity (round 6): ledger rows, direction tags */
+.wk { margin-top: 6px; }
+.hsf { margin: 16px 0 0; }
+.hsf .fig { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; }
+.hsf .kl { display: flex; align-items: center; gap: 6px; }
+.dir { font: 600 12px var(--num); white-space: nowrap; }
+.nexts { margin-top: 8px; }
+.ledger .lgrp { font: 600 11px var(--num); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 14px 0 2px; }
+.ledger .lgrp:first-of-type { margin-top: 4px; }
+.lrow { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.lrow .ln { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lrow .ln .ks { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lrow .lr { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.lrow .lr .num { font: 600 16px var(--num); font-variant-numeric: tabular-nums; }
+.lrow .chev { color: var(--dim); }
+.lsum { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; color: var(--muted); }
+.lsum.first { margin-top: 8px; }
+.lsum.tot { color: var(--ink); font-weight: 600; border-top: 1px solid var(--line); padding-top: 9px; }
+.lsum .num { font-family: var(--num); font-variant-numeric: tabular-nums; }
