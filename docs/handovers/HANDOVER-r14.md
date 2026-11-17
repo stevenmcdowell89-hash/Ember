@@ -1,6 +1,6 @@
 # Ember: round 14 handover (v8.1, B round 1: strain v3 + workout strain + Garmin sets probe)
 
-Worker session_01Rng7AGuWAULwMhCRpvsTty, 17 Nov 2026, measured 20:30–20:40 UTC. Task `6j37jV87pfxqgMr8`; Steven 20:17:
+Worker session_01Rng7AGuWAULwMhCRpvsTty, 17 Nov 2026, measured 20:30–20:38 UTC. Task `6j37jV87pfxqgMr8`; Steven 20:17:
 "A works. I can give you estimated max to start? They are estimated and a training Max rather than absolute. ... a heavy
 kettle bell session will move a lot of weight. I could easily do 100 clean and presses with 2x24kg in a 30min
 autoregulated session. There would be heavy cardio load but the muscle strain is real too."
