@@ -1,6 +1,6 @@
 # Ember: round 11 handover (workout strain: explain + options)
 
-Written 2026-11-17 ~17:45 UTC by worker session_01Rng7AGuWAULwMhCRpvsTty. Todoist task `6j37jV87pfxqgMr8`
+Written 2026-11-17 ~17:17 UTC (session measured 17:12–17:17) by worker session_01Rng7AGuWAULwMhCRpvsTty. Todoist task `6j37jV87pfxqgMr8`
 ("Version 2.0 will be focused on workouts…"); Steven's ask is comment `6j37jrGcV5j5mvHg` (17:00): understand how strain
 is calculated for a workout, what "load" covers, whether they relate, on his short strength session with a kettlebell
 finisher. **Explain + options only. No app code changed, no deploy, no build bump.**

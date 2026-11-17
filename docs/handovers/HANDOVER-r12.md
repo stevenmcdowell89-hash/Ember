@@ -1,6 +1,6 @@
 # Ember: round 12 handover (strength on the strain scale: research + proposal)
 
-Worker session_01Rng7AGuWAULwMhCRpvsTty, 17 Nov 2026, measured 17:34–17:58 UTC. Todoist task `6j37jV87pfxqgMr8`; Steven's
+Worker session_01Rng7AGuWAULwMhCRpvsTty, 17 Nov 2026, measured 17:34–17:39 UTC (≈5 min wall clock). Todoist task `6j37jV87pfxqgMr8`; Steven's
 ask is comment `6j37w9HM5qWH3PM8` (17:32): strain matters more than load, B likely; needs strength workouts to measure real
 strain (exercises, weight, % of max, volume vs 6-month average; kettlebells unclear), so a solid lift can hit the strain
 target. RPE won't work for KB-heavy sessions. **Research + proposal only. No app code, no deploy, no data writes.**
