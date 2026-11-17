@@ -53,8 +53,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   done, then wait for his go to build), v4.0 Additional features `6j39RrMm8qXvhQ5g` (no work until he says), v5.0 Tidy Up
   `6j39VhM5Hw99px88` (his running list; no work until after v4). Read new comments on them each poll.
 - **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (~30% context), reusable for v8.4 fixes or v3. Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
-- **Pending send_later:** `trig_01MKSd6Myy7Nk3xTAEJzcX3u` (fires 23:10 UTC). Only one wake pending.
-- **Last poll:** 17 Nov 23:05 UTC (hand-back check).
+- **Pending send_later:** `trig_01Lcmp9CQfQwZR1ruEAViyyA` (fires 23:32 UTC). Only one wake pending.
+- **Last poll:** 17 Nov 23:11 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
