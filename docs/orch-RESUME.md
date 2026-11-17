@@ -39,10 +39,16 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   22:19; task → In progress. Round 3 (strain from sets) after that.
   Round 16 handed back 22:25: **v8.3 · build 2026-11-17 22:22** live (curl-checked), sw hd-v8.3; comment 6j39Pwh8PcPGHwxg,
   before/after https://claude.ai/artifact/X9GG5pKFJ5Gkkpj5C5fsKQ; Needs me C_Test. His lunchtime sets intact (activity 25108537421:
-  4 exercises, 25 sets, 3,716 kg). Worker ~50% context; one more round OK, then fresh worker from HANDOVER-r16.
-- **Running workers:** none (session_01Rng7AGuWAULwMhCRpvsTty idle after round 16; ~50% context).
-- **Pending send_later:** `trig_01Go6KAw3BoFwPzAKubGgSZn` (fires 22:47 UTC). Only one wake pending.
-- **Last poll:** 17 Nov 22:25 UTC (hand-back check).
+  4 exercises, 25 sets, 3,716 kg).
+  22:31 Steven: "Yes this works well. Round 3 please". 22:41: Garmin auto-detected activities (Move IQ): turn them into real
+  activities if Ember can see them. → old worker was at 58% / $25.75, so a FRESH worker session_01Rng7AKEUjraeSkzkNQnWH7 started
+  22:49 for round 3 (v8.4: muscle part in strain, weekly hard sets page, Move IQ check). Task → Decided.
+- **New placeholder tasks (Parked, 22:49):** v3.0 Serving the Data `6j39R64mpgQfcfQg` (research only: run research when v2 is
+  done, then wait for his go to build), v4.0 Additional features `6j39RrMm8qXvhQ5g` (no work until he says), v5.0 Tidy Up
+  `6j39VhM5Hw99px88` (his running list; no work until after v4). Read new comments on them each poll.
+- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (round 3 / r17 build v8.4, started 22:49). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
+- **Pending send_later:** `trig_01MKSd6Myy7Nk3xTAEJzcX3u` (fires 23:10 UTC). Only one wake pending.
+- **Last poll:** 17 Nov 22:49 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -61,4 +67,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- (none; round 16 worker idle)
+- session_01Rng7AKEUjraeSkzkNQnWH7: task 6j37jV87pfxqgMr8, v2 round 3 (r17) BUILD v8.4 (started 17 Nov 22:49)
