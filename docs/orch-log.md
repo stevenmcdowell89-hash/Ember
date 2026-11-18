@@ -74,3 +74,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 17:37: Steven 'check now'. v2.0 closed by him 16:53. Strain 16:47 padel reply + 4 screenshots → r26 relayed (research, options). Next wake 17:56.
 - 18 Nov 17:40: r26 hand-back (padel A/B/C, C rec). Status edited.
 - 18 Nov 17:57: quiet (waiting on strain A/B/C). Orchestrator 58% / $14.63. Next wake 19:29.
+- 18 Nov 19:30: quiet. Orchestrator 63% / $15.77 → HANDOVER written. No wake scheduled; Steven/desk to start the next orchestrator (depth limit).

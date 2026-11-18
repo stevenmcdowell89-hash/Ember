@@ -2,14 +2,25 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
-## LIVE STATE (orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, depth 7 of 8; took over 13:25 UTC 18 Nov)
+## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
-- Last poll 18 Nov 17:57 UTC. Pending send_later: trig_01EviDmNoXvQf6FktyvvANeN (19:29 UTC). Orchestrator 58% ctx, $14.63 measured 17:57. Hand over at 65%: Steven/desk must start the next orchestrator (I am depth 7).
-- Live: v8.7 · build 2026-11-18 13:51 (strain B ramp 79→101 bpm).
-- **v2.0 workouts `6j37jV87pfxqgMr8` completed by Steven 16:53** (no comment = passed).
-- **Strain `6j3HhvVmRV7wCcrg`** (In progress, C_Review; Steven removed his due date 15:32): 16:47 "The Padel is definitely not a super hard effort. But I do feel it should bring me in range. See screenshots;" + 4 WHOOP screenshots (6j3M8fq5xHPffQ2g, 6j3M8gRVP8xP58jg, 6j3M8gpq5PQCXmjg, 6j3M8h9m92qgVwhg). Reply 6j3MPmJcfffx7mj8.
-- **r26 done 17:39:** padel days reach Build only 5/14 because Build starts at his p90 day. Options A leave / B refit top of scale (still 5/14) / C (rec) Build starts at p25 of session days (14/14, no strain numbers change, today Build 10.5–13.5). Task in Needs me, C_Decision; no due date (Steven removed it 15:32). Worker idle, 37% ctx, $11.08 total. On a pick of B or C: reuse the worker, build v8.8.
-- Waiting on Steven: v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review). Parked: v5.0.
+**Read this first; older entries below are history.** The next orchestrator must be started by **Steven or the desk** (fresh lineage, depth 1).
+I was at depth 7 of 8, so I could not start a usable successor. **Suggested standing-prompt change for the new one:** at handover, ask Steven/desk on Status to
+start the successor rather than starting it yourself, so the lineage never deepens again.
+
+- **Live:** **v8.7 · build 2026-11-18 13:51** (cache hd-v8.7), curl-checked 14:03. Strain option B (ramp 79→101 bpm). https://ember.steven-mcdowell-89.workers.dev
+- **Status task** `6j37XWMhFmf2Fmpg`; live comment `6j37XWqgHchH4Cvg` (edit in place; keep the "Your private link:" line, copied from the current comment; never write the key here).
+- **Todoist tools** now appear as `mcp__Todoist__*` (server names change on reconnect; re-load with ToolSearch each wake).
+- **Pending send_later:** none. Last poll 19:30 UTC; nothing from Steven since 16:53.
+- **Lessons:** (1) Tool servers disconnect/reconnect every wake, so every wake costs ~3–5% context and ~$1; keep wakes to 90 min when idle. (2) Measure cost with get_session; I under-reported twice (~$2.5, then $7.75 → $14.63 → $15.77).
+
+**Open items**
+1. **Strain `6j3HhvVmRV7wCcrg`** (Needs me, **C_Decision**, no due date: Steven removed it 15:32). History today: 7.0 check → B ramp built as v8.7 → Steven 16:47 "The Padel is definitely not a super hard effort. But I do feel it should bring me in range." + 4 WHOOP screenshots → r26 (17:39): padel days reach the Build band only 5/14 because Build starts at his p90 day. Options **A** leave / **B** refit the top of the scale (still 5/14) / **C (rec)** Build starts at p25 of session days (14/14, no strain numbers change, today Build 10.5–13.5). Notes in `docs/handovers/HANDOVER-r25.md`. On B or C: reuse worker session_01Rng7AFuCnxJcmTTR3PKFbd (idle, 37% ctx, $11.08) for a v8.8 build. If the new orchestrator is depth 1, it may start a fresh worker instead.
+2. **v3.0** `6j39R64mpgQfcfQg` and **v4.0** `6j39RrMm8qXvhQ5g` research (C_Review): his to read. Build only on his go.
+3. **v5.0 Tidy Up** `6j39VhM5Hw99px88` (Parked).
+- **Closed today:** readiness (12:06), **v2.0 workouts `6j37jV87pfxqgMr8` (16:53, no comment = passed)**.
+
+**Spend 17–18 Nov (measured):** workers about $61 ($25.75 + $24.46 + $11.08). Orchestrators $33.16 + $12.23 + $15.77.
 
 ## HANDOVER 18 Nov 2026 13:25 UTC (from orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9, context 64%, measured $12.23)
 
