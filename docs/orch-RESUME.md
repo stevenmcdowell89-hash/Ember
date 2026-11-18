@@ -26,9 +26,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **10:56 Steven: "Yes on option 1. Do that and I'll test it and the consistent naming"** → v8.6 build. Old worker at 60% / $24.46 →
   RETIRED. **Fresh worker session_01Rng7AFuCnxJcmTTR3PKFbd started 11:05** (Opus 5.5, brief = option 1 exactly per HANDOVER-r21,
   BUILD v8.6 / hd-v8.6, live.cjs, artifact, HANDOVER-r22, hand back C_Test only). Task → Decided – awaiting results. Reply 6j3HMWCHJ739hRgg.
-- **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (v8.6 readiness option 1, started 11:05).
+- **v8.6 handed back 11:12:** **v8.6 · build 2026-11-18 11:08**, hd-v8.6 (curl-checked by orch). Page https://claude.ai/artifact/Xrr41mePQKjL5v1V9xthCt,
+  HANDOVER-r22. Today 13→37, red 41%→19%, WHOOP 14/18, strain target Recover→Maintain. Task in Needs me, C_Test only. Measured $2.67 (orch
+  added the cost note 6j3HPmGj9VhrCv88). **Waiting on his test.** Fixes → reuse session_01Rng7AFuCnxJcmTTR3PKFbd (18%).
+- **Running workers:** none. Reusable: session_01Rng7AFuCnxJcmTTR3PKFbd (18%, $2.67).
 - **Pending send_later:** `trig_01ET4GXVrcKs56HYFrmRNjTe` (11:26 UTC).
-- **Last poll:** 18 Nov 11:05 UTC. Orchestrator 14% ctx, $1.51.
+- **Last poll:** 18 Nov 11:12 UTC. Orchestrator 14% ctx, $1.51.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
@@ -159,4 +162,4 @@ from HANDOVER-r19.
 
 ## Running workers
 
-- session_01Rng7AFuCnxJcmTTR3PKFbd: v8.6 readiness option 1 build (started 11:05 18 Nov). Retired: session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46).
+- (none; reusable worker session_01Rng7AFuCnxJcmTTR3PKFbd idle 18%). Retired: session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46).

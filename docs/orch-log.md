@@ -51,3 +51,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 10:21: quiet (waiting on his readiness pick). Next wake 10:42 (hand-back fresh).
 - 18 Nov 10:42: quiet. Next wake 11:03; 90 min once the 10:02 hand-back is over 2 h old.
 - 18 Nov 11:05: Steven 10:56 picked option 1 → fresh worker session_01Rng7AFuCnxJcmTTR3PKFbd building v8.6; old worker retired (60%). Next wake 11:26.
+- 18 Nov 11:12: v8.6 handed back (curl-checked 11:08 stamp, $2.67). Status edited. Next wake 11:26 stands.
