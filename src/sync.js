@@ -103,14 +103,18 @@ async function syncDays(g, env, start, end) {
 // chores count; sitting at 65–75 bpm doesn't), then a log scale fitted to WHOOP's published activity values:
 // 1 h walking ≈ 6.5 and 1 h running ≈ 12 (his own walk T ≈ 28, run T ≈ 161 per hour). 21 stays close to impossible.
 // v2 counted every sample above resting, so quiet hours made up 80–95% of a rest day and sessions barely showed.
-export const STRAIN_TH = 0.2, STRAIN_K = 5, STRAIN_TMAX = 2300, STRAIN_V = 3;
+// v4 (round 25): readings between 20% and 35% of heart-rate reserve (about 79–101 bpm for him) count partly, ramping
+// from 0 to full, so getting ready, stairs and a stroll for coffee no longer count like a proper walk. Above 35% as before.
+export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_K = 5, STRAIN_TMAX = 2300, STRAIN_V = 4;
 export const strainScale = (T) => (T == null ? null : Math.round(Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)) * 10) / 10);
 const bw = (x) => x * 0.64 * Math.exp(1.92 * x);
+// strain weight: Banister weight × a ramp from 0 at STRAIN_TH to 1 at STRAIN_TH + STRAIN_RAMP (load/TRIMP keeps plain bw)
+export const sw = (x) => (x < STRAIN_TH ? 0 : bw(Math.min(1, x)) * Math.min(1, (x - STRAIN_TH) / STRAIN_RAMP));
 export function strainFrom(hr, rest, max) {
   let T = 0; const curve = new Array(24).fill(0);
   for (let i = 0; i < hr.length; i++) {
     const [m, b] = hr[i], next = hr[i + 1] ? hr[i + 1][0] : m + 2, dt = Math.min(5, Math.max(0, next - m));
-    const x = (b - rest) / (max - rest); if (x >= STRAIN_TH) T += dt * bw(x);
+    const x = (b - rest) / (max - rest); T += dt * sw(x);
     curve[Math.min(23, Math.floor(m / 60))] = T;
   }
   for (let h = 1; h < 24; h++) if (curve[h] < curve[h - 1]) curve[h] = curve[h - 1];
@@ -124,7 +128,7 @@ export function sessMetrics(s, rest, max) {
   let sT = 0, trimp = 0; const pts = [];
   for (let i = 0; i < s.t.length - 1; i++) {
     const b = s.hr[i]; if (b == null) continue; const dt = Math.max(0, Math.min(60, s.t[i + 1] - s.t[i])) / 60, x = (b - rest) / (max - rest);
-    if (x > 0) trimp += dt * bw(Math.min(1, x)); const v = x >= STRAIN_TH ? dt * bw(Math.min(1, x)) : 0; sT += v; pts.push([s.t[i], v]);
+    if (x > 0) trimp += dt * bw(Math.min(1, x)); const v = dt * sw(x); sT += v; pts.push([s.t[i], v]);
   }
   let best = { from: 0, to: 0, v: 0 }, j = 0, run = 0;
   for (let i = 0; i < pts.length; i++) { run += pts[i][1]; while (pts[i][0] - pts[j][0] > 600) { run -= pts[j][1]; j++; } if (run > best.v) best = { from: pts[j][0], to: pts[i][0], v: run }; }

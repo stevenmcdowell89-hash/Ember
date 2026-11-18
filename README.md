@@ -286,3 +286,10 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - On his data: today 13 → 37; WHOOP Nov colour agreement 11 → 14 of 18; 90-day red 41% → 19%, green 24% → 42%.
   - Naming/colours from v8.5 unchanged (Good / Moderate / Poor, 67+ / 34–66 / < 34). Other pages' "normal" bands
     unchanged. Cache `hd-v8.6`.
+- **Round 25 (v8.7, 2026-11-18): strain v4, a gentler low end (option B).** Task `6j3HhvVmRV7wCcrg`; notes in
+  `docs/handovers/HANDOVER-r24.md` / `HANDOVER-r25.md`.
+  - `STRAIN-1/3`: the strain weight is Banister × a ramp from 0 at 20% HRR to 1 at 35% HRR (about 79 → 101 bpm for him),
+    `sw()` in `src/sync.js`, `STRAIN_RAMP` in both files. Load (TRIMP) unchanged. `STRAIN_V` 4, so the sync recomputes
+    every stored day's strain and session sT from the stored HR once (derived fields only).
+  - Against his WHOOP screenshots: non-workout days now land within 0.3–0.9 of WHOOP (4 Nov 9.0 → 6.8 vs 6.7; 13 Nov
+    7.2 → 5.6 vs 5.3). Padel days stay 1.5–4 below WHOOP (follow-up, not built). Cache `hd-v8.7`.

@@ -2,10 +2,10 @@
 // Formula ids (F-xxx) match the in-app Formula log.
 import { sampleLift, liftInputs, exList, maxes, sessionLift, liftStrain } from "./lift.js";
 
-export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v4", target: "target v1", healthspan: "longevity v2" };
+export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v5", target: "target v1", healthspan: "longevity v2" };
 // Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
 // fitted to WHOOP's published activity values (1 h walking ≈ 6.5, 1 h running ≈ 12).
-export const STRAIN_TH = 0.2, STRAIN_K = 5, STRAIN_TMAX = 2300;
+export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_K = 5, STRAIN_TMAX = 2300; // v4: weight ramps 0→1 from 20% to 35% HRR (src/sync.js sw)
 export const strainScale = (T) => (T == null ? null : Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
 // Standard normal CDF (Abramowitz–Stegun 7.1.26)
 export const phi = (z) => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2); return z >= 0 ? (1 + y) / 2 : (1 - y) / 2; };
@@ -144,7 +144,7 @@ export const STRENGTH_K = 0.25; // TRIMP units per sRPE unit, heuristic (F-LOAD-
 export function actMetrics(a, rest, Z) {
   const f = Z.floors, mx = Z.max, mids = [(f[0] + f[1]) / 2, (f[1] + f[2]) / 2, (f[2] + f[3]) / 2, (f[3] + f[4]) / 2, (f[4] + mx) / 2];
   const xr = (hr) => clamp((hr - rest) / (mx - rest), 0, 1), bw = (x) => x * 0.64 * Math.exp(1.92 * x);
-  const tr = (hr, sec, th = 0) => { const x = xr(hr); return x >= th && x > 0 ? (sec / 60) * bw(x) : 0; };
+  const tr = (hr, sec, th = 0) => { const x = xr(hr); if (!(x >= th && x > 0)) return 0; const ramp = th > 0 ? Math.min(1, (x - th) / STRAIN_RAMP) : 1; return (sec / 60) * bw(x) * ramp; };
   const zsum = a.zones.reduce((s, z) => s + z, 0), below = Math.max(0, a.dur * 60 - zsum), belowHR = a.avgHR ? Math.min(a.avgHR, f[0] - 1) : null;
   const zTrimp = a.zones.reduce((s, z, k) => s + tr(mids[k], z), 0) + (belowHR ? tr(belowHR, below) : 0);
   const zST = a.zones.reduce((s, z, k) => s + tr(mids[k], z, STRAIN_TH), 0) + (belowHR ? tr(belowHR, below, STRAIN_TH) : 0);
