@@ -66,8 +66,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   RHR drives half the low days. A as is / B (rec) RHR SD floor 3 bpm + spread ×1.25 / C B + 3-night blend + half awake penalty.
   Page https://claude.ai/artifact/1siAXqA4KcEub2MudaNDDW, HANDOVER-r18 has how to implement B. Needs me C_Review + C_Decision.
 - **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (~42% ctx), reusable. Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
-- **Pending send_later:** `trig_01Qhyo8KbXM1UnYF1XEQCBf1` (fires 09:05 UTC). Only one wake pending.
-- **Last poll:** 18 Nov 08:45 UTC.
+- **Pending send_later:** `trig_01Vdg8FT5sobufyyB5E6WMqB` (fires 09:27 UTC). Only one wake pending.
+- **Last poll:** 18 Nov 09:06 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
