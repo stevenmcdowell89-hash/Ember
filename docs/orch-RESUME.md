@@ -57,9 +57,14 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   placeholder tasks want RESEARCH now, BUILD later.** v5.0 is a list to act on after v4, so no research is needed there.
   v4.0 research done 23:37: Needs me C_Review, page https://claude.ai/artifact/UEVxzCpzRZbGz8kpnooUMC, doc docs/research/v4-additional-features.md.
   Worker session_01Rng7AKEUjraeSkzkNQnWH7 total $7.09 measured. Workers today $32.84.
-- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (reusable; check context first). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
-- **Pending send_later:** `trig_01RqvmQawVNpnLutQFekBek2` (fires 18 Nov 08:37 UTC). Only one wake pending.
-- **Last poll:** 18 Nov 07:06 UTC.
+- **18 Nov 07:08** Steven on v2.0: "good to close out and wrap up v2.0?" → replied yes; he completes it (not closed by me). Offered HR
+  auto-detect as a follow-up.
+- **18 Nov 07:09 new task `6j3G8J4x7f9R2P2g`** "recovery feels a little too low" (Ember 17% vs Garmin readiness 60 / BB 71, WHOOP 43%;
+  "review our calculations… not overtuned"). Vague → REVIEW + A/B/C (bug-only fix). Relayed 07:40 to session_01Rng7AKEUjraeSkzkNQnWH7
+  (40% ctx, $8.51). Suspect: recalibrated strain feeding readiness. Task → In progress. Todoist tools now named mcp__Todoist__*.
+- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (recovery review r18, relayed 07:40). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
+- **Pending send_later:** `trig_01RqvmQawVNpnLutQFekBek2` (moved to 08:01 UTC). Only one wake pending.
+- **Last poll:** 18 Nov 07:40 UTC (Steven asked to poll now).
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
@@ -78,4 +83,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- (none)
+- session_01Rng7AKEUjraeSkzkNQnWH7: recovery review on task 6j3G8J4x7f9R2P2g (relayed 18 Nov 07:40)

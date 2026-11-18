@@ -35,3 +35,4 @@ One line per poll (London time). Newest at the bottom.
 - 17 Nov 23:37: v4.0 research handed back (Needs me C_Review). Waiting on Steven: v8.4 test, v3 + v4 reviews. Wake 23:55 pending.
 - 17 Nov 23:56: quiet. Overnight; next wake 18 Nov 07:05. Waiting on Steven: v8.4 test, v3 + v4 research reviews.
 - 18 Nov 07:06: morning poll, quiet overnight. 90-min gap; next wake 08:37.
+- 18 Nov 07:40: poll on request. Steven 07:08 v2.0 ready to close (replied; his to complete). New task: recovery 17% too low → review relayed. Wake moved to 08:01.
