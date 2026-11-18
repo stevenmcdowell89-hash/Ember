@@ -15,7 +15,7 @@ starting the successor while successor depth <= limit - 1).
   2–3 options + rec, no build. Task → In progress; reply 6j3PcP4gjhQ94Cx8.
 - **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r27). If it passes 65%, start a fresh worker from HANDOVER-r27.
 - **Other open:** v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review, his to read); v5.0 `6j39VhM5Hw99px88` parked.
-- **Pending send_later:** `trig_012hzwapgJ9Qbu56ftWY19d1` (23:13 UTC; reuse/move it, one pending wake only). Last poll 22:53 UTC.
+- **Pending send_later:** `trig_01RdoG95ij4BJsVvWXeZ4AcJ` (23:36 UTC; if quiet then 07:05 London). Last poll 23:15 UTC.
 - **r27 handed back 21:24** (comment 6j3PchJXRXv9h6V8, HANDOVER-r27 9dbe750, $7.62; worker $18.70, 43%). Saturating scale 21·T^p/(T^p+c^p).
   **Opt 1 (rec):** c 55, p 1.16, fixed R 4–9 / M 9–14 / B 14–18. Opt 2: c 64, p 1.10, R 4–8 / M 8–13 / B 12–17. Needs me, C_Decision.
   **On his pick: brief the v8.8 build from HANDOVER-r27** (same worker if <60%). Orchestrator 21:26: 13% ctx, $1.14.
