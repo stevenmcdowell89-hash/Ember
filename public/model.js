@@ -2,10 +2,10 @@
 // Formula ids (F-xxx) match the in-app Formula log.
 import { sampleLift, liftInputs, exList, maxes, sessionLift, liftStrain } from "./lift.js";
 
-export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v5", target: "target v1", healthspan: "longevity v2" };
+export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v6", target: "target v1", healthspan: "longevity v2" };
 // Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
 // fitted to WHOOP's published activity values (1 h walking ≈ 6.5, 1 h running ≈ 12).
-export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_K = 5, STRAIN_TMAX = 2300; // v4: weight ramps 0→1 from 20% to 35% HRR (src/sync.js sw)
+export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014; // v5 (r29): exponent 3.2, scale fitted to his WHOOP sessions; ramp 0→1 from 20% to 35% HRR (src/sync.js sw)
 export const strainScale = (T) => (T == null ? null : Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
 // Standard normal CDF (Abramowitz–Stegun 7.1.26)
 export const phi = (z) => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2); return z >= 0 ? (1 + y) / 2 : (1 - y) / 2; };
@@ -144,7 +144,7 @@ export const STRENGTH_K = 0.25; // TRIMP units per sRPE unit, heuristic (F-LOAD-
 export function actMetrics(a, rest, Z) {
   const f = Z.floors, mx = Z.max, mids = [(f[0] + f[1]) / 2, (f[1] + f[2]) / 2, (f[2] + f[3]) / 2, (f[3] + f[4]) / 2, (f[4] + mx) / 2];
   const xr = (hr) => clamp((hr - rest) / (mx - rest), 0, 1), bw = (x) => x * 0.64 * Math.exp(1.92 * x);
-  const tr = (hr, sec, th = 0) => { const x = xr(hr); if (!(x >= th && x > 0)) return 0; const ramp = th > 0 ? Math.min(1, (x - th) / STRAIN_RAMP) : 1; return (sec / 60) * bw(x) * ramp; };
+  const tr = (hr, sec, th = 0) => { const x = xr(hr); if (!(x >= th && x > 0)) return 0; if (th <= 0) return (sec / 60) * bw(x); return (sec / 60) * x * 0.64 * Math.exp(STRAIN_B * x) * Math.min(1, (x - th) / STRAIN_RAMP); }; // strain uses STRAIN_B, load keeps 1.92
   const zsum = a.zones.reduce((s, z) => s + z, 0), below = Math.max(0, a.dur * 60 - zsum), belowHR = a.avgHR ? Math.min(a.avgHR, f[0] - 1) : null;
   const zTrimp = a.zones.reduce((s, z, k) => s + tr(mids[k], z), 0) + (belowHR ? tr(belowHR, below) : 0);
   const zST = a.zones.reduce((s, z, k) => s + tr(mids[k], z, STRAIN_TH), 0) + (belowHR ? tr(belowHR, below, STRAIN_TH) : 0);
@@ -321,7 +321,8 @@ export function buildModel(src, cfg, overrides) {
   });
   days.forEach((d, i) => { for (const [k, label] of Object.entries(FK)) { const zs = [i - 2, i - 1, i].map((j) => days[j] && days[j]["z_" + k]);
     if (zs.every((z) => ok(z) && z >= 1) || zs.every((z) => ok(z) && z <= -1)) d.flags.push({ kind: "drift", label, z: zs[2] }); } });
-  // Daily strain target (F-TGT-1, Heuristic): readiness picks the band, the bands come from your own last 90 days of strain,
+  // Daily strain target (F-TGT-1, Heuristic): readiness picks the band; the bands are fixed numbers (TARGET_BANDS, pinned in r29
+  // at the values his 90-day bands had on 18 Nov 2026), so they don't drift with how much he trains;
   // and yesterday's load ratio (acute ÷ chronic) is the guard-rail that lowers it. Today's training never moves today's target.
   const q = (a, p) => { const b = a.filter(ok).sort((x, y) => x - y); return b.length ? b[Math.round(p * (b.length - 1))] : null; };
   const r5 = (v) => Math.round(clamp(v, 0, 21) * 2) / 2;
@@ -330,7 +331,7 @@ export function buildModel(src, cfg, overrides) {
     let rest = 6.5, hard = 10, top = 15, personal = false;
     if (prior.length >= 30) { const st = prior.map((x) => x.strain), rd = prior.filter((x) => !x.acts.length).map((x) => x.strain);
       rest = rd.length >= 8 ? median(rd) : q(st, 0.3); hard = Math.max(rest + 2, q(st, 0.9)); top = Math.max(hard + 2, Math.max(...st)); personal = true; }
-    const bands = [{ k: "recover", name: "Recover", lo: r5(rest - 2), hi: r5(rest + 1) }, { k: "maintain", name: "Maintain", lo: r5(rest + 1), hi: r5(hard + 1) }, { k: "build", name: "Build", lo: r5(hard), hi: r5(Math.max(hard + 3, top - 0.5)) }];
+    const bands = TARGET_BANDS.map((b) => ({ ...b })); // pinned (r29): fixed numbers, never moved by your own history
     const s = d.ready.score, st0 = d.ready.status, base = s != null ? (s >= 67 ? 2 : s >= 34 ? 1 : 0) : st0 === "red" ? 0 : st0 === "green" ? 2 : 1;
     const ry = i > 0 ? days[i - 1].ratio : null, cap = d.illness ? 2 : ry != null && ry > 1.5 ? 2 : ry != null && ry > 1.3 ? 1 : 0, step = Math.max(0, base - cap);
     const b = bands[step], v = d.strain, state = !ok(v) ? null : v < b.lo ? "below" : v <= b.hi ? "in" : "over";
@@ -354,6 +355,8 @@ export const HM_SIGNALS = [
 const RW = { hrv: 0.45, rhr: 0.3, sleep: 0.25 };
 function combine(h, r, sl) { let w = 0, v = 0; for (const [k, z] of [["hrv", h], ["rhr", r], ["sleep", sl]]) if (z != null) { w += RW[k]; v += RW[k] * z; } return w ? v / w : null; }
 export const READY_W = RW;
+// strain target ranges, pinned 18 Nov 2026 (r29): Steven's rule is that the ranges never change, only the strain number does
+export const TARGET_BANDS = [{ k: "recover", name: "Recover", lo: 4.5, hi: 7.5 }, { k: "maintain", name: "Maintain", lo: 7.5, hi: 13 }, { k: "build", name: "Build", lo: 12, hi: 15 }];
 // fixed readiness scale: score = 100·Φ((c + centre) / step)
 export const READY_SC = { centre: 0.5, step: 1 };
 

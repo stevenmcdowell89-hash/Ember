@@ -72,7 +72,7 @@ export function sessionLift(log, EX, MX = {}) {
 //  · Strain only: × movement size (compound 1, isolation 0.5), × 0.7 for ballistic KB moves (heart rate already counts
 //    ~30% of their cost), × novelty (hard sets per muscle vs your 6-month median per session, 1–1.2×), × 4 units per
 //    hard set, the same Banister units as heart rate. 4 units ≈ a hard 20-set lift scores like your median padel session.
-export const HS_UNITS = 4, KB_HR_SHARE = 0.3, NOVELTY_CAP = 1.2, KB_REF_E1RM = 6, KB_REF_REPS = 8, MAX_HS_PER_SET = 2;
+export const HS_UNITS = 9, KB_HR_SHARE = 0.3, NOVELTY_CAP = 1.2, KB_REF_E1RM = 6, KB_REF_REPS = 8, MAX_HS_PER_SET = 2;
 const SIZE = { compound: 1, isolation: 0.5 };
 export function itemHard(it, ex, mx) {
   const eff = rirOf(it.rir)?.eff ?? 0.75, ok = (it.sets || []).filter((s) => +s.reps > 0), n = ok.length;

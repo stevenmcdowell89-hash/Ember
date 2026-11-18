@@ -99,17 +99,20 @@ async function syncDays(g, env, start, end) {
   return Object.keys(p).length;
 }
 
-// Day strain v3 (round 14): Banister-weighted time with HR at or above 20% of heart-rate reserve (walking, stairs and
+// Day strain (v3 round 14, v4 round 25, v5 round 29): Banister-weighted time with HR at or above 20% of heart-rate reserve (walking, stairs and
 // chores count; sitting at 65–75 bpm doesn't), then a log scale fitted to WHOOP's published activity values:
 // 1 h walking ≈ 6.5 and 1 h running ≈ 12 (his own walk T ≈ 28, run T ≈ 161 per hour). 21 stays close to impossible.
 // v2 counted every sample above resting, so quiet hours made up 80–95% of a rest day and sessions barely showed.
 // v4 (round 25): readings between 20% and 35% of heart-rate reserve (about 79–101 bpm for him) count partly, ramping
 // from 0 to full, so getting ready, stairs and a stroll for coffee no longer count like a proper walk. Above 35% as before.
-export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_K = 5, STRAIN_TMAX = 2300, STRAIN_V = 4;
+// v5 (round 29): the strain weight rises more steeply with intensity (Banister exponent 3.2 instead of the textbook 1.92),
+// and the 0–21 scale was refitted to his own WHOOP padel sessions and days (k 17, Tmax 1014) instead of generic
+// "1 h walk / 1 h run" anchors. A minute at 165 bpm now counts about 3.7× a minute at 125 (was 2.6×). Load/TRIMP keeps 1.92.
+export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014, STRAIN_V = 5;
 export const strainScale = (T) => (T == null ? null : Math.round(Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)) * 10) / 10);
 const bw = (x) => x * 0.64 * Math.exp(1.92 * x);
-// strain weight: Banister weight × a ramp from 0 at STRAIN_TH to 1 at STRAIN_TH + STRAIN_RAMP (load/TRIMP keeps plain bw)
-export const sw = (x) => (x < STRAIN_TH ? 0 : bw(Math.min(1, x)) * Math.min(1, (x - STRAIN_TH) / STRAIN_RAMP));
+// strain weight: Banister-type weight with exponent STRAIN_B × a ramp from 0 at STRAIN_TH to 1 at STRAIN_TH + STRAIN_RAMP (load/TRIMP keeps plain bw)
+export const sw = (x) => { if (x < STRAIN_TH) return 0; const c = Math.min(1, x); return c * 0.64 * Math.exp(STRAIN_B * c) * Math.min(1, (x - STRAIN_TH) / STRAIN_RAMP); };
 export function strainFrom(hr, rest, max) {
   let T = 0; const curve = new Array(24).fill(0);
   for (let i = 0; i < hr.length; i++) {

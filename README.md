@@ -293,3 +293,12 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     every stored day's strain and session sT from the stored HR once (derived fields only).
   - Against his WHOOP screenshots: non-workout days now land within 0.3–0.9 of WHOOP (4 Nov 9.0 → 6.8 vs 6.7; 13 Nov
     7.2 → 5.6 vs 5.3). Padel days stay 1.5–4 below WHOOP (follow-up, not built). Cache `hd-v8.7`.
+- **Round 29 (v8.8, 2026-11-18): strain v5, a steeper curve fitted to him, and pinned target ranges.** Task
+  `6j3HhvVmRV7wCcrg`; notes in `docs/handovers/HANDOVER-r28.md` / `HANDOVER-r29.md`.
+  - `STRAIN-1/3`: weight `x·0.64·e^(3.2x)·ramp(x)` (`STRAIN_B` 3.2, was 1.92), scale `k` 17 / `Tmax` 1014, fitted to his
+    WHOOP padel sessions and days; the "1 h walk / 1 h run" anchors are gone. Load/TRIMP keeps 1.92. `STRAIN_V` 5, so the
+    cron recomputes stored days and session sT from the stored HR (derived fields only).
+  - `TGT-1`: bands are fixed (`TARGET_BANDS`: Recover 4.5–7.5, Maintain 7.5–13, Build 12–15, the values on 18 Nov); the
+    readiness step, ratio cap and illness rule are unchanged. Steven's rule: the ranges never change, only the number.
+  - `STRAIN-4`: `HS_UNITS` 4 → 9 so a hard 20-set lift still scores about like his median padel session on the new scale.
+  - Tonight's padel: 12.0 → 16.7 (WHOOP 16.7); day 13.0 → 17.8 (WHOOP 17.3). Cache `hd-v8.8`.
