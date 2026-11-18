@@ -2,6 +2,18 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 18 Nov 2026 09:38 UTC (orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9, depth 6, first poll)
+
+- **Missed input found:** Steven EDITED his 09:24 readiness comment at 09:28:12 (RHR normal 44–53 on the health monitor; RHR tab top ≥51;
+  "this isn't a red day"; "can't swing so extremely"; WHOOP steer: yellow = average, red = genuinely bad), and at 09:28:51 asked
+  "compare to training readiness too from Garmin". v8.5 didn't cover either. **Lesson: re-read comment `updated` events too, not just `added`.**
+- Relayed 09:37 as **round 20** (research + revised A/B/C/D, no formula change) to session_01Rng7AKEUjraeSkzkNQnWH7 (52% ctx, $20.18
+  measured): one "normal" across the app, Garmin Training Readiness probe/compare, a red/yellow/green split per option. Task → In progress
+  (C_Decision + C_Test kept). Apology/plan comment 6j3GwwCgwMhMGH6g.
+- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (r20, relayed 09:37).
+- **Pending send_later:** `trig_01KukiivqCXkTWcKNfHQ1yrN` (09:58 UTC).
+- **Last poll:** 18 Nov 09:38 UTC.
+
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
 **Read this first; older entries below are history.**
@@ -131,4 +143,4 @@ from HANDOVER-r19.
 
 ## Running workers
 
-- (none)
+- session_01Rng7AKEUjraeSkzkNQnWH7: round 20 readiness research (relayed 09:37 18 Nov)
