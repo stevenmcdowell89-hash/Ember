@@ -55,6 +55,12 @@ starting the successor while successor depth <= limit - 1).
   **A (rec):** PWA push, rounds 1–4, Sonnet 5.5 daily + Opus 5.5 weekly/monthly ≈ $13.56/mo, native app only if Xiaomi drops pushes. B: Opus throughout
   ≈ $25.65/mo. C: Capacitor native now (+1–2 rounds). Needs me C_Decision. Build only on his go, after the strain build lands (one app worker at a time).
   v3 worker session_01Rng7AEpfuHgzP8E3Mu12NM idle (reuse for v3 build).
+- **v8.9 live 23:00:** **v8.9 · build 2026-11-18 23:15** (stamp set ahead by the worker), hd-v8.9, commits fb6215c/147b000, HANDOVER-r31, artifact UBm74BYt35uBkBCGPkUSEk.
+  Orchestrator ran live.cjs with the key 23:02: all 3 sizes ov 0, no page errors, target 8.0 (39 px overflow is sample-mode only). Illness hold fired 7/90 days.
+- **22:55 Steven (missed until 23:01):** "judge effort against my average HR… higher rhr lowering strain the following day is completely wrong" →
+  **r32 BUILD v8.10 relayed 23:02** to session_01Rng7AJN5NJGPEY1ff7mdNK: strain HRR uses 60-day baseline RHR (readiness keeps day RHR), recompute, hd-v8.10,
+  HANDOVER-r32, C_Test. Task → In progress; reply 6j3Q73vVPxVFf8Wg. **On hand-back: orchestrator runs live.cjs with the key** (worker has no key access).
+  Orchestrator 23:03: 36%, $6.78. Worker $2.61 (r30–31).
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
