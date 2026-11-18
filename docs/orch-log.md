@@ -63,3 +63,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 13:28: new orchestrator first poll: nothing new since 13:17; r24 working (24%, $4.85); Status edited; next wake 13:47.
 - 18 Nov 13:30: r24 hand-back checked (strain A/B/C, B rec). Status edited. Next wake 13:47.
 - 18 Nov 13:50: Steven picked strain B (13:47) + 4 WHOOP screenshots → r25 relayed to session_01Rng7AFuCnxJcmTTR3PKFbd (build v8.7). Task → Decided. Next wake 14:11.
+- 18 Nov 14:04: r25 hand-back checked, v8.7 live (stamp curl OK). Strain → Needs me C_Test. Status edited. Next wake 14:11.
