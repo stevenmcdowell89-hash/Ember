@@ -53,3 +53,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 11:05: Steven 10:56 picked option 1 → fresh worker session_01Rng7AFuCnxJcmTTR3PKFbd building v8.6; old worker retired (60%). Next wake 11:26.
 - 18 Nov 11:12: v8.6 handed back (curl-checked 11:08 stamp, $2.67). Status edited. Next wake 11:26 stands.
 - 18 Nov 11:26: quiet (waiting on his v8.6 test). Next wake 11:47.
+- 18 Nov 11:48: quiet. Next wake 12:09 (20 min until the 11:12 hand-back is 2 h old, then 90).
