@@ -14,9 +14,14 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   found; proposed one ±1 SD normal with floors (RHR 45–51, HRV 48–66). Garmin Training Readiness 404 (not available). 90-day red share:
   A 41% / B 36% / C 44% / **D (rec) 16%**, today 39. Add-on: sleep vs his own normal. Probe-only deploy: v8.5 · build 2026-11-18 09:37,
   hd-v8.5c (curl-checked 09:42). Task in Needs me, C_Decision + C_Test. **On D: brief the build (v8.6) from HANDOVER-r20.**
-- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle at ~52%, $20.18.
-- **Pending send_later:** `trig_01KukiivqCXkTWcKNfHQ1yrN` (09:58 UTC).
-- **Last poll:** 18 Nov 09:42 UTC.
+- **09:55 Steven (not completed, WHOOP Nov screenshot on comment 6j3H3wHhvMG63M28):** rejects D-style squashing ("forcing it so most
+  things are yellow isn't the right solution"); review calculations/weightings; RHR asymmetric (low earns little, high bad); today =
+  low yellow, today with normal RHR = higher yellow; "talk me through in practice". → **r21** (research: WHOOP Nov alignment, per-input
+  model review, worked-example table, 2–3 calc options + rec) relayed 09:59 to session_01Rng7AKEUjraeSkzkNQnWH7 (56%, $22.43).
+  Task → In progress. Reply 6j3H4Xx57JhcQ82g. **If the worker passes 65%, start a fresh one from HANDOVER-r20/21.**
+- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (r21, relayed 09:59).
+- **Pending send_later:** `trig_01J6W8daift36d6fPUB6QvbE` (10:20 UTC).
+- **Last poll:** 18 Nov 09:59 UTC. Orchestrator 14% ctx, $1.51.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
@@ -147,4 +152,4 @@ from HANDOVER-r19.
 
 ## Running workers
 
-- (none; reusable worker session_01Rng7AKEUjraeSkzkNQnWH7 idle ~52%)
+- session_01Rng7AKEUjraeSkzkNQnWH7: round 21 readiness model review (relayed 09:59 18 Nov)
