@@ -24,8 +24,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   >30 min, RHR SD floor 3 with below-mean ×0.3; today 37, RHR-normal 48, WHOOP 14/18, 90-day red 19%. Opt 2 weights .5/.25/.25; opt 3 no
   awake credit. Task Needs me C_Decision + C_Test. **On his pick: brief the v8.6 build from HANDOVER-r21** (worker 56%; fresh one if ≥60%).
 - **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle ~56%, $22.43.
-- **Pending send_later:** `trig_0148EYk7b6xLn6DQivyq8jap` (10:42 UTC).
-- **Last poll:** 18 Nov 10:21 UTC. Orchestrator 14% ctx, $1.51.
+- **Pending send_later:** `trig_01AxJGY9GWw9VQvRp9FbHFUx` (11:03 UTC).
+- **Last poll:** 18 Nov 10:42 UTC. Orchestrator 14% ctx, $1.51.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
