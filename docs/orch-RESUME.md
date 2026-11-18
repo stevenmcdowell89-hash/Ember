@@ -35,8 +35,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r23 handed back 12:16:** 7.0 correct, no bug (~100 min HR ≥79: 07:46–08:18, 09:10–09:50; no activities/sets; 11:02 sync brought it in).
   30-day midday median 5.4 (IQR 4.4–7.3). v8.6 didn't change strain. Asked him whether 09:10–09:50 was walking. Needs me C_Review. No deploy.
 - **Running workers:** none. Reusable: session_01Rng7AFuCnxJcmTTR3PKFbd (18%).
-- **Pending send_later:** `trig_01BKiFq1BMhb4ay7nG4JTniZ` (12:36 UTC).
-- **Last poll:** 18 Nov 12:17 UTC. Orchestrator 14% ctx, $1.51.
+- **Pending send_later:** `trig_018sQjnDVMvdWJ4M76g2GKjp` (12:59 UTC).
+- **Last poll:** 18 Nov 12:37 UTC. Orchestrator 14% ctx, $1.51.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
