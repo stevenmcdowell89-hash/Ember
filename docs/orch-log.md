@@ -57,3 +57,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 12:15: Steven completed readiness 12:06 (good). New request 12:07 strain 7.0 highish → r23 check relayed to session_01Rng7AFuCnxJcmTTR3PKFbd. Next wake 12:36.
 - 18 Nov 12:17: r23 strain check handed back (correct, no bug). Status edited. Next wake 12:36.
 - 18 Nov 12:37: quiet. Next wake 12:59.
+- 18 Nov 13:00: quiet. Orchestrator 59% / $11.05 measured (Status corrected from ~$2). Next wake 13:20.
