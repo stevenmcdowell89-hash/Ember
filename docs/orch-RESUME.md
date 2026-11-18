@@ -29,9 +29,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **v8.6 handed back 11:12:** **v8.6 · build 2026-11-18 11:08**, hd-v8.6 (curl-checked by orch). Page https://claude.ai/artifact/Xrr41mePQKjL5v1V9xthCt,
   HANDOVER-r22. Today 13→37, red 41%→19%, WHOOP 14/18, strain target Recover→Maintain. Task in Needs me, C_Test only. Measured $2.67 (orch
   added the cost note 6j3HPmGj9VhrCv88). **Waiting on his test.** Fixes → reuse session_01Rng7AFuCnxJcmTTR3PKFbd (18%).
-- **Running workers:** none. Reusable: session_01Rng7AFuCnxJcmTTR3PKFbd (18%, $2.67).
-- **Pending send_later:** `trig_01VZLdvG3GRiEAZ5ZTjfDw47` (12:09 UTC).
-- **Last poll:** 18 Nov 11:48 UTC. Orchestrator 14% ctx, $1.51.
+- **12:06 Steven COMPLETED readiness** 6j3G8J4x7f9R2P2g: "This looks good now. I'll keep monitoring it but broadly I think we're in a good place." Done.
+- **12:07 new request `6j3HhvVmRV7wCcrg`** "Just a check - strain today is upto 7.0 with sync, this seems highish" (he set due 19 Nov 11:00 himself; leave it).
+  CHECK/review only → r23 relayed 12:15 to session_01Rng7AFuCnxJcmTTR3PKFbd. Task → In progress; picked-up comment 6j3Hm8xMHMcXxRM8.
+- **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r23 strain check, relayed 12:15).
+- **Pending send_later:** `trig_01BKiFq1BMhb4ay7nG4JTniZ` (12:36 UTC).
+- **Last poll:** 18 Nov 12:15 UTC. Orchestrator 14% ctx, $1.51.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
@@ -162,4 +165,4 @@ from HANDOVER-r19.
 
 ## Running workers
 
-- (none; reusable worker session_01Rng7AFuCnxJcmTTR3PKFbd idle 18%). Retired: session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46).
+- session_01Rng7AFuCnxJcmTTR3PKFbd: r23 strain check (relayed 12:15 18 Nov). Retired: session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46).
