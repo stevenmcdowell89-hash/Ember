@@ -8,7 +8,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Live: v8.7 · build 2026-11-18 13:51 (strain B ramp 79→101 bpm).
 - **v2.0 workouts `6j37jV87pfxqgMr8` completed by Steven 16:53** (no comment = passed).
 - **Strain `6j3HhvVmRV7wCcrg`** (In progress, C_Review; Steven removed his due date 15:32): 16:47 "The Padel is definitely not a super hard effort. But I do feel it should bring me in range. See screenshots;" + 4 WHOOP screenshots (6j3M8fq5xHPffQ2g, 6j3M8gRVP8xP58jg, 6j3M8gpq5PQCXmjg, 6j3M8h9m92qgVwhg). Reply 6j3MPmJcfffx7mj8.
-- **Running: r26** = session_01Rng7AFuCnxJcmTTR3PKFbd (36% ctx, $10.11 at 14:02), relayed 17:36: padel days vs target band, options A/B/C, research only, hand back C_Decision.
+- **r26 done 17:39:** padel days reach Build only 5/14 because Build starts at his p90 day. Options A leave / B refit top of scale (still 5/14) / C (rec) Build starts at p25 of session days (14/14, no strain numbers change, today Build 10.5–13.5). Task in Needs me, C_Decision; no due date (Steven removed it 15:32). Worker idle, 37% ctx, $11.08 total. On a pick of B or C: reuse the worker, build v8.8.
 - Waiting on Steven: v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review). Parked: v5.0.
 
 ## HANDOVER 18 Nov 2026 13:25 UTC (from orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9, context 64%, measured $12.23)
