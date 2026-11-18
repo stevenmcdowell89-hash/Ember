@@ -23,9 +23,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   WHOOP Nov 8G/9Y/1R; main fault = percentile scale vs his own 90 days. **Option 1 (rec):** fixed scale, sleep step 120 min + 75% of awake
   >30 min, RHR SD floor 3 with below-mean ×0.3; today 37, RHR-normal 48, WHOOP 14/18, 90-day red 19%. Opt 2 weights .5/.25/.25; opt 3 no
   awake credit. Task Needs me C_Decision + C_Test. **On his pick: brief the v8.6 build from HANDOVER-r21** (worker 56%; fresh one if ≥60%).
-- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle ~56%, $22.43.
-- **Pending send_later:** `trig_01AxJGY9GWw9VQvRp9FbHFUx` (11:03 UTC).
-- **Last poll:** 18 Nov 10:42 UTC. Orchestrator 14% ctx, $1.51.
+- **10:56 Steven: "Yes on option 1. Do that and I'll test it and the consistent naming"** → v8.6 build. Old worker at 60% / $24.46 →
+  RETIRED. **Fresh worker session_01Rng7AFuCnxJcmTTR3PKFbd started 11:05** (Opus 5.5, brief = option 1 exactly per HANDOVER-r21,
+  BUILD v8.6 / hd-v8.6, live.cjs, artifact, HANDOVER-r22, hand back C_Test only). Task → Decided – awaiting results. Reply 6j3HMWCHJ739hRgg.
+- **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (v8.6 readiness option 1, started 11:05).
+- **Pending send_later:** `trig_01ET4GXVrcKs56HYFrmRNjTe` (11:26 UTC).
+- **Last poll:** 18 Nov 11:05 UTC. Orchestrator 14% ctx, $1.51.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
@@ -156,4 +159,4 @@ from HANDOVER-r19.
 
 ## Running workers
 
-- (none; reusable worker session_01Rng7AKEUjraeSkzkNQnWH7 idle ~56%)
+- session_01Rng7AFuCnxJcmTTR3PKFbd: v8.6 readiness option 1 build (started 11:05 18 Nov). Retired: session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46).
