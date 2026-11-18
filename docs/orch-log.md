@@ -77,3 +77,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 19:30: quiet. Orchestrator 63% / $15.77 → HANDOVER written. No wake scheduled; Steven/desk to start the next orchestrator (depth limit).
 - 18 Nov 21:23 UTC · new orchestrator session_01Rng7AF3quk5VCTrk8azSxH (depth 0). Steven 21:18 strain comment → r27 research relayed; Status edited; next wake 21:44.
 - 18 Nov 21:26 UTC · r27 handed back 21:24 (options 1/2, rec 1); Status edited; orch $1.14, 13%.
+- 18 Nov 21:37 UTC · Steven 21:34: fix the strain number, not the ranges → r28 research relayed; Status edited; orch $1.40, 14%.

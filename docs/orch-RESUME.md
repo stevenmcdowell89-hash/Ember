@@ -19,6 +19,11 @@ starting the successor while successor depth <= limit - 1).
 - **r27 handed back 21:24** (comment 6j3PchJXRXv9h6V8, HANDOVER-r27 9dbe750, $7.62; worker $18.70, 43%). Saturating scale 21·T^p/(T^p+c^p).
   **Opt 1 (rec):** c 55, p 1.16, fixed R 4–9 / M 9–14 / B 14–18. Opt 2: c 64, p 1.10, R 4–8 / M 8–13 / B 12–17. Needs me, C_Decision.
   **On his pick: brief the v8.8 build from HANDOVER-r27** (same worker if <60%). Orchestrator 21:26: 13% ctx, $1.14.
+- **21:34 Steven (not completed):** "never change our ranges. The numbers are not right, not the ranges... calculate strain a better way";
+  "1h run ~ 12" anchor meaningless; 90 min padel avg 155 > an hour's Z2 run. → options 1/2 DROPPED. **r28 relayed 21:36** (now) to the same
+  worker: research 2–3 strain calculations from his HR zones/HRR (zone-weighted TRIMP etc.), checked vs WHOOP points, keep v8.7 low end, offer to
+  PIN current ranges (they derive from past strain). Task → In progress; reply 6j3Pgm5VwmpVPGX8. Orchestrator 21:37: 14%, $1.40.
+  Lesson: my 21:22 reply over-read "bands shouldn't move" as "make bands fixed numbers"; he meant leave ranges alone, fix the number.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
