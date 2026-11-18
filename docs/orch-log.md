@@ -87,3 +87,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 22:34 UTC · Steven 22:32 → fresh r30 worker session_01Rng7AJN5NJGPEY1ff7mdNK (research); wake 22:55.
 - 18 Nov 22:41 UTC · r30 handed back (A rec); Status edited; wake 22:55 then 07:05.
 - 18 Nov 22:53 UTC · Steven 22:51 A → r31 v8.9 build; 22:41 v3.0 Qs → research worker session_01Rng7AEpfuHgzP8E3Mu12NM; wake 23:13.
+- 18 Nov 22:58 UTC · v3 research handed back (A rec, ~$13.56/mo); Status edited.

@@ -51,6 +51,10 @@ starting the successor while successor depth <= limit - 1).
   why Opus vs Sonnet/Haiku; WHOOP-style AI insights; feature Q&A (journal, muscle map, HRV plan, bed window, illness/travel; yes: live nudge,
   Sunday review, monthly report; no: heavy-lift, overload hints). → **v3 research worker session_01Rng7AEpfuHgzP8E3Mu12NM started 22:52**
   (research only, NO deploy, docs only; C_Decision). v3 task → In progress; reply 6j3Q5Hrj3978JWjg. Orchestrator 22:53: 34%, $5.62.
+- **v3 research handed back 22:57** (comment 6j3Q67FxmC983gj8, docs/research/v3-followup-push-ai.md 0dd0161, artifact 4uw85NRe5oUw3Z2dhEPzzb v2).
+  **A (rec):** PWA push, rounds 1–4, Sonnet 5.5 daily + Opus 5.5 weekly/monthly ≈ $13.56/mo, native app only if Xiaomi drops pushes. B: Opus throughout
+  ≈ $25.65/mo. C: Capacitor native now (+1–2 rounds). Needs me C_Decision. Build only on his go, after the strain build lands (one app worker at a time).
+  v3 worker session_01Rng7AEpfuHgzP8E3Mu12NM idle (reuse for v3 build).
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
