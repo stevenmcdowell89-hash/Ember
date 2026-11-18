@@ -122,7 +122,7 @@ export function weeklyReview(M, weeksBack = 0) {
   else if (a.evening >= 2 && cards.some((c) => c.id === "evening")) focus = { txt: `Move hard sessions earlier: ${a.evening} evening sessions this week, and evenings cost you HRV the next morning.`, go: "readiness" };
   else if (a.late >= 3 && cards.some((c) => c.id === "late")) focus = { txt: `Bedtime: asleep after midnight on ${a.late} nights.`, go: "consistency" };
   else if (a.sri != null && a.sri < 80) focus = { txt: "Sleep timing: steadier bed and wake times, weekends included.", go: "consistency" };
-  else if (a.hitOf && a.hit < 3) focus = { txt: `Hit your strain band more often: ${a.hit} of ${a.hitOf} days this week.`, go: "target" };
+  else if (a.hitOf && a.hit < 3) focus = { txt: `Land near your strain target more often: ${a.hit} of ${a.hitOf} days this week.`, go: "target" };
   else focus = { txt: "Keep it going: sleep, timing and training all held up. Repeat the week.", go: "target" };
   return { start: wk[0]?.date, end: wk[wk.length - 1]?.date, a, b, best, worst, whyBest: why(best), whyWorst: why(worst), focus, need };
 }

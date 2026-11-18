@@ -302,3 +302,12 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     readiness step, ratio cap and illness rule are unchanged. Steven's rule: the ranges never change, only the number.
   - `STRAIN-4`: `HS_UNITS` 4 → 9 so a hard 20-set lift still scores about like his median padel session on the new scale.
   - Tonight's padel: 12.0 → 16.7 (WHOOP 16.7); day 13.0 → 17.8 (WHOOP 17.3). Cache `hd-v8.8`.
+- **Round 30 (research) / 31 (v8.9, 2026-11-18): a target number that moves with readiness.** Task `6j3HhvVmRV7wCcrg`;
+  notes in `docs/handovers/HANDOVER-r30.md` / `HANDOVER-r31.md`.
+  - `TGT-1` (target v2): `tgtPoint(score)` in `model.js` is a straight line inside each label's range (Poor 1–33 →
+    4.5–7.5, Moderate 34–66 → 7.5–13, Good 67–99 → 13–15); the window is target ± 1 (`TGT_WIN`). `d.target.lo/hi` are now
+    the window, `d.target.point` the number; the label still comes from the readiness word. Pinned ranges unchanged.
+  - Dropped: the load-ratio guard-rail (it double-counted what readiness sees and lowered the target on ~29 of 90 days)
+    and the unused 90-day percentiles. The ratio stays on Load and the Today chip as information.
+  - Kept: the possible-illness hold (Recover, target at most 6 = `TGT_ILL`) and the muscle part. Strain numbers unchanged
+    (his WHOOP 7 Nov 4.5 / 12 Nov 5.2: he's fine with Ember's low end sitting below WHOOP's). Cache `hd-v8.9`.

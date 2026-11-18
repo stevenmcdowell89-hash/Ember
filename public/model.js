@@ -2,7 +2,7 @@
 // Formula ids (F-xxx) match the in-app Formula log.
 import { sampleLift, liftInputs, exList, maxes, sessionLift, liftStrain } from "./lift.js";
 
-export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v6", target: "target v1", healthspan: "longevity v2" };
+export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v6", target: "target v2", healthspan: "longevity v2" };
 // Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
 // fitted to WHOOP's published activity values (1 h walking ≈ 6.5, 1 h running ≈ 12).
 export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014; // v5 (r29): exponent 3.2, scale fitted to his WHOOP sessions; ramp 0→1 from 20% to 35% HRR (src/sync.js sw)
@@ -321,21 +321,19 @@ export function buildModel(src, cfg, overrides) {
   });
   days.forEach((d, i) => { for (const [k, label] of Object.entries(FK)) { const zs = [i - 2, i - 1, i].map((j) => days[j] && days[j]["z_" + k]);
     if (zs.every((z) => ok(z) && z >= 1) || zs.every((z) => ok(z) && z <= -1)) d.flags.push({ kind: "drift", label, z: zs[2] }); } });
-  // Daily strain target (F-TGT-1, Heuristic): readiness picks the band; the bands are fixed numbers (TARGET_BANDS, pinned in r29
-  // at the values his 90-day bands had on 18 Nov 2026), so they don't drift with how much he trains;
-  // and yesterday's load ratio (acute ÷ chronic) is the guard-rail that lowers it. Today's training never moves today's target.
-  const q = (a, p) => { const b = a.filter(ok).sort((x, y) => x - y); return b.length ? b[Math.round(p * (b.length - 1))] : null; };
-  const r5 = (v) => Math.round(clamp(v, 0, 21) * 2) / 2;
+  // Daily strain target (F-TGT-1, Heuristic, v8.9 / r31): the target is a NUMBER that moves smoothly with this morning's
+  // readiness score (tgtPoint), with a ±1 window to aim for. Recover / Maintain / Build are only labels: the readiness word
+  // (Poor < 34 / Moderate 34–66 / Good 67+) picks the label, and the point always sits inside that label's pinned range
+  // (TARGET_BANDS, pinned in r29). r31 dropped the load-ratio guard-rail (readiness already sees HRV, resting HR and sleep;
+  // the ratio stays on screen) and the unused 90-day percentiles. The possible-illness flag still holds the target at Recover.
+  // Today's training never moves today's target.
   days.forEach((d, i) => {
-    const prior = days.slice(Math.max(0, i - 90), i).filter((x) => ok(x.strain) && x.strain > 0.5);
-    let rest = 6.5, hard = 10, top = 15, personal = false;
-    if (prior.length >= 30) { const st = prior.map((x) => x.strain), rd = prior.filter((x) => !x.acts.length).map((x) => x.strain);
-      rest = rd.length >= 8 ? median(rd) : q(st, 0.3); hard = Math.max(rest + 2, q(st, 0.9)); top = Math.max(hard + 2, Math.max(...st)); personal = true; }
-    const bands = TARGET_BANDS.map((b) => ({ ...b })); // pinned (r29): fixed numbers, never moved by your own history
     const s = d.ready.score, st0 = d.ready.status, base = s != null ? (s >= 67 ? 2 : s >= 34 ? 1 : 0) : st0 === "red" ? 0 : st0 === "green" ? 2 : 1;
-    const ry = i > 0 ? days[i - 1].ratio : null, cap = d.illness ? 2 : ry != null && ry > 1.5 ? 2 : ry != null && ry > 1.3 ? 1 : 0, step = Math.max(0, base - cap);
-    const b = bands[step], v = d.strain, state = !ok(v) ? null : v < b.lo ? "below" : v <= b.hi ? "in" : "over";
-    d.target = { ...b, step, base, cap, ratioY: ry, illness: !!d.illness, bands, rest, hard, top, personal, state };
+    const sEff = s != null ? s : [17, 50, 83][base], illness = !!d.illness, step = illness ? 0 : base;
+    const point = Math.round((illness ? Math.min(tgtPoint(sEff), TGT_ILL) : tgtPoint(sEff)) * 10) / 10;
+    const lo = Math.round(Math.max(0, point - TGT_WIN) * 10) / 10, hi = Math.round(Math.min(21, point + TGT_WIN) * 10) / 10;
+    const v = d.strain, state = !ok(v) ? null : v < lo ? "below" : v <= hi ? "in" : "over";
+    d.target = { ...TARGET_BANDS[step], point, lo, hi, range: [TARGET_BANDS[step].lo, TARGET_BANDS[step].hi], step, base, illness, score: s, ratioY: i > 0 ? days[i - 1].ratio : null, bands: TARGET_BANDS.map((b) => ({ ...b })), state };
   });
   return { days, byDate, acts, today: days[days.length - 1], cfg: conf, Z, src };
 }
@@ -357,6 +355,10 @@ function combine(h, r, sl) { let w = 0, v = 0; for (const [k, z] of [["hrv", h],
 export const READY_W = RW;
 // strain target ranges, pinned 18 Nov 2026 (r29): Steven's rule is that the ranges never change, only the strain number does
 export const TARGET_BANDS = [{ k: "recover", name: "Recover", lo: 4.5, hi: 7.5 }, { k: "maintain", name: "Maintain", lo: 7.5, hi: 13 }, { k: "build", name: "Build", lo: 12, hi: 15 }];
+// v8.9 (r31): target point from the readiness score, straight-line inside each label's range so it never leaves it:
+// Poor 1–33 → 4.5–7.5 · Moderate 34–66 → 7.5–13 · Good 67–99 → 13–15. TGT_WIN = the ±window; TGT_ILL = most an illness day asks.
+export const TGT_WIN = 1, TGT_ILL = 6;
+export const tgtPoint = (s) => { const c = Math.max(1, Math.min(99, s)); return c < 34 ? 4.5 + (3 * (c - 1)) / 32 : c < 67 ? 7.5 + (5.5 * (c - 34)) / 32 : 13 + (2 * (c - 67)) / 32; };
 // fixed readiness scale: score = 100·Φ((c + centre) / step)
 export const READY_SC = { centre: 0.5, step: 1 };
 
