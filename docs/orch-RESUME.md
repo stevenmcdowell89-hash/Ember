@@ -15,7 +15,7 @@ starting the successor while successor depth <= limit - 1).
   2–3 options + rec, no build. Task → In progress; reply 6j3PcP4gjhQ94Cx8.
 - **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r27). If it passes 65%, start a fresh worker from HANDOVER-r27.
 - **Other open:** v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review, his to read); v5.0 `6j39VhM5Hw99px88` parked.
-- **Pending send_later:** `trig_012hzwapgJ9Qbu56ftWY19d1` (19 Nov 07:05 London). Last poll 22:29 UTC; look back from 22:20 UTC.
+- **Pending send_later:** `trig_012hzwapgJ9Qbu56ftWY19d1` (moved to 22:55 UTC while r30 runs). Last poll 22:34 UTC.
 - **r27 handed back 21:24** (comment 6j3PchJXRXv9h6V8, HANDOVER-r27 9dbe750, $7.62; worker $18.70, 43%). Saturating scale 21·T^p/(T^p+c^p).
   **Opt 1 (rec):** c 55, p 1.16, fixed R 4–9 / M 9–14 / B 14–18. Opt 2: c 64, p 1.10, R 4–8 / M 8–13 / B 12–17. Needs me, C_Decision.
   **On his pick: brief the v8.8 build from HANDOVER-r27** (same worker if <60%). Orchestrator 21:26: 13% ctx, $1.14.
@@ -36,6 +36,10 @@ starting the successor while successor depth <= limit - 1).
   Page https://claude.ai/artifact/JDzkbtxqpoCwfoGrsSAwY9. Exponent 3.2, k 17, Tmax 1014; ranges pinned; HS_UNITS 4→9; tonight 16.7/17.8; 17 Nov lift
   8.2→10.4; Load explainer in hand-back. Heads-up: acute:chronic 1.73 → tomorrow's target Recover. Task Needs me C_Test. Worker 55%, $27.17
   (fresh worker for any next build if it passes 60%). Orchestrator 22:04: 21%, $2.88.
+- **22:32 Steven (not completed):** target should move with the readiness NUMBER (band = label only); is the acute:chronic target cut
+  double-counting?; strain over-engineered, simplify; v8.8 low days too low (7 Nov ~10k steps 3.0; 12 Nov 2.5; today 2.7 by 9, 5 by 10).
+  → **Fresh worker r30 session_01Rng7AJN5NJGPEY1ff7mdNK started 22:34** (research only, HANDOVER-r30, C_Decision). Old worker
+  session_01Rng7AFuCnxJcmTTR3PKFbd RETIRED (55%, $27.17). Task → In progress; reply 6j3Q2H67555XQG98. Orchestrator 22:34: 28%, $4.34.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 

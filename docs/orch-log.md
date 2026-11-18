@@ -84,3 +84,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 22:04 UTC · v8.8 live (stamp curl-checked); strain task Needs me C_Test; Status edited; orch $2.88, 21%.
 - 18 Nov 22:07 UTC · quiet; Status edited; next 22:28; orch $3.15, 22%.
 - 18 Nov 22:29 UTC · quiet; next wake 07:05 London (overnight rule); orch $3.53, 23%.
+- 18 Nov 22:34 UTC · Steven 22:32 → fresh r30 worker session_01Rng7AJN5NJGPEY1ff7mdNK (research); wake 22:55.
