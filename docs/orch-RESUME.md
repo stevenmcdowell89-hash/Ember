@@ -32,6 +32,10 @@ starting the successor while successor depth <= limit - 1).
   → **r29 BUILD v8.8 relayed 21:54** (now) to session_01Rng7AFuCnxJcmTTR3PKFbd: opt 1, ranges PINNED at R 4.5–7.5 / M 7.5–13 / B 12–15,
   recompute, check STRAIN-4 vs new scale, Load explainer, hd-v8.8, live.cjs, artifact, HANDOVER-r29, C_Test. Task → Decided – awaiting results.
   Reply 6j3PmhvX7PcH26wg. On hand-back: curl-check the stamp.
+- **v8.8 handed back 22:03:** **v8.8 · build 2026-11-18 21:57**, hd-v8.8 (curl-checked by orch 22:04). Commits 7cbbc8b, e190198, HANDOVER-r29.
+  Page https://claude.ai/artifact/JDzkbtxqpoCwfoGrsSAwY9. Exponent 3.2, k 17, Tmax 1014; ranges pinned; HS_UNITS 4→9; tonight 16.7/17.8; 17 Nov lift
+  8.2→10.4; Load explainer in hand-back. Heads-up: acute:chronic 1.73 → tomorrow's target Recover. Task Needs me C_Test. Worker 55%, $27.17
+  (fresh worker for any next build if it passes 60%). Orchestrator 22:04: 21%, $2.88.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
