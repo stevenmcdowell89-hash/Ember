@@ -38,7 +38,8 @@ async function api(req, env, ctx, path) {
       const d = url.searchParams.get("date") || "";
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return json({ error: "bad date" }, 400);
       if (!env.GARMIN_KEY) return json({ error: "GARMIN_KEY not set" }, 503);
-      return json(await dailyEvents(env, d, url.searchParams.get("which") || "daily"));
+      const e = url.searchParams.get("end"); if (e && !/^\d{4}-\d{2}-\d{2}$/.test(e)) return json({ error: "bad end" }, 400);
+      return json(await dailyEvents(env, d, url.searchParams.get("which") || "daily", e));
     }
     if (path === "/api/sync" && req.method === "POST") {
       // Opening the app asks for a fresh pull; skip it if the last run was under 10 minutes ago (Garmin rate-limits bursts)

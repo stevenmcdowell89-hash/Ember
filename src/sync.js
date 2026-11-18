@@ -290,10 +290,12 @@ export async function actStream(env, id, g = null) {
 }
 
 // Round 17 probe: does Garmin return Move IQ auto-detected events for a date? Read-only, nothing stored.
-export const EVENT_PATHS = { daily: (d) => `/wellness-service/wellness/dailyEvents?calendarDate=${d}`, summary: (d) => `/usersummary-service/usersummary/daily?calendarDate=${d}` };
-export async function dailyEvents(env, date, which = "daily") {
+// Round 20: Garmin Training Readiness probe (single date, and a date range if Garmin serves one). Read-only, nothing stored.
+export const EVENT_PATHS = { daily: (d) => `/wellness-service/wellness/dailyEvents?calendarDate=${d}`, summary: (d) => `/usersummary-service/usersummary/daily?calendarDate=${d}`,
+  tr: (d) => `/metrics-service/metrics/trainingreadiness/${d}`, trRange: (d, e) => `/metrics-service/metrics/trainingreadiness/${d}/${e}` };
+export async function dailyEvents(env, date, which = "daily", end = null) {
   const g = new Garmin(env), f = EVENT_PATHS[which] || EVENT_PATHS.daily;
-  return { which, body: await g.safe(f(date)), calls: g.calls, errors: g.errors };
+  return { which, body: await g.safe(f(date, end)), calls: g.calls, errors: g.errors };
 }
 
 // Round 14 probe: what Garmin returns for a strength session's exercise sets. Read-only, nothing stored.
