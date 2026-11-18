@@ -40,6 +40,10 @@ starting the successor while successor depth <= limit - 1).
   double-counting?; strain over-engineered, simplify; v8.8 low days too low (7 Nov ~10k steps 3.0; 12 Nov 2.5; today 2.7 by 9, 5 by 10).
   → **Fresh worker r30 session_01Rng7AJN5NJGPEY1ff7mdNK started 22:34** (research only, HANDOVER-r30, C_Decision). Old worker
   session_01Rng7AFuCnxJcmTTR3PKFbd RETIRED (55%, $27.17). Task → In progress; reply 6j3Q2H67555XQG98. Orchestrator 22:34: 28%, $4.34.
+- **r30 handed back 22:39** (+ correction 22:40; HANDOVER-r30 6c78bc3). v8.8 lowered the bottom ~0.5; most of 7/12 Nov drop came from v8.7 ramp;
+  WHOOP ordinary days already at/above WHOOP; asked him for WHOOP 7/12 Nov. No residual strain in WHOOP. **A (rec):** strain unchanged; target = number
+  moving with readiness inside pinned ranges (R 4.5–7.5 / M 7.5–13 / B 13–15, ±1); drop load-ratio cap + unused percentiles. B: A + lifted low end (k 12).
+  C: A + drop illness hold and muscle part. Needs me C_Decision. **On his pick: build v8.9 from HANDOVER-r30**, reuse session_01Rng7AJN5NJGPEY1ff7mdNK.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
