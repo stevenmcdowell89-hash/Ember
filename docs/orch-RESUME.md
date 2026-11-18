@@ -58,8 +58,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   v4.0 research done 23:37: Needs me C_Review, page https://claude.ai/artifact/UEVxzCpzRZbGz8kpnooUMC, doc docs/research/v4-additional-features.md.
   Worker session_01Rng7AKEUjraeSkzkNQnWH7 total $7.09 measured. Workers today $32.84.
 - **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (reusable; check context first). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
-- **Pending send_later:** `trig_01KAZCwvvWBLcg4vMtGrPHJc` (fires 18 Nov 07:05 UTC, overnight gap). Only one wake pending.
-- **Last poll:** 17 Nov 23:56 UTC. Morning poll: look back to 23:46 UTC.
+- **Pending send_later:** `trig_01RqvmQawVNpnLutQFekBek2` (fires 18 Nov 08:37 UTC). Only one wake pending.
+- **Last poll:** 18 Nov 07:06 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
