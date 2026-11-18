@@ -2,7 +2,7 @@
 // Formula ids (F-xxx) match the in-app Formula log.
 import { sampleLift, liftInputs, exList, maxes, sessionLift, liftStrain } from "./lift.js";
 
-export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v6", target: "target v2", healthspan: "longevity v2" };
+export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v7", target: "target v2", healthspan: "longevity v2" };
 // Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
 // fitted to WHOOP's published activity values (1 h walking ≈ 6.5, 1 h running ≈ 12).
 export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014; // v5 (r29): exponent 3.2, scale fitted to his WHOOP sessions; ramp 0→1 from 20% to 35% HRR (src/sync.js sw)

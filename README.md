@@ -311,3 +311,9 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     and the unused 90-day percentiles. The ratio stays on Load and the Today chip as information.
   - Kept: the possible-illness hold (Recover, target at most 6 = `TGT_ILL`) and the muscle part. Strain numbers unchanged
     (his WHOOP 7 Nov 4.5 / 12 Nov 5.2: he's fine with Ember's low end sitting below WHOOP's). Cache `hd-v8.9`.
+- **Round 32 (v8.10, 2026-11-18): strain measured from his normal resting HR.** Task `6j3HhvVmRV7wCcrg`; notes in
+  `docs/handovers/HANDOVER-r32.md`. `STRAIN-1/3`: heart-rate reserve starts at `rhrBaseFor()` (mean of the previous 60
+  days' resting HR, ≥ 14 values) instead of that morning's resting HR, so a high resting HR after a hard day, poor sleep or
+  illness no longer makes the same effort score less. Readiness and load/TRIMP keep that day's resting HR. `STRAIN_V` 6
+  (cron recompute of stored days and sessions; intraday rows gain `restBase`). Padel sessions move ≤ 0.2, so no refit.
+  Cache `hd-v8.10`. Known: sample mode shows a 39 px sideways overflow on phone Today (sample-data tile); real data is 0.

@@ -108,7 +108,21 @@ async function syncDays(g, env, start, end) {
 // v5 (round 29): the strain weight rises more steeply with intensity (Banister exponent 3.2 instead of the textbook 1.92),
 // and the 0–21 scale was refitted to his own WHOOP padel sessions and days (k 17, Tmax 1014) instead of generic
 // "1 h walk / 1 h run" anchors. A minute at 165 bpm now counts about 3.7× a minute at 125 (was 2.6×). Load/TRIMP keeps 1.92.
-export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014, STRAIN_V = 5;
+// v6 (round 32): heart-rate reserve is measured from his NORMAL resting HR (the mean of the previous 60 days' resting HR,
+// as readiness's rhrBase), not that morning's. Before v6 a high resting HR after a hard day, bad sleep or illness raised
+// the starting point of the scale, so the same walking scored less on exactly the days it costs more. Readiness still
+// uses that day's resting HR (that is where "running hot" shows), and so does load/TRIMP.
+export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014, STRAIN_V = 6;
+// baseline resting HR per date: mean of the previous 60 calendar days' resting HR (at least 14 values), else that day's
+export function rhrBaseFor(rhrByDate, date) {
+  const t = Date.parse(date + "T00:00:00Z"), v = [];
+  for (let k = 1; k <= 60; k++) { const r = rhrByDate[new Date(t - k * 864e5).toISOString().slice(0, 10)]; if (r) v.push(r); }
+  return v.length >= 14 ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : rhrByDate[date] || null;
+}
+async function rhrMap(env, from) {
+  const rows = (await env.DB.prepare("SELECT date, json FROM day WHERE date >= ?").bind(from).all()).results;
+  return Object.fromEntries(rows.map((r) => [r.date, JSON.parse(r.json).rhr]).filter(([, v]) => v));
+}
 export const strainScale = (T) => (T == null ? null : Math.round(Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)) * 10) / 10);
 const bw = (x) => x * 0.64 * Math.exp(1.92 * x);
 // strain weight: Banister-type weight with exponent STRAIN_B × a ramp from 0 at STRAIN_TH to 1 at STRAIN_TH + STRAIN_RAMP (load/TRIMP keeps plain bw)
@@ -126,22 +140,23 @@ export function strainFrom(hr, rest, max) {
 // Session metrics from the activity's own HR recording (round 14). sT: strain units (same threshold as day strain),
 // trimp: full Banister TRIMP for load (every second above resting, so lifting sets count at their real HR),
 // top: the 10-minute stretch that gave the most strain, as a share of the session.
-export function sessMetrics(s, rest, max) {
+export function sessMetrics(s, rest, max, restLoad = rest) {
   if (!s || !s.t || s.t.length < 10) return null;
   let sT = 0, trimp = 0; const pts = [];
   for (let i = 0; i < s.t.length - 1; i++) {
-    const b = s.hr[i]; if (b == null) continue; const dt = Math.max(0, Math.min(60, s.t[i + 1] - s.t[i])) / 60, x = (b - rest) / (max - rest);
-    if (x > 0) trimp += dt * bw(Math.min(1, x)); const v = dt * sw(x); sT += v; pts.push([s.t[i], v]);
+    const b = s.hr[i]; if (b == null) continue; const dt = Math.max(0, Math.min(60, s.t[i + 1] - s.t[i])) / 60, x = (b - rest) / (max - rest), xl = (b - restLoad) / (max - restLoad);
+    if (xl > 0) trimp += dt * bw(Math.min(1, xl)); const v = dt * sw(x); sT += v; pts.push([s.t[i], v]);
   }
   let best = { from: 0, to: 0, v: 0 }, j = 0, run = 0;
   for (let i = 0; i < pts.length; i++) { run += pts[i][1]; while (pts[i][0] - pts[j][0] > 600) { run -= pts[j][1]; j++; } if (run > best.v) best = { from: pts[j][0], to: pts[i][0], v: run }; }
   const r = (v) => Math.round(v * 10) / 10;
-  return { sT: r(sT), trimp: r(trimp), rest, max, top: sT > 0 ? { from: best.from, to: best.to, share: Math.round((best.v / sT) * 100) / 100 } : null, v: STRAIN_V };
+  return { sT: r(sT), trimp: r(trimp), rest, restLoad, max, top: sT > 0 ? { from: best.from, to: best.to, share: Math.round((best.v / sT) * 100) / 100 } : null, v: STRAIN_V };
 }
 async function actSx(env, id, s) {
   const a = await env.DB.prepare("SELECT start_local FROM act WHERE id = ?").bind(id).first(); if (!a) return;
   const d = a.start_local.slice(0, 10), day = await env.DB.prepare("SELECT json FROM day WHERE date = ?").bind(d).first(), z = await getMeta(env, "zones");
-  const rest = (day && JSON.parse(day.json).rhr) || z?.rest || 50, max = z?.max || 190, mx = sessMetrics(s, rest, max); if (!mx) return;
+  const dayR = (day && JSON.parse(day.json).rhr) || z?.rest || 50, base = rhrBaseFor(await rhrMap(env, new Date(Date.parse(d) - 61 * 864e5).toISOString().slice(0, 10)), d) || dayR;
+  const max = z?.max || 190, mx = sessMetrics(s, base, max, dayR); if (!mx) return;
   const all = await getMeta(env, "act_sx", {}); all[id] = mx; await setMeta(env, "act_sx", all);
 }
 // One-off recompute when the strain formula changes: every stored day of 2-min HR and every stored session recording.
@@ -149,14 +164,14 @@ async function actSx(env, id, s) {
 export async function recomputeStrain(env) {
   if ((await getMeta(env, "strain_v")) === STRAIN_V) return null;
   const rows = (await env.DB.prepare("SELECT date, json FROM intraday").all()).results, now = Date.now(), patches = {}, stmts = [];
+  const RH = await rhrMap(env, HISTORY_START);
   const ins = env.DB.prepare("INSERT OR REPLACE INTO intraday (date, json, updated_at) VALUES (?, ?, ?)");
-  for (const r of rows) { const j = JSON.parse(r.json); if (!j.hr) continue; const st = strainFrom(j.hr, j.rest, j.max); stmts.push(ins.bind(r.date, JSON.stringify({ ...j, ...st }), now)); patches[r.date] = st; }
+  for (const r of rows) { const j = JSON.parse(r.json); if (!j.hr) continue; const restBase = rhrBaseFor(RH, r.date) || j.rest, st = strainFrom(j.hr, restBase, j.max); stmts.push(ins.bind(r.date, JSON.stringify({ ...j, restBase, ...st }), now)); patches[r.date] = st; }
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
   await mergeDays(env, patches);
   const z = await getMeta(env, "zones"), max = z?.max || 190, sx = {};
   const acts = (await env.DB.prepare("SELECT a.id, a.start_local, s.json FROM act a JOIN act_stream s ON s.id = a.id").all()).results;
-  const rhr = Object.fromEntries((await env.DB.prepare("SELECT date, json FROM day WHERE date >= ?").bind(HISTORY_START).all()).results.map((r) => [r.date, JSON.parse(r.json).rhr]));
-  for (const a of acts) { const mx = sessMetrics(JSON.parse(a.json), rhr[a.start_local.slice(0, 10)] || z?.rest || 50, max); if (mx) sx[a.id] = mx; }
+  for (const a of acts) { const d = a.start_local.slice(0, 10), dayR = RH[d] || z?.rest || 50, mx = sessMetrics(JSON.parse(a.json), rhrBaseFor(RH, d) || dayR, max, dayR); if (mx) sx[a.id] = mx; }
   await setMeta(env, "act_sx", sx); await setMeta(env, "strain_v", STRAIN_V);
   return { days: stmts.length, sessions: Object.keys(sx).length };
 }
@@ -164,14 +179,15 @@ async function syncIntraday(g, env, dates, zones) {
   const res = await Promise.all(dates.map((d) => g.safe(`/wellness-service/wellness/dailyHeartRate?date=${d}`)));
   const days = await env.DB.prepare(`SELECT date, json FROM day WHERE date IN (${dates.map(() => "?").join(",")})`).bind(...dates).all();
   const dj = Object.fromEntries(days.results.map((r) => [r.date, JSON.parse(r.json)]));
+  const RH = await rhrMap(env, new Date(Date.parse(dates.slice().sort()[0]) - 61 * 864e5).toISOString().slice(0, 10));
   const now = Date.now(), ins = env.DB.prepare("INSERT OR REPLACE INTO intraday (date, json, updated_at) VALUES (?, ?, ?)"), stmts = [], patches = {}, upto = {};
   dates.forEach((d, i) => {
     const x = res[i]; if (!x || !x.heartRateValues) return;
     const off = Date.parse(x.startTimestampLocal + "Z") - Date.parse(x.startTimestampGMT + "Z"), mid = ms(d);
     const hr = x.heartRateValues.filter((v) => v[1] != null).map(([t, b]) => [Math.round((t + off - mid) / 6e4), b]).filter(([m]) => m >= 0 && m < 1440);
     const day = dj[d] || {}, rest = day.rhr || x.restingHeartRate || 50, max = zones?.max || 190;
-    const st = strainFrom(hr, rest, max);
-    stmts.push(ins.bind(d, JSON.stringify({ hr, rest, max, ...st }), now));
+    const restBase = rhrBaseFor(RH, d) || rest, st = strainFrom(hr, restBase, max);
+    stmts.push(ins.bind(d, JSON.stringify({ hr, rest, restBase, max, ...st }), now));
     patches[d] = st; if (hr.length) upto[d] = hr[hr.length - 1][0];
   });
   if (stmts.length) await env.DB.batch(stmts);
