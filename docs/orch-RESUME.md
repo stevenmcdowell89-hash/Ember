@@ -19,9 +19,13 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   low yellow, today with normal RHR = higher yellow; "talk me through in practice". → **r21** (research: WHOOP Nov alignment, per-input
   model review, worked-example table, 2–3 calc options + rec) relayed 09:59 to session_01Rng7AKEUjraeSkzkNQnWH7 (56%, $22.43).
   Task → In progress. Reply 6j3H4Xx57JhcQ82g. **If the worker passes 65%, start a fresh one from HANDOVER-r20/21.**
-- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (r21, relayed 09:59).
+- **r21 handed back 10:02** (page https://claude.ai/artifact/Fpt5JioYg2NbPtQtwc85e7, HANDOVER-r21 214421e with implementation notes; no deploy).
+  WHOOP Nov 8G/9Y/1R; main fault = percentile scale vs his own 90 days. **Option 1 (rec):** fixed scale, sleep step 120 min + 75% of awake
+  >30 min, RHR SD floor 3 with below-mean ×0.3; today 37, RHR-normal 48, WHOOP 14/18, 90-day red 19%. Opt 2 weights .5/.25/.25; opt 3 no
+  awake credit. Task Needs me C_Decision + C_Test. **On his pick: brief the v8.6 build from HANDOVER-r21** (worker 56%; fresh one if ≥60%).
+- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle ~56%, $22.43.
 - **Pending send_later:** `trig_01J6W8daift36d6fPUB6QvbE` (10:20 UTC).
-- **Last poll:** 18 Nov 09:59 UTC. Orchestrator 14% ctx, $1.51.
+- **Last poll:** 18 Nov 10:03 UTC. Orchestrator 14% ctx, $1.51.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
@@ -152,4 +156,4 @@ from HANDOVER-r19.
 
 ## Running workers
 
-- session_01Rng7AKEUjraeSkzkNQnWH7: round 21 readiness model review (relayed 09:59 18 Nov)
+- (none; reusable worker session_01Rng7AKEUjraeSkzkNQnWH7 idle ~56%)
