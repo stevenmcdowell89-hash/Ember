@@ -66,3 +66,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 14:04: r25 hand-back checked, v8.7 live (stamp curl OK). Strain → Needs me C_Test. Status edited. Next wake 14:11.
 - 18 Nov 14:15: quiet; waiting on Steven's v8.7 strain test. Next wake 14:36.
 - 18 Nov 14:36: quiet. Next wake 14:57.
+- 18 Nov 14:58: quiet. Next wake 15:19.
