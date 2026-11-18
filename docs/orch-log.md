@@ -45,3 +45,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 09:36: v8.5 handed back (curl-checked). Orchestrator context 72% / $33.16 → HANDOVER written; starting new orchestrator.
 - 18 Nov 09:36: HANDOVER. New orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9 started; worker told; my wake disabled; Status updated with measured spend. Old orchestrator stops.
 - 18 Nov 09:38: new orchestrator first poll. Found Steven's missed 09:28 edit + Training Readiness ask → r20 research relayed to session_01Rng7AKEUjraeSkzkNQnWH7. Next wake 09:58.
+- 18 Nov 09:42: r20 handed back (D recommended; Training Readiness not available; probe-only deploy 09:37 curl-checked). Status edited. Next wake 09:58.

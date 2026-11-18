@@ -10,9 +10,13 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Relayed 09:37 as **round 20** (research + revised A/B/C/D, no formula change) to session_01Rng7AKEUjraeSkzkNQnWH7 (52% ctx, $20.18
   measured): one "normal" across the app, Garmin Training Readiness probe/compare, a red/yellow/green split per option. Task → In progress
   (C_Decision + C_Test kept). Apology/plan comment 6j3GwwCgwMhMGH6g.
-- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (r20, relayed 09:37).
+- **r20 handed back 09:41** (comment 6j3GxWcx3gjFvR5g, page https://claude.ai/artifact/5fT5grpABZhFHkfyXMwi3q, HANDOVER-r20): four "normals"
+  found; proposed one ±1 SD normal with floors (RHR 45–51, HRV 48–66). Garmin Training Readiness 404 (not available). 90-day red share:
+  A 41% / B 36% / C 44% / **D (rec) 16%**, today 39. Add-on: sleep vs his own normal. Probe-only deploy: v8.5 · build 2026-11-18 09:37,
+  hd-v8.5c (curl-checked 09:42). Task in Needs me, C_Decision + C_Test. **On D: brief the build (v8.6) from HANDOVER-r20.**
+- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle at ~52%, $20.18.
 - **Pending send_later:** `trig_01KukiivqCXkTWcKNfHQ1yrN` (09:58 UTC).
-- **Last poll:** 18 Nov 09:38 UTC.
+- **Last poll:** 18 Nov 09:42 UTC.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
@@ -143,4 +147,4 @@ from HANDOVER-r19.
 
 ## Running workers
 
-- session_01Rng7AKEUjraeSkzkNQnWH7: round 20 readiness research (relayed 09:37 18 Nov)
+- (none; reusable worker session_01Rng7AKEUjraeSkzkNQnWH7 idle ~52%)
