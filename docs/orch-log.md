@@ -83,3 +83,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 21:55 UTC · Steven 21:54 picked 1 → r29 v8.8 build relayed; task → Decided; Status edited.
 - 18 Nov 22:04 UTC · v8.8 live (stamp curl-checked); strain task Needs me C_Test; Status edited; orch $2.88, 21%.
 - 18 Nov 22:07 UTC · quiet; Status edited; next 22:28; orch $3.15, 22%.
+- 18 Nov 22:29 UTC · quiet; next wake 07:05 London (overnight rule); orch $3.53, 23%.
