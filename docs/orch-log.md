@@ -73,3 +73,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 16:26: quiet. Orchestrator 51% / $7.75 measured (Status corrected from ~$2.5). Switched to 90-min wakes while idle. Next wake 17:56.
 - 18 Nov 17:37: Steven 'check now'. v2.0 closed by him 16:53. Strain 16:47 padel reply + 4 screenshots → r26 relayed (research, options). Next wake 17:56.
 - 18 Nov 17:40: r26 hand-back (padel A/B/C, C rec). Status edited.
+- 18 Nov 17:57: quiet (waiting on strain A/B/C). Orchestrator 58% / $14.63. Next wake 19:29.

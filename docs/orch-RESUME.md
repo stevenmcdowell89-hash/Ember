@@ -4,7 +4,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## LIVE STATE (orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, depth 7 of 8; took over 13:25 UTC 18 Nov)
 
-- Last poll 18 Nov 17:37 UTC (Steven asked "check now"). Pending send_later: trig_017jXzhwiuKzpar8p6PNYxVC (17:56 UTC). Orchestrator ~55% ctx, $7.75 at 16:26. Hand over at 65%: Steven/desk must start the next orchestrator (I am depth 7).
+- Last poll 18 Nov 17:57 UTC. Pending send_later: trig_01EviDmNoXvQf6FktyvvANeN (19:29 UTC). Orchestrator 58% ctx, $14.63 measured 17:57. Hand over at 65%: Steven/desk must start the next orchestrator (I am depth 7).
 - Live: v8.7 · build 2026-11-18 13:51 (strain B ramp 79→101 bpm).
 - **v2.0 workouts `6j37jV87pfxqgMr8` completed by Steven 16:53** (no comment = passed).
 - **Strain `6j3HhvVmRV7wCcrg`** (In progress, C_Review; Steven removed his due date 15:32): 16:47 "The Padel is definitely not a super hard effort. But I do feel it should bring me in range. See screenshots;" + 4 WHOOP screenshots (6j3M8fq5xHPffQ2g, 6j3M8gRVP8xP58jg, 6j3M8gpq5PQCXmjg, 6j3M8h9m92qgVwhg). Reply 6j3MPmJcfffx7mj8.
