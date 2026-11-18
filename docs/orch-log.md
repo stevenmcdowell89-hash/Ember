@@ -79,3 +79,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 21:26 UTC · r27 handed back 21:24 (options 1/2, rec 1); Status edited; orch $1.14, 13%.
 - 18 Nov 21:37 UTC · Steven 21:34: fix the strain number, not the ranges → r28 research relayed; Status edited; orch $1.40, 14%.
 - 18 Nov 21:40 UTC · r28 handed back 21:38 (opt 1 rec: Banister exp 3.2); Status edited; orch $1.69, 15%.
+- 18 Nov 21:45 UTC · quiet (nothing new from Steven since 21:34); Status edited; next 22:06; orch $1.93, 16%.
