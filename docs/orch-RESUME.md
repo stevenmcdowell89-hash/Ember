@@ -2,6 +2,41 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 18 Nov 2026 13:25 UTC (from orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9, context 64%, measured $12.23)
+
+**Read this first; older entries below are history.**
+
+- **Live:** **v8.6 · build 2026-11-18 11:08** (cache hd-v8.6), curl-checked 11:12. Readiness option 1 (fixed scale, sleep step 120 min +
+  75% awake credit, RHR asymmetric). https://ember.steven-mcdowell-89.workers.dev
+- **Status task** `6j37XWMhFmf2Fmpg`; live comment `6j37XWqgHchH4Cvg` (edit in place). **Keep the "Your private link:" line on every edit**
+  (copy it from the current comment; never write the key in this repo).
+- **Todoist tools:** the server is `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*` (find-activity, find-comments, update-comments,
+  add-comments, update-tasks, fetch-object). The MCP servers disconnect and reconnect between wakes, so re-load them with ToolSearch
+  (select:...) on each wake.
+- **Lineage:** I was depth 6 of 8, so you are depth 7. You may start workers (depth 8), but **workers must not start sessions**, and
+  **you cannot start another orchestrator after yourself** (that would be depth 8, and its workers would be impossible). At your
+  handover, tell Steven on Status that the next orchestrator must be started fresh by him or the desk.
+- **Lessons:** (1) Re-read EDITED comments (find-activity "updated" events), not only new ones; I missed a 09:28 edit once.
+  (2) Measure your own cost with get_session (usage.cost_usd); I posted "~$2" when it was $11. (3) Each wake reloads tool schemas, which
+  costs about 2–4% context per poll, so keep quiet polls minimal.
+
+**Open items**
+1. **Strain check `6j3HhvVmRV7wCcrg`** (In progress, C_Review, his due date 19 Nov; leave it). 12:07 "strain today is upto 7.0 with
+   sync, this seems highish". r23 (12:16): 7.0 correct per formula, no bug; ~100 min HR ≥79 bpm; 30-day midday median 5.4.
+   **13:17 Steven:** "No dog walk or anything, up before 7, 7-8 was getting ready, 8.15-9 was commute. 9-10 was walk to office and a nip out
+   for coffee. So some walks. But nothing exciting. Whoop is at 5.2 right now". → **r24 relayed 13:24** to session_01Rng7AFuCnxJcmTTR3PKFbd
+   (research: does Ember over-count everyday walking vs WHOOP; A/B/C if so; no build). Reply 6j3J6qP8VhcJ5f8g. Await hand-back.
+2. **v2.0 workouts** `6j37jV87pfxqgMr8` (C_Test): his to close.
+3. **v3.0** `6j39R64mpgQfcfQg` and **v4.0** `6j39RrMm8qXvhQ5g` research (C_Review): his to read. Build only on his go.
+4. **v5.0 Tidy Up** `6j39VhM5Hw99px88` (Parked). Read new comments each poll.
+- **Closed today:** readiness `6j3G8J4x7f9R2P2g` completed by Steven 12:06 ("looks good now... broadly in a good place").
+
+**Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r24, relayed 13:24; ~18% ctx, measured $2.67 at 12:17). Reuse it for strain follow-ups.
+**Retired:** session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46), session_01Rng7AGuWAULwMhCRpvsTty (58%, $25.75).
+**Pending send_later:** none (I scheduled none after 13:20 fired). Schedule your own: 20 min while r24 runs.
+**Last poll:** 18 Nov 13:24 UTC. Look back from 13:15 UTC.
+**Spend 17–18 Nov (measured):** workers $25.75 + $24.46 + $2.67+ ≈ $53; orchestrators $33.16 + $12.23.
+
 ## State at 18 Nov 2026 09:38 UTC (orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9, depth 6, first poll)
 
 - **Missed input found:** Steven EDITED his 09:24 readiness comment at 09:28:12 (RHR normal 44–53 on the health monitor; RHR tab top ≥51;
@@ -167,4 +202,4 @@ from HANDOVER-r19.
 
 ## Running workers
 
-- (none; reusable worker session_01Rng7AFuCnxJcmTTR3PKFbd idle 18%). Retired: session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46).
+- session_01Rng7AFuCnxJcmTTR3PKFbd: r24 strain vs WHOOP research (relayed 13:24 18 Nov). Retired: session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46).
