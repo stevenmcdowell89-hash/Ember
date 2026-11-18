@@ -15,7 +15,7 @@ starting the successor while successor depth <= limit - 1).
   2–3 options + rec, no build. Task → In progress; reply 6j3PcP4gjhQ94Cx8.
 - **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r27). If it passes 65%, start a fresh worker from HANDOVER-r27.
 - **Other open:** v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review, his to read); v5.0 `6j39VhM5Hw99px88` parked.
-- **Pending send_later:** `trig_01RdoG95ij4BJsVvWXeZ4AcJ` (23:36 UTC; if quiet then 07:05 London). Last poll 23:15 UTC.
+- **Pending send_later:** `trig_01UVCTTpFAvXKEb1PiQvfNsf` (19 Nov 07:05 London). Last poll 23:38 UTC; look back from 23:30 UTC.
 - **r27 handed back 21:24** (comment 6j3PchJXRXv9h6V8, HANDOVER-r27 9dbe750, $7.62; worker $18.70, 43%). Saturating scale 21·T^p/(T^p+c^p).
   **Opt 1 (rec):** c 55, p 1.16, fixed R 4–9 / M 9–14 / B 14–18. Opt 2: c 64, p 1.10, R 4–8 / M 8–13 / B 12–17. Needs me, C_Decision.
   **On his pick: brief the v8.8 build from HANDOVER-r27** (same worker if <60%). Orchestrator 21:26: 13% ctx, $1.14.
@@ -64,6 +64,8 @@ starting the successor while successor depth <= limit - 1).
 - **v8.10 live 23:13:** **v8.10 · build 2026-11-18 23:04**, hd-v8.10, commit 83e88ad, HANDOVER-r32, strain_v 6 recomputed (7 Nov 3.6, 12 Nov 2.9, 4 Nov 7.9,
   13 Nov 5.1, tonight 18.0; padel moved ≤0.2, no refit). Steven 23:12 was confused by 23:00 vs 23:02 comments; worker answered 23:13. Orchestrator live.cjs
   23:15: clean at all 3 sizes. Check comment 6j3Q948HW8Xr2P4g. Task Needs me C_Test. Worker session_01Rng7AJN5NJGPEY1ff7mdNK $7.79 total, idle.
+- **23:15 Steven on v5.0 Tidy Up (Parked):** health monitor opens for today instead of the day being viewed; its text doesn't fit the box.
+  Noted (6j3QGq8qGwC9rpJ8), offered to fix sooner if he says. Orchestrator 23:38: 39%, $8.63.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
