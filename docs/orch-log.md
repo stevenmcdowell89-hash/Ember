@@ -71,3 +71,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 15:41: Steven edited strain task due date 15:32 (no comment). Next wake 16:02.
 - 18 Nov 16:04: quiet. Next wake 16:25.
 - 18 Nov 16:26: quiet. Orchestrator 51% / $7.75 measured (Status corrected from ~$2.5). Switched to 90-min wakes while idle. Next wake 17:56.
+- 18 Nov 17:37: Steven 'check now'. v2.0 closed by him 16:53. Strain 16:47 padel reply + 4 screenshots → r26 relayed (research, options). Next wake 17:56.

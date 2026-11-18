@@ -4,10 +4,12 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## LIVE STATE (orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, depth 7 of 8; took over 13:25 UTC 18 Nov)
 
-- Last poll 18 Nov 16:26 UTC. Pending send_later: trig_017jXzhwiuKzpar8p6PNYxVC (17:56 UTC). Orchestrator 51% ctx, $7.75 measured at 16:26 (each wake ~3–4% because tool schemas reload). Moved to 90-min wakes while idle to stretch context; hand over at 65% (Steven or desk must start the next orchestrator: I am depth 7).
-- Strain `6j3HhvVmRV7wCcrg`: Steven 13:44 posted 4 WHOOP screenshots (comments 6j3JC5J5CVx6Frc8, 6j3JC64CWc4WfxQ8, 6j3JC6ch8pcP5Xwg, 6j3JC76c2PHf4928); 13:47 "I'm on board with B ... screenshots in case anything else needs to change". Task moved to Decided. Reply 6j3JF3JGgpJPqwQg.
-- **r25 done 14:02:** v8.7 · build 2026-11-18 13:51 live (curl-checked 14:03, hd-v8.7). Task in Needs me, C_Test. WHOOP vs Ember: 4 Nov 6.7/6.8, 13 Nov 5.3/5.6, today 5.2/6.1; padel reads 2–4 low (unbuilt follow-up offered: refit the top of the scale). Worker idle, 36% ctx, $10.11 total; reuse it.
-- Status comment updated 13:50. Orchestrator $1.12 / 12% at 13:49.
+- Last poll 18 Nov 17:37 UTC (Steven asked "check now"). Pending send_later: trig_017jXzhwiuKzpar8p6PNYxVC (17:56 UTC). Orchestrator ~55% ctx, $7.75 at 16:26. Hand over at 65%: Steven/desk must start the next orchestrator (I am depth 7).
+- Live: v8.7 · build 2026-11-18 13:51 (strain B ramp 79→101 bpm).
+- **v2.0 workouts `6j37jV87pfxqgMr8` completed by Steven 16:53** (no comment = passed).
+- **Strain `6j3HhvVmRV7wCcrg`** (In progress, C_Review; Steven removed his due date 15:32): 16:47 "The Padel is definitely not a super hard effort. But I do feel it should bring me in range. See screenshots;" + 4 WHOOP screenshots (6j3M8fq5xHPffQ2g, 6j3M8gRVP8xP58jg, 6j3M8gpq5PQCXmjg, 6j3M8h9m92qgVwhg). Reply 6j3MPmJcfffx7mj8.
+- **Running: r26** = session_01Rng7AFuCnxJcmTTR3PKFbd (36% ctx, $10.11 at 14:02), relayed 17:36: padel days vs target band, options A/B/C, research only, hand back C_Decision.
+- Waiting on Steven: v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review). Parked: v5.0.
 
 ## HANDOVER 18 Nov 2026 13:25 UTC (from orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9, context 64%, measured $12.23)
 
