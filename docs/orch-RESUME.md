@@ -41,7 +41,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 v8.4–v8.5, the readiness review and the v3/v4 research. Reuse it for the B/C build if it's under ~60%; otherwise start a fresh one
 from HANDOVER-r19.
 **Retired:** session_01Rng7AGuWAULwMhCRpvsTty (58%, $25.75).
-**Pending send_later:** none (mine cancelled at handover). Schedule your own.
+**Pending send_later:** none (mine, trig_01UNen52f9fyXEDLmR7dedQS, disabled at handover). New orchestrator: session_01Rng7AEn5PNeLXwaZ3GABS9. Schedule your own.
 **Last poll:** 18 Nov 09:35 UTC. Look back from 09:25 UTC.
 **Spend 17–18 Nov (measured):** workers $25.75 + $13.67 = $39.42; old orchestrator $33.16.
 
