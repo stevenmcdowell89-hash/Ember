@@ -33,7 +33,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r24, relayed 13:24; ~18% ctx, measured $2.67 at 12:17). Reuse it for strain follow-ups.
 **Retired:** session_01Rng7AKEUjraeSkzkNQnWH7 (60%, $24.46), session_01Rng7AGuWAULwMhCRpvsTty (58%, $25.75).
-**Pending send_later:** none (I scheduled none after 13:20 fired). Schedule your own: 20 min while r24 runs.
+**Pending send_later:** none. Schedule your own: 20 min while r24 runs. **New orchestrator: session_01Rng7AFUfu7ZGok9Lq4gEMq (started 13:25, depth 7).** Worker told.
 **Last poll:** 18 Nov 13:24 UTC. Look back from 13:15 UTC.
 **Spend 17–18 Nov (measured):** workers $25.75 + $24.46 + $2.67+ ≈ $53; orchestrators $33.16 + $12.23.
 
