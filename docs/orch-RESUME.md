@@ -15,7 +15,7 @@ starting the successor while successor depth <= limit - 1).
   2–3 options + rec, no build. Task → In progress; reply 6j3PcP4gjhQ94Cx8.
 - **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r27). If it passes 65%, start a fresh worker from HANDOVER-r27.
 - **Other open:** v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review, his to read); v5.0 `6j39VhM5Hw99px88` parked.
-- **Pending send_later:** `trig_012hzwapgJ9Qbu56ftWY19d1` (moved to 22:55 UTC while r30 runs). Last poll 22:34 UTC.
+- **Pending send_later:** `trig_012hzwapgJ9Qbu56ftWY19d1` (23:13 UTC; reuse/move it, one pending wake only). Last poll 22:53 UTC.
 - **r27 handed back 21:24** (comment 6j3PchJXRXv9h6V8, HANDOVER-r27 9dbe750, $7.62; worker $18.70, 43%). Saturating scale 21·T^p/(T^p+c^p).
   **Opt 1 (rec):** c 55, p 1.16, fixed R 4–9 / M 9–14 / B 14–18. Opt 2: c 64, p 1.10, R 4–8 / M 8–13 / B 12–17. Needs me, C_Decision.
   **On his pick: brief the v8.8 build from HANDOVER-r27** (same worker if <60%). Orchestrator 21:26: 13% ctx, $1.14.
@@ -44,6 +44,13 @@ starting the successor while successor depth <= limit - 1).
   WHOOP ordinary days already at/above WHOOP; asked him for WHOOP 7/12 Nov. No residual strain in WHOOP. **A (rec):** strain unchanged; target = number
   moving with readiness inside pinned ranges (R 4.5–7.5 / M 7.5–13 / B 13–15, ±1); drop load-ratio cap + unused percentiles. B: A + lifted low end (k 12).
   C: A + drop illness hold and muscle part. Needs me C_Decision. **On his pick: build v8.9 from HANDOVER-r30**, reuse session_01Rng7AJN5NJGPEY1ff7mdNK.
+- **22:51 Steven: "A is fine"**; WHOOP 7 Nov 4.5 / 12 Nov 5.2 (low end fine); "running hot" = easy day after hard day should read higher
+  (not carry-over); "What is illness hold?" → **r31 BUILD v8.9 relayed 22:52** to session_01Rng7AJN5NJGPEY1ff7mdNK (A; hd-v8.9; research-only check
+  of day-RHR vs baseline-RHR for running hot; illness-hold answer; HANDOVER-r31; C_Test). Strain task → Decided. Reply 6j3Q5HrhmgV69mxg.
+- **22:41 Steven on v3.0 `6j39R64mpgQfcfQg`** (not completed): APK/TWA vs rich PWA push; push = deep-link prompts, bedtime 1–2 h before planned;
+  why Opus vs Sonnet/Haiku; WHOOP-style AI insights; feature Q&A (journal, muscle map, HRV plan, bed window, illness/travel; yes: live nudge,
+  Sunday review, monthly report; no: heavy-lift, overload hints). → **v3 research worker session_01Rng7AEpfuHgzP8E3Mu12NM started 22:52**
+  (research only, NO deploy, docs only; C_Decision). v3 task → In progress; reply 6j3Q5Hrj3978JWjg. Orchestrator 22:53: 34%, $5.62.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
