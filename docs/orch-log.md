@@ -38,3 +38,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 07:40: poll on request. Steven 07:08 v2.0 ready to close (replied; his to complete). New task: recovery 17% too low → review relayed. Wake moved to 08:01.
 - 18 Nov 07:44: recovery review handed back (no bug; A/B/C, rec B). Wake 08:01 pending.
 - 18 Nov 08:01: quiet (bot activity only). Waiting on recovery A/B/C, v2 close, v3/v4 reviews. Next wake 08:22.
+- 18 Nov 08:23: quiet. Next wake 08:43.
