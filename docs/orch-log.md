@@ -61,3 +61,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 13:24: Steven 13:17 strain reply (no dog walk, WHOOP 5.2) → r24 relayed. Orchestrator 64% → HANDOVER written; starting new orchestrator.
 - 18 Nov 13:26: HANDOVER. New orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq started; worker told; no wake pending from me; Status updated. Old orchestrator stops.
 - 18 Nov 13:28: new orchestrator first poll: nothing new since 13:17; r24 working (24%, $4.85); Status edited; next wake 13:47.
+- 18 Nov 13:30: r24 hand-back checked (strain A/B/C, B rec). Status edited. Next wake 13:47.

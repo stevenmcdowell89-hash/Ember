@@ -5,7 +5,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 ## LIVE STATE (orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, depth 7 of 8; took over 13:25 UTC 18 Nov)
 
 - Last poll 18 Nov 13:28 UTC. Pending send_later: trig_01T4C2BsqcuATKBFgaKRPvFw (13:47 UTC).
-- Running: session_01Rng7AFuCnxJcmTTR3PKFbd (r24 strain vs WHOOP, 24% ctx, $4.85 at 13:26); told it the new orchestrator id.
+- r24 handed back 13:26 (checked OK): strain task 6j3HhvVmRV7wCcrg in Needs me, C_Decision A/B/C, B recommended (ramp 79→101 bpm). Worker session_01Rng7AFuCnxJcmTTR3PKFbd idle (24% ctx, $4.85); reuse it for his pick (B/C = build, bump stamp).
 - Status comment updated with the new orchestrator line. Everything else as in the 13:25 handover below.
 
 ## HANDOVER 18 Nov 2026 13:25 UTC (from orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9, context 64%, measured $12.23)
