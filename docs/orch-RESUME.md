@@ -28,6 +28,10 @@ starting the successor while successor depth <= limit - 1).
   **Opt 1 (rec):** Banister with exponent 3.2 refit to his WHOOP (tonight 16.7 vs 16.7, day 17.8 vs 17.3; ordinary ~5.2; Z2 hour 13.6; max 19.5).
   Opt 2: exponent 3.6. Opt 3: zone-weighted (worse fit, cliffs). Offer: pin ranges at today's R 4.5–7.5 / M 7.5–13 / B 12–15.
   Needs me, C_Decision. **On his pick: brief the v8.8 build from HANDOVER-r28** (same worker while <60%). Orchestrator 21:40: 15%, $1.69.
+- **21:54 Steven: "1 is fine then"**; asks: does weightlifting strain need aligning? Load explainer: is it a better measure?
+  → **r29 BUILD v8.8 relayed 21:54** (now) to session_01Rng7AFuCnxJcmTTR3PKFbd: opt 1, ranges PINNED at R 4.5–7.5 / M 7.5–13 / B 12–15,
+  recompute, check STRAIN-4 vs new scale, Load explainer, hd-v8.8, live.cjs, artifact, HANDOVER-r29, C_Test. Task → Decided – awaiting results.
+  Reply 6j3PmhvX7PcH26wg. On hand-back: curl-check the stamp.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
