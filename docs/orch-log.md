@@ -67,3 +67,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 14:15: quiet; waiting on Steven's v8.7 strain test. Next wake 14:36.
 - 18 Nov 14:36: quiet. Next wake 14:57.
 - 18 Nov 14:58: quiet. Next wake 15:19.
+- 18 Nov 15:19: quiet. Next wake 15:40.
