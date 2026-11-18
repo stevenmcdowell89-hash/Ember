@@ -65,9 +65,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Done 07:43: no bug; strain does NOT feed readiness. Today 13% (HRV −17, RHR −12, sleep −8). Ember avg 48 vs BB 78, r 0.80, moves 38/day;
   RHR drives half the low days. A as is / B (rec) RHR SD floor 3 bpm + spread ×1.25 / C B + 3-night blend + half awake penalty.
   Page https://claude.ai/artifact/1siAXqA4KcEub2MudaNDDW, HANDOVER-r18 has how to implement B. Needs me C_Review + C_Decision.
-- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (~42% ctx), reusable. Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
-- **Pending send_later:** `trig_01Vdg8FT5sobufyyB5E6WMqB` (fires 09:27 UTC). Only one wake pending.
-- **Last poll:** 18 Nov 09:06 UTC.
+  09:24 Steven (not completed): "One issue is that this isn't consistently displayed across the app." → FIX r19 (v8.5): one value/name/
+  %/colour everywhere; formula unchanged (A/B/C still open). Relayed 09:28 to the same worker; task → In progress, label C_Decision kept.
+- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (r19 fix v8.5, relayed 09:28). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
+- **Pending send_later:** `trig_01UNen52f9fyXEDLmR7dedQS` (fires 09:49 UTC). Only one wake pending.
+- **Last poll:** 18 Nov 09:28 UTC.
 
 ## State at 17 Nov 2026 ~17:00 UTC (setup, written by the promotion worker; no orchestrator has run yet)
 
