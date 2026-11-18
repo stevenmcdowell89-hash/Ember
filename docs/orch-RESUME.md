@@ -2,6 +2,21 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 18 Nov 2026 21:23 UTC (orchestrator session_01Rng7AF3quk5VCTrk8azSxH, lineage depth 0 of 8, first poll)
+
+**Read this first.** Started fresh by Steven at 21:22, so this orchestrator can start workers AND its own successor (hand over by
+starting the successor while successor depth <= limit - 1).
+
+- **Live:** v8.7 · build 2026-11-18 13:51 (hd-v8.7). Status task `6j37XWMhFmf2Fmpg`, comment `6j37XWqgHchH4Cvg` (edited 21:23, says orchestrator running).
+- **21:18 Steven on strain `6j3HhvVmRV7wCcrg` (not completed, no A/B/C pick):** asked what "Build" means; says strain is under-measured
+  (tonight's padel WHOOP 16.7 / day 17.3 vs Ember 12.0 / 13.0); bands shouldn't move with how much he does; calibration should come from
+  his vitals. → r26 options off the table. **r27 relayed 21:22** (priority now) to session_01Rng7AFuCnxJcmTTR3PKFbd (43% ctx, $18.70):
+  explain Build; research top-of-scale refit to his WHOOP padel + FIXED target bands per readiness level (physiology-based), keep v8.7 B low end;
+  2–3 options + rec, no build. Task → In progress; reply 6j3PcP4gjhQ94Cx8.
+- **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r27). If it passes 65%, start a fresh worker from HANDOVER-r27.
+- **Other open:** v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review, his to read); v5.0 `6j39VhM5Hw99px88` parked.
+- **Pending send_later:** `trig_01FAaVtHoHCXXkxpBpVrLBTw` (21:44 UTC). Last poll 21:23 UTC.
+
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
 **Read this first; older entries below are history.** The next orchestrator must be started by **Steven or the desk** (fresh lineage, depth 1).

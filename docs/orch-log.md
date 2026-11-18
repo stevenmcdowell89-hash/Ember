@@ -75,3 +75,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 17:40: r26 hand-back (padel A/B/C, C rec). Status edited.
 - 18 Nov 17:57: quiet (waiting on strain A/B/C). Orchestrator 58% / $14.63. Next wake 19:29.
 - 18 Nov 19:30: quiet. Orchestrator 63% / $15.77 → HANDOVER written. No wake scheduled; Steven/desk to start the next orchestrator (depth limit).
+- 18 Nov 21:23 UTC · new orchestrator session_01Rng7AF3quk5VCTrk8azSxH (depth 0). Steven 21:18 strain comment → r27 research relayed; Status edited; next wake 21:44.
