@@ -16,6 +16,9 @@ starting the successor while successor depth <= limit - 1).
 - **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r27). If it passes 65%, start a fresh worker from HANDOVER-r27.
 - **Other open:** v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review, his to read); v5.0 `6j39VhM5Hw99px88` parked.
 - **Pending send_later:** `trig_01FAaVtHoHCXXkxpBpVrLBTw` (21:44 UTC). Last poll 21:23 UTC.
+- **r27 handed back 21:24** (comment 6j3PchJXRXv9h6V8, HANDOVER-r27 9dbe750, $7.62; worker $18.70, 43%). Saturating scale 21·T^p/(T^p+c^p).
+  **Opt 1 (rec):** c 55, p 1.16, fixed R 4–9 / M 9–14 / B 14–18. Opt 2: c 64, p 1.10, R 4–8 / M 8–13 / B 12–17. Needs me, C_Decision.
+  **On his pick: brief the v8.8 build from HANDOVER-r27** (same worker if <60%). Orchestrator 21:26: 13% ctx, $1.14.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
