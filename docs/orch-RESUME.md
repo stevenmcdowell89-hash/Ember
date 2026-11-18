@@ -4,9 +4,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## LIVE STATE (orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, depth 7 of 8; took over 13:25 UTC 18 Nov)
 
-- Last poll 18 Nov 13:28 UTC. Pending send_later: trig_01T4C2BsqcuATKBFgaKRPvFw (13:47 UTC).
-- r24 handed back 13:26 (checked OK): strain task 6j3HhvVmRV7wCcrg in Needs me, C_Decision A/B/C, B recommended (ramp 79→101 bpm). Worker session_01Rng7AFuCnxJcmTTR3PKFbd idle (24% ctx, $4.85); reuse it for his pick (B/C = build, bump stamp).
-- Status comment updated with the new orchestrator line. Everything else as in the 13:25 handover below.
+- Last poll 18 Nov 13:50 UTC. Pending send_later: trig_01JahBzS1o2Lyi2TdSHN48iJ (14:11 UTC).
+- Strain `6j3HhvVmRV7wCcrg`: Steven 13:44 posted 4 WHOOP screenshots (comments 6j3JC5J5CVx6Frc8, 6j3JC64CWc4WfxQ8, 6j3JC6ch8pcP5Xwg, 6j3JC76c2PHf4928); 13:47 "I'm on board with B ... screenshots in case anything else needs to change". Task moved to Decided. Reply 6j3JF3JGgpJPqwQg.
+- **Running: r25** = session_01Rng7AFuCnxJcmTTR3PKFbd, relayed 13:50: compare screenshots, build B as v8.7 (hd-v8.7), hand back with C_Test to Needs me.
+- Status comment updated 13:50. Orchestrator $1.12 / 12% at 13:49.
 
 ## HANDOVER 18 Nov 2026 13:25 UTC (from orchestrator session_01Rng7AEn5PNeLXwaZ3GABS9, context 64%, measured $12.23)
 
