@@ -3,7 +3,11 @@
 Todoist task `6j39R64mpgQfcfQg`, worker session_01Rng7AKEUjraeSkzkNQnWH7, 17 Nov 2026. Steven (22:36): push notifications
 (morning after sleep is recorded, after any workout, coming up to bed time, each with information) and AI in the app
 (insights across the platform; reviews of last night's sleep, an activity, the day so far, the plan for bed). Research
-only. **Nothing is built until he says so, after v2.0.** Example figures are his real data on 17 Nov, read-only.
+only. **Nothing is built until he says so, after v2.0.**
+
+> **Follow-up (18 Nov):** Steven's answers and the new questions (APK vs PWA, push design, Opus vs Sonnet vs Haiku,
+> the extra features, an updated plan) are in [`v3-followup-push-ai.md`](v3-followup-push-ai.md). Where they differ, the
+> follow-up wins (e.g. bedtime push 60–120 min before a bedtime he sets; push text is a short prompt, not the data). Example figures are his real data on 17 Nov, read-only.
 
 ## 1. Push notifications
 
