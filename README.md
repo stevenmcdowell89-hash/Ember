@@ -277,3 +277,12 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     26 weeks, after 4 logged weeks); no band → dashed avg.
   - Move IQ: not in the Personal API (`dailyEvents` 404, no events in daily summary or Body Battery). Read-only probe
     `/api/events` kept. Cache `hd-v8.4`.
+- **Round 22 (v8.6, 2026-11-18): readiness v4 (option 1 from r21).** Task `6j3G8J4x7f9R2P2g`; brief and numbers in
+  `docs/handovers/HANDOVER-r21.md` / `HANDOVER-r22.md`.
+  - `RDY-5` scoring: fixed scale `100·Φ((c + 0.5)/1)` (`READY_SC` in `model.js`) instead of ranking against the last
+    90 days' combined signal; sleep step 120 min with 75% of Garmin awake time beyond 30 min credited as sleep; RHR step
+    at least 3 bpm and a below-normal RHR counts ×0.3. Weights unchanged (45/30/25). Readiness is still computed once in
+    `buildModel`, so Today, Readiness, the strain target, the weekly review and history all move together.
+  - On his data: today 13 → 37; WHOOP Nov colour agreement 11 → 14 of 18; 90-day red 41% → 19%, green 24% → 42%.
+  - Naming/colours from v8.5 unchanged (Good / Moderate / Poor, 67+ / 34–66 / < 34). Other pages' "normal" bands
+    unchanged. Cache `hd-v8.6`.

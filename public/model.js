@@ -2,7 +2,7 @@
 // Formula ids (F-xxx) match the in-app Formula log.
 import { sampleLift, liftInputs, exList, maxes, sessionLift, liftStrain } from "./lift.js";
 
-export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v3", sleep: "sleep v2", strain: "strain v4", target: "target v1", healthspan: "longevity v2" };
+export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v4", target: "target v1", healthspan: "longevity v2" };
 // Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
 // fitted to WHOOP's published activity values (1 h walking ≈ 6.5, 1 h running ≈ 12).
 export const STRAIN_TH = 0.2, STRAIN_K = 5, STRAIN_TMAX = 2300;
@@ -251,19 +251,23 @@ export function buildModel(src, cfg, overrides) {
     // v3 number (F-RDY-5): last night's HRV and resting HR against your 60-day baseline, plus sleep against need.
     const prior = days.slice(Math.max(0, i - 60), i), lnP2 = lnv(prior.map((x) => x.hrv)), rp2 = prior.map((x) => x.rhr).filter(ok);
     const zH = lnP2.length >= 28 && ok(d.hrv) && d.hrv > 0 ? clamp((Math.log(d.hrv) - mean(lnP2)) / (sd(lnP2) || 1), -3, 3) : null;
-    const zR = rp2.length >= 28 && ok(d.rhr) ? clamp(-(d.rhr - mean(rp2)) / (sd(rp2) || 1), -3, 3) : null;
-    const need = d.sleepNeedG || 450, zS = ok(d.total) ? clamp((d.total - need) / 75, -2, 1) : null;
-    d.ready.parts = { hrv: zH, rhr: zR, sleep: zS, need };
+    // v8.6 (option 1): resting HR step is at least 3 bpm (Garmin reports whole beats); a below-normal RHR earns only 30%,
+    // because it rarely drops and can't be pushed down short term, while a high one counts in full.
+    const zR0 = rp2.length >= 28 && ok(d.rhr) ? clamp(-(d.rhr - mean(rp2)) / Math.max(sd(rp2) || 0, 3), -3, 3) : null, zR = zR0 != null && zR0 > 0 ? zR0 * 0.3 : zR0;
+    // sleep: a step every 2 h short of Garmin's need; 75% of Garmin's awake time beyond 30 min counts as sleep (restless
+    // but asleep time is where Garmin and WHOOP disagree most)
+    const need = d.sleepNeedG || 450, credit = 0.75 * Math.max(0, (d.awake || 0) - 30), slept = ok(d.total) ? d.total + credit : null;
+    const zS = slept != null ? clamp((slept - need) / 120, -2, 1) : null;
+    d.ready.parts = { hrv: zH, rhr: zR, sleep: zS, need, credit, slept };
     d.ready.comb = combine(zH, zR, zS);
     d.ready.score = null; // set below once the spread of the combined signal is known
   });
-  // spread the v3 number: divide by the SD of your own combined signal over the prior 90 days, then normal CDF × 100
+  // v8.6 fixed scale (option 1): centred on his typical morning (combined ≈ −0.5), one step = 1 combined SD-unit, normal CDF × 100.
+  // Replaces v3's ranking against the last 90 days, which put ~40% of mornings in red by construction.
   days.forEach((d, i) => {
     const c = d.ready.comb; if (c == null) return;
-    const hist = days.slice(Math.max(0, i - 90), i).map((x) => x.ready.comb).filter(ok), s = hist.length >= 20 ? sd(hist) : 0.6, mu = hist.length >= 20 ? mean(hist) : 0;
-    // centre halfway between zero (your baseline) and your typical day, so a chronically short sleeper still sees it
-    const c0 = mu / 2, sc = (v) => Math.round(clamp(phi((v - c0) / (s || 0.6)) * 100, 1, 99));
-    d.ready.sd = s || 0.6; d.ready.mu = c0; d.ready.score = sc(c);
+    const c0 = -READY_SC.centre, sc = (v) => Math.round(clamp(phi((v - c0) / READY_SC.step) * 100, 1, 99));
+    d.ready.sd = READY_SC.step; d.ready.mu = c0; d.ready.score = sc(c);
     const P = d.ready.parts; d.ready.contrib = {};
     for (const k of ["hrv", "rhr", "sleep"]) if (P[k] != null) { const o = { ...P, [k]: 0 }, cz = combine(o.hrv, o.rhr, o.sleep); d.ready.contrib[k] = d.ready.score - sc(cz); /* vs that signal sitting exactly at your normal */ }
   });
@@ -350,6 +354,8 @@ export const HM_SIGNALS = [
 const RW = { hrv: 0.45, rhr: 0.3, sleep: 0.25 };
 function combine(h, r, sl) { let w = 0, v = 0; for (const [k, z] of [["hrv", h], ["rhr", r], ["sleep", sl]]) if (z != null) { w += RW[k]; v += RW[k] * z; } return w ? v / w : null; }
 export const READY_W = RW;
+// fixed readiness scale: score = 100·Φ((c + centre) / step)
+export const READY_SC = { centre: 0.5, step: 1 };
 
 // ---------- bedtime planner (F-SLP-4) ----------
 // Sleep debt (F-SLP-5, v7.2): a recency-weighted sum of the last 7 nights' shortfall. A night's shortfall counts in full
