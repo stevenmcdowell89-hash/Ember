@@ -62,7 +62,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **18 Nov 07:09 new task `6j3G8J4x7f9R2P2g`** "recovery feels a little too low" (Ember 17% vs Garmin readiness 60 / BB 71, WHOOP 43%;
   "review our calculations… not overtuned"). Vague → REVIEW + A/B/C (bug-only fix). Relayed 07:40 to session_01Rng7AKEUjraeSkzkNQnWH7
   (40% ctx, $8.51). Suspect: recalibrated strain feeding readiness. Task → In progress. Todoist tools now named mcp__Todoist__*.
-- **Running workers:** session_01Rng7AKEUjraeSkzkNQnWH7 (recovery review r18, relayed 07:40). Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
+  Done 07:43: no bug; strain does NOT feed readiness. Today 13% (HRV −17, RHR −12, sleep −8). Ember avg 48 vs BB 78, r 0.80, moves 38/day;
+  RHR drives half the low days. A as is / B (rec) RHR SD floor 3 bpm + spread ×1.25 / C B + 3-night blend + half awake penalty.
+  Page https://claude.ai/artifact/1siAXqA4KcEub2MudaNDDW, HANDOVER-r18 has how to implement B. Needs me C_Review + C_Decision.
+- **Running workers:** none. session_01Rng7AKEUjraeSkzkNQnWH7 idle (~42% ctx), reusable. Old worker session_01Rng7AGuWAULwMhCRpvsTty retired (58%, $25.75).
 - **Pending send_later:** `trig_01RqvmQawVNpnLutQFekBek2` (moved to 08:01 UTC). Only one wake pending.
 - **Last poll:** 18 Nov 07:40 UTC (Steven asked to poll now).
 
@@ -83,4 +86,4 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## Running workers
 
-- session_01Rng7AKEUjraeSkzkNQnWH7: recovery review on task 6j3G8J4x7f9R2P2g (relayed 18 Nov 07:40)
+- (none)
