@@ -61,6 +61,9 @@ starting the successor while successor depth <= limit - 1).
   **r32 BUILD v8.10 relayed 23:02** to session_01Rng7AJN5NJGPEY1ff7mdNK: strain HRR uses 60-day baseline RHR (readiness keeps day RHR), recompute, hd-v8.10,
   HANDOVER-r32, C_Test. Task → In progress; reply 6j3Q73vVPxVFf8Wg. **On hand-back: orchestrator runs live.cjs with the key** (worker has no key access).
   Orchestrator 23:03: 36%, $6.78. Worker $2.61 (r30–31).
+- **v8.10 live 23:13:** **v8.10 · build 2026-11-18 23:04**, hd-v8.10, commit 83e88ad, HANDOVER-r32, strain_v 6 recomputed (7 Nov 3.6, 12 Nov 2.9, 4 Nov 7.9,
+  13 Nov 5.1, tonight 18.0; padel moved ≤0.2, no refit). Steven 23:12 was confused by 23:00 vs 23:02 comments; worker answered 23:13. Orchestrator live.cjs
+  23:15: clean at all 3 sizes. Check comment 6j3Q948HW8Xr2P4g. Task Needs me C_Test. Worker session_01Rng7AJN5NJGPEY1ff7mdNK $7.79 total, idle.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
