@@ -42,3 +42,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 08:45: quiet. Next wake 09:05 (then 90 min if still quiet).
 - 18 Nov 09:06: quiet. Next wake 09:27, then 90 min if quiet.
 - 18 Nov 09:28: Steven 09:24 recovery shown inconsistently → fix r19 (v8.5) relayed. Next wake 09:49.
+- 18 Nov 09:36: v8.5 handed back (curl-checked). Orchestrator context 72% / $33.16 → HANDOVER written; starting new orchestrator.

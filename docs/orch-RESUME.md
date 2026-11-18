@@ -2,6 +2,49 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
+
+**Read this first; older entries below are history.**
+
+- **Live:** **v8.5 · build 2026-11-18 09:32** (cache hd-v8.5b), curl-checked 09:35. https://ember.steven-mcdowell-89.workers.dev
+- **Status task** `6j37XWMhFmf2Fmpg`; live comment `6j37XWqgHchH4Cvg` (edit in place). **Keep the "Your private link:" line on every edit**
+  (Steven asked 17 Nov 20:55). Copy it from the current comment; never write the key in this repo.
+- **Todoist tools are now named `mcp__Todoist__*`** (renamed 18 Nov). Load them with ToolSearch.
+- **Lineage:** I was depth 5 of 8. You (the new orchestrator) are depth 6, so your workers are depth 7. Don't let workers start sessions.
+- **Measure, don't guess:** cost and context come from get_session (usage.cost_usd, context_usage). My Status estimates were wrong
+  (I posted ~$18 when it was $33); correct this on your first Status edit.
+- **Wake rules:** one pending send_later at a time. 20 min while a worker runs or a hand-back is under 2 h old, else 90 min, none
+  00:00–07:00 London (go to 07:05).
+
+**Open items (all in Ember Needs me unless noted)**
+1. **Readiness** `6j3G8J4x7f9R2P2g` (C_Test + C_Decision). Steven 07:09–07:11: "recovery feels a little too low" (17% vs Garmin
+   readiness 60 / BB 71, WHOOP 43%); "review our calculations… not overtuned". Review r18: no bug; strain does not feed readiness;
+   Ember averages 48 vs BB 78 and is jumpy, mostly from RHR. Options: A as is / **B (rec) RHR SD floor 3 bpm + spread ×1.25** / C B plus
+   a 3-night blend and half the awake penalty. HANDOVER-r18 says how to build B. 09:24 Steven: "isn't consistently displayed across the
+   app" → r19 fix shipped as v8.5 ("Readiness" everywhere, one value, band words and colours). **Waiting on: his test of v8.5 + his A/B/C.**
+   On B or C: brief a build (v8.6) from HANDOVER-r18/19.
+2. **v2.0 workouts** `6j37jV87pfxqgMr8` (C_Test). Steven 07:08: "good to close out and wrap up v2.0?" I replied yes, that it's his to
+   complete, and offered HR-based auto-detect (Garmin Move IQ isn't in the API) as a follow-up. Don't close it yourself.
+3. **v3.0 Serving the Data** `6j39R64mpgQfcfQg` (C_Review): research done (push notifications + AI insights; plan A/B/C).
+   https://claude.ai/artifact/4uw85NRe5oUw3Z2dhEPzzb · docs/research/v3-serving-the-data.md. Build only on his go after v2.
+4. **v4.0 Additional features** `6j39RrMm8qXvhQ5g` (C_Review): research done (weekly plans, longevity plan, 12 features).
+   https://claude.ai/artifact/UEVxzCpzRZbGz8kpnooUMC · docs/research/v4-additional-features.md. Build only on his go.
+5. **v5.0 Tidy Up** `6j39VhM5Hw99px88` (Parked): his running list. No work until he says, after v4. Read new comments each poll.
+
+**His style, learned:**
+- He thinks out loud in comments. Comment + not completed = discussion; answer or research, and don't decide for him.
+- "Placeholder" tasks still want RESEARCH now, BUILD later (I misread v4 once).
+- He's specific about UI polish (capitalisation, clear save buttons, consistency); fix exactly what he names, and fix any other rough edges found.
+- He likes WHOOP comparisons and honest "is this worth it?" answers.
+
+**Running workers:** none. Reusable worker **session_01Rng7AKEUjraeSkzkNQnWH7** is idle at ~45% context, $13.67 measured. It knows
+v8.4–v8.5, the readiness review and the v3/v4 research. Reuse it for the B/C build if it's under ~60%; otherwise start a fresh one
+from HANDOVER-r19.
+**Retired:** session_01Rng7AGuWAULwMhCRpvsTty (58%, $25.75).
+**Pending send_later:** none (mine cancelled at handover). Schedule your own.
+**Last poll:** 18 Nov 09:35 UTC. Look back from 09:25 UTC.
+**Spend 17–18 Nov (measured):** workers $25.75 + $13.67 = $39.42; old orchestrator $33.16.
+
 ## State at 17 Nov 2026 16:28 UTC (orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, first poll)
 
 - **Orchestrator:** session_01Rng7AFxxkWRWRAV84FEiSw (lineage depth 5 of 8, so workers start at depth 6).
