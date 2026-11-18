@@ -23,3 +23,12 @@ refitted to his padel. Needs a decision.
 ## Checks
 Local shoot (strain, target, day pages): clean. Live live.cjs 412/800/1280: v8.7, no page errors, overflow 0 (the first
 phone run showed the v8.6 cached service worker; the rerun after the recompute shows v8.7). Shots looked at.
+
+## r26 (17:39 comment, C_Decision; research only)
+Steven 16:47: padel is moderate but "should bring me in range". His WHOOP padel sessions vs Ember: 28 Oct 13.0/9.7,
+3 Nov 10.8/8.6, 6 Nov 15.6/11.3, 11 Nov 13.2/10.3, 15 Nov 14.9/9.3. The cause is the band: Build starts at q(all days, 0.9),
+so 5/14 padel days in the last 90 reached Build, and Build was hit on 5/34 green days. Refitting the scale (B: k 21.75,
+Tmax 370, fitted to the WHOOP day totals) lifts the bands with it, so it's still 5/14, and 21 is reachable. **C
+(recommended):** in `model.js` F-TGT-1, `hard = max(rest + 2, q(days with a session, 0.25))` (≥ 8 such days, else
+q(all, 0.9)). That gives 14/14, no strain number changes, and today's bands R 4.5–7.5 / M 7.5–11.5 / B 10.5–13.5. The TGT-1
+text would need "Build starts at your typical session day". Scratch sims in the scratchpad (vA/vB/vC/vC2), not committed.
