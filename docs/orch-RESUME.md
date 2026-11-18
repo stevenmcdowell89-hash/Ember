@@ -30,8 +30,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   HANDOVER-r22. Today 13→37, red 41%→19%, WHOOP 14/18, strain target Recover→Maintain. Task in Needs me, C_Test only. Measured $2.67 (orch
   added the cost note 6j3HPmGj9VhrCv88). **Waiting on his test.** Fixes → reuse session_01Rng7AFuCnxJcmTTR3PKFbd (18%).
 - **Running workers:** none. Reusable: session_01Rng7AFuCnxJcmTTR3PKFbd (18%, $2.67).
-- **Pending send_later:** `trig_01ET4GXVrcKs56HYFrmRNjTe` (11:26 UTC).
-- **Last poll:** 18 Nov 11:12 UTC. Orchestrator 14% ctx, $1.51.
+- **Pending send_later:** `trig_018QPYpXDb1rBf4WAWMMczY3` (11:47 UTC).
+- **Last poll:** 18 Nov 11:26 UTC. Orchestrator 14% ctx, $1.51.
 
 ## HANDOVER 18 Nov 2026 09:36 UTC (from orchestrator session_01Rng7AFxxkWRWRAV84FEiSw, context 72%, measured $33.16)
 
