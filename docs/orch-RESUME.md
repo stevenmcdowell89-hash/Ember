@@ -4,7 +4,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## LIVE STATE (orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, depth 7 of 8; took over 13:25 UTC 18 Nov)
 
-- Last poll 18 Nov 14:15 UTC. Pending send_later: trig_019zBc26fVHEERGCtuAKtNgY (14:36 UTC).
+- Last poll 18 Nov 14:36 UTC. Pending send_later: trig_01Y3JotKomSnoVuoeLKDLcEk (14:57 UTC).
 - Strain `6j3HhvVmRV7wCcrg`: Steven 13:44 posted 4 WHOOP screenshots (comments 6j3JC5J5CVx6Frc8, 6j3JC64CWc4WfxQ8, 6j3JC6ch8pcP5Xwg, 6j3JC76c2PHf4928); 13:47 "I'm on board with B ... screenshots in case anything else needs to change". Task moved to Decided. Reply 6j3JF3JGgpJPqwQg.
 - **r25 done 14:02:** v8.7 · build 2026-11-18 13:51 live (curl-checked 14:03, hd-v8.7). Task in Needs me, C_Test. WHOOP vs Ember: 4 Nov 6.7/6.8, 13 Nov 5.3/5.6, today 5.2/6.1; padel reads 2–4 low (unbuilt follow-up offered: refit the top of the scale). Worker idle, 36% ctx, $10.11 total; reuse it.
 - Status comment updated 13:50. Orchestrator $1.12 / 12% at 13:49.
