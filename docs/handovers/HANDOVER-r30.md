@@ -42,7 +42,7 @@ Keep: Garmin 2-min HR (source limit), HRR from day RHR + max 193, 5-min gap cap,
 log 0–21 scale (k 17, Tmax 1014), late-HR session top-up (F-STRAIN-2, plumbing), session sT / "added to day" (display),
 "normal day by now" line (display), pinned ranges as labels, illness hold (rare, safety).
 Drop: load-ratio cap; the unused 90-day rest/hard/top percentiles in F-TGT-1 (still shown in TGT-1 inputs on the target
-page). Judgement call: muscle part (STRAIN-4, HS_UNITS 9; 17 Nov lift 10.4 with, 6.6 HR only).
+page). Judgement call: muscle part (STRAIN-4, HS_UNITS 9; 17 Nov lift 10.4 with, 6.6 HR only; day 12.9 with, 10.9 without).
 Load/TRIMP stays on 1.92 (separate scale, noted in r29).
 
 ## Options given
