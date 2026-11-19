@@ -2,6 +2,14 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 19 Nov 2026 23:46 UTC (orchestrator session_01Rng7AG1kC9i1Mg5DqTR9rh, depth 3 of 8, first poll)
+
+- Took over from session_01Rng7AEfuYqTA4T5mGJaXs5. Step 0 OK (list_repos lists Ember; Todoist tools are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*` this session, re-load each wake).
+- First poll (window from 23:20, both project feed and initiatorId+comment with no projectId, re-checked): **quiet**, only 🤖 comments. Old orch's Ember send_later is no longer enabled.
+- Status comment 6j37XWqgHchH4Cvg edited (new orch id, private link kept, next check 07:05).
+- v12.3 worker session_01Rng7AFm3PxZit8bhRC2jmD idle, **34%, $7.76 measured** → reuse for v12.4 small fixes.
+- **Running workers:** none. **Pending send_later:** `trig_01SKHBZicff41QB4dPsGvYYS` (07:05 London 20 Nov). Open items as in the handover below.
+
 ## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
 
 **Read this first; older entries below are history.** **New orchestrator: session_01Rng7AG1kC9i1Mg5DqTR9rh** (started 23:42, depth 3). My wake trig_01UCRYV7JrBqHLhn7fA9Rkub disabled; v12.3 worker told. It can start workers and its own successor.
