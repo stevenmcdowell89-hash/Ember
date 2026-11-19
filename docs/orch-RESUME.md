@@ -370,7 +370,10 @@ from HANDOVER-r19.
   v3 worker idle $14.01 total.
 - **18:04 Steven muscle map:** "A hard set is defined as what?" + RIR approach fails for kettlebell density work (Neupert-style 20 min autoregulated; "100 clean and presses with 2 24kg kettlebells in 20mins" not counted as hypertrophy or load).
   → **r42 relayed 18:10** to session_01Rng7AEpfuHgzP8E3Mu12NM (research; flag any live-app counting fix needing his go).
-- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r42).
+- **r42 done 18:10** (8529cfb, reply 6j3f64WvQmj3hj5g): hard set = RIR share (0–1 1.0, 2–3 0.75, 4–5 0.4, 6+ 0.15); KB sets load-counted then × RIR → 100 C&P 2×24kg credited 2.0 (vs 13.3 by load).
+  Options A volume-load no RIR penalty / **B (rec)** A for hypertrophy + sRPE×min for recovery / C density. **LIVE flag:** weekly hard sets + STRAIN-4 lifting strain undercount KB density work up to ~6× (HR load fine);
+  minimal fix = drop RIR multiplier on load-counted KB sets or "timed block" log type. Needs his go (with v9.3 bedtime round or v4). v3 worker idle $15.22.
+- **Running workers:** none.
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
