@@ -5,6 +5,27 @@ v3.0 (`6j39R64mpgQfcfQg`: three WHOOP screenshots + the APK side question) and v
 AI). It builds on `v3-followup-push-ai.md` and `v4-additional-features.md`. Research only: no app code, no deploy, nothing
 written to his D1. He hasn't picked A/B/C, so this updates the design and the options; it decides nothing.
 
+## Recorded since (19 Nov, r43): v3.0 requirements complete
+
+- **Coach:** the middle ground is chosen (18:40). The full coach spec is folded into the v3.0 parent description.
+- **Reports:** completed by him at 18:40 and folded.
+- **Journal, illness/travel mode, bedtime planner B:** bedtime B is built **with v3**, not as a separate v9.3. Nothing
+  left; folded.
+- **The parent description now holds the full "v3.0 requirements"** (push, coach, reports,
+  journal/illness/bedtime) and a "Moved to v4.0" list. The only thing left is his go-ahead on the top-level task.
+  Items that come back at build time: his Anthropic API key as a Worker secret, and asking him before any need for
+  Workers Paid ($5 a month).
+- **Muscle map (v4.0):** B is agreed. Effort must be **muscular** (not whole-body or cardio) and rated **per exercise
+  or block**, not once per multi-lift session. The proposed "Muscle effort" rating:
+  - **Definition:** how hard did the working muscles get, ignoring breathing and heart rate.
+  - **Scale 1–10** with RIR anchors: 10 = failure, 9 = 1 left, 8 = 2, 7 = 3, 5–6 working, 3–4 light, 1–2 barely.
+  - It replaces the reps-left picker for straight sets.
+  - Density blocks are rated by the last 5 minutes of the block.
+  - The recovery weight factor goes 10 = 1.0, 9 = 0.95, 8 = 0.85, 7 = 0.7, 6 = 0.55, ≤ 5 = 0.4, × 1.25 heavy.
+  - Session RPE stays for day strain.
+
+  The live kettlebell undercount fix defaults to v4.0 unless he says otherwise.
+
 ## Recorded since (19 Nov, r42): hard sets and kettlebell density work (muscle map)
 
 **His question (18:04):** what is a hard set? Neupert-style 20-minute autoregulated kettlebell work (sub-max, reps left
