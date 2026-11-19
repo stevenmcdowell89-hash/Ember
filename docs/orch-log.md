@@ -99,3 +99,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 11:15 UTC · handover at 64% ($25.50); answered strain 21-scale Q; successor being started.
 - 19 Nov 11:15 UTC · successor session_01Rng7AJjQGJy924xx3ehM8M started; workers told; my wake disabled; stopping.
 - 19 Nov 11:15 UTC · new orch session_01Rng7AJjQGJy924xx3ehM8M (depth 1/8) first poll; nothing new from Steven; Status edited; next 11:35 (trig_01EppByRFTajtwWnZBjBjqkC); cost/ctx not reported yet.
+- 19 Nov 11:36 UTC · Steven 11:30 answered v9.0 Qs (1 yes, 5 yes, rest no change) → r34 v9.1 relayed to session_01Rng7AGwH5PoDa4YwdQLWtU (30%, $5.62); task → Decided; next 11:57 (trig_012Qmw8viWuEzMSDHCMAbwk6); orch $0.78, 12%.
