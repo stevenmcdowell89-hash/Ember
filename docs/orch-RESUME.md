@@ -365,7 +365,10 @@ from HANDOVER-r19.
 - **17:31–17:43 Steven:** push "fold all of this info [into] the top level requirements" (then he completes it); bedtime **"B sounds good"**; reports "yes to all... including its own page"; coach "Explain the middle ground more... don't want the same 5 insights";
   muscle map: mapping comes from exercises as added, only Ember-logged sets (no Garmin), use MEV/MRV/MAV research, heaviness = our suggestion.
   → **r41 relayed 17:46** to session_01Rng7AEpfuHgzP8E3Mu12NM: fold push into v3 parent description; ask him bedtime B now (v9.3) or with v3 (default v3). If he says now: brief a build worker.
-- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r41).
+- **r41 done 17:48** (8a7a092): push subtask completed by him; spec folded into v3 parent description "v3.0 requirements" (placeholders for coach/reports/journal+bedtime). Bedtime B: asked now (v9.3) or with v3, default v3 (6j3f2JGw8vpJMv28).
+  Reports agreed (fold when he completes). Coach middle ground explained (~450 code checks + AI "run a check" tool + novelty; ≈$17 cached/$21 worst; free-plan CPU may need Workers Paid $5 — ask first). Muscle map answers + heaviness proposal.
+  v3 worker idle $14.01 total.
+- **Running workers:** none.
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
