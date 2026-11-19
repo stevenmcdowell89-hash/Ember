@@ -394,7 +394,8 @@ from HANDOVER-r19.
 - **20:30 Steven v3:** "That works. The bedtime notification should fire every day, it shouldn't take me to have a planned bedtime. 90mins before recommended or planned bedtime". **20:33 Steven (live): "Go now".**
   → relayed (now) to session_01Rng7AGsMCUtdCXJ9Ht43T8: STEP 1 v10.1 bedtime-every-day fix (deploy alone), STEP 2 v3 round 2 → v11.0 (pattern engine, journal, illness/travel, bedtime B; no AI), HANDOVER-r46. v3 → In progress. Reply 6j3fr2XJgC72qxPg.
   **On each hand-back: curl stamp + live.cjs with key** (+ #bedtime, journal, illness pages).
-- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (v10.1 then v11.0). Pending wake `trig_01GBB1aaXrVq3M1qJN4kfv3K` (20:49 UTC).
+- **v10.1 live 20:36:** v10.1 · build 2026-11-19 20:34, hd-v10.1, 71d36f1 (bedtime push every night; usual-bedtime setting removed). Orch checks 20:38 clean; his phone shows as subscribed.
+- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (v3 round 2 → v11.0). Pending wake `trig_01GBB1aaXrVq3M1qJN4kfv3K` (20:49 UTC).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 

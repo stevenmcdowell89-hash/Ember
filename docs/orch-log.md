@@ -126,3 +126,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 20:22 UTC · v10.0 live (20:14, hd-v10.0, a4bde50, HANDOVER-r44, artifact BSTFt54Vh6h5BCkP4ykvnz); orch live.cjs + #notify + #bedtime clean; v3 Needs me C_Test (check 6j3fp3gfhrGMHp8g); push worker $4.88, 24%; next 20:21 wake already pending.
 - 19 Nov 20:23 UTC · Steven 20:09 muscle map: 'Yes this makes more sense... like the 3 state recovery map' → recorded (v4); next 20:38.
 - 19 Nov 20:34 UTC · Steven 20:30 'That works' + bedtime push every day (90 min before recommended or planned); Steven live 'Go now' → push worker: step 1 v10.1 fix, step 2 v3 round 2 (v11.0, HANDOVER-r46); v3 → In progress; next 20:49 (trig_01GBB1aaXrVq3M1qJN4kfv3K).
+- 19 Nov 20:38 UTC · v10.1 live (20:34, hd-v10.1, 71d36f1): bedtime push every night (plan else recommended); orch live.cjs + #notify + #bedtime clean; his phone subscribed; round 2 v11.0 in progress.
