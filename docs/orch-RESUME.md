@@ -362,7 +362,10 @@ from HANDOVER-r19.
 - **r40 done 17:27** (04f9bc9): push fully agreed (Longevity score lands Sunday → folded into Sunday push unless separate wanted); coach $20 cap, mix fits ($15.62/$19.70), code-first vs AI-raw vs middle left for him;
   reports clarified ("own page" = Ember page per report), weekly-review proposals; **bedtime:** planner only anchors on 28-night mean bedtime clamped −30/+15 (no swing limit/SRI) → A swing limit / **B (rec)** weekly anchor + small nudge, SRI-weighted
   — live-app change needing his go (small round before v3). Muscle map spec recorded. v5 desc updated (Parked). v3 worker idle $10.37 total (reuse while <60%).
-- **Running workers:** none.
+- **17:31–17:43 Steven:** push "fold all of this info [into] the top level requirements" (then he completes it); bedtime **"B sounds good"**; reports "yes to all... including its own page"; coach "Explain the middle ground more... don't want the same 5 insights";
+  muscle map: mapping comes from exercises as added, only Ember-logged sets (no Garmin), use MEV/MRV/MAV research, heaviness = our suggestion.
+  → **r41 relayed 17:46** to session_01Rng7AEpfuHgzP8E3Mu12NM: fold push into v3 parent description; ask him bedtime B now (v9.3) or with v3 (default v3). If he says now: brief a build worker.
+- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r41).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
