@@ -142,3 +142,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 22:35 UTC · live 'Poll now': Steven 22:34 asked secret name → answered ANTHROPIC_API_KEY; v12.0 deployed (22:31), worker finishing checks; next 22:48.
 - 19 Nov 22:42 UTC · v12.0 checked on real data (clean); key already added, AI live $0.01; Opus timeouts + NaN reject + wording → r51 v12.1 relayed; next 22:57.
 - 19 Nov 22:46 UTC · Steven 22:43 'Every page gives the same information' → page-specific coach added to v12.1; live 'every 5 min for 30'; next 22:51.
+- 19 Nov 22:49 UTC · v12.1 live (22:42) checked on real data: Opus weekly+monthly summaries now appear (2nd open), AI $0.05/7 calls; page-specific coach in progress as v12.2 (worker ~46%); check 6j3gW8H83q3gWwm8; next 22:51.
