@@ -395,7 +395,9 @@ from HANDOVER-r19.
   → relayed (now) to session_01Rng7AGsMCUtdCXJ9Ht43T8: STEP 1 v10.1 bedtime-every-day fix (deploy alone), STEP 2 v3 round 2 → v11.0 (pattern engine, journal, illness/travel, bedtime B; no AI), HANDOVER-r46. v3 → In progress. Reply 6j3fr2XJgC72qxPg.
   **On each hand-back: curl stamp + live.cjs with key** (+ #bedtime, journal, illness pages).
 - **v10.1 live 20:36:** v10.1 · build 2026-11-19 20:34, hd-v10.1, 71d36f1 (bedtime push every night; usual-bedtime setting removed). Orch checks 20:38 clean; his phone shows as subscribed.
-- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (v3 round 2 → v11.0). Pending wake `trig_01GBB1aaXrVq3M1qJN4kfv3K` (20:49 UTC).
+- **v11.0 live 20:49 (v3 round 2):** v11.0 · build 2026-11-19 20:43, hd-v11.0, 864667b, HANDOVER-r46. #patterns (23 findings / 178 checks, phone-side engine posts to `pattern` table), #journal, #mode, #bedtime planner B (23:00 tonight).
+  Orch checks 20:52 clean. v3 Needs me C_Test (6j3fwvQ9h74V3rF8). **Next: round 3 (coach sheet + insights, reports, weekly-review changes, monthly) on his OK** — needs his Anthropic API key as Worker secret; same worker session_01Rng7AGsMCUtdCXJ9Ht43T8 if < 55%.
+- **Running workers:** none. Pending wake `trig_01QmpURTkhhs4eWRn126XwUd` (21:06 UTC). Orch 20:52: 57%, $23.09 → hand over at ~65%. Pending wake `trig_01GBB1aaXrVq3M1qJN4kfv3K` (20:49 UTC).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
