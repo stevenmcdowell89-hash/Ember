@@ -9,7 +9,9 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **11:30 Steven on v9.0 `6j3Whmq5Hr3W6F4g`** (not completed): "1. Yes 2. No that's fine. 3. Our chart ticks are fine - don't change 4. No need to change, ours is fine. 5. Yes please. 6. That's fine"
   → **r34 v9.1 relayed 11:36** (next) to session_01Rng7AGwH5PoDa4YwdQLWtU (30% ctx, $5.62): drop readiness sentence, restyle home-screen icon, nothing else; hd-v9.1, HANDOVER-r34, C_Test.
   Task → Decided; reply 6j3X4W6q9WgQcvrg. **On hand-back: curl stamp + live.cjs with the key.**
-- **Running workers:** session_01Rng7AGwH5PoDa4YwdQLWtU (r34). **Pending send_later:** `trig_012Qmw8viWuEzMSDHCMAbwk6` (11:57 UTC). Orch 11:36: 12%, $0.78.
+- **v9.1 live 11:41:** **v9.1 · build 2026-11-19 11:38**, hd-v9.1, commit 7e288ee, HANDOVER-r34. Orch live.cjs 11:43 clean at 3 sizes, sentence gone, icon (ember pulse) checked.
+  Task → Needs me C_Test (check 6j3X5XMqm7hqJJ68). Worker session_01Rng7AGwH5PoDa4YwdQLWtU idle, 37%, $8.50 (reuse for fixes while <60%).
+- **Running workers:** none (was r34). **Pending send_later:** `trig_012Qmw8viWuEzMSDHCMAbwk6` (11:57 UTC). Orch 11:36: 12%, $0.78.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
