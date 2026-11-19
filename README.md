@@ -425,3 +425,29 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - Tests: `scripts/test/ai.mjs` (mocked API), `scripts/test/coach.mjs`, push.mjs extended; `scripts/test/shots12.cjs`
     (sample-mode pages + coach at 3 sizes; `U=<url>` to run against the live Worker).
 
+- 2026-11-19 (round 52, **v12.3: insight not read-back, Today by time of day, no forced analysis, steps scale**). Steven
+  23:18 / 23:19. Details in `docs/handovers/HANDOVER-r52.md`.
+  - **Coach prose = meaning.** His numbers are in each coach's table once; the lead and the why lines no longer repeat
+    them. New sections "What it means next" (Today / Tonight / Tomorrow / This week) and "Worth considering", from a
+    hand-written knowledge set `KNOW` in `public/coach.js` (attributed: Kiviniemi 2007, Stutz 2019, Gabbett 2016,
+    Windred 2024, Mandsager 2018, sleep-need consensus) plus his own patterns ("you did X; on your data X → next
+    morning's readiness N lower"). No AI needed.
+  - **AI = the coach's own take** (`mode: "insight"` in `src/ai.js`, Sonnet; reports on Opus): it gets his numbers (the
+    table) and Ember's notes as evidence, not as a script, and is told not to read the numbers back. **Number check**
+    `checkInsight()`: sentence by sentence, a sentence about him (you/your) may only use his numbers; a sentence with no
+    "you" that is attributed to research or the population may carry its own figures. Push lines stay strict (no new
+    figures). Diagnosis wording still rejected. When the take passes, it replaces the code notes; table and move stay.
+  - **Today:** the Daily outlook block is gone. A chip in the date row (where Today's always-disabled › was) follows the
+    phase (`homePhase`): recovery from wake until wake + 2 h (wake = today's Garmin sleep end), the day so far after that,
+    wind down from the bedtime push (tonight's plan, else the suggested bedtime, minus the push lead) until 05:00. Tapping it
+    opens that phase's coach (`homeBrief`: morning brief / `dayBrief` / bedtime brief). Readiness, strain, last night and
+    the Health monitor fit at 412 × 915 again (same positions as v11.3). Sample mode only: `?ph=recovery|day|winddown`.
+  - **✦ button:** small everywhere; a one-line prompt only via `autoPrompt()`: a workout (`act`, `log`), Longevity's
+    first open after its weekly refresh (`hd.hsCoachSeen`), the Health monitor when amber/red. Reports keep their own
+    auto summary. No AI call until the coach is opened.
+  - **Steps chart:** its "8k+" band ran to 99,999 and the chart scaled to it (axis 120k). `hi: null` = open to the top,
+    so the axis follows his data. It was the only open-ended band.
+  - Tests: coach.mjs (prose has no figures, later/consider present, phase switching incl. plans after midnight and late
+    wakes, chip labels, auto-prompt rules), ai.mjs (his numbers guarded, research figures allowed, insight prompt, push
+    strict, chat). `scripts/test/shots123.cjs` (sample mode, 3 sizes, fold check; `U=<url>` for the live Worker).
+
