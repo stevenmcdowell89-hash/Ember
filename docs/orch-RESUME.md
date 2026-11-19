@@ -19,7 +19,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
 - **18:40–18:45 Steven:** coach "Middle ground sounds good"; completed Reports subtask; bedtime "V3. Anything left on this subtask?"; muscle map "B is ok" + RPE must be MUSCULAR effort, per exercise (KB sets hard from whole body/cardio; session RPE for multi-lift is vague).
   → **r43 relayed 19:24** to session_01Rng7AEpfuHgzP8E3Mu12NM: fold coach/reports/journal+bedtime into v3 requirements; parent summary; muscular-effort definition; KB live fix timing still open (default v4).
-- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r43). **Pending send_later:** `trig_01Kfk96Tby2uFPjewDJQ8s2k` (19:40 UTC; 20:00 one disabled). Last poll 19:24 UTC.
+- **r43 done 19:25** (36e1deb): **v3.0 requirements complete** in parent description (push, coach middle ground, reports, journal+illness/travel+bedtime B); parent comment 6j3fRcvp4fF254Pg: only his go-ahead left
+  (build needs his Anthropic API key as Worker secret; ask before Workers Paid $5). Muscle map: "Muscle effort 1–10" per exercise/block proposal awaiting his wording OK. KB live fix → v4 by default.
+  **On his v3 go:** start a FRESH build worker (v3 round 1 = push, per plan in docs/research/v3-v4-ai-plans.md); research worker session_01Rng7AEpfuHgzP8E3Mu12NM ($16.27) can stay for docs.
+- **Running workers:** none. **Pending send_later:** `trig_01Kfk96Tby2uFPjewDJQ8s2k` (19:40 UTC; 20:00 one disabled). Last poll 19:24 UTC.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## STEVEN'S WAKE-GAP RULE (19 Nov 19:24 UTC, overrides every earlier gap rule incl. the start prompt's)
