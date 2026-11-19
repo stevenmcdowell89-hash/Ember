@@ -17,7 +17,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r35 handed back 13:34** (4242613, docs/research/v3-v4-ai-plans.md, HANDOVER-r35, artifact 4uw85NRe5oUw3Z2dhEPzzb). v3 comment 6j3Xg8Rw34g99V28: **A (rec)** coach as a page (#coach), Sonnet daily + Opus reports/plan-making
   ≈ $15.62 cached / $19.70 worst; plan hooks in v3, plan engine = v4 round 1. **B** coach as WHOOP sheet (changes principle 1 in all 3 places). **C** A + Capacitor. APK self-contained: no.
   v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
-- **Running workers:** none. **Pending send_later:** `trig_019z1S8uRPj9eU4pFeYWp49F` (13:51 UTC). Last poll 13:30 UTC. Orch 13:30: 19%, $2.30.
+- **Running workers:** none. **Pending send_later:** `trig_019aUP9sF9kX8CkkNjfpVynE` (14:13 UTC). Last poll 13:52 UTC. Orch 13:52: 23%, $4.44.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
@@ -334,7 +334,10 @@ from HANDOVER-r19.
   keeps syncing the same D1 with the old Garmin key, which is harmless; it should go once `ember` has `GARMIN_KEY`.
 - **Promotion task** `6j2jcGjxf8X3fmH8` is in Front Desk Needs me with C_Test; the desk moves it into Ember.
 - **Status task:** not created yet. Create it on the first poll (In progress, label `C_Status`) and record its id here.
-- **Running workers:** none.
+- **13:33 Steven completed v9.0/v9.1 redesign `6j3Whmq5Hr3W6F4g`** ("This looks good"). Done.
+- **13:34 Steven on strain `6j3HhvVmRV7wCcrg`** (6j3XgGP7gQpxFXx8, not completed): "Practically out of reach or actually out of reach? Like a run in the morning and Padel in the evening shouldn't max out my strain"
+  → **r36 answer-only relayed 13:52** to session_01Rng7AJN5NJGPEY1ff7mdNK (37%, $11.16). Reply 6j3Xm8FGhhMxj9F8. Strain → In progress.
+- **Running workers:** session_01Rng7AJN5NJGPEY1ff7mdNK (r36).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
