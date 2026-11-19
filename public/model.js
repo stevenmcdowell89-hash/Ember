@@ -67,7 +67,7 @@ export function fromGarmin(raw) {
   raw.weight = (raw.weight || []).map((q) => ({ ...q, bf: q.bf > 0 ? q.bf : null }));
   const w = raw.weight.filter((q) => q.bf != null).pop();
   return { days, zones: raw.zones || SAMPLE_ZONES, age: raw.fitage?.age ?? null, bodyFat: w ? w.bf : null, bodyFatDate: w ? w.date : null,
-    weight: raw.weight || [], vo2: raw.vo2 || null, vo2Hist: raw.vo2Hist || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: { checkin: {}, rpe: {}, sets: {}, routine: {}, exercise: {}, tm: {}, rmtest: {}, ...(raw.inputs || {}) }, sync: raw.sync, source: "garmin", generated: raw.generated };
+    weight: raw.weight || [], vo2: raw.vo2 || null, vo2Hist: raw.vo2Hist || [], fitage: raw.fitage, fitageHist: raw.fitageHist || [], sleepNeed: raw.sleepNeed, inputs: { checkin: {}, rpe: {}, sets: {}, routine: {}, exercise: {}, tm: {}, rmtest: {}, bedplan: {}, journal: {}, mode: {}, ...(raw.inputs || {}) }, sync: raw.sync, source: "garmin", generated: raw.generated };
 }
 
 // ---------- synthetic sample data (used when no view token) ----------
@@ -158,6 +158,10 @@ export function actMetrics(a, rest, Z) {
   return { trimp, sT, wStrain: strainScale(sT), fromRec, top: fromRec ? a.sx.top : null, zoneShare, hrWeak, z13: (a.zones[0] + a.zones[1] + a.zones[2]) / 60, z45: (a.zones[3] + a.zones[4]) / 60 };
 }
 
+// Illness / travel periods (input kind "mode", v11.0): { kind: "ill" | "travel", from, to | null, cancelled? }
+export function modePeriods(inp = {}) { return Object.values(inp || {}).filter((p) => p && !p.cancelled && /^\d{4}-\d\d-\d\d$/.test(p.from) && (p.kind === "ill" || p.kind === "travel")); }
+export function modeOn(periods, date) { const p = periods.find((q) => q.from <= date && (!q.to || date <= q.to)); return p ? p.kind : null; }
+
 export function buildModel(src, cfg, overrides) {
   const days = src.days, Z = { ...src.zones, max: cfg.maxHR || src.zones.max };
   const thisYear = new Date().getFullYear();
@@ -169,7 +173,10 @@ export function buildModel(src, cfg, overrides) {
     for (const a of d.acts) { const v = srvIn.rpe[a.id] ?? overrides.rpe[a.id]; if (v != null) { a.rpe = v; a.rpeUser = true; } }
   }
   const byDate = Object.fromEntries(days.map((d) => [d.date, d]));
-  days.forEach((d, i) => { const w = days.slice(Math.max(0, i - 60), i).map((x) => x.rhr); d.rhrBase = w.filter(ok).length >= 14 ? mean(w) : d.rhr ?? Z.rest; });
+  // v11.0: illness/travel days (Settings → Illness / travel) are marked and left out of every "your normal" window below
+  const MODES = modePeriods(src.inputs?.mode); for (const d of days) d.away = modeOn(MODES, d.date);
+  const prior = (i, n = 60) => days.slice(Math.max(0, i - n), i).filter((x) => !x.away);
+  days.forEach((d, i) => { const w = prior(i).map((x) => x.rhr); d.rhrBase = w.filter(ok).length >= 14 ? mean(w) : d.rhr ?? Z.rest; });
   const acts = [];
   for (const d of days) for (const a of d.acts) {
     Object.assign(a, actMetrics(a, d.rhrBase || Z.rest, Z));
@@ -222,13 +229,13 @@ export function buildModel(src, cfg, overrides) {
   // readiness (F-RDY-*)
   const CI_KEYS = ["energy", "soreness", "motivation", "stress", "wellbeing"];
   days.forEach((d, i) => {
-    const prior = days.slice(Math.max(0, i - 60), i), wk = days.slice(Math.max(0, i - 6), i + 1);
-    const lnP = lnv(prior.map((x) => x.hrv)), lnW = lnv(wk.map((x) => x.hrv));
+    const pr = prior(i), wk = days.slice(Math.max(0, i - 6), i + 1);
+    const lnP = lnv(pr.map((x) => x.hrv)), lnW = lnv(wk.map((x) => x.hrv));
     d.hrvZ = lnP.length >= 28 && lnW.length >= 3 ? (mean(lnW) - mean(lnP)) / sd(lnP) : null;
     d.hrv7 = lnW.length ? Math.exp(mean(lnW)) : null;
     d.hrvBand = lnP.length >= 28 ? [Math.exp(mean(lnP) - 0.5 * sd(lnP)), Math.exp(mean(lnP) + 0.5 * sd(lnP))] : null;
     d.hrvCV = sd(wk.map((x) => x.hrv)) != null ? sd(wk.map((x) => x.hrv)) / mean(wk.map((x) => x.hrv)) : null;
-    const rp = prior.map((x) => x.rhr).filter(ok);
+    const rp = pr.map((x) => x.rhr).filter(ok);
     d.rhr7 = mean(wk.map((x) => x.rhr));
     d.rhrZ = rp.length >= 28 && d.rhr7 != null ? (d.rhr7 - mean(rp)) / (sd(rp) || 1) : null;
     d.rhrDailyZ = rp.length >= 28 && d.rhr != null ? (d.rhr - mean(rp)) / (sd(rp) || 1) : null;
@@ -252,7 +259,7 @@ export function buildModel(src, cfg, overrides) {
     d.ready = { hrv: hrvS, rhr: rhrS, checkin: ciS, ciFlags, status: d.hrvZ == null && d.rhrZ == null ? "insufficient" : reds || ambers >= 2 ? "red" : ambers === 1 ? "amber" : "green" };
     d.ready.glance = mean([d.hrvZ, d.rhrZ != null ? -d.rhrZ : null, ciZ]);
     // v3 number (F-RDY-5): last night's HRV and resting HR against your 60-day baseline, plus sleep against need.
-    const prior = days.slice(Math.max(0, i - 60), i), lnP2 = lnv(prior.map((x) => x.hrv)), rp2 = prior.map((x) => x.rhr).filter(ok);
+    const pr = prior(i), lnP2 = lnv(pr.map((x) => x.hrv)), rp2 = pr.map((x) => x.rhr).filter(ok);
     const zH = lnP2.length >= 28 && ok(d.hrv) && d.hrv > 0 ? clamp((Math.log(d.hrv) - mean(lnP2)) / (sd(lnP2) || 1), -3, 3) : null;
     // v8.6 (option 1): resting HR step is at least 3 bpm (Garmin reports whole beats); a below-normal RHR earns only 30%,
     // because it rarely drops and can't be pushed down short term, while a high one counts in full.
@@ -275,15 +282,7 @@ export function buildModel(src, cfg, overrides) {
     for (const k of ["hrv", "rhr", "sleep"]) if (P[k] != null) { const o = { ...P, [k]: 0 }, cz = combine(o.hrv, o.rhr, o.sleep); d.ready.contrib[k] = d.ready.score - sc(cz); /* vs that signal sitting exactly at your normal */ }
   });
   // SRI over 7 nights from main sleep windows (F-SLP-3)
-  days.forEach((d, i) => {
-    if (i < 8) { d.sri = null; return; }
-    const span = days.slice(i - 7, i + 1); if (span.filter((s) => s.onset != null).length < 6) { d.sri = null; return; }
-    const base = days[i - 8].n * 1440 + 720, len = 8 * 1440, g = new Uint8Array(len);
-    for (let j = i - 8; j <= i; j++) { const s = days[j]; if (!s || s.onset == null || s.wake == null) continue;
-      const m0 = s.n * 1440; for (let t = Math.max(0, Math.floor(m0 + s.onset - base)); t < Math.min(len, Math.ceil(m0 + s.wake - base)); t++) g[t] = 1; }
-    let same = 0, tot = 0; for (let t = 1440; t < len; t++) { tot++; if (g[t] === g[t - 1440]) same++; }
-    d.sri = -100 + 200 * (same / tot);
-  });
+  days.forEach((d, i) => { d.sri = sriAt(days, i); });
   days.forEach((d, i) => {
     const w7 = days.slice(Math.max(0, i - 6), i + 1), w28 = days.slice(Math.max(0, i - 27), i + 1);
     const on = (w) => w.map((x) => (x.onset == null ? null : (x.onset + 1440) % 1440)), wk = (w) => w.map((x) => x.wake);
@@ -296,10 +295,10 @@ export function buildModel(src, cfg, overrides) {
   // together after alcohol or a late hard session, so 2 is too eager: on his data 2+ fired 16 times in 8 months). It absorbs the old illness flag
   // (resting HR above +2 SD two mornings running), which still counts as "possible illness" on its own.
   days.forEach((d, i) => {
-    const prior = days.slice(Math.max(0, i - 60), i), out = [];
+    const pr = prior(i), out = [];
     for (const S of HM_SIGNALS) {
       const tf = S.log ? (v) => Math.log(v) : (v) => v, back = S.log ? Math.exp : (v) => v;
-      const hist = prior.map((x) => x[S.k]).filter((v) => ok(v) && (!S.log || v > 0)).map(tf), v = d[S.k];
+      const hist = pr.map((x) => x[S.k]).filter((v) => ok(v) && (!S.log || v > 0)).map(tf), v = d[S.k];
       if (hist.length < 14) { out.push({ k: S.k, v: ok(v) ? v : null, state: "none" }); continue; }
       const m = mean(hist), half = Math.max(2 * (sd(hist) || 0), S.floor), lo = back(m - half), hi = back(m + half), base = back(m);
       const state = !ok(v) || (S.log && v <= 0) ? "none" : v < lo ? "low" : v > hi ? "high" : "in";
@@ -314,9 +313,9 @@ export function buildModel(src, cfg, overrides) {
   // outlier and drift flags (F-FLAG-1)
   const FK = { hrv: "HRV", rhr: "Resting HR", total: "Total sleep", onset: "Sleep onset", resp: "Respiration" };
   days.forEach((d, i) => {
-    d.flags = []; const prior = days.slice(Math.max(0, i - 60), i);
+    d.flags = []; const pr = prior(i);
     for (const [k, label] of Object.entries(FK)) {
-      const pv = prior.map((x) => x[k]).filter(ok); if (pv.length < 28 || !ok(d[k])) continue;
+      const pv = pr.map((x) => x[k]).filter(ok); if (pv.length < 28 || !ok(d[k])) continue;
       const z = (d[k] - mean(pv)) / (sd(pv) || 1); d["z_" + k] = z;
       if (Math.abs(z) >= 2) d.flags.push({ kind: "outlier", label, z });
     }
@@ -336,7 +335,7 @@ export function buildModel(src, cfg, overrides) {
     const point = Math.round((illness ? Math.min(tgtPoint(sEff), TGT_ILL) : tgtPoint(sEff)) * 10) / 10;
     const lo = Math.round(Math.max(0, point - TGT_WIN) * 10) / 10, hi = Math.round(Math.min(21, point + TGT_WIN) * 10) / 10;
     const v = d.strain, state = !ok(v) ? null : v < lo ? "below" : v <= hi ? "in" : "over";
-    d.target = { ...TARGET_BANDS[step], point, lo, hi, range: [TARGET_BANDS[step].lo, TARGET_BANDS[step].hi], step, base, illness, score: s, ratioY: i > 0 ? days[i - 1].ratio : null, bands: TARGET_BANDS.map((b) => ({ ...b })), state };
+    d.target = { ...TARGET_BANDS[step], point, lo, hi, range: [TARGET_BANDS[step].lo, TARGET_BANDS[step].hi], step, base, illness, score: s, ratioY: i > 0 ? days[i - 1].ratio : null, bands: TARGET_BANDS.map((b) => ({ ...b })), state: d.away ? null : state, paused: d.away || null };
   });
   return { days, byDate, acts, today: days[days.length - 1], cfg: conf, Z, src };
 }
@@ -376,23 +375,72 @@ export function debtAt(days, i, B) {
   for (let k = 0; k < DEBT_W.length && i - k >= 0; k++) { const d = days[i - k]; if (d.total != null) { any = true; s += DEBT_W[k] * Math.max(0, B - d.total); } }
   return any ? s : null;
 }
+// ---------- bedtime planner B, "anchor + nudge" (F-SLP-4 v2, v3 round 2, v11.0) ----------
+// A steady ANCHOR bedtime: your usual wake time minus your baseline need (÷ sleep efficiency), recalculated each Sunday
+// and moved at most 15 min a week towards that week's value. TONIGHT = anchor − a small NUDGE for sleep debt (a quarter of
+// the weighted debt) and a big day (strain ≥ 14 today, +10 min), capped at 30 min, less any nap, and shrunk when your
+// regularity (SRI) is low. Tonight never moves more than 15 min from last night's suggestion. Illness/travel days are left
+// out of the anchor, and travel days get no nudge. The whole series is replayed from 12 weeks back on every call, so the
+// app and the Worker (src/push.js, for the bedtime push) get the same answer from the same stored nights, with no state.
+// days: [{ n, date, dow, onset, wake, total, awake, nap, strain, away }] oldest first; the last is tonight's date.
+export const PLAN_B = { weekStep: 15, nightStep: 15, nudgeCap: 30, debtShare: 0.25, bigStrain: 14, bigMin: 10, sriLo: 60, sriHi: 80, sriMinW: 0.25, replayDays: 84 };
+export function sriAt(days, i) {
+  if (i < 8) return null;
+  const span = days.slice(i - 7, i + 1); if (span.filter((s) => s.onset != null).length < 6) return null;
+  const base = days[i - 8].n * 1440 + 720, len = 8 * 1440, g = new Uint8Array(len);
+  for (let j = i - 8; j <= i; j++) { const s = days[j]; if (!s || s.onset == null || s.wake == null) continue;
+    const m0 = s.n * 1440; for (let t = Math.max(0, Math.floor(m0 + s.onset - base)); t < Math.min(len, Math.ceil(m0 + s.wake - base)); t++) g[t] = 1; }
+  let same = 0, tot = 0; for (let t = 1440; t < len; t++) { tot++; if (g[t] === g[t - 1440]) same++; }
+  return -100 + 200 * (same / tot);
+}
+// SRI for every day from i0 to i1 in one pass (same result as sriAt, O(days) instead of O(days × 8 × 1440)): one sleep/wake
+// grid from noon of day i0−8, a running "same state as 24 h earlier" sum, and each day's 7-day window read off it.
+export function sriSeries(days, i0, i1) {
+  const out = {}, s0 = Math.max(0, i0 - 8); if (i1 < 8) return out;
+  const base = days[s0].n * 1440 + 720, len = (days[i1].n - days[s0].n) * 1440 + 1, g = new Uint8Array(len), cum = new Int32Array(len + 1);
+  for (let j = s0; j <= i1; j++) { const s = days[j]; if (!s || s.onset == null || s.wake == null) continue;
+    const m0 = s.n * 1440; for (let t = Math.max(0, Math.floor(m0 + s.onset - base)); t < Math.min(len, Math.ceil(m0 + s.wake - base)); t++) g[t] = 1; }
+  for (let t = 0; t < len; t++) cum[t + 1] = cum[t] + (t >= 1440 && g[t] === g[t - 1440] ? 1 : 0);
+  for (let i = Math.max(8, i0); i <= i1; i++) {
+    const span = days.slice(i - 7, i + 1); if (span.filter((q) => q.onset != null).length < 6) { out[i] = null; continue; }
+    const a = (days[i - 8].n - days[s0].n) * 1440 + 1440, b = a + 7 * 1440; // window [noon i−7, noon i)
+    out[i] = -100 + 200 * ((cum[Math.min(b, len)] - cum[a]) / (7 * 1440));
+  }
+  return out;
+}
+function anchorRaw(days, i) {
+  const w = days.slice(Math.max(0, i - 27), i + 1).filter((d) => !d.away && d.total != null && d.onset != null && d.wake != null);
+  if (w.length < 5) return null;
+  const habitual = median(w.map((d) => d.total)), B = Math.max(420, habitual + 30);
+  const SE = Math.min(0.9, median(w.map((d) => d.total / (d.wake - d.onset))) || 0.9), wake = median(w.map((d) => d.wake));
+  const usual = circMean(w.map((d) => (d.onset + 1440) % 1440)), usualRel = usual > 720 ? usual - 1440 : usual;
+  const raw = wake - B / SE; // the sleep window that fits your need before your usual wake
+  return { habitual, B, SE, wake, usualRel, raw, value: clamp(raw, usualRel - 30, usualRel + 15) };
+}
+export function plannerB(days, opt = {}) {
+  const K = { ...PLAN_B, ...opt }, last = days.length - 1; if (last < 7) return null;
+  let anchor = null, prev = null, out = null; const i0 = Math.max(7, last - K.replayDays), SRI = sriSeries(days, i0, last);
+  for (let i = i0; i <= last; i++) {
+    const d = days[i], A = anchorRaw(days, i);
+    if (A && (anchor == null || d.dow === 0)) anchor = anchor == null ? A.value : clamp(A.value, anchor - K.weekStep, anchor + K.weekStep);
+    if (anchor == null) continue;
+    const B = A?.B ?? 450;
+    const shortfall = debtAt(days, d.total != null ? i : i - 1, B) || 0;
+    const sri = SRI[i] ?? null, sriW = sri == null ? 1 : clamp((sri - K.sriLo) / (K.sriHi - K.sriLo), K.sriMinW, 1);
+    const debtPart = Math.min(K.debtShare * shortfall, 45), bigPart = d.strain != null && d.strain >= K.bigStrain ? K.bigMin : 0, naps = d.nap || 0;
+    const nudge = d.away === "travel" ? 0 : Math.max(0, Math.min(K.nudgeCap, debtPart + bigPart) - naps) * sriW;
+    const want = anchor - nudge, bedtime = prev == null ? want : clamp(want, prev - K.nightStep, prev + K.nightStep);
+    if (i === last) out = { ...(A || {}), anchor, shortfall, debtPart, bigPart, naps, sri, sriW, nudge, want, prev, bedtime, held: Math.abs(want - bedtime) > 0.5 };
+    prev = bedtime;
+  }
+  return out;
+}
+// The app's view of tonight (Bedtime page, Today, Sleep). Planner B since v11.0; the fields the pages read are kept.
 export function planner(M) {
-  const days = M.days, i = days.length - 1, last28 = days.slice(i - 27, i + 1).filter((d) => d.total != null && d.onset != null), last7 = days.slice(i - 6, i + 1);
-  const habitual = median(last28.map((d) => d.total));
-  const B = Math.max(420, habitual + 30);
-  const shortfall = debtAt(days, days[i].total != null ? i : i - 1, B) || 0; // weighted sleep debt (SLP-5)
-  const naps = days[i].nap || 0;
-  const debt = Math.max(0, Math.min(0.25 * shortfall, 45) - naps);
-  const meanLoad28 = mean(days.slice(i - 27, i + 1).map((d) => d.load));
-  const loadOn = M.cfg.loadTerm && days[i].load > 1.5 * meanLoad28;
-  const need = B + debt + (loadOn ? 15 : 0);
-  const SE = Math.min(0.9, median(last28.map((d) => d.total / (d.wake - d.onset))) || 0.9);
-  const wakeTarget = median(last28.map((d) => d.wake));
-  const usual = circMean(last28.map((d) => (d.onset + 1440) % 1440));
-  const usualRel = usual > 720 ? usual - 1440 : usual;
-  const raw = wakeTarget - need / SE, bedtime = clamp(raw, usualRel - 30, usualRel + 15);
-  const awake28 = median(last28.map((d) => d.awake));
-  return { habitual, B, shortfall, debt, naps, loadOn, meanLoad28, need, SE, wakeTarget, usualRel, raw, bedtime, clamped: Math.abs(raw - bedtime) > 0.5, awake28, garminNeed: days[i].sleepNeedG };
+  const days = M.days, i = days.length - 1, P = plannerB(days) || {};
+  const B = P.B ?? 450, SE = P.SE ?? 0.9, wakeTarget = P.wake ?? 7 * 60;
+  const bedtime = Math.round((P.bedtime ?? wakeTarget - B / SE) / 5) * 5; // shown rounded to 5 min, as the bedtime push uses it
+  return { ...P, B, SE, wakeTarget, habitual: P.habitual ?? null, debt: P.debtPart ?? 0, need: (wakeTarget - bedtime) * SE, bedtime, raw: P.raw ?? bedtime, clamped: P.raw != null && Math.abs(P.raw - (P.anchor ?? P.raw)) > 0.5, garminNeed: days[i].sleepNeedG };
 }
 
 // ---------- healthspan (F-HS-*) ----------

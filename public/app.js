@@ -1,9 +1,10 @@
-import { debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, READY_SC, tgtPoint, STRAIN_RAMP, STRAIN_B, STRAIN_K, STRAIN_TMAX, STRAIN_TH, strainScale, mean, median, sd, circMean, circSD, dayNum, iso } from "./model.js";
+import { modePeriods, modeOn, PLAN_B, debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, READY_SC, tgtPoint, STRAIN_RAMP, STRAIN_B, STRAIN_K, STRAIN_TMAX, STRAIN_TH, strainScale, mean, median, sd, circMean, circSD, dayNum, iso } from "./model.js";
 import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP, KB_REF_E1RM, KB_REF_REPS, MAX_HS_PER_SET } from "./lift.js";
+import { runPatterns, JOURNAL_TAGS } from "./patterns.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v10.1 · build 2026-11-19 20:34";
+const BUILD = "v11.0 · build 2026-11-19 20:43";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -15,7 +16,7 @@ let cfg = { ...DEFAULT_CONFIG, ...store.get("cfg", {}) };
 let overrides = { rpe: store.get("rpe", {}), checkin: store.get("checkin", {}) };
 let SRC = null, M = null, loadState = { status: "loading", msg: "" }, lastFetch = 0;
 let DEBT = null;
-const rebuild = () => { M = buildModel(SRC, cfg, overrides); DEBT = sleepDebt(M); };
+const rebuild = () => { M = buildModel(SRC, cfg, overrides); DEBT = sleepDebt(M); PAT = null; };
 (() => { const u = new URL(location.href), k = u.searchParams.get("k"); if (k) { store.set("k", k); u.searchParams.delete("k"); history.replaceState(null, "", u.pathname + u.hash); } })();
 const token = () => store.get("k", null);
 const isSample = () => SRC && SRC.source === "sample";
@@ -33,7 +34,7 @@ async function loadData({ fresh = true } = {}) {
   if (cached && !SRC) { try { SRC = fromGarmin(cached); loadState = { status: "garmin", msg: "cached" }; rebuild(); render(); } catch {} }
   try { SRC = fromGarmin(await fetchRaw()); loadState = { status: "garmin", msg: "" }; }
   catch (e) { if (!SRC) { SRC = sampleData(dayNum(new Date())); loadState = { status: "sample", msg: String(e.message) }; } else loadState = { status: "garmin", msg: "offline" }; }
-  rebuild(); render();
+  rebuild(); render(); setTimeout(storePatterns, 1500);
   // Opening the app asks the Worker for a fresh Garmin pull when the last one is over 10 minutes old (rate-limited server-side)
   if (fresh && !isSample()) {
     const age = Date.now() - Date.parse(SRC.sync?.last?.at || 0);
@@ -90,7 +91,7 @@ const F = {
   "BB-1": { name: "Body Battery 24 hours", v: "bb v2", ev: "Presentation", plain: "Garmin's own score. The API gives about six turning points a day plus events (sleep, activity, stress, recovery); the line joins those points.", tex: "line = Garmin key points, joined\nshaded: sleep (violet), sessions (sport colour)\nmarkers: Garmin events with their impact", src: "Garmin Personal API: bodyBattery reports" },
   "SLP-2": { name: "Sleep consistency", v: MODEL.sleep, ev: "Established", plain: "Bedtimes and wake times are averaged on a clock (so 23:50 and 00:10 average to midnight, not noon).", tex: "midpoint = (sleep start + wake) / 2\nmeans and SDs on circular clock time\nweekly window = circular mean bedtime and wake per week", src: "Circular statistics" },
   "SLP-3": { name: "Sleep Regularity Index", v: MODEL.sleep, ev: "Adapted", plain: "Take every minute of the last 7 days and ask: were you in the same state (asleep or awake) at the same minute the day before? 100 = identical every day, 0 = random.", tex: "SRI = −100 + 200 · P(same state 24 h apart), 7 days, main sleep only", src: "Phillips 2017; Windred 2024 (UK Biobank, 60,977 people)" },
-  "SLP-4": { name: "Bedtime planner", v: MODEL.sleep, ev: "Adapted", plain: "Your usual need plus a quarter of your sleep debt (at most 45 min), divided by how efficiently you sleep, counted back from your usual wake time. Kept within 30 minutes of your usual bedtime so it doesn't wreck consistency.", tex: "need = B + min(0.25 × sleep debt (SLP-5), 45) − naps\nbedtime = wake target − need / SE, clamped usual −30/+15", src: "Klerman & Dijk 2005; Kitamura 2016" },
+  "SLP-4": { name: "Bedtime planner B (anchor + nudge)", v: "planner B (v11.0)", ev: "Adapted", plain: "A steady anchor bedtime: your usual wake time minus your baseline need (your habitual sleep + 30 min, at least 7 h) divided by how efficiently you sleep, kept within −30/+15 min of your usual bedtime. It's recalculated each Sunday and moves at most 15 min a week. Tonight's suggestion is the anchor minus a small nudge: a quarter of your weighted sleep debt plus 10 min after a big day (strain 14+), at most 30 min, less any nap, and shrunk when your regularity is low (full at SRI 80+, a quarter at 60 or below). It never moves more than 15 min from last night's suggestion. Illness/travel days are left out of the anchor; travel days get no nudge. The bedtime reminder uses the same planner, unless you planned your own time.", tex: "anchor_raw = wake_usual − B / SE,  B = max(7 h, habitual + 30),  clamped usual −30 / +15\nanchor_week = clamp(anchor_raw, anchor_last ± 15)          (Sundays)\nnudge = min(30, 0.25·debt + 10·[strain ≥ 14]) − naps,  × w_SRI\nw_SRI = clamp((SRI − 60) / 20, 0.25, 1)\ntonight = clamp(anchor − nudge, last night ± 15)", src: "Anchor and regularity: Phillips 2017, Windred 2024; debt payback: Kitamura 2016; caps are judgement" },
   "HS-2": { name: "Longevity age", v: MODEL.healthspan, ev: "Adapted", plain: "Worked out once a week, on Sunday, from data up to the end of Saturday. Each factor's 6-month average is read off a published risk curve (a hazard ratio against someone at target), turned into years with 10 × ln(HR), shrunk by its overlap weight, and the years are added to your age. At target a factor is worth exactly 0 years.", tex: "week end = last Saturday before today (weeks run Sun–Sat)\nyears_i = a_i · 10 ln HR_i(6-month mean_i)\nlongevity age = age + Σ years_i\nheading for = age + Σ a_i · 10 ln HR_i(30-day mean_i)", src: "Method after the WHOOP white paper; curves rebuilt from the cited studies; the overlap weights a_i are judgement" },
   "HS-3": { name: "Pace of ageing", v: MODEL.healthspan, ev: "Adapted", plain: "How your last 30 days compare with your last 6 months, as a speed: 1.0× is one year per year, lower is better.", tex: "pace = (0.5 + (Σ₃₀ − Σ₆ₘ)) / 0.5, clamped [−1, 3]", src: "WHOOP definition" },
   "HS-4": { name: "Levers and direction of travel", v: MODEL.healthspan, ev: "Heuristic", plain: "Lever: starting from your last 30 days, one set step on each factor (e.g. +10 min zone 4–5 a week), valued on the curve after overlap; the biggest gain wins and the list is re-ranked weekly. Direction: a factor is improving if its 30-day years are at least 0.1 better than its 6-month years, slipping if 0.1 worse, otherwise steady.", tex: "gain_i = a_i · 10 (ln HR_i(v30 + step_i) − ln HR_i(v30))\nlever = argmin gain_i\ndirection_i = years_i(30 d) − years_i(6 mo): < −0.1 improving, > +0.1 slipping", src: "My heuristic" },
@@ -129,7 +130,7 @@ const lastNight = () => (M.today.total != null ? M.today : M.days[M.days.length 
 // Round 5: a calm first screen with four things (readiness, today's strain target, last night, load), then a clear
 // "More detail" break and everything else further down the scroll.
 const TGT_COL = [COL.red, COL.amber, COL.green];
-const tgtWord = (T) => (T ? ["Recover", "Maintain", "Build"][T.step] : "–");
+const tgtWord = (T) => (!T ? "–" : T.paused ? "Paused" : ["Recover", "Maintain", "Build"][T.step]);
 const tgtLine = (T, v, typNow) => {
   if (!T) return "";
   if (v == null) return "No strain data yet today.";
@@ -144,7 +145,7 @@ const tgtStats = (T, v, typNow, ry) => {
   const cells = [c1, ...(typNow != null ? [[f1(typNow), "normal by now", ""]] : []), ...(ry != null ? [[f2(ry) + "×", "load " + (ry > 1.3 ? "ramping" : ry < 0.8 ? "light" : "OK"), ry > 1.3 ? "c-amber" : ry < 0.8 ? "" : "c-green"]] : [])];
   return `<div class="tstats">${cells.map(([n, l, c]) => `<div><b class="${c}">${n}</b><span>${l}</span></div>`).join("")}</div>${v > T.hi ? `<div class="ks c-amber">Keep the rest of the day easy.</div>` : ""}`;
 };
-const capTxt = (T) => (T.illness ? "Held at Recover: possible-illness flag" : "");
+const capTxt = (T) => (T.illness && !T.paused ? "Held at Recover: possible-illness flag" : "");
 function targetBar(T, v, typNow, big = false) {
   const P = (x) => Math.max(0, Math.min(100, (x / 21) * 100));
   return `<div class="tbar ${big ? "big" : ""}"><div class="tb-track"><i class="tb-band" style="left:${P(T.lo)}%;width:${P(T.hi) - P(T.lo)}%"></i><i class="tb-fill" style="width:${P(v ?? 0)}%"></i>${typNow != null ? `<i class="tb-typ" style="left:${P(typNow)}%"></i>` : ""}</div>
@@ -195,6 +196,7 @@ function Home(date) {
   const last = M.days.slice(-7);
   let html = `<div class="dash">
   <div class="dayhead"><button class="btn ghost sm" ${prev ? `data-go="d/${prev.date}"` : "disabled"} aria-label="Previous day">‹</button><label class="datepick">${(() => { const w = live ? "Today" : dayWord(d.date); return w ? `${w}<span class="ks"> · ${dlong(d.date)}</span>` : dlong(d.date); })()}<input type="date" id="hpick" value="${d.date}" min="${GM.days[0].date}" max="${GM.today.date}"></label><button class="btn ghost sm" ${next ? `data-go="${next.date === GM.today.date ? "" : "d/" + next.date}"` : "disabled"} aria-label="Next day">›</button></div>
+  ${modeBanner(d, live)}
   <a class="panel hero tap" data-go="${live ? "readiness" : "night/" + d.date}" style="--acc:${scoreCol(R.score)}"><i class="glow" aria-hidden="true"></i>
     <div class="hero-top"><div class="hero-l"><span class="clbl">Readiness</span><div class="hero-row"><span class="hero-num" style="color:${scoreCol(R.score)}">${R.score ?? "–"}<small>%</small></span><span class="hero-w" style="color:${scoreCol(R.score)}">${readyWord(R.score)}</span></div></div>
       <div class="drivers" aria-label="Last night against your normal">${drv("HRV", sl.hrv, f0, d.hrvBand, "up", d.hrvBand ? `${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : "")}${drv("RHR", d.rhr ?? y.rhr, f0, d.rhrBand, "down", d.rhrBand ? `${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])}` : "")}${drv("Sleep", sl.total, hm, need != null ? [need, Infinity] : null, "up", need != null ? hm(need) : "")}</div></div>
@@ -202,9 +204,9 @@ function Home(date) {
   </a>
   ${T ? `<a class="panel target tap" data-go="${live ? "target" : "day/" + d.date}">
     <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span><span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
-      <div class="t-main"><span class="t-num">${f1(T.point)}</span><span class="ks">aim ${f1(T.lo)}–${f1(T.hi)}</span></div></div><div class="r t-so"><span class="ks">${live ? "so far" : "day strain"}</span><span class="t-sov" style="color:${DOM.strain}">${f1(d.strain)}</span></div></div>
-    ${targetBar(T, d.strain, typNow)}${d.strain != null ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
-    ${live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}${live && d.strainEst ? `<div class="ks">Includes ${f1(d.strainHr - strainScale(d.strainHrT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day HR catches up.</div>` : ""}${d.strainM > 0 ? `<div class="ks">Includes +${f1(d.strain - d.strainHr)} from your logged sets (heart rate alone: ${f1(d.strainHr)}).</div>` : ""}${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
+      <div class="t-main"><span class="t-num">${T.paused ? "–" : f1(T.point)}</span><span class="ks">${T.paused ? "no target today" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</span></div></div><div class="r t-so"><span class="ks">${live ? "so far" : "day strain"}</span><span class="t-sov" style="color:${DOM.strain}">${f1(d.strain)}</span></div></div>
+    ${targetBar(T, d.strain, typNow)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
+    ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}${live && d.strainEst ? `<div class="ks">Includes ${f1(d.strainHr - strainScale(d.strainHrT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day HR catches up.</div>` : ""}${d.strainM > 0 ? `<div class="ks">Includes +${f1(d.strain - d.strainHr)} from your logged sets (heart rate alone: ${f1(d.strainHr)}).</div>` : ""}${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
   </a>` : ""}
   <section class="pair">
     <a class="panel tap half sleepc" data-go="night/${sl.date}"><span class="clbl">${live ? "Last night" : "Night before"}</span><span class="hv">${hmL(sl.total)}</span>
@@ -229,7 +231,7 @@ function Home(date) {
     ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}</div></a>`
       : `<a class="panel tap half sleepc" data-go="night/${next ? next.date : d.date}"><span class="clbl">Bed that night</span><span class="hv">${next?.onset != null ? clock(next.onset) : "–"}</span><div class="ks">asleep${next?.total != null ? `, ${hmL(next.total)}` : ""}</div><div class="ks">suggested ${clock(P.bedtime)}</div></a>`}
   </section>
-  ${live ? `<a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>` : ""}
+  ${live ? `<a class="howto tap" data-go="journal"><span>Evening journal${journalFor(eveDate()) ? ": done for tonight ✓" : ": 10 seconds, feeds your patterns"}</span><span class="more">›</span></a><a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>` : ""}
   <a class="panel week tap" data-go="target">${sec(live ? "Last 7 days" : "7 days to " + short(d.date), more("strain vs target ›"))}${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.ink, "readiness (dots: good / moderate / poor)"]])}</a>
   ${sunday ? "" : `<a class="howto tap" data-go="week"><span>Weekly review (Sundays): last week against the week before</span><span class="more">›</span></a>`}
   <section class="side">`;
@@ -661,9 +663,16 @@ function Sleep() {
 function Bedtime() {
   const P = planner(M);
   view.innerHTML = back(badge("Adapted")) + `<h1 class="ptitle">Tonight's bedtime</h1><div class="cols">
-  <section class="panel hero-d sleepc" style="--acc:${DOM.sleep}"><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, to wake at ${clock(P.wakeTarget)} · need ${hmL(P.need)}${P.garminNeed ? ` (Garmin says ${hmL(P.garminNeed)})` : ""}</div></section>
-  ${explain({ what: "A suggested time to be in bed tonight: enough time to get your usual need plus a share of your sleep debt, counted back from your usual wake time and allowing for time awake in bed.", todo: "Treat it as a target window, ±15 minutes. If it's much earlier than you can manage, go to bed at your usual time: consistency is worth more than a one-off early night.", how: { fid: "SLP-4" }, F })}
-  <section class="panel">${sec("Tonight's numbers")}<table class="kv"><tr><td>Baseline need <span class="ks">your habitual ${hmL(P.habitual)} + 30 min, at least 7 h</span></td><td>${hmL(P.B)}</td></tr><tr><td>Paying back <span class="ks">25% of your ${hmL(P.shortfall)} sleep debt, max 45 min</span></td><td>+${f0(P.debt)} min</td></tr><tr><td>Sleep efficiency <span class="ks">share of time in bed asleep</span></td><td>${f0(P.SE * 100)}%</td></tr><tr><td>Usual wake</td><td>${clock(P.wakeTarget)}</td></tr><tr><td>Kept near your usual bedtime</td><td>${P.clamped ? `moved from ${clock(P.raw)}` : "no change needed"}</td></tr></table></section>
+  <section class="panel hero-d sleepc" style="--acc:${DOM.sleep}"><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, to wake at ${clock(P.wakeTarget)} · anchor ${clock(P.anchor)}, nudge −${f0(P.nudge)} min${P.garminNeed ? ` · Garmin's need ${hmL(P.garminNeed)}` : ""}</div></section>
+  ${explain({ what: "A suggested time to be in bed tonight: a steady anchor from your usual wake time and your baseline need, minus a small nudge for sleep debt or a big day. It changes slowly on purpose: regular timing is worth as much as length.", todo: "Treat it as a target window, ±15 minutes. Plan your own time below if tonight is different; the bedtime reminder follows your plan, or this suggestion if you don't plan.", how: { fid: "SLP-4" }, F })}
+  <section class="panel">${sec("How tonight was worked out")}<table class="kv">
+    <tr><td>Anchor bedtime <span class="ks">usual wake ${clock(P.wakeTarget)} − need ${hmL(P.B)} ÷ ${f0(P.SE * 100)}% efficiency; moves ≤ 15 min a week</span></td><td>${clock(P.anchor)}</td></tr>
+    <tr><td>Sleep debt nudge <span class="ks">a quarter of your ${hmL(P.shortfall)} debt</span></td><td>−${f0(P.debtPart)} min</td></tr>
+    <tr><td>Big day <span class="ks">strain ${PLAN_B.bigStrain}+ today</span></td><td>${P.bigPart ? "−" + P.bigPart + " min" : "no"}</td></tr>
+    ${P.naps ? `<tr><td>Nap today</td><td>+${f0(P.naps)} min</td></tr>` : ""}
+    <tr><td>Regularity weight <span class="ks">SRI ${P.sri != null ? f0(P.sri) : "–"}; nudges shrink below 80</span></td><td>× ${f2(P.sriW ?? 1)}</td></tr>
+    <tr><td>Nudge <span class="ks">capped at ${PLAN_B.nudgeCap} min</span></td><td>−${f0(P.nudge)} min</td></tr>
+    <tr><td>Last night's suggestion <span class="ks">tonight moves at most 15 min from it</span></td><td>${P.prev != null ? clock(P.prev) : "–"}${P.held ? ` <span class="ks">(held from ${clock(P.want)})</span>` : ""}</td></tr></table></section>
   ${planPanel(P)}</div>${Footer()}`;
   bindPlan(P);
   // The reminder line needs the push settings (lead, usual bedtime); fetch them once, then redraw just the panel
@@ -1247,7 +1256,7 @@ function planPanel(P) {
   const rem = clock(minOf(plan || sug) - lead);
   return `<section class="panel" id="plan">${sec("Your plan for tonight", info("Planning tonight", `<p>The suggestion above is Ember's. <b>Your plan</b> is the time you mean to be in bed tonight; the bedtime reminder counts back from it (${lead} min before, set under Notifications).</p><p>Nights you don't plan use Ember's suggested bedtime, so the reminder comes every night either way.</p><p>Plans are kept in your data, one per night, so the reminder works with the app closed. Times before noon count as after midnight.</p>`))}
   <div class="row wrap planrow"><input type="time" id="pl-t" value="${plan || sug}" step="300" aria-label="Planned bedtime"><button class="btn" id="pl-save">${plan ? "Update plan" : "Plan this time"}</button><button class="btn ghost" id="pl-sug">Use suggested ${sug}</button></div>
-  <div class="ks" id="pl-msg">${plan ? `Planned: bed at <b>${plan}</b>.` : `Not planned: the suggested ${sug} is used.`} Reminder around ${rem}${PUSH?.cfg?.on?.bedtime === false ? " (bedtime reminder is off)" : ""}. <a class="link" data-go="notify">Notifications ›</a></div></section>`;
+  <div class="ks" id="pl-msg">${plan ? `Planned: bed at <b>${plan}</b>.` : `Not planned: the suggested ${sug} is used.`} Reminder around ${rem}${PUSH?.cfg?.on?.bedtime === false ? " (bedtime reminder is off)" : ""}. <a class="link" data-go="notify">Notifications ›</a> · <a class="link" data-go="journal">Evening journal ›</a></div></section>`;
 }
 function bindPlan(P) {
   const t = $("#pl-t"); if (!t) return; const eve = eveDate();
@@ -1312,6 +1321,82 @@ async function Notify() {
   const tb = $("#pn-test"); if (tb) tb.onclick = async () => { tb.disabled = true; msg("Sending…"); try { const r = await pushApi("/test", {}); msg(r.results?.every((x) => x.ok) ? "Sent. It should appear within a few seconds." : "Failed: " + (r.results?.map((x) => x.code || x.detail).join(", ") || r.error)); } catch (e) { msg("Failed: " + e.message); } setTimeout(Notify, 4000); };
 }
 
+// ---------- JOURNAL, ILLNESS / TRAVEL, PATTERNS (v11.0, v3 round 2) ----------
+// All three are Ember's own code (no AI). Journal entries and mode periods are his inputs (input kinds "journal", "mode");
+// in sample mode they stay in memory only.
+const journalFor = (date) => SRC?.inputs?.journal?.[date] || null;
+function saveIn(kind, key, value) {
+  (SRC.inputs[kind] ||= {})[key] = value;
+  if (token() && !isSample()) fetch("/api/input", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key, value }) }).catch(() => {});
+  rebuild();
+}
+const tagName = (k) => JOURNAL_TAGS.find((t) => t.k === k)?.name || k;
+function Journal(date) {
+  const eve = date && /^\d{4}-\d\d-\d\d$/.test(date) ? date : eveDate(), e = journalFor(eve), on = new Set(e?.tags || []);
+  const custom = [...new Set(Object.values(SRC.inputs.journal || {}).flatMap((x) => x?.tags || []).filter((t) => !JOURNAL_TAGS.some((j) => j.k === t)))];
+  const chips = [...JOURNAL_TAGS.map((t) => [t.k, t.name]), ...custom.map((t) => [t, t])];
+  const recent = Object.entries(SRC.inputs.journal || {}).filter(([k]) => k !== eve).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 14);
+  const P = M ? runPatternsCached() : null, nJ = P ? P.findings.filter((f) => f.journal).length : 0;
+  info("Evening journal", `<p><b>What it is.</b> About ten seconds a night: tap what applied this evening, then Save. Garmin can't see alcohol, late caffeine, a late meal, stress or travel, and those are often what moves your HRV and sleep most.</p><p><b>“Nothing today” counts.</b> Saving with no tags tells Ember it was a clean evening, which is what each tag gets compared against. Nights you don't journal are left out of those comparisons.</p><p><b>When it pays off.</b> Each tag needs at least 6 evenings with it and 6 without before Ember can test it, so expect the first findings after 3–4 weeks. They appear under Patterns.</p><p>Your own tags (Add) join the checks automatically.</p>`, true);
+  view.innerHTML = back() + `<h1 class="ptitle">Evening journal</h1><div class="cols">
+  <section class="panel"><div class="sec"><span>${eve === eveDate() ? "Tonight" : "Evening of " + dlong(eve)}</span>${e ? `<span class="more">saved ✓</span>` : ""}</div>
+    <div class="jchips" id="jc">${chips.map(([k, n]) => `<button class="jchip${on.has(k) ? " on" : ""}" data-t="${esc(k)}" aria-pressed="${on.has(k)}">${esc(n)}</button>`).join("")}</div>
+    <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn" id="j-save">${on.size ? "Save" : "Save: nothing today"}</button><button class="btn ghost" id="j-add">Add a tag</button></div>
+    <div class="ks" id="j-msg">${e ? `Saved ${e.tags?.length ? e.tags.map(tagName).join(", ") : "with nothing ticked"}. Change and save again any time.` : "Not saved yet for this evening."}</div></section>
+  <section class="panel"><div class="sec"><span>Recent evenings</span></div>${recent.length ? `<table class="kv">${recent.map(([d, x]) => `<tr class="tap" data-go="journal/${d}"><td>${dlabel(d)}</td><td>${x?.tags?.length ? x.tags.map((t) => esc(tagName(t))).join(", ") : `<span class="ks">nothing</span>`} ›</td></tr>`).join("")}</table>` : `<div class="ks">No other evenings yet.</div>`}</section>
+  <a class="panel tap wide" data-go="patterns">${sec("Patterns", more("open ›"))}<div class="ks">${P ? `${P.findings.length} finding${P.findings.length === 1 ? "" : "s"} from ${P.tests} checks${nJ ? `, ${nJ} from your journal` : ""}.` : ""} Ember's own checks of what you do against how you sleep and recover.</div></a>
+  </div>${Footer()}`;
+  const sel = () => [...view.querySelectorAll(".jchip.on")].map((b) => b.dataset.t);
+  const lab = () => { $("#j-save").textContent = sel().length ? "Save" : "Save: nothing today"; };
+  view.querySelectorAll(".jchip").forEach((b) => (b.onclick = () => { b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on")); lab(); }));
+  $("#j-add").onclick = () => { const t = (prompt("New tag (e.g. sauna, late screen work)") || "").trim().toLowerCase().slice(0, 24); if (!t) return; const b = Object.assign(document.createElement("button"), { className: "jchip on", textContent: t }); b.dataset.t = t; b.onclick = () => { b.classList.toggle("on"); lab(); }; $("#jc").append(b); lab(); };
+  $("#j-save").onclick = () => { saveIn("journal", eve, { tags: sel(), at: new Date().toISOString() }); PAT = null; Journal(date); $("#j-msg").textContent = "Saved."; };
+}
+// Illness / travel mode
+const modeNow = (date) => modeOn(modePeriods(SRC?.inputs?.mode), date || M.today.date);
+const activePeriod = () => { const t = M.today.date; return Object.entries(SRC.inputs.mode || {}).find(([, p]) => p && !p.cancelled && p.from <= t && (!p.to || t <= p.to)) || null; };
+function modeBanner(d, live) {
+  if (!live) return d.away ? `<div class="notice">${d.away === "ill" ? "Illness" : "Travel"} mode was on this day.</div>` : "";
+  if (d.away) return `<a class="notice tap modeban" data-go="mode">${d.away === "ill" ? "Illness" : "Travel"} mode is on: strain target paused, and these days stay out of your normals and patterns. <b>Change ›</b></a>`;
+  if (d.illness) return `<a class="notice tap modeban" data-go="mode">Your overnight signals look like illness (${d.health?.rhrTwo ? "resting HR high two nights running" : d.health?.off + " outside your normal"}). If you're ill, turn on illness mode. <b>Illness / travel ›</b></a>`;
+  return "";
+}
+function Mode() {
+  const t = M.today.date, A = activePeriod(), past = Object.entries(SRC.inputs.mode || {}).filter(([, p]) => p && !p.cancelled && p !== A?.[1]).sort((a, b) => (a[1].from < b[1].from ? 1 : -1)).slice(0, 8);
+  const sug = !A && M.today.illness;
+  info("Illness / travel mode", `<p><b>What it does.</b> While it's on: the strain target is paused (no Recover / Maintain / Build, and those days don't count for or against “target hit”), the bedtime planner adds no debt nudge on travel days, and those days are kept out of every “your normal” (HRV, resting HR, the health monitor, readiness) and out of the patterns.</p><p><b>Why.</b> A cold or jet lag pushes HRV down and resting HR up for days. Left in, it drags your normals and makes the weeks after look better than they are, and it would teach the patterns that, say, padel ruins sleep when it was the flu.</p><p><b>Suggested by Ember</b> when the health monitor shows 3+ overnight signals in the illness direction, or resting HR above +2 SD two nights running. It never switches itself on.</p><p>Bedtime reminders and the morning push still come: sleep matters most when you're ill.</p>`, true);
+  view.innerHTML = back() + `<h1 class="ptitle">Illness / travel</h1><div class="cols">
+  <section class="panel">${sug ? `<div class="notice">Your overnight signals look like illness this morning (${M.today.health?.rhrTwo ? "resting HR high two nights running" : M.today.health?.off + " signals outside your normal"}). <a class="link" data-go="health">Health monitor ›</a></div>` : ""}
+    ${A ? `<div class="notice ok"><b>${A[1].kind === "ill" ? "Illness" : "Travel"} mode is on</b> since ${dlong(A[1].from)}.</div><div class="row wrap" style="gap:8px"><button class="btn" id="m-end">${A[1].kind === "ill" ? "I'm better" : "I'm back home"} (end today)</button><button class="btn ghost" id="m-undo">Turn off: started by mistake</button></div>`
+      : `<div class="ks" style="margin-bottom:10px">Off. Turn one on from today, or from an earlier day if it started before.</div><label class="f"><span>Starting</span><input type="date" id="m-from" value="${t}" max="${t}"></label><div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn" data-k="ill" id="m-ill">I'm ill</button><button class="btn ghost" data-k="travel" id="m-tr">I'm travelling</button></div>`}
+    <div class="ks" id="m-msg"></div></section>
+  <section class="panel"><div class="sec"><span>Earlier periods</span></div>${past.length ? `<table class="kv">${past.map(([, p]) => `<tr><td>${p.kind === "ill" ? "Illness" : "Travel"}</td><td>${short(p.from)}–${p.to ? short(p.to) : "now"}</td></tr>`).join("")}</table>` : `<div class="ks">None yet.</div>`}</section>
+  </div>${Footer()}`;
+  const start = (k) => { const from = $("#m-from").value || t; saveIn("mode", from + "-" + k, { kind: k, from: from > t ? t : from, to: null, at: new Date().toISOString() }); PAT = null; render(); };
+  const a = $("#m-ill"); if (a) { a.onclick = () => start("ill"); $("#m-tr").onclick = () => start("travel"); }
+  const e = $("#m-end"); if (e) { e.onclick = () => { saveIn("mode", A[0], { ...A[1], to: t }); PAT = null; render(); }; $("#m-undo").onclick = () => { saveIn("mode", A[0], { ...A[1], cancelled: true }); PAT = null; render(); }; }
+}
+// Patterns: run on the phone (the Worker's free CPU budget is too small for ~500 checks), once per day of data, and
+// stored in D1 so the AI round can read them (findings get first-seen / last-seen dates there).
+let PAT = null;
+function runPatternsCached() { if (!PAT || PAT.date !== M.today.date || PAT.n !== M.days.length) PAT = { ...runPatterns(M.days, SRC.inputs.journal || {}), n: M.days.length }; return PAT; }
+function storePatterns() {
+  if (isSample() || !token()) return; const P = runPatternsCached(), key = P.date + "|" + P.findings.length + "|" + Object.keys(SRC.inputs.journal || {}).length;
+  if (store.get("patSent", "") === key) return;
+  fetch("/api/patterns", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ v: P.v, date: P.date, tests: P.tests, window: P.window, findings: P.findings }) }).then((r) => r.ok && store.set("patSent", key)).catch(() => {});
+}
+const KIND_H = { pair: "What you do → how you sleep and recover", trend: "Trends: last 30 days vs the 90 before", record: "Records", streak: "Streaks" };
+function Patterns() {
+  const P = runPatternsCached(), by = (k) => P.findings.filter((f) => f.kind === k);
+  info("Patterns", `<p><b>Ember's own checks, no AI.</b> Every night of the last 6 months: each thing you do (activity types, evening sessions, zone 4–5 minutes, big step days, your hardest days, late nights, every journal tag) against each outcome (HRV, resting HR, sleep, deep, REM, time awake, sleep score, readiness), the night after, a night later and two nights later. That's ${P.tests} comparisons today.</p><p><b>The fluke guard.</b> A difference only shows if it passes a statistical test after correcting for running hundreds of them (false-discovery rate 10%), is at least a moderate effect, and is big enough to matter (e.g. 2 ms of HRV, 15 min of sleep). Illness/travel days are left out. Expect few findings, and more as the journal fills in.</p><p><b>Not cause and effect.</b> “After padel, deep sleep was lower” can mean padel, or the late finish, or the beer after. The journal is how Ember tells those apart.</p><p>Trends compare your last 30 days with the 90 before. Streaks and records are counted the simple way.</p>`, true);
+  const row = (f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div>${esc(f.text)}</div>${f.q != null ? `<div class="ks">${f.kind === "pair" ? (f.journal ? "journal · " : "") : ""}effect ${Math.abs(f.d).toFixed(2)} · chance of a fluke after correction ${(f.q * 100).toFixed(f.q < 0.01 ? 1 : 0)}%</div>` : ""}</div></div>`;
+  view.innerHTML = back() + `<h1 class="ptitle">Patterns</h1><div class="cols">
+  <section class="panel wide"><div class="ks">${P.findings.length} finding${P.findings.length === 1 ? "" : "s"} from ${P.tests} checks over the last ${P.window} days${isSample() ? " (sample data)" : ""}. Green: in a good direction; amber: in a bad one.</div></section>
+  ${["pair", "trend", "record", "streak"].map((k) => `<section class="panel${k === "pair" ? " wide" : ""}"><div class="sec"><span>${KIND_H[k]}</span></div>${by(k).map(row).join("") || `<div class="ks">${k === "pair" ? "Nothing has passed the fluke guard yet." : "None right now."}</div>`}</section>`).join("")}
+  <a class="panel tap wide" data-go="journal">${sec("Evening journal", more("open ›"))}<div class="ks">Tag your evenings so Ember can test alcohol, caffeine, late meals, stress and more.</div></a>
+  </div>${Footer()}`;
+}
+
 // ---------- settings (a sheet: allowed by rule 1) ----------
 function sheet(html) { const s = $("#sheet"); s.innerHTML = `<div class="grab"></div>${html}`; s.hidden = false; $("#sheetBg").hidden = false; s.scrollTop = 0; }
 function closeSheet() { $("#sheet").hidden = true; $("#sheetBg").hidden = true; }
@@ -1324,9 +1409,8 @@ function Inputs() {
   <label class="f">Sex <select id="i-sex"><option ${cfg.sex !== "female" ? "selected" : ""}>male</option><option ${cfg.sex === "female" ? "selected" : ""}>female</option></select></label>
   <label class="f"><span>VO₂ max <span class="ks">not in the Garmin API</span></span><input type="number" id="i-vo2" value="${cfg.vo2 ?? ""}" placeholder="none"></label>
   <label class="f"><span>Body fat % <span class="ks">${SRC.bodyFat ? `scale ${SRC.bodyFat}%` : ""}</span></span><input type="number" id="i-bf" value="${cfg.bodyFat ?? ""}" placeholder="${SRC.bodyFat ?? "none"}"></label>
-  <label class="f">Bedtime load term (+15 min) <input type="checkbox" id="i-lt" ${cfg.loadTerm ? "checked" : ""}></label>
-  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="notify">Notifications</button><button class="btn ghost" data-go="maxes">Maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
-  $("#i-save").onclick = () => { const n = (id) => { const v = $(id).value; return v === "" ? null : +v; }; cfg = { ...cfg, birthYear: n("#i-by"), sex: $("#i-sex").value, vo2: n("#i-vo2"), bodyFat: n("#i-bf"), loadTerm: $("#i-lt").checked }; store.set("cfg", cfg); rebuild(); closeSheet(); render(); };
+  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="notify">Notifications</button><button class="btn ghost" data-go="journal">Journal</button><button class="btn ghost" data-go="mode">Illness / travel</button><button class="btn ghost" data-go="patterns">Patterns</button><button class="btn ghost" data-go="maxes">Maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
+  $("#i-save").onclick = () => { const n = (id) => { const v = $(id).value; return v === "" ? null : +v; }; cfg = { ...cfg, birthYear: n("#i-by"), sex: $("#i-sex").value, vo2: n("#i-vo2"), bodyFat: n("#i-bf") }; store.set("cfg", cfg); rebuild(); closeSheet(); render(); };
   $("#i-reset").onclick = () => { cfg = { ...DEFAULT_CONFIG }; store.set("cfg", {}); rebuild(); closeSheet(); render(); };
   const s = $("#i-sync"); if (s) s.onclick = async () => { s.textContent = "Syncing…"; try { await fetch("/api/sync?force=1", { method: "POST", headers: { "x-view-token": token() } }); } catch {} closeSheet(); loadData({ fresh: false }); };
 }
@@ -1349,7 +1433,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   ({ "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify }[r || ""] || (() => Home()))();
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), mode: Mode, patterns: Patterns }[r || ""] || (() => Home()))();
 }
 document.addEventListener("click", (e) => {
   const ib = e.target.closest("[data-info]");

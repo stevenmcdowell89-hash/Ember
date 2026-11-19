@@ -356,4 +356,22 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   made one, otherwise before Ember's recommended bedtime: `recommendedBed()` in `src/push.js` runs the app's own
   `planner()` (imported from `public/model.js`) on the last 35 stored nights, rounded to 5 min like the "Use suggested"
   button (the per-phone load-term setting counts as off). The "usual bedtime" setting from v10.0 is gone. Cache `hd-v10.1`.
+- **Round 46 (v11.0, 2026-11-19): v3 round 2, no AI.** Notes in `docs/handovers/HANDOVER-r46.md`.
+  - **Bedtime planner B** (`plannerB()` in `public/model.js`, `SLP-4` v2): a weekly anchor (usual wake − baseline need ÷
+    efficiency, within −30/+15 of the usual bedtime, ≤ 15 min/week) minus a nudge (¼ weighted debt + 10 min after strain
+    14+, ≤ 30 min, less naps, × SRI weight 0.25–1); tonight ≤ 15 min from last night. Replayed from 12 weeks back on every
+    call (stateless), so the app and the bedtime push agree. `sriSeries()` gives the same SRI as `sriAt()` in one pass.
+    The Worker runs it only 17:00–03:00 and caches it in `meta.bed_rec` for an hour (free-plan CPU). "Bedtime load term"
+    setting removed (the big-day nudge replaces it).
+  - **Evening journal** `#journal` (input kind `journal`, key = evening date, `{ tags: [] }`; an empty save = a clean evening).
+    Default tags + his own. Links: Today, Bedtime page, Settings, and a "Journal" button on the bedtime push.
+  - **Illness / travel mode** `#mode` (input kind `mode`, `{ kind, from, to, cancelled }`). Marked days (`d.away`) are left
+    out of every 60-day "normal" in `buildModel` (rhrBase, HRV/RHR bands and z, readiness, health monitor, flags), of
+    planner B's anchor and of the patterns; the strain target is paused (`target.paused`, no hit/miss). Suggested on Today
+    when the health monitor says possible illness; never switches itself on.
+  - **Pattern engine** `public/patterns.js` (pure, runs on the phone once per data day; the Worker's free CPU is too small):
+    behaviours × 8 outcomes × 3 lags over 180 days, Welch t + Benjamini–Hochberg q ≤ 0.10 + |d| ≥ 0.35 + a minimum real
+    difference; trends (30 vs 90 days), streaks, records. Findings → `POST /api/patterns` → table `pattern` (0004; first/
+    last seen) + `meta.pattern_run`. Shown on a minimal `#patterns` page (linked from the journal and Settings) so the
+    findings can be checked before the AI round explains them. Tests: `node scripts/test/patterns.mjs`.
 

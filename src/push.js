@@ -2,7 +2,7 @@
 // writes its words and picks the page it opens. A later AI round may only add a teaser line through a fail-soft hook,
 // and the code-written message below always goes out unchanged if that hook times out, has no budget or is switched off.
 //
-import { planner } from "../public/model.js";
+import { plannerB, modePeriods, modeOn } from "../public/model.js";
 // Secrets (wrangler secret put, never in the repo): VAPID_PUBLIC (base64url raw P-256 point), VAPID_PRIVATE (base64url d).
 // Tables: push_sub (from 0001, one row per phone; never deleted, `off`/`gone` live in its JSON) and push_log (0003).
 
@@ -106,7 +106,7 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, d
   for (const eve of [L.date, addDays(L.date, -1)]) {
     const bed = plans[eve] || recs[eve], mine = !!plans[eve]; if (!bed || !want("bedtime", eve)) continue;
     const bm = toMin(bed), bedTs = fromLondon(bm < 12 * 60 ? addDays(eve, 1) : eve, bm), due = bedTs - cfg.lead * 60e3;
-    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. A good time to start winding down.`, url: "/#bedtime", actions: [{ action: "a1", title: "Tonight's plan", url: "/#bedtime" }] } });
+    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. A good time to start winding down.`, url: "/#bedtime", actions: [{ action: "a1", title: "Tonight's plan", url: "/#bedtime" }, { action: "a2", title: "Journal", url: "/#journal" }] } });
   }
   // Sunday: the weekly review (Sun–Sat) and the Longevity score both update on Sunday morning
   if (L.dow === 0 && want("sunday", L.date) && L.min >= SUNDAY_AT && L.min < SUNDAY_UNTIL)
@@ -119,14 +119,14 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, d
   }).filter(Boolean);
 }
 
-// Ember's recommended bedtime for an evening: the same planner the app shows (public/model.js), fed the last 35 stored
-// nights in the shape fromGarmin gives it. The per-phone "load term" setting isn't known here, so it counts as off.
-export function recommendedBed(rows, eve) {
-  const days = rows.filter((r) => r.date <= eve).slice(-35).map((r) => { const x = r.j, base = Date.parse(r.date + "T00:00:00Z");
-    return { date: r.date, onset: x.sStart != null ? (x.sStart - base) / 6e4 : null, wake: x.sEnd != null ? (x.sEnd - base) / 6e4 : null, total: x.sTotal ?? null, awake: x.sAwake ?? null, nap: x.sNap || 0, load: 0, sleepNeedG: x.sNeed ?? null }; });
-  if (days.filter((d) => d.total != null && d.onset != null).length < 5) return null;
-  const b = planner({ days, cfg: { loadTerm: false } }).bedtime; if (b == null || Number.isNaN(b)) return null;
-  const m = ((Math.round(b / 5) * 5) % 1440 + 1440) % 1440; return clk(m);
+// Ember's recommended bedtime for an evening: the same planner B the app shows (public/model.js plannerB), fed the
+// last ~120 stored nights in the shape fromGarmin gives it, with illness/travel days marked from his mode periods.
+export function recommendedBed(rows, eve, modes = []) {
+  const days = rows.filter((r) => r.date <= eve).slice(-120).map((r) => { const x = r.j, base = Date.parse(r.date + "T00:00:00Z"), n = Math.round(base / 864e5);
+    return { n, date: r.date, dow: new Date(base).getUTCDay(), onset: x.sStart != null ? (x.sStart - base) / 6e4 : null, wake: x.sEnd != null ? (x.sEnd - base) / 6e4 : null, total: x.sTotal ?? null, awake: x.sAwake ?? null, nap: x.sNap || 0, strain: x.strain ?? null, away: modeOn(modes, r.date) }; });
+  if (!days.length || days[days.length - 1].date !== eve) { const n = Math.round(Date.parse(eve + "T00:00:00Z") / 864e5); days.push({ n, date: eve, dow: new Date(n * 864e5).getUTCDay(), onset: null, wake: null, total: null, nap: 0, strain: null, away: modeOn(modes, eve) }); }
+  const P = plannerB(days); if (!P || P.bedtime == null || Number.isNaN(P.bedtime)) return null;
+  return clk(((Math.round(P.bedtime / 5) * 5) % 1440 + 1440) % 1440);
 }
 
 // ---------- storage ----------
@@ -161,19 +161,31 @@ export async function runPush(env, now = Date.now()) {
   await ensureTables(env);
   const subs = await liveSubs(env); if (!subs.length) return { skipped: "no phones" };
   const cfg = await getCfg(env), L = london(now);
-  const [today, acts, plans, log, recent] = await Promise.all([
+  const [today, acts, plans, log, recent, modeRows] = await Promise.all([
     env.DB.prepare("SELECT json FROM day WHERE date=?").bind(L.date).first(),
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT key, value FROM input WHERE kind='bedplan' AND key >= ?").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT type, key, status FROM push_log WHERE sent_at > ?").bind(now - 3 * 864e5).all(),
-    env.DB.prepare("SELECT date, json FROM day WHERE date BETWEEN ? AND ? ORDER BY date").bind(addDays(L.date, -40), L.date).all(),
+    env.DB.prepare("SELECT date, json_extract(json, '$.sStart') AS sStart, json_extract(json, '$.sEnd') AS sEnd, json_extract(json, '$.sTotal') AS sTotal, json_extract(json, '$.sAwake') AS sAwake, json_extract(json, '$.sNap') AS sNap, json_extract(json, '$.strain') AS strain FROM day WHERE date BETWEEN ? AND ? ORDER BY date").bind(addDays(L.date, -125), L.date).all(),
+    env.DB.prepare("SELECT key, value FROM input WHERE kind='mode'").all(),
   ]);
   const fails = {}, done = new Set();
   for (const r of log.results) { const k = r.type + "|" + r.key; if (r.status === "sent" || r.status === "skipped") done.add(k); if (r.status === "failed") fails[k] = (fails[k] || 0) + 1; }
   for (const k in fails) if (fails[k] >= 3) done.add(k);
   const pl = {}; for (const r of plans.results) { const v = JSON.parse(r.value); if (v?.bed && hhmm(v.bed)) pl[r.key] = v.bed; }
-  const rows = recent.results.map((r) => ({ date: r.date, j: JSON.parse(r.json) })), recs = {};
-  if (cfg.on.bedtime) for (const eve of [L.date, addDays(L.date, -1)]) if (!pl[eve]) recs[eve] = recommendedBed(rows, eve);
+  const rows = recent.results.map((r) => ({ date: r.date, j: r })), recs = {};
+  const modes = modePeriods(Object.fromEntries(modeRows.results.map((r) => [r.key, JSON.parse(r.value)])));
+  // The planner replay costs a few ms of CPU, so it runs only in the evening window a bedtime push can fall in
+  // (17:00–03:00 London) and is cached in meta 'bed_rec' for an hour (strain and naps can still nudge it during the evening).
+  if (cfg.on.bedtime && (L.min >= 17 * 60 || L.min < 3 * 60)) {
+    const cache = (await env.DB.prepare("SELECT value FROM meta WHERE key='bed_rec'").first().then((r) => (r ? JSON.parse(r.value) : {})).catch(() => ({}))) || {}, fresh = {};
+    for (const eve of L.min < 12 * 60 ? [addDays(L.date, -1)] : [L.date]) {
+      if (pl[eve]) continue;
+      const c = cache[eve]; recs[eve] = c && now - c.at < 3600e3 ? c.bed : recommendedBed(rows, eve, modes);
+      fresh[eve] = c && now - c.at < 3600e3 ? c : { bed: recs[eve], at: now };
+    }
+    if (Object.keys(fresh).length) await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('bed_rec', ?)").bind(JSON.stringify(fresh)).run();
+  }
   const due = duePushes({ now, cfg, today: today ? JSON.parse(today.json) : null, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done });
   const sent = [];
   for (const p of due) {

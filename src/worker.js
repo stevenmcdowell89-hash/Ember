@@ -58,15 +58,34 @@ async function api(req, env, ctx, path) {
       return json(await runSync(env, { reason: "open" }));
     }
     if (path.startsWith("/api/push")) return pushApi(req, env, path);
+    if (path === "/api/patterns") return patternsApi(req, env);
     if (path === "/api/input" && req.method === "POST") {
       const b = await req.json();
       // round 15: lifting logs (sets / routine / exercise / tm) share the same table; nothing is ever deleted
-      if (!["checkin", "rpe", "sets", "routine", "exercise", "tm", "rmtest", "bedplan"].includes(b.kind) || typeof b.key !== "string" || !b.key || b.key.length > 40 || JSON.stringify(b.value ?? null).length > 20000) return json({ error: "bad input" }, 400);
+      if (!["checkin", "rpe", "sets", "routine", "exercise", "tm", "rmtest", "bedplan", "journal", "mode"].includes(b.kind) || typeof b.key !== "string" || !b.key || b.key.length > 40 || JSON.stringify(b.value ?? null).length > 20000) return json({ error: "bad input" }, 400);
       await env.DB.prepare("INSERT OR REPLACE INTO input (kind, key, value, updated_at) VALUES (?, ?, ?, ?)").bind(b.kind, b.key, JSON.stringify(b.value ?? null), Date.now()).run();
       return json({ ok: true });
     }
     return json({ error: "not found" }, 404);
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+
+// Pattern engine results (v11.0). The phone runs public/patterns.js (no AI) and stores the day's findings here; each
+// finding keeps its first-seen date so a later round can prefer new or changed ones. Rows are only added or updated.
+async function patternsApi(req, env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS pattern (id TEXT PRIMARY KEY, json TEXT NOT NULL, first_seen TEXT NOT NULL, last_seen TEXT NOT NULL)").run();
+  if (req.method === "GET") {
+    const [run, rows] = await Promise.all([env.DB.prepare("SELECT value FROM meta WHERE key='pattern_run'").first(), env.DB.prepare("SELECT id, json, first_seen, last_seen FROM pattern ORDER BY last_seen DESC LIMIT 200").all()]);
+    return json({ run: run ? JSON.parse(run.value) : null, findings: rows.results.map((r) => ({ ...JSON.parse(r.json), firstSeen: r.first_seen, lastSeen: r.last_seen })) });
+  }
+  if (req.method !== "POST") return json({ error: "not found" }, 404);
+  const b = await req.json().catch(() => null);
+  if (!b || !/^\d{4}-\d\d-\d\d$/.test(b.date) || !Array.isArray(b.findings) || b.findings.length > 300 || JSON.stringify(b).length > 200000) return json({ error: "bad patterns" }, 400);
+  const st = env.DB.prepare("INSERT INTO pattern (id, json, first_seen, last_seen) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, last_seen = excluded.last_seen");
+  const ok = b.findings.filter((f) => f && typeof f.id === "string" && f.id.length <= 120 && typeof f.text === "string");
+  if (ok.length) await env.DB.batch(ok.map((f) => st.bind(f.id, JSON.stringify(f), b.date, b.date)));
+  await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('pattern_run', ?)").bind(JSON.stringify({ v: String(b.v || ""), date: b.date, tests: +b.tests || 0, window: +b.window || 0, ids: ok.map((f) => f.id), at: Date.now() })).run();
+  return json({ ok: true, n: ok.length });
 }
 
 // Notifications (v10.0): settings, this phone's subscription, a test push and the delivery log
