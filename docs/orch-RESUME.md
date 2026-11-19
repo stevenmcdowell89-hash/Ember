@@ -39,7 +39,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Per-page coach** shipped 22:47 (under v12.1); orch checked Longevity + Sleep coach on real data (page-specific, AI-worded, numbers match). Asked for cache bump → **v12.2 · build 2026-11-19 22:52, hd-v12.2** (b683ed3/04ff22f), curl-checked.
   Comment 6j3gX7qhwg9FGXg8; **v3 Needs me C_Test.** Round 3 worker session_01Rng7AEwdrXYcZ7wx87VkZ9 idle, ~50%, **$16.22** (HANDOVER-r50, r51; artifact 6hdfNiLa3uh5GinDJqDqZP). Reuse for small fixes while < 55%.
 - **Next v3:** round 4 (chat + live strain nudge) on his OK.
-- **Running workers:** none. 5-min run (22:45–23:15) ended quiet; Steven's last comment 22:43. **Pending send_later:** `trig_01FioVAJuC5CWA9EMfSwVSXo` (23:47 UTC; then overnight → 07:05 London if quiet). Orch 23:17: **$12.39, 53%** (hand over at ~65%).
+- **23:18 Steven (v3, not completed), MISSED at first (activity feed lagged ~5 min; he flagged it live 23:22):** coach "regurgitating numbers", needs wider insight + extrapolation; per-page button, don't force analysis (auto only for activities, first Longevity open after refresh, weekly/monthly); home by time of day (wake→recovery/sleep, wake+2h→day, bedtime push→wind down); home layout: readiness/strain/sleep/health monitor must fit, AI as a subtle phase chip not a text block; "maybe decouple from Ember's analysis".
+  **23:19 (v5.0 Tidy Up):** steps charts top out at 120k → scale to his data.
+  → **Fresh worker session_01Rng7AFm3PxZit8bhRC2jmD started 23:23 = v12.3** (both). Replies 6j3gjH6Xf8RJ7HCg (v3), 6j3gjH5VQMjVWCpg (v5). v3 → In progress. On hand-back: real-data check incl. home above the fold at 412, chip, coach wording, steps chart, /api/ai.
+  **LESSON:** before calling a poll quiet, also query find-activity with initiatorId + objectType comment and NO projectId, and re-query a minute later; the feed lags.
+- Old: - **Running workers:** none. 5-min run (22:45–23:15) ended quiet; Steven's last comment 22:43. **Pending send_later:** `trig_01FioVAJuC5CWA9EMfSwVSXo` (moved to 23:39 UTC; worker running). Orch 23:17: **$12.39, 53%** (hand over at ~65%).
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
