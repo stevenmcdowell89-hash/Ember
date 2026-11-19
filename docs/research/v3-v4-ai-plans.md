@@ -5,6 +5,35 @@ v3.0 (`6j39R64mpgQfcfQg`: three WHOOP screenshots + the APK side question) and v
 AI). It builds on `v3-followup-push-ai.md` and `v4-additional-features.md`. Research only: no app code, no deploy, nothing
 written to his D1. He hasn't picked A/B/C, so this updates the design and the options; it decides nothing.
 
+## Recorded since (19 Nov, r42): hard sets and kettlebell density work (muscle map)
+
+**His question (18:04):** what is a hard set? Neupert-style 20-minute autoregulated kettlebell work (sub-max, reps left
+over) must count. "100 clean & presses with 2×24 kg in 20 min" can't come out as near zero.
+
+**What Ember counts today** (`public/lift.js`, round 17):
+- barbell, dumbbell, bodyweight and machine sets count the reps-left share (RIR 0–1 = 1.0, 2–3 = 0.75, 4–5 = 0.4,
+  6+ = 0.15);
+- kettlebells count by load: kg moved ÷ a reference set of 6 × e1RM (≈ 8 reps at 75%), max 2 per set, **then × the
+  same RIR share**.
+
+The basis is the hypertrophy literature, which uses sets near failure as the unit of volume. Refalo 2023 found that
+non-failure sets still drive growth given enough volume, and loads from ~30% of 1RM work.
+
+**His example**, as 20 × 5 at 48 kg = 4,800 kg with an e1RM of ≈ 60 kg (ref 360 kg):
+- 13.3 raw hard-set equivalents;
+- × 0.15 if marked "6+ left" = **2.0**; × 0.4 at "4–5" = 5.3; × 0.75 with no RIR = 10;
+- one logged set of 100 = capped at 2 × the share.
+
+**Options:**
+- **A.** Volume-load ÷ the reference set with no RIR penalty for KB and timed blocks, above ~30–40% of e1RM.
+- **B (recommended).** A for the hypertrophy view; the recovery view weighted by session RPE × minutes (Foster sRPE,
+  already asked for strength sessions), × 1.25 for heavy sets, with the half-life.
+- **C.** Density vs his own best (reps/min at that load) as a proximity proxy. Weak evidence.
+
+**The live app is affected.** Weekly hard sets per muscle and the lifting part of strain (STRAIN-4) undercount
+KB density work by up to ~6×. HR training load isn't affected. The minimal fix is to drop the RIR multiplier on
+load-counted KB sets, or add a "timed block" log type. It needs his go: with the bedtime round, or in v4.0.
+
 ## Recorded since (19 Nov, r41): requirements folding begins
 
 - **Push: settled and folded** into the v3.0 parent task description, in a "v3.0 requirements" section structured by
