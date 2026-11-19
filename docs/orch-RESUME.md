@@ -4,7 +4,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
-**Read this first; older entries below are history.** Successor started by me (depth 2); it can start workers and its own successor.
+**Read this first; older entries below are history.** Successor **session_01Rng7AEfuYqTA4T5mGJaXs5** started by me (depth 2); it can start workers and its own successor.
 
 - **WAKE GAPS (Steven, 19 Nov 19:24):** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; no wakes 00:00–07:00 London (00:00 counts) → 07:05.
 - **Live:** **v11.1 · build 2026-11-19 21:13** (hd-v11.1), checked live with key 21:20 (clean at 412/800/1280; #patterns, #journal, #myjournal looked at).
