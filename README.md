@@ -31,6 +31,7 @@ Cloudflare pieces (all on the workers.dev subdomain, no routes):
 | D1 | `sandbox-health-dashboard` (`ab10cb4e-196c-42af-aa31-430d433a7458`) | all his data; kept its old name because D1 has no safe rename |
 | Secret | `VIEW_TOKEN` | the `?k=` key in his private link. Not a Garmin or Cloudflare credential |
 | Secret | `GARMIN_KEY` | Garmin Personal API key; Steven adds it. Without it reads still work and the sync skips |
+| Secret | `VAPID_PUBLIC` / `VAPID_PRIVATE` | Web Push key pair (v10.0), generated in memory and piped to `wrangler secret bulk`; never stored elsewhere. New keys = every phone must switch notifications on again |
 
 Secrets live on the Worker only (never in this repo or the bundle): `wrangler secret put GARMIN_KEY` / `VIEW_TOKEN`.
 
@@ -85,8 +86,7 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   chart with midpoints, metric pages with 7d–All, calendar navigation and trend lines, body composition, Garmin
   fitness age beside healthspan, richer factor sheets. Visual pass: IBM Plex, square panels, hairline rules,
   tablet layouts (two columns from 760 px, nav rail from 1000 px). Charts render at container width.
-- Push notifications (not built): need a VAPID key pair as Worker secrets, the PWA to register a push
-  subscription into `push_sub`, a `push` handler in `sw.js`, and rules evaluated at the end of the cron run.
+- Push notifications: built in v10.0 (round 44, below).
 - 2026-11-16 (round 4): **three principles**, applied across the app and written on its "How to read this app" page:
   1. *One navigation rule*: tabs are places; tapping any number, tile or chart opens that thing's detail page (with Back).
      Nothing switches tab or expands in place. Sheets only for settings.
@@ -332,3 +332,24 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   `docs/handovers/HANDOVER-r37.md`. `strainScale` in `src/sync.js` and `public/model.js`: the log value L is unchanged up
   to 16; above it, `16 + 5·(1 − e^(−(L−16)/5))`, so 21 is approached but never reached (it used to clamp at 21 from
   T ≈ 1014). `STRAIN_V` 7 (cron recompute of derived strain). Yesterday 18.2 → 17.8, 24 Jul 19.6 → 18.6; ranges unchanged.
+- **Round 44 (v10.0, 2026-11-19): v3 round 1, push notifications.** Task `6j39R64mpgQfcfQg`; notes and the v3 round plan in
+  `docs/handovers/HANDOVER-r44.md`.
+  - **Rule from Steven (19 Nov 20:04): nothing depends on AI.** Every push (and later every report) is decided, worded and
+    linked by Ember's own code. AI may only enrich (e.g. a teaser line) and must fail soft: on a timeout, no budget or the
+    off switch, the code-written text goes out unchanged. Only AI-only features (the chat) may need AI. No AI in this round.
+  - `src/push.js`: Web Push (RFC 8291 aes128gcm + VAPID ES256 on WebCrypto, no library). `duePushes()` is pure and tested
+    (`node scripts/test/push.mjs [node_modules with http_ece]`). The 15-min cron runs the sync, then `runPush()` (even if
+    the sync failed). Types: morning (last night's sleep in, until 13:00 → `#readiness` + Sleep button), workout (ended
+    < 4 h ago → `#act/<id>`, lifts get Log sets), bedtime (lead 60/90/120 before tonight's plan, else his usual bedtime →
+    `#bedtime`), Sunday 09:00–21:00 (→ `#week` + Longevity button). Monthly and live nudge exist as switches but stay off
+    (`ready: false`) until their rounds. Quiet hours (default 23:00–07:00) hold a push; if its window closes first it is
+    logged as skipped. Each type+key goes once (sent/skipped, or 3 failures).
+  - D1: `push_sub` (existing table; rows never deleted, `off`/`gone` in the JSON), new `push_log` (0003, also created on
+    demand), settings in `meta.push_cfg`, nightly plans in `input` kind `bedplan` (key = evening date).
+  - API: `GET /api/push`, `POST /api/push/{sub,unsub,cfg,test}` (view token); `POST /api/push/seen` (no token: the SW
+    proves the push with the nonce inside the encrypted payload, and can only stamp shown/clicked on that row).
+  - App: Settings → Notifications page `#notify` (this phone on/off + test, per-type switches, lead, usual bedtime, quiet
+    hours, delivery log with Sent / Shown delay / Tapped); "Your plan for tonight" on `#bedtime`; Today's Tonight card
+    shows the plan. `sw.js` shows the push (badge `badge-96.png`) and on tap focuses Ember and opens the page (Back works).
+    Cache `hd-v10.0`.
+

@@ -1,5 +1,11 @@
 # Ember v3.0 + v4.0: the coach, plans tied to the AI, and the "self-contained APK" question (research, no build)
 
+> **Hard rule added 19 Nov 2026 20:04 (Steven): nothing depends on AI.** Everything except AI-only features (the chat) must
+> work fully without AI; AI only enriches. Pushes, reports, insights and the bedtime planner are decided, worded and linked
+> by Ember's code; an AI teaser or paragraph is optional and fails soft (timeout, no budget, off switch → the code-written
+> version goes out unchanged). Where this document says "the AI writes the notification text", read "the code writes it;
+> AI may add a line". Built that way from v10.0 (`docs/handovers/HANDOVER-r44.md`).
+
 Round r35, worker session_01Rng7AEpfuHgzP8E3Mu12NM, 19 Nov 2026. Answers Steven's comments of 19 Nov 13:08–13:12 UTC on
 v3.0 (`6j39R64mpgQfcfQg`: three WHOOP screenshots + the APK side question) and v4.0 (`6j39RrMm8qXvhQ5g`: plans tied into the
 AI). It builds on `v3-followup-push-ai.md` and `v4-additional-features.md`. Research only: no app code, no deploy, nothing

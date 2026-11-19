@@ -1,0 +1,69 @@
+// Push tests (v10.0): when each push is due (pure logic) and, if http_ece is installable, that the RFC 8291 payload
+// decrypts and the VAPID JWT verifies. Run: node scripts/test/push.mjs [path to a node_modules holding http_ece]
+import { duePushes, cleanCfg, london, fromLondon, inQuiet, encryptPayload, vapidAuth } from "../../src/push.js";
+import { createRequire } from "node:module";
+import crypto from "node:crypto";
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
+const cfg = cleanCfg({});
+const T = (s) => Date.parse(s); // UTC instants
+// London clock: BST and GMT
+ok(london(T("2026-07-01T06:30:00Z")).min === 7 * 60 + 30, "BST: 06:30Z is 07:30 London");
+ok(london(T("2026-11-19T06:30:00Z")).min === 6 * 60 + 30, "GMT: 06:30Z is 06:30 London");
+ok(fromLondon("2026-07-01", 23 * 60) === T("2026-07-01T22:00:00Z"), "fromLondon BST");
+ok(fromLondon("2026-11-19", 23 * 60) === T("2026-11-19T23:00:00Z"), "fromLondon GMT");
+ok(inQuiet(23 * 60 + 30, cfg.quiet) && inQuiet(60, cfg.quiet) && !inQuiet(7 * 60, cfg.quiet) && !inQuiet(22 * 60, cfg.quiet), "quiet 23:00–07:00 wraps midnight");
+// Morning
+const today = { sTotal: 420, sEnd: "2026-11-19T06:40:00.0" };
+let d = duePushes({ now: T("2026-11-19T07:15:00Z"), cfg, today });
+ok(d.length === 1 && d[0].type === "morning" && !d[0].skip && d[0].msg.url === "/#readiness", "morning goes once sleep is in");
+ok(!/\d/.test(d[0].msg.title + d[0].msg.body), "morning text has no figures");
+ok(duePushes({ now: T("2026-11-19T06:50:00Z"), cfg, today }).length === 0, "morning waits for quiet hours to end (06:50)");
+ok(duePushes({ now: T("2026-11-19T13:10:00Z"), cfg, today }).length === 0, "no morning push after 13:00");
+ok(duePushes({ now: T("2026-11-19T07:15:00Z"), cfg, today, done: new Set(["morning|2026-11-19"]) }).length === 0, "morning only once");
+ok(duePushes({ now: T("2026-11-19T07:15:00Z"), cfg: cleanCfg({ on: { morning: false } }), today }).length === 0, "morning switch off");
+ok(duePushes({ now: T("2026-11-19T07:15:00Z"), cfg, today: { sTotal: 420, sEnd: "2026-11-18T06:40:00.0" } }).length === 0, "yesterday's sleep doesn't count");
+// Workout
+const acts = [{ id: "111", name: "Padel", type: "padel", startLocal: "2026-11-19T18:00:00.0", dur: 90 }, { id: "222", name: "Strength", type: "strength_training", startLocal: "2026-11-19T12:00:00.0", dur: 40 }, { id: "333", name: "Old", type: "running", startLocal: "2026-11-18T08:00:00.0", dur: 40 }];
+d = duePushes({ now: T("2026-11-19T19:45:00Z"), cfg, acts });
+ok(d.length === 1 && d[0].key === "111" && d[0].msg.url === "/#act/111", "workout push for the session that just ended only");
+d = duePushes({ now: T("2026-11-19T13:00:00Z"), cfg, acts });
+ok(d.length === 1 && d[0].key === "222" && d[0].msg.actions[0].url === "/#log/222", "lift gets a Log sets button");
+// Bedtime: plan 23:00, lead 90 → 21:30
+const plans = { "2026-11-19": "23:00" };
+ok(duePushes({ now: T("2026-11-19T21:15:00Z"), cfg, plans }).length === 0, "bedtime not before 21:23");
+d = duePushes({ now: T("2026-11-19T21:24:00Z"), cfg, plans });
+ok(d.length === 1 && d[0].type === "bedtime" && d[0].msg.url === "/#bedtime" && d[0].msg.title === "Bed at 23:00 tonight", "bedtime at the check within 7 min of 21:30");
+ok(duePushes({ now: T("2026-11-19T23:01:00Z"), cfg, plans }).length === 0, "no bedtime push after bedtime");
+ok(duePushes({ now: T("2026-11-19T21:24:00Z"), cfg }).length === 0, "no plan and no usual bedtime → nothing");
+d = duePushes({ now: T("2026-11-19T22:02:00Z"), cfg: cleanCfg({ usualBed: "23:30" }) });
+ok(d.length === 1 && d[0].key === "2026-11-19", "usual bedtime used when not planned");
+d = duePushes({ now: T("2026-11-19T22:59:00Z"), cfg: cleanCfg({ lead: 120 }), plans: { "2026-11-19": "01:00" } });
+ok(d.length === 1 && !d[0].skip, "after-midnight bedtime (01:00, lead 120 → 23:00) counts for that evening");
+d = duePushes({ now: T("2026-11-19T23:01:00Z"), cfg: cleanCfg({ lead: 60 }), plans: { "2026-11-19": "23:45" } });
+ok(d.length === 1 && d[0].skip === "quiet hours", "bedtime inside quiet hours is skipped, not held");
+// Sunday 22 Nov 2026
+ok(duePushes({ now: T("2026-11-22T08:30:00Z"), cfg }).length === 0, "Sunday review waits for 09:00");
+d = duePushes({ now: T("2026-11-22T09:05:00Z"), cfg });
+ok(d.length === 1 && d[0].type === "sunday" && d[0].msg.actions[1].url === "/#hs", "Sunday review with a Longevity button");
+ok(duePushes({ now: T("2026-11-21T09:05:00Z"), cfg }).length === 0, "not on Saturday");
+// Monthly / nudge can't be switched on yet
+ok(cleanCfg({ on: { monthly: true, nudge: true } }).on.monthly === false, "monthly and nudge stay off until built");
+
+// Crypto: decrypt with http_ece (the library web-push uses), verify the JWT with node's crypto
+const req = createRequire(process.argv[2] ? process.argv[2] + "/" : import.meta.url);
+let ece = null; try { ece = req("http_ece"); } catch { console.log("skip  crypto round-trip (http_ece not installed; pass its node_modules path)"); }
+if (ece) {
+  const ua = crypto.createECDH("prime256v1"); ua.generateKeys(); const auth = crypto.randomBytes(16);
+  const sub = { endpoint: "https://fcm.googleapis.com/fcm/send/abc", keys: { p256dh: ua.getPublicKey().toString("base64url"), auth: auth.toString("base64url") } };
+  const text = JSON.stringify({ title: "Your recovery is ready", body: "é ✓" });
+  const body = Buffer.from(await encryptPayload(sub, text));
+  const out = ece.decrypt(body, { version: "aes128gcm", privateKey: ua, dh: undefined, authSecret: auth });
+  ok(out.toString() === text, "RFC 8291 payload decrypts with http_ece");
+  const v = crypto.createECDH("prime256v1"); v.generateKeys();
+  const env = { VAPID_PUBLIC: v.getPublicKey().toString("base64url"), VAPID_PRIVATE: v.getPrivateKey().toString("base64url") };
+  const h = await vapidAuth(env, sub.endpoint), [, t, k] = h.match(/^vapid t=([^,]+), k=(.+)$/), [a, b, s] = t.split(".");
+  const pub = crypto.createPublicKey({ key: { kty: "EC", crv: "P-256", x: Buffer.from(env.VAPID_PUBLIC, "base64url").subarray(1, 33).toString("base64url"), y: Buffer.from(env.VAPID_PUBLIC, "base64url").subarray(33).toString("base64url") }, format: "jwk" });
+  ok(crypto.verify("sha256", Buffer.from(a + "." + b), { key: pub, dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url")), "VAPID JWT signature verifies");
+  const claims = JSON.parse(Buffer.from(b, "base64url")); ok(claims.aud === "https://fcm.googleapis.com" && claims.exp > Date.now() / 1000 && k === env.VAPID_PUBLIC, "VAPID claims: aud, exp, k");
+}
+console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);

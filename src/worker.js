@@ -1,12 +1,22 @@
 import assets from "./assets.js";
 import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from "./sync.js";
+import { runPush, pushTest, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
 
-// Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data).
+// Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data),
+// VAPID_PUBLIC / VAPID_PRIVATE (Web Push key pair, v10.0; see src/push.js).
 // Nothing secret is in this file, the repo or the bundle. Without a matching token the app shows sample data.
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 async function api(req, env, ctx, path) {
   const url = new URL(req.url);
+  // The service worker reports "shown" / "tapped" for a push it received. It has no view token, so it proves the push
+  // instead with the one-off nonce that came inside the encrypted payload. It can only stamp that one log row.
+  if (path === "/api/push/seen" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    if (!Number.isInteger(b.id) || typeof b.n !== "string" || !["shown", "clicked"].includes(b.ev)) return json({ error: "bad" }, 400);
+    await env.DB.prepare(`UPDATE push_log SET ${b.ev}_at = COALESCE(${b.ev}_at, ?) WHERE id = ? AND nonce = ?`).bind(Date.now(), b.id, b.n).run();
+    return json({ ok: true });
+  }
   const tok = req.headers.get("x-view-token") || url.searchParams.get("k");
   // Reads come from D1, so they need only the view token; syncing also needs GARMIN_KEY (see runSync).
   if (!env.VIEW_TOKEN || tok !== env.VIEW_TOKEN) return json({ error: "no access" }, 401);
@@ -47,15 +57,43 @@ async function api(req, env, ctx, path) {
       if (last && Date.now() - Date.parse(last.at) < 10 * 60e3 && url.searchParams.get("force") !== "1") return json({ skipped: true, last });
       return json(await runSync(env, { reason: "open" }));
     }
+    if (path.startsWith("/api/push")) return pushApi(req, env, path);
     if (path === "/api/input" && req.method === "POST") {
       const b = await req.json();
       // round 15: lifting logs (sets / routine / exercise / tm) share the same table; nothing is ever deleted
-      if (!["checkin", "rpe", "sets", "routine", "exercise", "tm", "rmtest"].includes(b.kind) || typeof b.key !== "string" || !b.key || b.key.length > 40 || JSON.stringify(b.value ?? null).length > 20000) return json({ error: "bad input" }, 400);
+      if (!["checkin", "rpe", "sets", "routine", "exercise", "tm", "rmtest", "bedplan"].includes(b.kind) || typeof b.key !== "string" || !b.key || b.key.length > 40 || JSON.stringify(b.value ?? null).length > 20000) return json({ error: "bad input" }, 400);
       await env.DB.prepare("INSERT OR REPLACE INTO input (kind, key, value, updated_at) VALUES (?, ?, ?, ?)").bind(b.kind, b.key, JSON.stringify(b.value ?? null), Date.now()).run();
       return json({ ok: true });
     }
     return json({ error: "not found" }, 404);
   } catch (e) { return json({ error: String(e.message || e) }, 502); }
+}
+
+// Notifications (v10.0): settings, this phone's subscription, a test push and the delivery log
+async function pushApi(req, env, path) {
+  await ensureTables(env);
+  if (path === "/api/push" && req.method === "GET") {
+    const [cfg, subs, log] = await Promise.all([getCfg(env), env.DB.prepare("SELECT endpoint, json, created_at FROM push_sub").all(), env.DB.prepare("SELECT id, type, key, sub, status, code, detail, due_at, sent_at, shown_at, clicked_at FROM push_log ORDER BY id DESC LIMIT 40").all()]);
+    const phones = await Promise.all(subs.results.map(async (r) => { const j = JSON.parse(r.json); return { id: await subId(r.endpoint), device: j.device || "", created: r.created_at, off: !!j.off, gone: !!j.gone }; }));
+    return json({ key: env.VAPID_PUBLIC || null, cfg, types: TYPES, leads: LEADS, phones, log: log.results });
+  }
+  if (req.method !== "POST") return json({ error: "not found" }, 404);
+  const b = await req.json().catch(() => ({}));
+  if (path === "/api/push/sub") {
+    const s = b.sub; if (!s || typeof s.endpoint !== "string" || !/^https:\/\//.test(s.endpoint) || s.endpoint.length > 1000 || !s.keys?.p256dh || !s.keys?.auth) return json({ error: "bad subscription" }, 400);
+    const row = { endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) }, device: String(b.device || "").slice(0, 80) };
+    await env.DB.prepare("INSERT INTO push_sub (endpoint, json, created_at) VALUES (?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET json = excluded.json").bind(row.endpoint, JSON.stringify(row), Date.now()).run();
+    return json({ ok: true, id: await subId(row.endpoint) });
+  }
+  if (path === "/api/push/unsub") {
+    // Never deleted: the row is kept and marked off, so the log can still name the phone
+    const r = await env.DB.prepare("SELECT json FROM push_sub WHERE endpoint = ?").bind(String(b.endpoint || "")).first();
+    if (r) await env.DB.prepare("UPDATE push_sub SET json = ? WHERE endpoint = ?").bind(JSON.stringify({ ...JSON.parse(r.json), off: Date.now() }), b.endpoint).run();
+    return json({ ok: true });
+  }
+  if (path === "/api/push/cfg") { const c = cleanCfg(b.cfg); await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('push_cfg', ?)").bind(JSON.stringify(c)).run(); return json({ ok: true, cfg: c }); }
+  if (path === "/api/push/test") { if (!env.VAPID_PUBLIC) return json({ error: "VAPID keys not set" }, 503); return json({ results: await pushTest(env) }); }
+  return json({ error: "not found" }, 404);
 }
 
 export default {
@@ -66,6 +104,12 @@ export default {
     const a = assets[path];
     return new Response(a.b64 ? Uint8Array.from(atob(a.body), (c) => c.charCodeAt(0)) : a.body, { headers: { "content-type": a.type, "cache-control": path === "/sw.js" || path === "/index.html" ? "no-cache" : "public, max-age=300" } });
   },
-  // Hourly background sync (wrangler.jsonc → triggers.crons). Push notifications would hang off this later.
-  async scheduled(event, env, ctx) { ctx.waitUntil(runSync(env, { reason: "cron" })); },
+  // 15-minute background sync (wrangler.jsonc → triggers.crons), then the push check on whatever is now stored.
+  // The push check runs even if the Garmin sync failed (a bedtime reminder doesn't need fresh data).
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      try { await runSync(env, { reason: "cron" }); } catch (e) { console.log("sync", String(e.message || e)); }
+      try { await runPush(env); } catch (e) { console.log("push", String(e.message || e)); }
+    })());
+  },
 };

@@ -628,3 +628,15 @@ button.info, .info.static { border-color: var(--line2); color: var(--muted); }
 .hero-d.sleepc .ks, .hero-d.sleepc .sec > span:first-child { color: var(--sleep-ink); }
 .hero-d.sleepc .fig, .hero-d.sleepc .grid4 .mini { background: var(--track-sleep); }
 .sleepc .sec > span:first-child { color: var(--sleep-ink); }
+/* v10.0 notifications */
+div.f { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+input[type=time] { background: var(--bg); color: var(--ink); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 8px; font: inherit; min-width: 104px; color-scheme: dark; }
+input[type=checkbox] { accent-color: var(--ember, #ff7a45); width: 20px; height: 20px; flex: none; }
+label.tgl > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.planrow { gap: 8px; margin: 4px 0 8px; align-items: center; }
+table.plog { font-size: 13px; }
+table.plog td { padding: 7px 6px 7px 0; text-align: left; }
+table.plog td:last-child { text-align: center; padding-left: 0; }
+table.plog tr.lh td { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+label.tgl > span, label.wrapf > span { white-space: normal; flex: 1; min-width: 0; }
+label.wrapf > span .ks { display: block; }

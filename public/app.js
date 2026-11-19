@@ -3,7 +3,7 @@ import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, sl
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v9.2 · build 2026-11-19 14:18";
+const BUILD = "v10.0 · build 2026-11-19 20:14";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -226,7 +226,7 @@ function Home(date) {
   <section class="stiles">${stile("m/bb", "Body Battery", f0(bbNow), live ? "now" : "high", bbNow != null ? bbNow / 100 : null, COL.amber)}${stile("m/steps", "Steps", f0(d.steps), `goal ${f0(d.stepGoal || 8000)}`, d.steps != null ? d.steps / (d.stepGoal || 8000) : null, COL.blue)}${stile("vo2", "VO₂ max", vo2 ? f1(vo2.v) : M.cfg.vo2 ? f1(M.cfg.vo2) : "–", vo2 ? short(vo2.date) : M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend ›")}${live ? stile("day/" + d.date, actsTo() ? "HR up to" : "Data up to", isSample() ? "sample" : upTo() || "–", actsTo() ? `session to ${clock(actsTo())}` : "the day ›", null, null, true) : stile("day/" + d.date, "Sessions", d.acts.length, "the day ›", null, null, true)}</section>
   <section class="pair">
     <a class="panel tap half" data-go="hs"><span class="clbl">Longevity age</span><span class="hv">${f1(H.hsAge)}</span><div class="ks ${H.hsAge <= H.age ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${H.hsAge <= H.age ? "younger" : "older"} than ${f0(H.age)}</div><div class="ks">${(() => { const dd = H.hsAge - healthspan(M, weekEndIdx(M, 1)).hsAge; return `${sgn(dd, 2)} yr vs ${live ? "last" : "the previous"} week ${dirTag(dd < -0.05 ? "better" : dd > 0.05 ? "worse" : "steady")}`; })()}</div></a>
-    ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">need ${hmL(P.need)}</div></a>`
+    ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}</div></a>`
       : `<a class="panel tap half sleepc" data-go="night/${next ? next.date : d.date}"><span class="clbl">Bed that night</span><span class="hv">${next?.onset != null ? clock(next.onset) : "–"}</span><div class="ks">asleep${next?.total != null ? `, ${hmL(next.total)}` : ""}</div><div class="ks">suggested ${clock(P.bedtime)}</div></a>`}
   </section>
   ${live ? `<a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>` : ""}
@@ -663,7 +663,11 @@ function Bedtime() {
   view.innerHTML = back(badge("Adapted")) + `<h1 class="ptitle">Tonight's bedtime</h1><div class="cols">
   <section class="panel hero-d sleepc" style="--acc:${DOM.sleep}"><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, to wake at ${clock(P.wakeTarget)} · need ${hmL(P.need)}${P.garminNeed ? ` (Garmin says ${hmL(P.garminNeed)})` : ""}</div></section>
   ${explain({ what: "A suggested time to be in bed tonight: enough time to get your usual need plus a share of your sleep debt, counted back from your usual wake time and allowing for time awake in bed.", todo: "Treat it as a target window, ±15 minutes. If it's much earlier than you can manage, go to bed at your usual time: consistency is worth more than a one-off early night.", how: { fid: "SLP-4" }, F })}
-  <section class="panel">${sec("Tonight's numbers")}<table class="kv"><tr><td>Baseline need <span class="ks">your habitual ${hmL(P.habitual)} + 30 min, at least 7 h</span></td><td>${hmL(P.B)}</td></tr><tr><td>Paying back <span class="ks">25% of your ${hmL(P.shortfall)} sleep debt, max 45 min</span></td><td>+${f0(P.debt)} min</td></tr><tr><td>Sleep efficiency <span class="ks">share of time in bed asleep</span></td><td>${f0(P.SE * 100)}%</td></tr><tr><td>Usual wake</td><td>${clock(P.wakeTarget)}</td></tr><tr><td>Kept near your usual bedtime</td><td>${P.clamped ? `moved from ${clock(P.raw)}` : "no change needed"}</td></tr></table></section></div>${Footer()}`;
+  <section class="panel">${sec("Tonight's numbers")}<table class="kv"><tr><td>Baseline need <span class="ks">your habitual ${hmL(P.habitual)} + 30 min, at least 7 h</span></td><td>${hmL(P.B)}</td></tr><tr><td>Paying back <span class="ks">25% of your ${hmL(P.shortfall)} sleep debt, max 45 min</span></td><td>+${f0(P.debt)} min</td></tr><tr><td>Sleep efficiency <span class="ks">share of time in bed asleep</span></td><td>${f0(P.SE * 100)}%</td></tr><tr><td>Usual wake</td><td>${clock(P.wakeTarget)}</td></tr><tr><td>Kept near your usual bedtime</td><td>${P.clamped ? `moved from ${clock(P.raw)}` : "no change needed"}</td></tr></table></section>
+  ${planPanel(P)}</div>${Footer()}`;
+  bindPlan(P);
+  // The reminder line needs the push settings (lead, usual bedtime); fetch them once, then redraw just the panel
+  if (!PUSH && token() && !isSample()) pushApi("").then((j) => { PUSH = j; const el = $("#plan"); if (el && location.hash.slice(1) === "bedtime") { el.outerHTML = planPanel(P); bindPlan(P); } }).catch(() => {});
 }
 let conN = store.get("conN", 14), conWeeks = store.get("conWeeks", 13);
 const relM = (m) => (m > 720 ? m - 1440 : m);
@@ -1211,6 +1215,105 @@ function About() {
   </div>${Footer()}`;
 }
 
+// ---------- NOTIFICATIONS (v10.0, v3 round 1) ----------
+// Ember's own code decides and words every push (src/push.js); nothing here depends on AI. Settings live on the Worker so
+// the cron can read them; the subscription is this phone's. The delivery log tells an Ember delay (sent late) from a phone
+// delay (shown late): "sent" is when the Worker handed it to Google's push service, "shown" when this phone displayed it.
+const PUSH_TXT = {
+  morning: "Once last night's sleep lands in the morning sync (until 13:00). Opens Recovery, with a Sleep button.",
+  workout: "When a session lands, within 4 hours of it ending. Opens that session; lifts get a Log sets button.",
+  bedtime: "Before tonight's planned bedtime. Opens Tonight's bedtime, where you can change the plan.",
+  sunday: "Sunday from 09:00, when the weekly review and the Longevity score update. Opens the review, with a Longevity button.",
+};
+const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", test: "Test" };
+const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: false, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" }, usualBed: null }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: false, later: "arrives with the monthly report (v3 round 3)" }, nudge: { name: "Live strain nudge", ready: false, later: "arrives with the live nudge (v3 round 4)" } }, phones: [], log: [], key: null };
+let PUSH = null;
+const pushApi = async (path, body) => { const r = await fetch("/api/push" + path, body ? { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify(body) } : { headers: { "x-view-token": token() } }); if (!r.ok) throw new Error("push " + r.status); return r.json(); };
+const b64uToU8 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const deviceName = () => { const u = navigator.userAgent; const os = /Android/.test(u) ? "Android" : /iPhone|iPad/.test(u) ? "iOS" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Linux"; const br = /EdgA?\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung" : /Chrome\//.test(u) ? "Chrome" : /Firefox\//.test(u) ? "Firefox" : "Safari"; return `${os} · ${br}${matchMedia("(display-mode: standalone)").matches ? " · app" : ""}`; };
+async function mySub() { if (!pushSupported()) return null; const reg = await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
+// "Tonight" is the evening's date; planning after midnight (before 05:00) still means the night you're in
+const eveDate = () => { const n = new Date(); return n.getHours() < 5 ? addDays(M.today.date, -1) : M.today.date; };
+const planFor = (date) => SRC?.inputs?.bedplan?.[date]?.bed || null;
+function savePlan(date, bed) {
+  (SRC.inputs.bedplan ||= {})[date] = { bed, at: new Date().toISOString() };
+  if (token() && !isSample()) fetch("/api/input", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind: "bedplan", key: date, value: { bed, at: new Date().toISOString() } }) }).catch(() => {});
+}
+const minOf = (s) => (s ? +s.slice(0, 2) * 60 + +s.slice(3, 5) : null);
+const round5 = (m) => clock(Math.round(m / 5) * 5);
+function planPanel(P) {
+  const eve = eveDate(), plan = planFor(eve), sug = round5(P.bedtime), lead = PUSH?.cfg?.lead || 90, usual = PUSH?.cfg?.usualBed;
+  const shown = plan || usual, rem = shown ? clock(minOf(shown) - lead) : null;
+  return `<section class="panel" id="plan">${sec("Your plan for tonight", info("Planning tonight", `<p>The suggestion above is Ember's. <b>Your plan</b> is the time you mean to be in bed tonight; the bedtime reminder counts back from it (${lead} min before, set under Notifications).</p><p>Nights you don't plan use your usual bedtime from Notifications, if you've set one. With neither, no bedtime reminder is sent.</p><p>Plans are kept in your data, one per night, so the reminder works with the app closed. Times before noon count as after midnight.</p>`))}
+  <div class="row wrap planrow"><input type="time" id="pl-t" value="${plan || sug}" step="300" aria-label="Planned bedtime"><button class="btn" id="pl-save">${plan ? "Update plan" : "Plan this time"}</button><button class="btn ghost" id="pl-sug">Use suggested ${sug}</button></div>
+  <div class="ks" id="pl-msg">${plan ? `Planned: bed at <b>${plan}</b>.` : usual ? `Not planned yet: your usual ${usual} applies.` : "Not planned yet."}${rem ? ` Reminder around ${rem}${PUSH?.cfg?.on?.bedtime === false ? " (bedtime reminder is off)" : ""}.` : ""} <a class="link" data-go="notify">Notifications ›</a></div></section>`;
+}
+function bindPlan(P) {
+  const t = $("#pl-t"); if (!t) return; const eve = eveDate();
+  const done = (bed) => { savePlan(eve, bed); Bedtime(); };
+  $("#pl-save").onclick = () => { if (/^\d\d:\d\d$/.test(t.value)) done(t.value); };
+  $("#pl-sug").onclick = () => done(round5(P.bedtime));
+}
+const tAgo = (ms) => { const s = Math.round(ms / 1000); return s < 60 ? s + " s" : s < 3600 ? Math.round(s / 60) + " min" : (s / 3600).toFixed(1) + " h"; };
+const tWhen = (ts) => { const d = new Date(ts), today = new Date().toDateString() === d.toDateString(); return (today ? "" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + " ") + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
+function logRows(log) {
+  if (!log.length) return `<div class="ks">Nothing sent yet. The first push goes when something is due, or tap “Send a test”.</div>`;
+  return `<table class="kv plog"><tr class="lh"><td>Sent</td><td>Type</td><td>Result</td><td>Shown</td><td>Tapped</td></tr>${log.map((r) => {
+    const late = r.due_at && r.sent_at - r.due_at > 20 * 60e3 ? ` <span class="ks">(due ${tWhen(r.due_at)})</span>` : "";
+    const res = r.status === "sent" ? `<span class="c-green">sent</span>` : r.status === "skipped" ? `<span class="ks">skipped</span>` : r.status === "sending" ? `<span class="ks">sending</span>` : `<span class="c-bad">failed${r.code ? " " + r.code : ""}</span>`;
+    return `<tr><td>${tWhen(r.sent_at)}${late}</td><td>${PUSH_NAME[r.type] || esc(r.type)}${r.detail ? `<div class="ks">${esc(r.detail).slice(0, 80)}</div>` : ""}</td><td>${res}</td><td>${r.shown_at ? `+${tAgo(r.shown_at - r.sent_at)}` : r.status === "sent" ? "–" : ""}</td><td>${r.clicked_at ? "✓" : ""}</td></tr>`; }).join("")}</table>`;
+}
+const SAMPLE_LOG = () => { const t = Date.now(), h = 3600e3; return [{ type: "workout", status: "sent", sent_at: t - 2 * h, due_at: t - 2 * h, shown_at: t - 2 * h + 4e3, clicked_at: t - 2 * h + 60e3 }, { type: "morning", status: "sent", sent_at: t - 9 * h, due_at: t - 9 * h, shown_at: t - 9 * h + 41 * 60e3 }, { type: "bedtime", status: "skipped", detail: "quiet hours", sent_at: t - 20 * h, due_at: t - 20 * h }, { type: "test", status: "failed", code: 410, detail: "subscription expired", sent_at: t - 30 * h }]; };
+async function Notify() {
+  const sample = isSample() || !token();
+  view.innerHTML = back() + `<h1 class="ptitle">Notifications</h1><div class="loading">Loading…</div>`;
+  if (!sample) { try { PUSH = await pushApi(""); } catch (e) { PUSH = { ...PUSH_DEFAULT, err: String(e.message) }; } } else PUSH = { ...PUSH_DEFAULT, log: SAMPLE_LOG() };
+  if (location.hash.slice(1) !== "notify") return;
+  const C = PUSH.cfg, sub = await mySub().catch(() => null), perm = "Notification" in window ? Notification.permission : "unsupported";
+  const installed = matchMedia("(display-mode: standalone)").matches;
+  const phoneTxt = !pushSupported() ? "This browser can't receive web push. On Android use Chrome, and add Ember to the home screen."
+    : sample ? "Sample mode: open your private link on this phone first, then come back here to switch notifications on."
+    : !PUSH.key ? "The server's push keys aren't set yet, so nothing can be sent."
+    : perm === "denied" ? "Notifications are blocked for Ember. Android Settings → Apps → Ember (or Chrome) → Notifications → Allow, then come back."
+    : sub ? "On for this phone." : "Off for this phone.";
+  info("Notifications", `<p><b>What they are.</b> Short prompts that open the right page: your recovery in the morning, a session after it lands, a bedtime reminder, and the Sunday review. The figures stay in the app.</p><p><b>No AI needed.</b> Ember's own code decides when each one is due, writes it and picks the page. A later version may add an AI line; if that fails or is switched off, the same push still goes out.</p><p><b>Timing.</b> Ember checks every 15 minutes, so a push can arrive up to about 15 minutes after its moment (bedtime reminders go at the first check within 7 minutes of their time). Quiet hours hold a push back; if its moment has passed by the time they end, it's skipped and logged.</p><p><b>Delivery log.</b> <i>Sent</i> is when Ember handed it to Google's push service. <i>Shown</i> is how long after that this phone displayed it: if it's minutes, the phone (battery saving) held it back; if a push is missing or late in <i>Sent</i>, it's Ember.</p><p><b>Xiaomi / HyperOS.</b> If pushes arrive late: Settings → Apps → Chrome → Battery saver → No restrictions, and Autostart on.</p>`, true);
+  const sw = (k) => { const t = PUSH.types[k]; return `<label class="f tgl"><span><b>${esc(t.name)}</b><span class="ks">${t.ready ? PUSH_TXT[k] || "" : "Not yet: " + esc(t.later || "")}</span></span><input type="checkbox" data-pt="${k}" ${C.on[k] && t.ready ? "checked" : ""} ${t.ready && !sample ? "" : "disabled"}></label>`; };
+  view.innerHTML = back() + `<h1 class="ptitle">Notifications</h1><div class="cols">
+  <section class="panel"><div class="sec"><span>This phone</span></div><div class="notice ${sub && !sample ? "ok" : ""}">${phoneTxt}${!installed && pushSupported() && !sample ? " Tip: install Ember (Chrome ⋮ → Add to home screen) so taps open the app." : ""}</div>
+    <div class="row wrap" style="gap:8px">${sub && !sample ? `<button class="btn" id="pn-test">Send a test</button><button class="btn ghost" id="pn-off">Turn off on this phone</button>` : `<button class="btn" id="pn-on" ${!pushSupported() || sample || !PUSH.key || perm === "denied" ? "disabled" : ""}>Turn on notifications</button>`}</div><div class="ks" id="pn-msg"></div>
+    ${PUSH.phones?.length ? `<div class="ks" style="margin-top:8px">Phones with notifications: ${PUSH.phones.filter((p) => !p.off && !p.gone).map((p) => esc(p.device || p.id)).join(", ") || "none"}</div>` : ""}</section>
+  <section class="panel"><div class="sec"><span>What to send</span></div>${Object.keys(PUSH.types).map(sw).join("")}</section>
+  <section class="panel"><div class="sec"><span>Bedtime reminder</span></div>
+    <div class="f"><span>How long before bed</span><div class="seg" id="pn-lead">${PUSH.leads.map((l) => `<button data-l="${l}" class="${C.lead === l ? "on" : ""}" ${sample ? "disabled" : ""}>${l} min</button>`).join("")}</div></div>
+    <label class="f wrapf"><span>Usual bedtime <span class="ks">for nights you don't plan; empty = no reminder those nights</span></span><input type="time" id="pn-usual" value="${C.usualBed || ""}" step="300" ${sample ? "disabled" : ""}></label>
+    <a class="howto tap" data-go="bedtime"><span>Plan tonight's bedtime</span><span class="more">›</span></a></section>
+  <section class="panel"><div class="sec"><span>Quiet hours</span></div><div class="ks">Nothing is sent between these times; a push that falls inside waits until they end, or is skipped if its moment has passed.</div>
+    <div class="f"><span>From</span><input type="time" id="pn-qf" value="${C.quiet.from}" step="300" ${sample ? "disabled" : ""}></div><div class="f"><span>To</span><input type="time" id="pn-qt" value="${C.quiet.to}" step="300" ${sample ? "disabled" : ""}></div></section>
+  <section class="panel wide"><div class="sec"><span>Delivery log</span>${sample ? `<span class="more">example rows (sample mode)</span>` : ""}</div>${logRows(PUSH.log)}
+    <p class="ks">Newest first. <b>Sent</b>: when Ember sent it (“due” shows if it went over 20 min late). <b>Shown</b>: how long after sending this phone displayed it; minutes here mean the phone held it back. <b>Tapped</b>: you opened it.${PUSH.err ? " Couldn't load: " + esc(PUSH.err) : ""}</p></section>
+  </div>${Footer()}`;
+  if (sample) return;
+  const msg = (t) => { const m = $("#pn-msg"); if (m) m.textContent = t; };
+  const saveCfg = async (patch) => { PUSH.cfg = { ...PUSH.cfg, ...patch, on: { ...PUSH.cfg.on, ...(patch.on || {}) }, quiet: { ...PUSH.cfg.quiet, ...(patch.quiet || {}) } }; try { PUSH.cfg = (await pushApi("/cfg", { cfg: PUSH.cfg })).cfg; } catch { msg("Couldn't save: no connection?"); } };
+  view.querySelectorAll("[data-pt]").forEach((el) => (el.onchange = () => saveCfg({ on: { [el.dataset.pt]: el.checked } })));
+  view.querySelectorAll("#pn-lead button").forEach((b) => (b.onclick = () => { saveCfg({ lead: +b.dataset.l }); view.querySelectorAll("#pn-lead button").forEach((x) => x.classList.toggle("on", x === b)); }));
+  $("#pn-usual").onchange = (e) => saveCfg({ usualBed: e.target.value || null });
+  $("#pn-qf").onchange = (e) => e.target.value && saveCfg({ quiet: { from: e.target.value } });
+  $("#pn-qt").onchange = (e) => e.target.value && saveCfg({ quiet: { to: e.target.value } });
+  const on = $("#pn-on"); if (on) on.onclick = async () => {
+    try {
+      msg("Asking for permission…"); const p = await Notification.requestPermission(); if (p !== "granted") { msg("Permission not given, so nothing can be shown."); return; }
+      const reg = await navigator.serviceWorker.ready;
+      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(PUSH.key) });
+      await pushApi("/sub", { sub: s.toJSON(), device: deviceName() }); msg("On. Sending a test…");
+      await pushApi("/test", {}); Notify();
+    } catch (e) { msg("Couldn't switch on: " + e.message); }
+  };
+  const off = $("#pn-off"); if (off) off.onclick = async () => { try { const s = await mySub(); if (s) { await pushApi("/unsub", { endpoint: s.endpoint }); await s.unsubscribe(); } } catch {} Notify(); };
+  const tb = $("#pn-test"); if (tb) tb.onclick = async () => { tb.disabled = true; msg("Sending…"); try { const r = await pushApi("/test", {}); msg(r.results?.every((x) => x.ok) ? "Sent. It should appear within a few seconds." : "Failed: " + (r.results?.map((x) => x.code || x.detail).join(", ") || r.error)); } catch (e) { msg("Failed: " + e.message); } setTimeout(Notify, 4000); };
+}
+
 // ---------- settings (a sheet: allowed by rule 1) ----------
 function sheet(html) { const s = $("#sheet"); s.innerHTML = `<div class="grab"></div>${html}`; s.hidden = false; $("#sheetBg").hidden = false; s.scrollTop = 0; }
 function closeSheet() { $("#sheet").hidden = true; $("#sheetBg").hidden = true; }
@@ -1224,7 +1327,7 @@ function Inputs() {
   <label class="f"><span>VO₂ max <span class="ks">not in the Garmin API</span></span><input type="number" id="i-vo2" value="${cfg.vo2 ?? ""}" placeholder="none"></label>
   <label class="f"><span>Body fat % <span class="ks">${SRC.bodyFat ? `scale ${SRC.bodyFat}%` : ""}</span></span><input type="number" id="i-bf" value="${cfg.bodyFat ?? ""}" placeholder="${SRC.bodyFat ?? "none"}"></label>
   <label class="f">Bedtime load term (+15 min) <input type="checkbox" id="i-lt" ${cfg.loadTerm ? "checked" : ""}></label>
-  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="maxes">Maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
+  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="notify">Notifications</button><button class="btn ghost" data-go="maxes">Maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
   $("#i-save").onclick = () => { const n = (id) => { const v = $(id).value; return v === "" ? null : +v; }; cfg = { ...cfg, birthYear: n("#i-by"), sex: $("#i-sex").value, vo2: n("#i-vo2"), bodyFat: n("#i-bf"), loadTerm: $("#i-lt").checked }; store.set("cfg", cfg); rebuild(); closeSheet(); render(); };
   $("#i-reset").onclick = () => { cfg = { ...DEFAULT_CONFIG }; store.set("cfg", {}); rebuild(); closeSheet(); render(); };
   const s = $("#i-sync"); if (s) s.onclick = async () => { s.textContent = "Syncing…"; try { await fetch("/api/sync?force=1", { method: "POST", headers: { "x-view-token": token() } }); } catch {} closeSheet(); loadData({ fresh: false }); };
@@ -1248,7 +1351,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   ({ "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg) }[r || ""] || (() => Home()))();
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify }[r || ""] || (() => Home()))();
 }
 document.addEventListener("click", (e) => {
   const ib = e.target.closest("[data-info]");
