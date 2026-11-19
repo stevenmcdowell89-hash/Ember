@@ -1,10 +1,10 @@
 import { modePeriods, modeOn, PLAN_B, debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, READY_SC, tgtPoint, STRAIN_RAMP, STRAIN_B, STRAIN_K, STRAIN_TMAX, STRAIN_TH, strainScale, mean, median, sd, circMean, circSD, dayNum, iso } from "./model.js";
 import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP, KB_REF_E1RM, KB_REF_REPS, MAX_HS_PER_SET } from "./lift.js";
-import { runPatterns, JOURNAL_TAGS } from "./patterns.js";
+import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v11.0 · build 2026-11-19 20:43";
+const BUILD = "v11.1 · build 2026-11-19 21:13";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1330,27 +1330,55 @@ function saveIn(kind, key, value) {
   if (token() && !isSample()) fetch("/api/input", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key, value }) }).catch(() => {});
   rebuild();
 }
-const tagName = (k) => JOURNAL_TAGS.find((t) => t.k === k)?.name || k;
+const tagName = (k) => journalItem(k, jconf().custom).name;
+// "My journal": the behaviours he tracks (input kind "jconf", key "me"). Defaults to the v11.0 seven.
+const jconf = () => { const c = SRC?.inputs?.jconf?.me; return { tracked: Array.isArray(c?.tracked) ? c.tracked : DEFAULT_TRACKED, custom: Array.isArray(c?.custom) ? c.custom : [] }; };
+const saveConf = (c) => saveIn("jconf", "me", { ...c, at: new Date().toISOString() });
 function Journal(date) {
-  const eve = date && /^\d{4}-\d\d-\d\d$/.test(date) ? date : eveDate(), e = journalFor(eve), on = new Set(e?.tags || []);
-  const custom = [...new Set(Object.values(SRC.inputs.journal || {}).flatMap((x) => x?.tags || []).filter((t) => !JOURNAL_TAGS.some((j) => j.k === t)))];
-  const chips = [...JOURNAL_TAGS.map((t) => [t.k, t.name]), ...custom.map((t) => [t, t])];
-  const recent = Object.entries(SRC.inputs.journal || {}).filter(([k]) => k !== eve).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 14);
-  const P = M ? runPatternsCached() : null, nJ = P ? P.findings.filter((f) => f.journal).length : 0;
-  info("Evening journal", `<p><b>What it is.</b> About ten seconds a night: tap what applied this evening, then Save. Garmin can't see alcohol, late caffeine, a late meal, stress or travel, and those are often what moves your HRV and sleep most.</p><p><b>“Nothing today” counts.</b> Saving with no tags tells Ember it was a clean evening, which is what each tag gets compared against. Nights you don't journal are left out of those comparisons.</p><p><b>When it pays off.</b> Each tag needs at least 6 evenings with it and 6 without before Ember can test it, so expect the first findings after 3–4 weeks. They appear under Patterns.</p><p>Your own tags (Add) join the checks automatically.</p>`, true);
-  view.innerHTML = back() + `<h1 class="ptitle">Evening journal</h1><div class="cols">
-  <section class="panel"><div class="sec"><span>${eve === eveDate() ? "Tonight" : "Evening of " + dlong(eve)}</span>${e ? `<span class="more">saved ✓</span>` : ""}</div>
-    <div class="jchips" id="jc">${chips.map(([k, n]) => `<button class="jchip${on.has(k) ? " on" : ""}" data-t="${esc(k)}" aria-pressed="${on.has(k)}">${esc(n)}</button>`).join("")}</div>
-    <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn" id="j-save">${on.size ? "Save" : "Save: nothing today"}</button><button class="btn ghost" id="j-add">Add a tag</button></div>
-    <div class="ks" id="j-msg">${e ? `Saved ${e.tags?.length ? e.tags.map(tagName).join(", ") : "with nothing ticked"}. Change and save again any time.` : "Not saved yet for this evening."}</div></section>
-  <section class="panel"><div class="sec"><span>Recent evenings</span></div>${recent.length ? `<table class="kv">${recent.map(([d, x]) => `<tr class="tap" data-go="journal/${d}"><td>${dlabel(d)}</td><td>${x?.tags?.length ? x.tags.map((t) => esc(tagName(t))).join(", ") : `<span class="ks">nothing</span>`} ›</td></tr>`).join("")}</table>` : `<div class="ks">No other evenings yet.</div>`}</section>
-  <a class="panel tap wide" data-go="patterns">${sec("Patterns", more("open ›"))}<div class="ks">${P ? `${P.findings.length} finding${P.findings.length === 1 ? "" : "s"} from ${P.tests} checks${nJ ? `, ${nJ} from your journal` : ""}.` : ""} Ember's own checks of what you do against how you sleep and recover.</div></a>
+  const today = eveDate(), eve = date && /^\d{4}-\d\d-\d\d$/.test(date) && date <= today ? date : today, e = journalFor(eve), C = jconf();
+  const tracked = [...new Set([...C.tracked, ...(e?.tags || [])])].map((k) => journalItem(k, C.custom));
+  const yes = new Set(e?.tags || []), amt = { ...(e?.amt || {}) }, tm = { ...(e?.time || {}) };
+  const prevD = addDays(eve, -1), nextD = eve < today ? addDays(eve, 1) : null;
+  const recent = Object.entries(SRC.inputs.journal || {}).filter(([k]) => k !== eve).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 10);
+  info("Evening journal", `<p><b>What it is.</b> About ten seconds a night: tap <b>Yes</b> on whatever applied this evening, add an amount or time where asked, then <b>Save</b>. Everything you didn't tap counts as a no for that evening, which is what each behaviour gets compared against.</p><p><b>Your journal</b> is the list of behaviours you track. Change it under “Edit my journal”: pick from about 50 in sections, or add your own. Only tracked ones show here, so the nightly entry stays short.</p><p><b>Past evenings</b>: use ‹ › to go back up to two weeks and fix an entry.</p><p><b>When it pays off.</b> Each behaviour needs 6+ evenings with it and 6+ without in the last 90 days before Patterns can test it, so expect the first journal findings after 3–4 weeks.</p><p>Plans (v4.0) will add the behaviours they need to your journal automatically.</p>`, true);
+  const bySec = JOURNAL_SECTIONS.map(([s, nm]) => [nm, tracked.filter((t) => (t.s || "custom") === s)]).concat([["Your own", tracked.filter((t) => !JOURNAL_SECTIONS.some(([s]) => s === t.s))]]).filter(([, l]) => l.length);
+  const row = (t) => `<div class="jrow${yes.has(t.k) ? " on" : ""}" data-k="${esc(t.k)}"><button class="jyes" aria-pressed="${yes.has(t.k)}"><span>${esc(t.name)}</span><b>${yes.has(t.k) ? "Yes" : "No"}</b></button>
+    ${t.type === "amount" ? `<div class="jx" ${yes.has(t.k) ? "" : "hidden"}><button class="btn ghost sm" data-step="-1">−</button><span class="jn">${amt[t.k] ?? 1}</span> ${esc(t.unit || "")}<button class="btn ghost sm" data-step="1">+</button></div>` : ""}
+    ${t.type === "time" ? `<div class="jx" ${yes.has(t.k) ? "" : "hidden"}><span class="ks">last at</span> <input type="time" class="jt" value="${tm[t.k] || "15:00"}" step="900"></div>` : ""}</div>`;
+  view.innerHTML = back() + `<h1 class="ptitle">Evening journal</h1>
+  <div class="dayhead"><button class="btn ghost sm" data-go="journal/${prevD}" ${prevD < addDays(today, -14) ? "disabled" : ""} aria-label="Previous evening">‹</button><span class="datepick">${eve === today ? "Tonight" : dlabel(eve)}<span class="ks"> · ${dlong(eve)}</span></span><button class="btn ghost sm" ${nextD ? `data-go="journal/${nextD === today ? "" : nextD}"` : "disabled"} aria-label="Next evening">›</button></div>
+  <div class="cols">
+  <section class="panel"><div class="sec"><span>${e ? "Saved ✓" : "Not saved yet"}</span><a class="more link" data-go="myjournal">Edit my journal ›</a></div>
+    ${bySec.map(([nm, l]) => `<div class="jsec">${esc(nm)}</div>${l.map(row).join("")}`).join("") || `<div class="ks">You're not tracking anything yet. <a class="link" data-go="myjournal">Pick behaviours ›</a></div>`}
+    <div class="row wrap jsave"><button class="btn" id="j-save">Save evening</button><span class="ks" id="j-msg">${e ? `Saved ${e.at ? new Date(e.at).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : ""}: ${e.tags?.length ? e.tags.map((k) => esc(tagName(k))).join(", ") : "nothing"}` : `${tracked.length} tracked · untapped counts as no`}</span></div></section>
+  <section class="panel"><div class="sec"><span>Recent evenings</span></div>${recent.length ? `<table class="kv">${recent.map(([d, x]) => `<tr class="tap" data-go="journal/${d}"><td>${dlabel(d)}</td><td>${x?.tags?.length ? x.tags.map((t) => esc(tagName(t)) + (x.amt?.[t] ? ` ${x.amt[t]}` : "")).join(", ") : `<span class="ks">nothing</span>`} ›</td></tr>`).join("")}</table>` : `<div class="ks">No other evenings yet.</div>`}</section>
+  <a class="panel tap" data-go="patterns">${sec("Patterns", more("open ›"))}<div class="ks">Your top 5 positive and negative behaviours for sleep and readiness, from the last ${PAT_WINDOW} days.</div></a>
   </div>${Footer()}`;
-  const sel = () => [...view.querySelectorAll(".jchip.on")].map((b) => b.dataset.t);
-  const lab = () => { $("#j-save").textContent = sel().length ? "Save" : "Save: nothing today"; };
-  view.querySelectorAll(".jchip").forEach((b) => (b.onclick = () => { b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on")); lab(); }));
-  $("#j-add").onclick = () => { const t = (prompt("New tag (e.g. sauna, late screen work)") || "").trim().toLowerCase().slice(0, 24); if (!t) return; const b = Object.assign(document.createElement("button"), { className: "jchip on", textContent: t }); b.dataset.t = t; b.onclick = () => { b.classList.toggle("on"); lab(); }; $("#jc").append(b); lab(); };
-  $("#j-save").onclick = () => { saveIn("journal", eve, { tags: sel(), at: new Date().toISOString() }); PAT = null; Journal(date); $("#j-msg").textContent = "Saved."; };
+  view.querySelectorAll(".jrow").forEach((r) => {
+    const k = r.dataset.k, b = r.querySelector(".jyes"), x = r.querySelector(".jx");
+    b.onclick = () => { const on = !yes.has(k); on ? yes.add(k) : yes.delete(k); r.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.querySelector("b").textContent = on ? "Yes" : "No"; if (x) x.hidden = !on; $("#j-msg").textContent = "Not saved yet"; };
+    r.querySelectorAll("[data-step]").forEach((s) => (s.onclick = () => { amt[k] = Math.max(1, Math.min(20, (amt[k] ?? 1) + +s.dataset.step)); r.querySelector(".jn").textContent = amt[k]; }));
+    const ti = r.querySelector(".jt"); if (ti) ti.onchange = () => (tm[k] = ti.value);
+  });
+  $("#j-save").onclick = () => {
+    const tags = [...yes], A = {}, T = {};
+    for (const k of tags) { const it = journalItem(k, C.custom); if (it.type === "amount") A[k] = amt[k] ?? 1; if (it.type === "time") T[k] = tm[k] || "15:00"; }
+    saveIn("journal", eve, { tags, amt: A, time: T, tracked: tracked.map((t) => t.k), at: new Date().toISOString() }); PAT = null; Journal(eve === today ? null : eve);
+  };
+}
+// Edit my journal: the catalogue in sections; tick to track. Own behaviours can be added (never deleted, only untracked).
+function MyJournal() {
+  const C = jconf(), on = new Set(C.tracked);
+  info("Your journal", `<p>Tick the behaviours you want to log each evening. Only ticked ones appear in the nightly entry. Untick any time: what you logged before is kept and still counts in Patterns.</p><p>Tracking more gives Patterns more to test, but each one needs a tap (or a deliberate no) every evening, so 6–12 is a good number.</p>`, true);
+  const sec2 = [...JOURNAL_SECTIONS, ["custom", "Your own"]];
+  view.innerHTML = back() + `<h1 class="ptitle">Edit my journal</h1><div class="cols">
+  <section class="panel wide"><div class="ks">${on.size} tracked. Tick to add to your nightly journal, untick to remove.</div></section>
+  ${sec2.map(([s, nm]) => { const l = s === "custom" ? C.custom : JOURNAL_CATALOG.filter((t) => t.s === s); return `<section class="panel"><div class="sec"><span>${esc(nm)}</span></div>${l.map((t) => `<label class="f tgl"><span>${esc(t.name)}${t.type === "amount" ? ` <span class="ks">+ ${esc(t.unit)}</span>` : t.type === "time" ? ` <span class="ks">+ time</span>` : ""}</span><input type="checkbox" data-k="${esc(t.k)}" ${on.has(t.k) ? "checked" : ""}></label>`).join("") || `<div class="ks">None yet.</div>`}
+    ${s === "custom" ? `<div class="row wrap" style="gap:8px;margin-top:10px"><input id="mj-name" placeholder="e.g. late screen work" maxlength="40" aria-label="New behaviour"><button class="btn" id="mj-add">Add</button></div>` : ""}</section>`; }).join("")}
+  <a class="panel tap wide" data-go="journal">${sec("Back to tonight's journal", more("open ›"))}</a></div>${Footer()}`;
+  view.querySelectorAll("input[data-k]").forEach((cb) => (cb.onchange = () => { cb.checked ? on.add(cb.dataset.k) : on.delete(cb.dataset.k); saveConf({ tracked: [...on], custom: C.custom }); view.querySelector(".panel.wide .ks").textContent = `${on.size} tracked. Saved.`; }));
+  $("#mj-add").onclick = () => { const nm = $("#mj-name").value.trim().slice(0, 40); if (!nm) return; let k = "c-" + slug(nm); while (C.custom.some((x) => x.k === k) || JOURNAL_CATALOG.some((x) => x.k === k)) k += "-2";
+    saveConf({ tracked: [...on, k], custom: [...C.custom, { k, s: "custom", name: nm, txt: `Days with ${nm.toLowerCase()}`, type: "yn" }] }); MyJournal(); };
 }
 // Illness / travel mode
 const modeNow = (date) => modeOn(modePeriods(SRC?.inputs?.mode), date || M.today.date);
@@ -1379,21 +1407,23 @@ function Mode() {
 // Patterns: run on the phone (the Worker's free CPU budget is too small for ~500 checks), once per day of data, and
 // stored in D1 so the AI round can read them (findings get first-seen / last-seen dates there).
 let PAT = null;
-function runPatternsCached() { if (!PAT || PAT.date !== M.today.date || PAT.n !== M.days.length) PAT = { ...runPatterns(M.days, SRC.inputs.journal || {}), n: M.days.length }; return PAT; }
+function runPatternsCached() { if (!PAT || PAT.date !== M.today.date || PAT.n !== M.days.length) PAT = { ...runPatterns(M.days, SRC.inputs.journal || {}, { custom: jconf().custom }), n: M.days.length }; return PAT; }
 function storePatterns() {
-  if (isSample() || !token()) return; const P = runPatternsCached(), key = P.date + "|" + P.findings.length + "|" + Object.keys(SRC.inputs.journal || {}).length;
+  if (isSample() || !token()) return; const P = runPatternsCached(), key = P.v + "|" + P.date + "|" + P.findings.length + "|" + Object.keys(SRC.inputs.journal || {}).length;
   if (store.get("patSent", "") === key) return;
   fetch("/api/patterns", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ v: P.v, date: P.date, tests: P.tests, window: P.window, findings: P.findings }) }).then((r) => r.ok && store.set("patSent", key)).catch(() => {});
 }
-const KIND_H = { pair: "What you do → how you sleep and recover", trend: "Trends: last 30 days vs the 90 before", record: "Records", streak: "Streaks" };
 function Patterns() {
-  const P = runPatternsCached(), by = (k) => P.findings.filter((f) => f.kind === k);
-  info("Patterns", `<p><b>Ember's own checks, no AI.</b> Every night of the last 6 months: each thing you do (activity types, evening sessions, zone 4–5 minutes, big step days, your hardest days, late nights, every journal tag) against each outcome (HRV, resting HR, sleep, deep, REM, time awake, sleep score, readiness), the night after, a night later and two nights later. That's ${P.tests} comparisons today.</p><p><b>The fluke guard.</b> A difference only shows if it passes a statistical test after correcting for running hundreds of them (false-discovery rate 10%), is at least a moderate effect, and is big enough to matter (e.g. 2 ms of HRV, 15 min of sleep). Illness/travel days are left out. Expect few findings, and more as the journal fills in.</p><p><b>Not cause and effect.</b> “After padel, deep sleep was lower” can mean padel, or the late finish, or the beer after. The journal is how Ember tells those apart.</p><p>Trends compare your last 30 days with the 90 before. Streaks and records are counted the simple way.</p>`, true);
-  const row = (f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div>${esc(f.text)}</div>${f.q != null ? `<div class="ks">${f.kind === "pair" ? (f.journal ? "journal · " : "") : ""}effect ${Math.abs(f.d).toFixed(2)} · chance of a fluke after correction ${(f.q * 100).toFixed(f.q < 0.01 ? 1 : 0)}%</div>` : ""}</div></div>`;
+  const P = runPatternsCached();
+  info("Patterns", `<p><b>What this shows.</b> The things you do that moved your sleep and readiness most over the last ${P.window} days: up to five for the better, five for the worse.</p><p><b>Timing, exactly.</b> A behaviour belongs to a day or that evening. <i>That night</i> means the sleep that starts that evening. <i>Next morning's readiness</i> (and resting HR) are the ones worked out from that sleep. Nothing looks further ahead.</p><p><b>One line per behaviour.</b> The headline is next morning's readiness if it moved, otherwise that night's sleep score. HRV, resting HR, REM and the rest usually move together, so they're folded into the “Also” line instead of repeated.</p><p><b>What counts as a behaviour</b>: your journal entries, activity types (padel, strength, runs…), training timing (evening, morning), hard or long sessions, rest days, very active or low-movement days, and bedtime timing. Strain and sleep are outcomes, so they're never listed as causes, and bedtime timing is never tested against sleep length.</p><p><b>The fluke guard.</b> A line only shows if it passes a test after correcting for all ${P.tests} comparisons (false-discovery rate 10%), is at least a moderate effect and big enough to matter. Ranked by size × confidence. Illness/travel days are left out. <b>New</b> = didn't show in the 90 days before; <b>stronger</b> = grew a lot.</p><p>These are associations: “padel days” also means late finishes. Where two behaviours fall on mostly the same days, they're shown as one.</p>`, true);
+  const card = (f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div class="pt">${esc(f.text)}${f.emerging ? ` <span class="tag">${f.emerging}</span>` : ""}</div>${f.also ? `<div class="ks">${esc(f.also)}</div>` : ""}<div class="ks pn">${esc(f.n)}</div></div></div>`;
+  const why = (n, good) => n >= 5 ? "" : `<div class="ks">${n ? `Only ${n}` : "None"} ${good ? "for the better" : "for the worse"} passed the fluke guard. ${P.tested} of ${P.behaviours} behaviours had enough nights to test (6+ with and 6+ without); journal behaviours join once you've logged them for a few weeks.</div>`;
   view.innerHTML = back() + `<h1 class="ptitle">Patterns</h1><div class="cols">
-  <section class="panel wide"><div class="ks">${P.findings.length} finding${P.findings.length === 1 ? "" : "s"} from ${P.tests} checks over the last ${P.window} days${isSample() ? " (sample data)" : ""}. Green: in a good direction; amber: in a bad one.</div></section>
-  ${["pair", "trend", "record", "streak"].map((k) => `<section class="panel${k === "pair" ? " wide" : ""}"><div class="sec"><span>${KIND_H[k]}</span></div>${by(k).map(row).join("") || `<div class="ks">${k === "pair" ? "Nothing has passed the fluke guard yet." : "None right now."}</div>`}</section>`).join("")}
-  <a class="panel tap wide" data-go="journal">${sec("Evening journal", more("open ›"))}<div class="ks">Tag your evenings so Ember can test alcohol, caffeine, late meals, stress and more.</div></a>
+  <section class="panel wide"><div class="ks">Last ${P.window} days${isSample() ? " (sample data)" : ""}. Each line: what you did → its effect on that night's sleep or next morning's readiness, with your average on those days vs other days.</div></section>
+  <section class="panel"><div class="sec"><span>Top 5 for the better</span></div>${P.positive.map(card).join("")}${why(P.positive.length, true)}</section>
+  <section class="panel"><div class="sec"><span>Top 5 for the worse</span></div>${P.negative.map(card).join("")}${why(P.negative.length, false)}</section>
+  <section class="panel wide"><div class="sec"><span>New or emerging</span></div>${P.emerging.map(card).join("") || `<div class="ks">Nothing new compared with the 90 days before.</div>`}</section>
+  <a class="panel tap wide" data-go="journal">${sec("Evening journal", more("open ›"))}<div class="ks">Log alcohol, caffeine, stress, sauna and more so Patterns can test them too.</div></a>
   </div>${Footer()}`;
 }
 
@@ -1433,7 +1463,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   ({ "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), mode: Mode, patterns: Patterns }[r || ""] || (() => Home()))();
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, mode: Mode, patterns: Patterns }[r || ""] || (() => Home()))();
 }
 document.addEventListener("click", (e) => {
   const ib = e.target.closest("[data-info]");

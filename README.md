@@ -374,4 +374,17 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     difference; trends (30 vs 90 days), streaks, records. Findings → `POST /api/patterns` → table `pattern` (0004; first/
     last seen) + `meta.pattern_run`. Shown on a minimal `#patterns` page (linked from the journal and Settings) so the
     findings can be checked before the AI round explains them. Tests: `node scripts/test/patterns.mjs`.
+- **Round 47 (v11.1, 2026-11-19): journal and patterns rebuilt** (Steven 21:08). Notes in `docs/handovers/HANDOVER-r47.md`.
+  - **Journal**: a catalogue of 52 behaviours in 8 sections (`JOURNAL_CATALOG` in `public/patterns.js`; drink & food,
+    evening & sleep habits, stress & mood, health & body, supplements & medication, recovery practices, travel & schedule,
+    social & family), some with an amount (alcohol units) or time (last caffeine). **My journal** = the tracked ones
+    (`input` kind `jconf`, key `me`: `{ tracked, custom }`; defaults to the v11.0 seven), edited on `#myjournal`; his own
+    behaviours can be added. The nightly entry `#journal[/date]` shows only tracked ones as Yes/No rows, one Save; ‹ › go
+    back 14 evenings to fix one. Entries now store `{ tags, amt, time, tracked }`; untapped tracked = a real "no".
+  - **Patterns v2**: last 90 days, lag 0 only, exact timing words ("that night's …" = the sleep starting that evening;
+    "next morning's readiness / resting HR"). Behaviours only (journal, activity types, evening/morning training, hard and
+    long sessions, rest days, step bands, bedtime timing); no strain-as-cause; bedtime never vs sleep length. One finding
+    per behaviour: headline readiness, else sleep score, else the strongest; other outcomes folded into "Also". Twins
+    (≥ 70% of the rarer one's days shared) merged. Page = top 5 better, top 5 worse, new/emerging; says why if fewer.
+  - **Plans (v4.0)**: a plan adds the journal behaviours it relies on to his tracked list by default if missing.
 

@@ -1,5 +1,8 @@
 # Ember v4.0 "Additional features": research (no build)
 
+> **Requirement added 19 Nov 2026 (Steven, 21:08):** when plans exist, each plan adds the journal behaviours it relies on
+> to his active (tracked) journal by default if they aren't there already (`input` kind `jconf`, see v11.1 / HANDOVER-r47).
+
 > **Update (19 Nov, r35):** the WHOOP-style coach, plans tied into the AI and the "self-contained APK" question are in
 > [`v3-v4-ai-plans.md`](v3-v4-ai-plans.md). Where they differ, that file wins.
 

@@ -650,3 +650,14 @@ a.notice.modeban { display: block; text-decoration: none; }
 .pf > i { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: var(--green, #4cc38a); }
 .pf.bad > i { background: var(--amber, #e8a33d); }
 tr.tap { cursor: pointer; }
+/* v11.1 journal entry + patterns */
+.jsec { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 4px; }
+.jrow { border-bottom: 1px solid var(--line); padding: 4px 0; }
+.jyes { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; color: var(--ink); font: inherit; font-size: 15px; padding: 10px 0; text-align: left; min-height: 44px; }
+.jyes b { flex: none; min-width: 52px; text-align: center; border-radius: 999px; padding: 5px 12px; font-size: 13px; background: var(--panel2); border: 1px solid var(--line2); color: var(--muted); }
+.jrow.on .jyes b { background: var(--ember); border-color: var(--ember); color: #1a0f0a; }
+.jx { display: flex; align-items: center; gap: 10px; padding: 0 0 10px; font-size: 14px; }
+.jx .jn { min-width: 20px; text-align: center; font-weight: 600; }
+.jsave { gap: 12px; align-items: center; margin-top: 14px; }
+.pf .pt { font-weight: 500; }
+.pf .pn { font-size: 11.5px; }
