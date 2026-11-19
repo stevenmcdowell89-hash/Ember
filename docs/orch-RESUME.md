@@ -17,7 +17,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r35 handed back 13:34** (4242613, docs/research/v3-v4-ai-plans.md, HANDOVER-r35, artifact 4uw85NRe5oUw3Z2dhEPzzb). v3 comment 6j3Xg8Rw34g99V28: **A (rec)** coach as a page (#coach), Sonnet daily + Opus reports/plan-making
   ≈ $15.62 cached / $19.70 worst; plan hooks in v3, plan engine = v4 round 1. **B** coach as WHOOP sheet (changes principle 1 in all 3 places). **C** A + Capacitor. APK self-contained: no.
   v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
-- **Running workers:** none. **Pending send_later:** `trig_01HJcjvYUT8oyaRCLC4a3m2k` (16:24 UTC). Last poll 16:04 UTC. Orch 16:04: 31%, $7.18.
+- **Running workers:** none. **Pending send_later:** `trig_01BAxdsCcA39rGuLfqRkouef` (17:36 UTC; 16:24 one disabled). Last poll 16:06 UTC. Orch 16:06: 31%, ~$7.5.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
@@ -350,7 +350,10 @@ from HANDOVER-r19.
 - **15:02–15:06 Steven shaped v3 subtasks** (not completed): push 6j3c7JvP365465M8 "Web app is fine for now. I think yes to the rest"; monthly 6j3c76vfrQvvvqM8 "yes to all these except longevity... bedtimes, trends this period, summary of activities";
   still-to-decide 6j3c6wVwh5WM5whg journal yes, illness/travel yes, bed window "not clear how different from what we had now", muscle map → v4 ("thoughts... hypertrophy as well as recovery").
   → **r39 relayed 16:04** to session_01Rng7AEpfuHgzP8E3Mu12NM (docs/Todoist only). AI coach subtask: no input from him yet.
-- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r39).
+- **r39 done 16:05** (345c9b1): push subtask agreed (web push; only exact bedtime lead open, 90 min default suggested); monthly scope set (minus Longevity, plus bedtimes/trends/activities);
+  6j3XvWGRpR2MmH98 renamed "Journal, illness/travel mode, bed window" (journal + illness/travel agreed; bed window open, suggested drop); muscle map → v4 subtask 6j3cQCmh7jgqWxWg (C_Review).
+  AI coach subtask: still no input. v3 worker idle, $7.57 total.
+- **Running workers:** none.
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
