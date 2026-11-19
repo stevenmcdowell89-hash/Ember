@@ -15,7 +15,7 @@ starting the successor while successor depth <= limit - 1).
   2–3 options + rec, no build. Task → In progress; reply 6j3PcP4gjhQ94Cx8.
 - **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r27). If it passes 65%, start a fresh worker from HANDOVER-r27.
 - **Other open:** v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review, his to read); v5.0 `6j39VhM5Hw99px88` parked.
-- **Pending send_later:** `trig_01QN3bwCfusqqBb45V8aRrRi` (19 Nov 11:41 UTC). Last poll 10:10 UTC 19 Nov. Note: each quiet wake now costs ~$4 (cache rewrite); hand over at 65%.
+- **Pending send_later:** `trig_01QN3bwCfusqqBb45V8aRrRi` (moved to 10:55 UTC while v9.0 runs). Last poll 10:34 UTC 19 Nov. Note: each quiet wake now costs ~$4 (cache rewrite); hand over at 65%.
 - **r27 handed back 21:24** (comment 6j3PchJXRXv9h6V8, HANDOVER-r27 9dbe750, $7.62; worker $18.70, 43%). Saturating scale 21·T^p/(T^p+c^p).
   **Opt 1 (rec):** c 55, p 1.16, fixed R 4–9 / M 9–14 / B 14–18. Opt 2: c 64, p 1.10, R 4–8 / M 8–13 / B 12–17. Needs me, C_Decision.
   **On his pick: brief the v8.8 build from HANDOVER-r27** (same worker if <60%). Orchestrator 21:26: 13% ctx, $1.14.
@@ -67,6 +67,11 @@ starting the successor while successor depth <= limit - 1).
 - **23:15 Steven on v5.0 Tidy Up (Parked):** health monitor opens for today instead of the day being viewed; its text doesn't fit the box.
   Noted (6j3QGq8qGwC9rpJ8), offered to fix sooner if he says. Orchestrator 23:38: 39%, $8.63.
   19 Nov 07:53 v5.0: "Some more text not fitting" (comment 6j3VvVFJ362Pj58g, likely a screenshot). Parked list; no reply. Orchestrator 08:37: 48%, $13.78.
+- **19 Nov 10:31 NEW request `6j3Whmq5Hr3W6F4g`** "In between step as a visual redesign" + attachments ember-today-handoff.md (files.todoist.com/.../2248798175/file.md)
+  and ember-today-reference.html (.../2248798181/file.html); 10:32 "purely a visual steer", functionality must not change.
+  → **Fresh worker session_01Rng7AGwH5PoDa4YwdQLWtU started 10:33** (build v9.0 / hd-v9.0, visual only, extrapolate to all tabs, questions for anything
+  needing functionality, sample-mode checks, HANDOVER-r33, C_Test). Task → In progress; picked-up 6j3Wj76XRQ7RppFg.
+  **On hand-back: orchestrator runs live.cjs with the key.** Orchestrator 10:34: 57%, $23.27 → hand over soon (65%).
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 
