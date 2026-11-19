@@ -5,6 +5,43 @@ v3.0 (`6j39R64mpgQfcfQg`: three WHOOP screenshots + the APK side question) and v
 AI). It builds on `v3-followup-push-ai.md` and `v4-additional-features.md`. Research only: no app code, no deploy, nothing
 written to his D1. He hasn't picked A/B/C, so this updates the design and the options; it decides nothing.
 
+## Recorded since (19 Nov, r38): Steven's decisions and plan spec
+
+**v3.0 coach: option B chosen (13:58).** This is not a build go-ahead; he gives that on the top-level v3.0 task once the
+subtasks are shaped.
+- The coach opens as a **WHOOP-style sheet**. He can minimise it to check the page it's commenting on, then bring it back
+  up to ask questions. His reason: that's smoother than navigating pages.
+- **At build time, principle 1 must change in all three places:** `CLAUDE.md`, the About page in `public/app.js` and the
+  README notes. Pop-up sheets become allowed for Settings, ⓘ **and the coach**. Not edited now.
+- "Coach as a page" (section 1's recommendation, option A) is superseded where it differs.
+
+**v3.0 agreed list split into subtasks (13:58).** He asked for one subtask per area, each listing only what's agreed so
+he can shape them:
+- Push notifications
+- AI coach (sheet)
+- Sunday review + monthly deep dive
+- Still to decide: journal, illness/travel mode, best bed window, muscle map
+
+**Native / alarms (13:53):** "it doesn't need to set my alarm or anything – this entire app is guidance, it's up to me to
+change the behaviours". That removes the exact-alarm reason for a native app, which weakens v3 option C.
+
+**v4.0 plans spec (13:53), which replaces the plan design in section 2 where they differ:**
+- **A plan is a list of specific pieces.** Each piece is picked from a **grouped dropdown** (e.g. Sleep → sleep
+  improvement, Training → lifting minutes) with a **value** for it. All the pieces together form the plan.
+- **Each piece is measured separately.** The plan is **achieved when all its pieces are met**.
+- **The AI builds plans through the same configuration**, the same pieces and values, and a plan is stored as that
+  structured configuration. It's **never just a memory, a prompt or free text**.
+- **One plan at a time.** A new plan supersedes the old one, and that must be shown as an explicit decision (a confirm
+  step that says the current plan will end).
+- **Guidance only:** no alarms and nothing on the phone set for him. The app guides; he changes the behaviours.
+- **His examples were shapes, not a list.** The flight, wake-time, VO₂ max, strength-minutes, general-fitness and padel
+  examples show the kinds of plan. They aren't the required catalogue, and the "Garmin limits" noted against them in
+  section 2 aren't constraints on the design.
+- Still agreed from 13:08:
+  - pieces are measured from what Ember records or shows, with no manual entry except possibly the journal;
+  - pushes and the coach acknowledge the plan only when relevant, credit progress, never nag about a miss, and don't
+    over-serve it.
+
 ## Short answers
 
 - **The WHOOP coach pattern fits Ember**, with one small change to match the app principles:
