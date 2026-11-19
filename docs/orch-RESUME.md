@@ -4,7 +4,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
 
-**Read this first; older entries below are history.** Successor started by me (depth 3); it can start workers and its own successor.
+**Read this first; older entries below are history.** **New orchestrator: session_01Rng7AG1kC9i1Mg5DqTR9rh** (started 23:42, depth 3). My wake trig_01UCRYV7JrBqHLhn7fA9Rkub disabled; v12.3 worker told. It can start workers and its own successor.
 
 - **WAKE GAPS (Steven, 19 Nov 19:24):** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; no wakes 00:00–07:00 London (00:00 counts) → 07:05. **First wake for the successor: 07:05 London 20 Nov** (unless a worker message wakes it).
 - **Live:** **v12.3 · build 2026-11-19 23:36** (hd-v12.3), checked by me on his real data 23:44: clean at 412/800/1280; home fits (readiness, strain, last night, health monitor above the fold) with the phase chip "✦ Wind down · bed by 23:00"; coach prose = insight + research + his patterns (no number parroting); steps axis 0–20k.
