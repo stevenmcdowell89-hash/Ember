@@ -5,6 +5,53 @@ v3.0 (`6j39R64mpgQfcfQg`: three WHOOP screenshots + the APK side question) and v
 AI). It builds on `v3-followup-push-ai.md` and `v4-additional-features.md`. Research only: no app code, no deploy, nothing
 written to his D1. He hasn't picked A/B/C, so this updates the design and the options; it decides nothing.
 
+## Recorded since (19 Nov, r41): requirements folding begins
+
+- **Push: settled and folded** into the v3.0 parent task description, in a "v3.0 requirements" section structured by
+  area so the other subtasks can be folded in the same way. He completed the push subtask.
+- **Bedtime planner: option B chosen** (17:34):
+  - a weekly anchor that moves ≤ 15 min a week;
+  - a small nightly nudge for debt and load (≤ 20–30 min);
+  - ≤ 15 min change night to night;
+  - nudges shrink when SRI is low;
+  - it replaces "best bed window".
+
+  It's a live-app change. One question asked: build it now as v9.3 (before v3), or bundle it with v3? The default if he
+  doesn't answer is v3.
+- **Reports:** all five weekly-review changes agreed, and **each report gets its own Ember page**. Nothing open; ready to
+  fold when he completes the subtask.
+- **AI coach:** his lean is code-first (A) as the base, but "I don't want the same 5 insights because that's all we've
+  coded". The middle ground was explained in four parts:
+  1. **A self-running library**, not hand-picked checks:
+     - ~15 inputs × ~10 outcomes × 3 lags ≈ 450 comparisons a night, plus trend checks on every metric, streaks and
+       records;
+     - new journal tags and activity types join automatically;
+     - false-discovery control keeps flukes out.
+  2. **An AI "run a check" tool:** the coach requests an exact comparison, the code computes it, the AI explains.
+  3. **Rotation and novelty:** findings carry a last-shown date; the daily pass prefers new or changed findings;
+     cool-downs apply unless a finding moves materially; topics are spread out.
+  4. **Growth:** useful AI-requested checks get promoted into the library as configuration rows; Opus proposes new
+     checks monthly.
+
+  Cost:
+  - library: free in the Worker, possibly spread across the 15-minute runs because of the free-plan CPU limit (Workers
+    Paid is $5/month if needed; tell him first);
+  - tool checks: +$1–2/month;
+  - total ≈ $17 cached, ~$21 worst case, trimmed by dropping the afternoon refresh;
+  - the $20 cap holds.
+
+  Recommended; his pick.
+- **Muscle map (v4.0):** his answers:
+  - the exercise→muscle mapping is part of each exercise as he adds it;
+  - **only sets logged in Ember, never Garmin's**;
+  - per-muscle targets from the MEV/MAV/MRV research.
+
+  Heaviness (suggested, to confirm):
+  - recovery weight = the existing RIR factor (1.0 / 0.75 / 0.4 / 0.15) × 1.25 for heavy sets (≤ ~6 reps or ≥ 80% e1RM);
+  - supporting muscles × 0.5;
+  - half-life ~24 h for small muscles, 36–48 h for large;
+  - the hypertrophy view counts hard sets only.
+
 ## Recorded since (19 Nov, r40): settled items and answers
 
 - **Push:** the bedtime lead is **90 min by default, configurable 60/90/120** (16:31). He asked for a push when a new
