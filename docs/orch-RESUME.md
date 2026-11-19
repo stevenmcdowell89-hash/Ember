@@ -14,7 +14,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **13:08–13:12 Steven (not completed, no A/B/C pick):** v4.0 6j3XVwwh83XvVx9g plans tie into AI (flight 4am → bed/wake shift, wake 6am, VO2 max, strength minutes, green recovery before Sat padel; auto-measured, no manual entry except journal; prompts acknowledge plans only when relevant, "don't over serve it").
   v3.0 6j3XW9pfxqmMgrh8 / 6j3XWHJ6Gf2Jwqxg / 6j3XWQ7Vx74gm3V8 (3 WHOOP screenshots): Daily Outlook button opens AI chat; per-page expandable feedback; small Ask button. 6j3XWWh934QCQCv8: APK → move processing on-device instead of Cloudflare?
   → **r35 research relayed 13:30** to session_01Rng7AEpfuHgzP8E3Mu12NM (22%, $3.55), may touch both v3 and v4 tasks; no build. Replies 6j3XfWmhqr6rXmg8 (v3), 6j3XfWq4vQ9RW3Cg (v4). Both → In progress.
-- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r35, research). **Pending send_later:** `trig_019z1S8uRPj9eU4pFeYWp49F` (13:51 UTC). Last poll 13:30 UTC. Orch 13:30: 19%, $2.30.
+- **r35 handed back 13:34** (4242613, docs/research/v3-v4-ai-plans.md, HANDOVER-r35, artifact 4uw85NRe5oUw3Z2dhEPzzb). v3 comment 6j3Xg8Rw34g99V28: **A (rec)** coach as a page (#coach), Sonnet daily + Opus reports/plan-making
+  ≈ $15.62 cached / $19.70 worst; plan hooks in v3, plan engine = v4 round 1. **B** coach as WHOOP sheet (changes principle 1 in all 3 places). **C** A + Capacitor. APK self-contained: no.
+  v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
+- **Running workers:** none. **Pending send_later:** `trig_019z1S8uRPj9eU4pFeYWp49F` (13:51 UTC). Last poll 13:30 UTC. Orch 13:30: 19%, $2.30.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
