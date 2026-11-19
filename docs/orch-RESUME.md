@@ -27,6 +27,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   **Fresh worker session_01Rng7AEwdrXYcZ7wx87VkZ9** (Opus 5.5, HANDOVER-r50). v3 → Decided – awaiting results; reply 6j3gM8fWGrCgCWmg.
   **On hand-back: curl stamp + live.cjs with key + #coach / brief pages / weekly / monthly on real data; save nothing.**
 - **Running workers:** session_01Rng7AEwdrXYcZ7wx87VkZ9 (r50). **Pending send_later:** `trig_01YJgwg2axxVWTtGyyfbcGS2` (22:48 UTC). Orch 22:33: $4.88, 29%.
+- **22:35 live "Poll now":** Steven 22:34 "What do I need to call the secret in cloudflare" → answered (6j3gRF6cWM22G528): `ANTHROPIC_API_KEY`, Secret, Workers & Pages → ember → Settings → Variables and Secrets; suggested an Anthropic console spend limit too. Worker told (next).
+  v12.0 deployed by worker 22:33 (2124c8c, stamp "v12.0 · build 2026-11-19 22:31"); worker still running live checks. Todoist tools now `mcp__Todoist__*`.
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
