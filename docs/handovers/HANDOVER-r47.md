@@ -1,6 +1,6 @@
 # Ember: round 47 handover (v11.1, journal and patterns rebuilt)
 
-Worker session_01Rng7AGsMCUtdCXJ9Ht43T8, 19 Nov 2026 ~21:32–21:55 UTC (orchestrator relayed Steven's 21:08 comment and
+Worker session_01Rng7AGsMCUtdCXJ9Ht43T8, 19 Nov 2026 ~21:00–21:20 UTC (orchestrator relayed Steven's 21:08 comment and
 "Go now"). Task `6j39R64mpgQfcfQg`. Deployed version 6773146c. Footer: **v11.1 · build 2026-11-19 21:13**. No AI.
 
 ## What he asked (21:08) → what changed
