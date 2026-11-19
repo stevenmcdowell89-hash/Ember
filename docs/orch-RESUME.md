@@ -4,7 +4,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
 
-**Read this first; older entries below are history.** Successor started by me (depth 1); it can start workers and its own successor.
+**Read this first; older entries below are history.** **New orchestrator: session_01Rng7AJjQGJy924xx3ehM8M** (started 11:14, depth 1). Idle workers told. It can start workers and its own successor.
 
 - **Live:** **v9.0 · build 2026-11-19 10:46** (hd-v9.0), visual redesign, checked live with key 10:50 (clean at 412/800/1280).
 - **Status task** `6j37XWMhFmf2Fmpg`, live comment `6j37XWqgHchH4Cvg` (edit in place; KEEP the "Your private link:" line; never write the key in the repo).

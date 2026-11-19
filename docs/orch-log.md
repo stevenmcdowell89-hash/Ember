@@ -97,3 +97,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 10:34 UTC · new request visual redesign → v9.0 worker session_01Rng7AGwH5PoDa4YwdQLWtU; wake 10:55; orch $23.27, 57%.
 - 19 Nov 10:50 UTC · v9.0 live, orch live.cjs clean; task Needs me C_Test; next 11:12; orch $24.19, 59%.
 - 19 Nov 11:15 UTC · handover at 64% ($25.50); answered strain 21-scale Q; successor being started.
+- 19 Nov 11:15 UTC · successor session_01Rng7AJjQGJy924xx3ehM8M started; workers told; my wake disabled; stopping.
