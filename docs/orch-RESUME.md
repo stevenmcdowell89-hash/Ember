@@ -17,7 +17,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r35 handed back 13:34** (4242613, docs/research/v3-v4-ai-plans.md, HANDOVER-r35, artifact 4uw85NRe5oUw3Z2dhEPzzb). v3 comment 6j3Xg8Rw34g99V28: **A (rec)** coach as a page (#coach), Sonnet daily + Opus reports/plan-making
   ≈ $15.62 cached / $19.70 worst; plan hooks in v3, plan engine = v4 round 1. **B** coach as WHOOP sheet (changes principle 1 in all 3 places). **C** A + Capacitor. APK self-contained: no.
   v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
-- **Running workers:** none. **Pending send_later:** `trig_019aUP9sF9kX8CkkNjfpVynE` (14:13 UTC). Last poll 13:52 UTC. Orch 13:52: 23%, $4.44.
+- **Running workers:** none. **Pending send_later:** `trig_01JDPmHKvtYuz6hsg9e1Pr21` (14:38 UTC). Last poll 14:18 UTC. Orch 14:18: 26%, $5.36.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
@@ -339,7 +339,11 @@ from HANDOVER-r19.
   → **r36 answer-only relayed 13:52** to session_01Rng7AJN5NJGPEY1ff7mdNK (37%, $11.16). Reply 6j3Xm8FGhhMxj9F8. Strain → In progress.
 - **r36 answered 13:53** on strain (Needs me C_Test): scale clamps at 21 (T ≥ 1014). Z2 run + padel 701 → 19.1; 20 Sep run + padel 824 → 20.0; hardest run (3 May) + padel 1185 → 21.0.
   **A (rec):** soft top L>16 → 16 + 5·(1 − e^(−(L−16)/5)); <16 unchanged; yesterday 18.2 → 17.8, max ~19.4. **B:** Tmax 1600 (shifts all down; padel 16.8 → 15.2). On his pick: build v9.2 with this worker (37%+).
-- **Running workers:** none.
+- **14:00 Steven strain: "A is fine"** (soft top >16) → **r37 BUILD v9.2 relayed 14:17** to session_01Rng7AJN5NJGPEY1ff7mdNK. Strain → Decided. Reply 6j3XvJmp3CXcmmvg. On hand-back: curl + live.cjs with key.
+- **13:58 Steven v3.0: B (coach as WHOOP sheet)** + "create a subtask here for push notifications, ai and whatever else. List out what is agreed... Once they're ready I'll give the go ahead on this top level task" (NOT a build go).
+  **13:53 v4.0 plans spec:** structured pieces from grouped dropdown + value, each measured, plan met when all met; AI builds via same config (not memory/prompt); one plan at a time, superseding = explicit decision; Garmin limits not limits (examples were shapes); no alarms, guidance only.
+  → **r38 relayed 14:17** to session_01Rng7AEpfuHgzP8E3Mu12NM (docs + Todoist only): record B (principle 1 change at build time in all 3 places), create v3 subtasks (agreed-only + open Qs, C_Review), fold v4 spec into docs. v3/v4 → In progress. Replies 6j3XvJmPWXR7jHwg, 6j3XvJmH56Cg89j8.
+- **Running workers:** session_01Rng7AJN5NJGPEY1ff7mdNK (r37 build), session_01Rng7AEpfuHgzP8E3Mu12NM (r38 docs).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
