@@ -391,7 +391,10 @@ from HANDOVER-r19.
   Options A volume-load no RIR penalty / **B (rec)** A for hypertrophy + sRPE×min for recovery / C density. **LIVE flag:** weekly hard sets + STRAIN-4 lifting strain undercount KB density work up to ~6× (HR load fine);
   minimal fix = drop RIR multiplier on load-counted KB sets or "timed block" log type. Needs his go (with v9.3 bedtime round or v4). v3 worker idle $15.22.
 - **20:09 Steven muscle map:** "Yes this makes more sense I think. I like this shape, and like the 3 state recovery map" → revised r45 proposal AGREED for v4 (recorded on subtask). KB live fix with v4 unless he says now.
-- **Running workers:** none.
+- **20:30 Steven v3:** "That works. The bedtime notification should fire every day, it shouldn't take me to have a planned bedtime. 90mins before recommended or planned bedtime". **20:33 Steven (live): "Go now".**
+  → relayed (now) to session_01Rng7AGsMCUtdCXJ9Ht43T8: STEP 1 v10.1 bedtime-every-day fix (deploy alone), STEP 2 v3 round 2 → v11.0 (pattern engine, journal, illness/travel, bedtime B; no AI), HANDOVER-r46. v3 → In progress. Reply 6j3fr2XJgC72qxPg.
+  **On each hand-back: curl stamp + live.cjs with key** (+ #bedtime, journal, illness pages).
+- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (v10.1 then v11.0). Pending wake `trig_01GBB1aaXrVq3M1qJN4kfv3K` (20:49 UTC).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
