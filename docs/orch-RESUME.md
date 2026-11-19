@@ -28,7 +28,9 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **20:02 Steven muscle map:** "Is this actually a good measure for hypertrophy or strain, or are we forcing something in?" → **r45 research** to session_01Rng7AEpfuHgzP8E3Mu12NM (docs only; must not edit v3 parent).
 - **r45 done 20:06** (995f85c, reply 6j3fhPq394hxFGX8): muscle map verdict "partly forced"; revised proposal replaces B (sets/week main 1/support 0.5; effort credit 8–10 1.0, 7 0.9, 5–6 0.7, ≤4 0.5; KB blocks = sets done, cap ~10/muscle/session;
   recovery 3 coarse states + soreness override; no feed into HR strain; MEV/MAV/MRV as guideline ranges). Awaiting his confirmation. Research worker $20.58, 51% → **start a fresh research worker next time**.
-- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (v3 r1 build). **Pending send_later:** `trig_01TpZc7KtAAp74VGpKYMz9gV` (20:21 UTC). Last poll 20:06 UTC. Orch ~50%, ~$19.
+- **v10.0 live 20:20:** **v10.0 · build 2026-11-19 20:14**, hd-v10.0, a4bde50, HANDOVER-r44 (round 2–4 plan inside), artifact BSTFt54Vh6h5BCkP4ykvnz. VAPID secrets set; push_log table added. Orch live.cjs + #notify + #bedtime 20:22 clean.
+  v3 task Needs me C_Test (check 6j3fp3gfhrGMHp8g). push_sub has 0 rows until he taps "Turn on notifications". **Next: v3 round 2 after his test**, reuse push worker session_01Rng7AGsMCUtdCXJ9Ht43T8 ($4.88, 24%).
+- **Running workers:** none. **Pending send_later:** `trig_01TpZc7KtAAp74VGpKYMz9gV` (20:21 UTC). Last poll 20:06 UTC. Orch ~50%, ~$19.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## STEVEN'S WAKE-GAP RULE (19 Nov 19:24 UTC, overrides every earlier gap rule incl. the start prompt's)
