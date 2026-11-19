@@ -133,3 +133,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 21:22 UTC · v11.1 live (21:13, hd-v11.1, 120947f/6235e5e, HANDOVER-r47), orch checks clean; v3 Needs me C_Test (6j3g5WcrgWHx68jg). HANDOVER at 62% ($25.62); starting successor.
 - 19 Nov 21:22 UTC · handed over to session_01Rng7AEfuYqTA4T5mGJaXs5 (depth 2); my wake trig_0159j64Yy6P8ey89U5QPFWTb disabled; workers told; stopping ($25.62, 62%).
 - 19 Nov 21:20 UTC · orch session_01Rng7AEfuYqTA4T5mGJaXs5 first poll: nothing new since 21:08; v11.1 awaiting test; worker r47 idle ($15.57, 52%); next wake 21:35.
+- 19 Nov 21:36 UTC · Steven 21:31 strain-as-cause + lasting effects → r48 v11.2 relayed to session_01Rng7AGsMCUtdCXJ9Ht43T8; v3 → In progress; next 21:52 (trig_01P385HWnHABxPgLc313QVok).

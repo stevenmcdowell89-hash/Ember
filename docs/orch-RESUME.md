@@ -8,6 +8,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Nothing new from Steven since 21:08 (already handled as v11.1). Status comment 6j37XWqgHchH4Cvg edited (new orch id, private link line kept).
 - Build worker session_01Rng7AGsMCUtdCXJ9Ht43T8 is idle, finished r47. **Measured $15.57, 52% context**, so start a **fresh** worker from HANDOVER-r47 for round 3.
 - **Running workers:** none. **Pending send_later:** `trig_017gKt2YzqQHiZKZZ24TXrRs` (21:35 UTC). Waiting on: Steven's v11.1 test.
+- **21:31 Steven on v3 (not completed):** strain CAN be a cause (padel, running, lifting, stress, walks all raise it); report padel only if the effect is padel-specific, else strain; weightlifting separately if data; genuine "night after" (lag 1) lasting effects are worth reporting.
+  → **r48 v11.2 relayed 21:36** (now) to session_01Rng7AGsMCUtdCXJ9Ht43T8 (52%): strain back, strain-vs-padel split, lifting line, lag-1 on the same line only when significant; hd-v11.2, HANDOVER-r48, C_Test. Reply 6j3g8RH3M6mpfP28; v3 → In progress.
+  **On hand-back: curl stamp + live.cjs with key + /?k=…#patterns.** Next build after this → FRESH worker.
+- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (r48). **Pending send_later:** `trig_01P385HWnHABxPgLc313QVok` (21:52 UTC). Orch 21:36: $1.23, 14%.
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
