@@ -141,3 +141,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 22:33 UTC · quiet (Steven last 22:15); round 3 worker building; next 22:48.
 - 19 Nov 22:35 UTC · live 'Poll now': Steven 22:34 asked secret name → answered ANTHROPIC_API_KEY; v12.0 deployed (22:31), worker finishing checks; next 22:48.
 - 19 Nov 22:42 UTC · v12.0 checked on real data (clean); key already added, AI live $0.01; Opus timeouts + NaN reject + wording → r51 v12.1 relayed; next 22:57.
+- 19 Nov 22:46 UTC · Steven 22:43 'Every page gives the same information' → page-specific coach added to v12.1; live 'every 5 min for 30'; next 22:51.

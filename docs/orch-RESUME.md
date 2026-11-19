@@ -32,7 +32,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **v12.0 handed back 22:38** (afe81185, 2124c8c/31aac13, HANDOVER-r50, artifact 6hdfNiLa3uh5GinDJqDqZP). Orch real-data check 22:42: clean (no errors/overflow at 412/800/1280; brief/morning, brief/bedtime, week, month/2026-10, coach sheet via tapping Daily outlook; #settings and #coach hashes just show Today).
   **Steven already added ANTHROPIC_API_KEY** (/api/ai?k=… → key true, active, 3 calls, $0.01). Found: Opus weekly+monthly TIMEOUT; outlook rejected "numbers not in his data: NaN, NaN"; wording "counts as high-strain days"/"counts as rest days".
   → **r51 v12.1 relayed 22:41** (now) to session_01Rng7AEwdrXYcZ7wx87VkZ9. Check comment 6j3gVF8mgvRWp2Gg; v3 → In progress. On hand-back: stamp, live.cjs, pages, /api/ai log (opus ok? no NaN rejects?).
-- **Running workers:** session_01Rng7AEwdrXYcZ7wx87VkZ9 (r51). **Pending send_later:** `trig_01YJgwg2axxVWTtGyyfbcGS2` (moved to 22:57 UTC).
+- **22:45 Steven live: "Check now, and every 5mins for the next 30"** → 5-min wakes until ~23:15, then back to 15/30.
+- **22:43 Steven (v3): "Every page gives the same information."** + screenshot (coach from Longevity = one-line "On this page" + full generic Daily outlook).
+  → ADDED to v12.1 (now): page-specific coach (sleep/training/workout/longevity/metric pages each get their own brief; Daily outlook only on Today). Reply 6j3gVxxhqPg3Gmj8.
+- **Running workers:** session_01Rng7AEwdrXYcZ7wx87VkZ9 (r51 v12.1). **Pending send_later:** `trig_01YJgwg2axxVWTtGyyfbcGS2` (22:51 UTC, 5-min cadence).
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
