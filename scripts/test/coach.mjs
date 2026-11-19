@@ -21,6 +21,8 @@ ok(/30-day avg/.test(O.lead) && O.rows.some((r) => r.k === "hrv" && /30-day avg/
 ok(O.look.length >= 1 && O.look.every((l) => l.text && l.research), "outlook picks patterns, each with plain wording and research");
 for (const k of ["morning", "bedtime", "workout"]) { const B = brief(k, C); ok(B.lead && B.move?.txt && B.question && !bad({ lead: B.lead, why: B.why, move: B.move, rows: B.rows }), `${k} brief: lead, why, one move, a question back`); }
 const Bm = brief("morning", C); ok(Bm.why.some((w) => /alcohol/i.test(w)), "morning brief names last night's alcohol, because his own patterns show it costs him");
+ok(Bm.why.some((w) => w.startsWith("Yesterday was an alcohol evening.")) && ![...Bm.why, ...brief("bedtime", C).why, ...brief("workout", C).why].some((w) => /counts as/.test(w)), "v12.1 wording: \"Yesterday was an alcohol evening.\", never \"counts as\"");
+import("../../public/coach.js").then(({ daySentence: ds }) => { ok(ds({ beh: "strain", label: "High-strain days (12.3+)" }, "Yesterday", true) === "Yesterday was a high-strain day (12.3+)." && ds({ beh: "rest", label: "Rest days (no workout)" }, "Today", false) === "Today is a rest day.", "v12.1 wording: \"Yesterday was a high-strain day (12.3+).\" / \"Today is a rest day.\""); });
 const Bb = brief("bedtime", C); ok(Bb.card && /^\d\d:\d\d$/.test(Bb.card.bed) && Bb.move.txt.includes(Bb.card.bed), "bedtime brief: one move = the bedtime card's time");
 ok(brief("bedtime", { ...C, plan: "22:40" }).card.bed === "22:40", "a planned bedtime wins over the suggestion");
 ok(brief("workout", C, "nope").missing, "unknown session id → says it's not in yet");

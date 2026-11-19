@@ -1,7 +1,7 @@
 import assets from "./assets.js";
 import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from "./sync.js";
 import { runPush, pushTest, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
-import { d1Store, aiStatus, enrich, chat, CAP_USD } from "./ai.js";
+import { d1Store, aiStatus, enrich, chat, runReports, REPORT_TIMEOUT, CAP_USD } from "./ai.js";
 
 // Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data),
 // VAPID_PUBLIC / VAPID_PRIVATE (Web Push key pair, v10.0; see src/push.js), ANTHROPIC_API_KEY (optional, v12.0: the AI
@@ -61,7 +61,7 @@ async function api(req, env, ctx, path) {
     }
     if (path.startsWith("/api/push")) return pushApi(req, env, path);
     if (path === "/api/patterns") return patternsApi(req, env);
-    if (path.startsWith("/api/ai")) return aiApi(req, env, path);
+    if (path.startsWith("/api/ai")) return aiApi(req, env, path, ctx);
     if (path === "/api/input" && req.method === "POST") {
       const b = await req.json();
       // round 15: lifting logs (sets / routine / exercise / tm) share the same table; nothing is ever deleted
@@ -94,7 +94,7 @@ async function patternsApi(req, env) {
 // AI (v12.0): status + the off switch, re-wording a code-written text (fail-soft: the code text comes back on any problem),
 // and chat (the only AI-only feature). The phone sends the text its own code wrote plus the numbers behind it.
 const str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
-async function aiApi(req, env, path) {
+async function aiApi(req, env, path, ctx) {
   const store = d1Store(env);
   if (path === "/api/ai" && req.method === "GET") return json({ ...(await aiStatus(env, store)), log: await store.recent(15) });
   if (req.method !== "POST") return json({ error: "not found" }, 404);
@@ -103,7 +103,10 @@ async function aiApi(req, env, path) {
   if (path === "/api/ai/enrich") {
     const kind = str(b.kind, 40), text = str(b.text, 4000);
     if (!/^[a-z:/-]{2,40}$/.test(kind) || !text) return json({ error: "bad" }, 400);
-    return json(await enrich(env, store, { kind, key: str(b.key, 120), text, facts: str(b.facts, 6000), words: Math.min(160, +b.words || 90), report: !!b.report }));
+    const r = await enrich(env, store, { kind, key: str(b.key, 120), text, facts: str(b.facts, 6000), words: Math.min(160, +b.words || 90), report: !!b.report });
+    // a queued report paragraph is written straight after this response (the cron retries it with a longer timeout)
+    if (r.why === "pending" && ctx) ctx.waitUntil(runReports(env, store, { timeout: REPORT_TIMEOUT.request, max: 1 }).catch(() => {}));
+    return json(r);
   }
   if (path === "/api/ai/chat") return json(await chat(env, store, { messages: Array.isArray(b.messages) ? b.messages : [], facts: str(b.facts, 6000), context: str(b.context, 300) }));
   return json({ error: "not found" }, 404);
@@ -150,6 +153,7 @@ export default {
     ctx.waitUntil((async () => {
       try { await runSync(env, { reason: "cron" }); } catch (e) { console.log("sync", String(e.message || e)); }
       try { await runPush(env); } catch (e) { console.log("push", String(e.message || e)); }
+      try { await runReports(env, d1Store(env)); } catch (e) { console.log("reports", String(e.message || e)); } // v12.1: Opus paragraphs
     })());
   },
 };

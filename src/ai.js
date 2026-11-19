@@ -26,7 +26,9 @@ export const month = (now = Date.now()) => new Date(now).toISOString().slice(0, 
 // Every number in the AI's text must appear in the code-written text or the facts (formatting aside: 12,000 = 12000,
 // 7.0 = 7), plus the standard windows Ember uses. Otherwise the AI text is thrown away.
 const WINDOWS = ["7", "14", "30", "60", "90"];
-export const nums = (s) => (String(s).replace(/zones? 4[–-]5/gi, "").match(/\d[\d,]*(?:[.:]\d+)?/g) || []).map((x) => x.replace(/,(?=\d{3}\b)/g, ""));
+// A number is digits with optional thousands groups (12,000) and one decimal or clock part (5.2, 23:10). A comma not
+// followed by exactly three digits ends the number ("HRV 47, resting HR …" is 47), so nothing can parse as NaN.
+export const nums = (s) => (String(s).replace(/zones? 4[–-]5/gi, "").match(/\d+(?:,\d{3}(?!\d))*(?:[.:]\d+)?/g) || []).map((x) => x.replace(/,/g, ""));
 const norm = (x) => (/:/.test(x) ? x.padStart(5, "0") : String(+x));
 export function checkNumbers(text, allowedText, strict = false) {
   const ok = new Set([...nums(allowedText), ...(strict ? [] : WINDOWS)].map(norm)), bad = nums(text).map(norm).filter((x) => !ok.has(x));
@@ -50,12 +52,18 @@ export function d1Store(env) {
   const init = () => (ready ||= DB.batch([
     DB.prepare("CREATE TABLE IF NOT EXISTS ai_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, month TEXT NOT NULL, kind TEXT NOT NULL, model TEXT, in_tok INTEGER, out_tok INTEGER, usd REAL NOT NULL DEFAULT 0, status TEXT NOT NULL, detail TEXT)"),
     DB.prepare("CREATE TABLE IF NOT EXISTS ai_cache (key TEXT PRIMARY KEY, text TEXT NOT NULL, at INTEGER NOT NULL)"),
+    DB.prepare("CREATE TABLE IF NOT EXISTS ai_queue (key TEXT PRIMARY KEY, job TEXT NOT NULL, at INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, state TEXT NOT NULL DEFAULT 'waiting')"),
   ]));
   return {
     async spent(m) { await init(); const r = await DB.prepare("SELECT COALESCE(SUM(usd), 0) AS s, COUNT(*) AS n FROM ai_log WHERE month = ? AND usd > 0").bind(m).first(); return { usd: r?.s || 0, calls: r?.n || 0 }; },
     async log(row) { await init(); await DB.prepare("INSERT INTO ai_log (at, month, kind, model, in_tok, out_tok, usd, status, detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(row.at, row.month, row.kind, row.model || null, row.inTok ?? null, row.outTok ?? null, row.usd || 0, row.status, row.detail || null).run(); },
     async getCache(k) { await init(); const r = await DB.prepare("SELECT text FROM ai_cache WHERE key = ?").bind(k).first(); return r ? r.text : null; },
     async putCache(k, text) { await init(); await DB.prepare("INSERT OR REPLACE INTO ai_cache (key, text, at) VALUES (?, ?, ?)").bind(k, text, Date.now()).run(); },
+    // report jobs are never deleted: a finished one is marked done; one that failed 3 times is left as failed
+    async queue(k, job) { await init(); await DB.prepare("INSERT INTO ai_queue (key, job, at) VALUES (?, ?, ?) ON CONFLICT(key) DO NOTHING").bind(k, JSON.stringify(job), Date.now()).run(); },
+    async jobs(n) { await init(); return (await DB.prepare("SELECT key, job FROM ai_queue WHERE state = 'waiting' AND tries < 3 ORDER BY at LIMIT ?").bind(n).all()).results.map((r) => ({ key: r.key, job: JSON.parse(r.job) })); },
+    async done(k) { await DB.prepare("UPDATE ai_queue SET state = 'done' WHERE key = ?").bind(k).run(); },
+    async retry(k) { await DB.prepare("UPDATE ai_queue SET tries = tries + 1, state = CASE WHEN tries + 1 >= 3 THEN 'failed' ELSE 'waiting' END WHERE key = ?").bind(k).run(); },
     async cfg() { const r = await DB.prepare("SELECT value FROM meta WHERE key = 'ai_cfg'").first(); const c = r ? JSON.parse(r.value) : {}; return { on: c.on !== false }; },
     async setCfg(c) { await DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('ai_cfg', ?)").bind(JSON.stringify({ on: !!c.on, at: Date.now() })).run(); },
     async recent(n = 20) { await init(); return (await DB.prepare("SELECT at, kind, model, usd, status, detail FROM ai_log ORDER BY id DESC LIMIT ?").bind(n).all()).results; },
@@ -99,15 +107,35 @@ async function call(env, store, { kind, model, system, messages, maxTokens, effo
 
 // Re-word a code-written text. Always returns a text: { text, ai: true } or the code text with { ai: false, why }.
 // key: a cache key (kind + date + a hash of the code text), so opening a page twice costs nothing.
-export async function enrich(env, store, { kind, key, text, facts = "", words = 90, report = false, strict = false, timeout = 8000, fetch, now }) {
+// Report paragraphs (Opus) take longer than a page should wait (v12.1: they timed out at 8 s). So a report request is
+// queued and answered "pending"; runReports() writes it in the background (right after the request, and on every cron
+// run, with a long timeout) and caches it, so the page shows it the next time it opens.
+export const REPORT_TIMEOUT = { request: 25000, cron: 120000 };
+export async function enrich(env, store, args) {
+  const { kind, key, text, report = false, direct = false } = args;
   const plain = (why) => ({ text, ai: false, why });
   if (!text || !env.ANTHROPIC_API_KEY) return plain("no key");
   const cfg = await store.cfg(); if (!cfg.on) return plain("off");
   const ck = key ? `${kind}|${key}` : null;
   if (ck) { const c = await store.getCache(ck); if (c) return { text: c, ai: true, cached: true }; }
+  if (report && !direct) { if (!ck) return plain("no key for report"); await store.queue(ck, { kind, key, text, facts: args.facts || "", words: args.words || 110 }); return plain("pending"); }
+  return generate(env, store, { ...args, ck });
+}
+export async function runReports(env, store, { timeout = REPORT_TIMEOUT.cron, max = 2, fetch, now } = {}) {
+  if (!env.ANTHROPIC_API_KEY) return [];
+  const out = [];
+  for (const j of await store.jobs(max)) {
+    const r = await enrich(env, store, { ...j.job, report: true, direct: true, timeout, fetch, now });
+    if (r.ai || ["no key", "off"].includes(r.why)) await store.done(j.key); else await store.retry(j.key);
+    out.push({ key: j.key, ai: r.ai, why: r.why || null });
+  }
+  return out;
+}
+async function generate(env, store, { kind, text, facts = "", words = 90, report = false, strict = false, timeout = 8000, fetch, now, ck }) {
+  const plain = (why) => ({ text, ai: false, why });
   const model = report ? MODELS.report : MODELS.day;
   const user = `${report ? `Write this as one short paragraph (at most ${words} words) for his ${kind} report.` : `Re-word this ${kind} text in at most ${words} words.`}\n\nCODE TEXT:\n${text}\n\nFACTS (his real numbers, already checked):\n${facts || "(none beyond the code text)"}`;
-  const r = await call(env, store, { kind, model, system: SYSTEM, messages: [{ role: "user", content: user }], maxTokens: report ? 3000 : 1500, effort: report ? "medium" : "low", timeout, fetch, now });
+  const r = await call(env, store, { kind, model, system: SYSTEM, messages: [{ role: "user", content: user }], maxTokens: report ? 2500 : 1500, effort: "low", timeout, fetch, now });
   if (r.fail) return plain(r.fail);
   const chk = checkNumbers(r.text, text + "\n" + facts, strict);
   if (!chk.ok) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "numbers not in his data: " + chk.bad.slice(0, 5).join(", ") }); return plain("unchecked number"); }

@@ -53,6 +53,24 @@ export function didOn(M, i, journal = {}, custom = []) {
   return out;
 }
 const TOPIC = (beh) => (beh.startsWith("j:") ? "habits" : beh === "latebed" || beh === "earlybed" ? "sleep timing" : beh.startsWith("steps") ? "movement" : "training");
+// One day's behaviour as a natural phrase: "Yesterday was a high-strain day (12.3+)." / "Today is a rest day."
+const PHRASE = { rest: "a rest day", evening: "an evening training day", morning: "a morning training day", hard: "a hard session day (10+ min in zones 4–5)",
+  long: "a long-session day (90+ min)", steps12k: "a very active day (12,000+ steps)", steps5k: "a low-movement day (under 5,000 steps)", latebed: "a late night (asleep after midnight)",
+  earlybed: "an early night (asleep before 22:30)", "cat:padel": "a padel day", "cat:strength": "a strength day", "cat:run": "a run day", "cat:ride": "a ride day", "cat:walk": "a day with a 30+ min walk" };
+// "Alcohol evenings" → "an alcohol evening"; "Days with pain" → "a day with pain"; "Late TV/gaming nights" → "a late TV/gaming night"
+export function singular(label) {
+  let t = label.replace(/ \((?![\d.]+\+\)).*\)$/, "").trim(), m;
+  if ((m = t.match(/^(Days|Evenings|Nights) (.+)$/))) t = m[1].slice(0, -1).toLowerCase() + " " + m[2];
+  else if ((m = t.match(/^(.+) (days|evenings|nights)$/i))) t = (/^[A-Z]{2}/.test(m[1]) ? m[1] : lc(m[1])) + " " + m[2].slice(0, -1).toLowerCase();
+  else t = lc(t);
+  return (/^[aeiou]/i.test(t) ? "an " : "a ") + t;
+}
+export function daySentence(f, when, past) {
+  const p = f.beh === "strain" ? `a high-strain day${(f.label.match(/\(([\d.]+\+)\)/) || [])[1] ? ` (${f.label.match(/\(([\d.]+\+)\)/)[1]})` : ""}` : PHRASE[f.beh] || singular(f.label);
+  return `${when} ${past ? "was" : "is"} ${p}.`;
+}
+const effectOf = (f) => f.text.split("→")[1].trim().replace(/ \(.*\)$/, "");
+
 // Plain physiology for each kind of behaviour: general, research-backed wording (no figures). The AI may expand it.
 export const RESEARCH = {
   strain: "Hard days keep the fight-or-flight side of your nervous system switched on for hours afterwards, so HRV tends to dip and resting HR to rise that night while the body repairs. That's the normal cost of training; the easier days around it are where you recover.",
@@ -113,7 +131,7 @@ function whyLines(C, V, { evening = false } = {}) {
   if (ok(V.debt.v) && V.debt.v >= 90) out.push(`Sleep debt is ${dur(V.debt.v)}: the last few short nights add up, and readiness counts them.`);
   // yesterday's behaviours that your own patterns say cost you (or help)
   const yi = evening ? n - 1 : n - 2, did = didOn(M, yi, C.journal, C.custom), when = evening ? "Today" : "Yesterday";
-  for (const f of [...(PAT?.negative || []), ...(PAT?.positive || [])]) if (did.has(f.beh) && out.length < 5) out.push(`${when} counts as ${lc(f.label.replace(/ \(.*\)$/, ""))}. On your data that goes with ${f.text.split("→")[1].trim().replace(/ \(.*\)$/, "")}. ${researchFor(f.beh)}`);
+  for (const f of [...(PAT?.negative || []), ...(PAT?.positive || [])]) if (did.has(f.beh) && out.length < 5) out.push(`${daySentence(f, when, !evening)} On your data that goes with ${effectOf(f)}. ${researchFor(f.beh)}`);
   // the week's strain against its targets (WHOOP's "four of the last seven days under your floor")
   const wk = M.days.slice(Math.max(0, n - 8), n - 1).filter((q) => q.target && !q.target.paused && ok(q.strain));
   const under = wk.filter((q) => q.strain < q.target.lo).length, over = wk.filter((q) => q.strain > q.target.hi).length;
@@ -164,7 +182,7 @@ export function brief(kind, C, arg) {
     else if (lighter) why.push(`Lighter than your usual ${lc(nm)}: strain ${r1(a.wStrain)} against ${r1(avg("wStrain"))}.`);
     else if (same.length >= 3) why.push(`About your usual for ${lc(nm)} (strain ${r1(a.wStrain)}, usual ${r1(avg("wStrain"))}).`);
     const pk = [...(C.PAT?.negative || []), ...(C.PAT?.positive || [])], did = didOn(M, M.days.indexOf(d), C.journal, C.custom);
-    for (const f of pk) if (did.has(f.beh) && why.length < 3) why.push(`Today now counts as ${lc(f.label.replace(/ \(.*\)$/, ""))}. On your data that goes with ${f.text.split("→")[1].trim().replace(/ \(.*\)$/, "")}. ${researchFor(f.beh)}`);
+    for (const f of pk) if (did.has(f.beh) && why.length < 3) why.push(`${daySentence(f, "Today", false).replace(/ is /, " is now ")} On your data that goes with ${effectOf(f)}. ${researchFor(f.beh)}`);
     const late = a.start >= 19 * 60;
     if (late) why.push(RESEARCH.evening);
     const move = late ? { txt: `Wind down now and be in bed by ${bed}: an evening session needs the sleep more than the screen time.`, go: "bedtime" }
@@ -256,4 +274,4 @@ export function monthly(M, ym, { vo2Hist = [], PAT = null } = {}) {
 }
 
 // ---------- facts: the numbers a text may use (the AI check reads these) ----------
-export const numbersIn = (s) => (String(s).replace(/zones? 4[–-]5/gi, "").match(/\d[\d,]*(?:[.:]\d+)?/g) || []).map((x) => x.replace(/,(?=\d{3}\b)/g, ""));
+export const numbersIn = (s) => (String(s).replace(/zones? 4[–-]5/gi, "").match(/\d+(?:,\d{3}(?!\d))*(?:[.:]\d+)?/g) || []).map((x) => x.replace(/,/g, ""));

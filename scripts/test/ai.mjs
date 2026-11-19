@@ -1,12 +1,14 @@
 // AI layer tests (v12.0) with a mocked Anthropic API: no real calls, no key, nothing sent anywhere.
 // Run: node scripts/test/ai.mjs
-import { enrich, chat, pushLine, aiStatus, checkNumbers, costOf, worstCost, CAP_USD, MODELS, MEDICAL } from "../../src/ai.js";
+import { enrich, runReports, nums, chat, pushLine, aiStatus, checkNumbers, costOf, worstCost, CAP_USD, MODELS, MEDICAL } from "../../src/ai.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 
 const memStore = (spent = 0, on = true) => { const rows = [], cache = {}; let cfg = { on };
   if (spent) rows.push({ month: new Date().toISOString().slice(0, 7), usd: spent, status: "ok" });
   return { rows, cache, async spent(m) { const r = rows.filter((x) => x.month === m && x.usd > 0); return { usd: r.reduce((s, x) => s + x.usd, 0), calls: r.length }; },
-    async log(r) { rows.push(r); }, async getCache(k) { return cache[k] || null; }, async putCache(k, t) { cache[k] = t; }, async cfg() { return cfg; }, async setCfg(c) { cfg = { on: !!c.on }; }, async recent() { return rows; } }; };
+    async log(r) { rows.push(r); }, async getCache(k) { return cache[k] || null; }, async putCache(k, t) { cache[k] = t; }, async cfg() { return cfg; }, async setCfg(c) { cfg = { on: !!c.on }; }, async recent() { return rows; },
+    q: {}, async queue(k, job) { this.q[k] ||= { job, tries: 0, state: "waiting" }; }, async jobs(n) { return Object.entries(this.q).filter(([, v]) => v.state === "waiting" && v.tries < 3).slice(0, n).map(([key, v]) => ({ key, job: v.job })); },
+    async done(k) { this.q[k].state = "done"; }, async retry(k) { const j = this.q[k]; j.tries++; if (j.tries >= 3) j.state = "failed"; } }; };
 const reply = (text, extra = {}) => ({ id: "msg_1", type: "message", role: "assistant", model: extra.model || "claude-sonnet-5-5", content: [{ type: "text", text }], stop_reason: extra.stop || "end_turn", usage: { input_tokens: 1000, output_tokens: 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } });
 const mock = (fn) => { const f = async (url, init) => { f.calls.push({ url: String(url), init, body: JSON.parse(init.body), headers: init.headers }); return fn(f.calls.length); }; f.calls = []; return f; };
 const res = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "request-id": "req_x" } });
@@ -43,8 +45,16 @@ const code = "Readiness is 43% today (moderate; 30-day avg 61%). HRV 39 ms (avg 
 // reports use Opus 5.5; push lines are strict (no new figures at all) and fall back to the code body
 { const f = mock(() => res(reply("A steady week: HRV averaged 57 ms.", { model: "claude-opus-5-5" }))); const s = memStore();
   const r = await enrich(env, s, { kind: "weekly", key: "w", text: "HRV averaged 57 ms.", report: true, fetch: f });
-  ok(r.ai && f.calls[0].body.model === MODELS.report && f.calls[0].body.output_config.effort === "medium", "report paragraph → Opus 5.5, medium effort");
-  ok(Math.abs(s.rows[0].usd - (1000 * 4 + 200 * 20) / 1e6) < 1e-9, "Opus spend priced at $4 / $20"); }
+  ok(!r.ai && r.why === "pending" && r.text === "HRV averaged 57 ms." && !f.calls.length, "v12.1: a report paragraph is queued, not written while the page waits");
+  const done = await runReports(env, s, { timeout: 120000, fetch: f });
+  ok(done.length === 1 && done[0].ai && f.calls[0].body.model === MODELS.report && f.calls[0].body.output_config.effort === "low", "the background run writes it with Opus 5.5 and a long timeout");
+  const again = await enrich(env, s, { kind: "weekly", key: "w", text: "HRV averaged 57 ms.", report: true, fetch: f });
+  ok(again.ai && again.cached && again.text === "A steady week: HRV averaged 57 ms." && f.calls.length === 1, "the next open shows the cached paragraph, no new call");
+  ok(Math.abs(s.rows[0].usd - (1000 * 4 + 200 * 20) / 1e6) < 1e-9, "Opus spend priced at $4 / $20");
+  const s2 = memStore(), slow = mock(() => new Promise(() => {}));
+  await enrich(env, s2, { kind: "monthly", key: "m", text: "HRV 59 ms.", report: true, fetch: slow });
+  const r2 = await runReports(env, s2, { timeout: 200, fetch: slow }); ok(!r2[0].ai && s2.q["monthly|m"].tries === 1 && s2.q["monthly|m"].state === "waiting", "a report that times out stays queued for the next cron run");
+  await runReports(env, s2, { timeout: 100, fetch: slow }); await runReports(env, s2, { timeout: 100, fetch: slow }); ok(s2.q["monthly|m"].state === "failed", "after 3 tries it's marked failed (kept, not deleted)"); }
 { const body = "Suggested bedtime: about 1 h 30 min to go. A good time to start winding down.";
   const f1 = mock(() => res(reply("About 1 h 30 min to bed: recovery was low, so ease off now."))); ok(await pushLine(env, memStore(), { type: "bedtime", key: "k1", body, facts: "Recovery low.", fetch: f1 }) !== body, "push line: AI wording with the body's own figures is used");
   const f2 = mock(() => res(reply("About 90 minutes to go: your 30-day HRV is down."))); ok(await pushLine(env, memStore(), { type: "bedtime", key: "k2", body, facts: "Recovery low.", fetch: f2 }) === body, "push line: a new figure (even a 30-day window) → the code body goes out");
@@ -55,6 +65,13 @@ const code = "Readiness is 43% today (moderate; 30-day avg 61%). HRV 39 ms (avg 
   const r2 = await chat(env, memStore(0, false), { messages: [{ role: "user", content: "hi" }] }); ok(r2.off === "off" && /switched off/.test(r2.text), "chat with AI switched off says so");
   const f = mock(() => res(reply("Your HRV is 39 ms against 57 usually: hard days and short nights both pull it down.")));
   const r3 = await chat(env, memStore(), { messages: [{ role: "user", content: "Why is my HRV low?" }], facts: "HRV 39 ms, 30-day avg 57 ms", fetch: f }); ok(r3.ai && !r3.unchecked, "chat with a key answers from his facts"); }
+
+// v12.1: the number check never sees NaN; valid wording passes, invented numbers still fail
+{ ok(nums("HRV 47, resting HR 59 (avg 51), 12,000 steps, 5.2–7.2, bed 23:00.").join() === "47,59,51,12000,5.2,7.2,23:00", "extractor: trailing commas, ranges, thousands and times");
+  ok(!nums("a, b 1,5 and 47, 3.").some((x) => Number.isNaN(+x.replace(":", ""))), "extractor: never NaN");
+  const codeTxt = "Readiness is 43% today (moderate; 30-day avg 61%). HRV 39 ms (avg 57), resting HR 59 bpm (avg 51). Today's strain target is Maintain, 7.5–13.0. Be in bed by 23:00.";
+  ok(checkNumbers("Readiness 43%, below your usual 61. HRV 39, resting HR 59, so aim for 7.5–13 strain and bed by 23:00.", codeTxt).ok, "a valid re-wording with commas, ranges, 13 vs 13.0 and a time passes");
+  const bad = checkNumbers("HRV 39, resting HR 59; aim for 8 hours and bed by 22:45.", codeTxt); ok(!bad.ok && bad.bad.join() === "8,22:45" && !bad.bad.includes("NaN"), "invented 8 hours and 22:45 are rejected by name"); }
 
 // status, pricing, the number check
 { const st = await aiStatus({}, memStore()); ok(!st.active && st.why === "no key" && st.cap === 20, "status: dormant without a key, $20 cap");

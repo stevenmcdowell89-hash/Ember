@@ -5,7 +5,7 @@ import { outlook as coachOutlook, brief as coachBrief, pageNote, weekExtras, mon
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v12.0 · build 2026-11-19 22:31";
+const BUILD = "v12.1 · build 2026-11-19 22:42";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1459,7 +1459,10 @@ const hashS = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h 
 function aiFill(el, kind, text, facts = "", o = {}) {
   if (!el || !aiOn()) return;
   fetch("/api/ai/enrich", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key: M.today.date + "|" + hashS(text + facts), text, facts, words: o.words || 90, report: !!o.report }) })
-    .then((r) => (r.ok ? r.json() : null)).then((r) => { if (!r || !r.ai || !el.isConnected) return; el.textContent = r.text; el.classList.add("by-ai"); if (o.show) o.show.hidden = false; const m = el.parentElement?.querySelector(".ai-mark"); if (m) m.hidden = false; }).catch(() => {});
+    .then((r) => (r.ok ? r.json() : null)).then((r) => {
+      // v12.1: report paragraphs are written in the background; the slot says so until the next open
+      if (r && r.why === "pending" && o.show && el.isConnected) { el.textContent = "The coach is writing this summary now. It appears here the next time you open this page."; el.classList.add("ks"); o.show.hidden = false; return; }
+      if (!r || !r.ai || !el.isConnected) return; el.textContent = r.text; el.classList.add("by-ai"); if (o.show) o.show.hidden = false; const m = el.parentElement?.querySelector(".ai-mark"); if (m) m.hidden = false; }).catch(() => {});
 }
 const CC = () => { const lv = levers(M)[0]; return { M, P: planner(M), DEBT, PAT: runPatternsCached(), journal: SRC.inputs.journal || {}, custom: jconf().custom, plan: planFor(eveDate()), seen: store.get("coachSeen", {}), lever: lv ? { name: lv.f.name, txt: `${lv.f.name} is the one realistic change worth the most years on your longevity age right now. The Longevity page shows the step and what it's worth.` } : null }; };
 const TONE_COL = { good: COL.green, ok: COL.amber, poor: COL.red, "": COL.muted };
