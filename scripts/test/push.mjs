@@ -1,6 +1,6 @@
 // Push tests (v10.0): when each push is due (pure logic) and, if http_ece is installable, that the RFC 8291 payload
 // decrypts and the VAPID JWT verifies. Run: node scripts/test/push.mjs [path to a node_modules holding http_ece]
-import { duePushes, recommendedBed, cleanCfg, london, fromLondon, inQuiet, encryptPayload, vapidAuth } from "../../src/push.js";
+import { duePushes, pushState, recommendedBed, cleanCfg, london, fromLondon, inQuiet, encryptPayload, vapidAuth } from "../../src/push.js";
 import { createRequire } from "node:module";
 import crypto from "node:crypto";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
@@ -12,10 +12,19 @@ ok(london(T("2026-11-19T06:30:00Z")).min === 6 * 60 + 30, "GMT: 06:30Z is 06:30 
 ok(fromLondon("2026-07-01", 23 * 60) === T("2026-07-01T22:00:00Z"), "fromLondon BST");
 ok(fromLondon("2026-11-19", 23 * 60) === T("2026-11-19T23:00:00Z"), "fromLondon GMT");
 ok(inQuiet(23 * 60 + 30, cfg.quiet) && inQuiet(60, cfg.quiet) && !inQuiet(7 * 60, cfg.quiet) && !inQuiet(22 * 60, cfg.quiet), "quiet 23:00–07:00 wraps midnight");
+// v12.0: monthly push on the 1st from 09:00, for the month just ended; the state picks the words, never figures
+{ const m = duePushes({ now: T("2026-12-01T10:00:00Z"), cfg });
+  ok(m.length === 1 && m[0].type === "monthly" && m[0].key === "2026-12" && m[0].msg.url === "/#month/2026-11" && /November/.test(m[0].msg.title), "monthly: 1 Dec opens November's report");
+  ok(duePushes({ now: T("2026-12-02T10:00:00Z"), cfg }).every((p) => p.type !== "monthly"), "no monthly push on the 2nd");
+  const low = duePushes({ now: T("2026-11-19T07:15:00Z"), cfg, today: { sTotal: 420, sEnd: "2026-11-19T06:40:00.0" }, state: "low" });
+  ok(/still recovering/.test(low[0].msg.body) && !/\d/.test(low[0].msg.body), "low state: gentler morning words, no figures");
+  const rows = Array.from({ length: 31 }, (_, k) => ({ date: `2026-10-${String(k + 1).padStart(2, "0")}`, j: { hrv: 60, rhr: 50 } })); rows.push({ date: "2026-11-01", j: { hrv: 48, rhr: 54 } });
+  const st = pushState(rows, "2026-11-01"); ok(st.state === "low" && !/\d/.test(st.words), "pushState: HRV well under and RHR over average = low, in words only");
+  ok(pushState(rows, "2026-10-31").state === "ok", "pushState: an ordinary night = ok"); }
 // Morning
 const today = { sTotal: 420, sEnd: "2026-11-19T06:40:00.0" };
 let d = duePushes({ now: T("2026-11-19T07:15:00Z"), cfg, today });
-ok(d.length === 1 && d[0].type === "morning" && !d[0].skip && d[0].msg.url === "/#readiness", "morning goes once sleep is in");
+ok(d.length === 1 && d[0].type === "morning" && !d[0].skip && d[0].msg.url === "/#brief/morning", "morning goes once sleep is in");
 ok(!/\d/.test(d[0].msg.title + d[0].msg.body), "morning text has no figures");
 ok(duePushes({ now: T("2026-11-19T06:50:00Z"), cfg, today }).length === 0, "morning waits for quiet hours to end (06:50)");
 ok(duePushes({ now: T("2026-11-19T13:10:00Z"), cfg, today }).length === 0, "no morning push after 13:00");
@@ -25,14 +34,14 @@ ok(duePushes({ now: T("2026-11-19T07:15:00Z"), cfg, today: { sTotal: 420, sEnd: 
 // Workout
 const acts = [{ id: "111", name: "Padel", type: "padel", startLocal: "2026-11-19T18:00:00.0", dur: 90 }, { id: "222", name: "Strength", type: "strength_training", startLocal: "2026-11-19T12:00:00.0", dur: 40 }, { id: "333", name: "Old", type: "running", startLocal: "2026-11-18T08:00:00.0", dur: 40 }];
 d = duePushes({ now: T("2026-11-19T19:45:00Z"), cfg, acts });
-ok(d.length === 1 && d[0].key === "111" && d[0].msg.url === "/#act/111", "workout push for the session that just ended only");
+ok(d.length === 1 && d[0].key === "111" && d[0].msg.url === "/#brief/workout/111", "workout push for the session that just ended only");
 d = duePushes({ now: T("2026-11-19T13:00:00Z"), cfg, acts });
 ok(d.length === 1 && d[0].key === "222" && d[0].msg.actions[0].url === "/#log/222", "lift gets a Log sets button");
 // Bedtime: plan 23:00, lead 90 → 21:30
 const plans = { "2026-11-19": "23:00" };
 ok(duePushes({ now: T("2026-11-19T21:15:00Z"), cfg, plans }).length === 0, "bedtime not before 21:23");
 d = duePushes({ now: T("2026-11-19T21:24:00Z"), cfg, plans });
-ok(d.length === 1 && d[0].type === "bedtime" && d[0].msg.url === "/#bedtime" && d[0].msg.title === "Bed at 23:00 tonight", "bedtime at the check within 7 min of 21:30");
+ok(d.length === 1 && d[0].type === "bedtime" && d[0].msg.url === "/#brief/bedtime" && d[0].msg.title === "Bed at 23:00 tonight", "bedtime at the check within 7 min of 21:30");
 ok(duePushes({ now: T("2026-11-19T23:01:00Z"), cfg, plans }).length === 0, "no bedtime push after bedtime");
 ok(duePushes({ now: T("2026-11-19T21:24:00Z"), cfg }).length === 0, "no plan and no recommendation → nothing");
 d = duePushes({ now: T("2026-11-19T22:02:00Z"), cfg, recs: { "2026-11-19": "23:30" } });
@@ -53,7 +62,8 @@ d = duePushes({ now: T("2026-11-22T09:05:00Z"), cfg });
 ok(d.length === 1 && d[0].type === "sunday" && d[0].msg.actions[1].url === "/#hs", "Sunday review with a Longevity button");
 ok(duePushes({ now: T("2026-11-21T09:05:00Z"), cfg }).length === 0, "not on Saturday");
 // Monthly / nudge can't be switched on yet
-ok(cleanCfg({ on: { monthly: true, nudge: true } }).on.monthly === false, "monthly and nudge stay off until built");
+ok(cleanCfg({ on: { monthly: true, nudge: true } }).on.nudge === false, "nudge stays off until built");
+ok(cleanCfg({ on: { monthly: false } }).on.monthly === true && cleanCfg({ v: 2, on: { monthly: false } }).on.monthly === false, "monthly: a pre-v12 locked-off false is reset to on; a v2 choice is kept");
 
 // Crypto: decrypt with http_ece (the library web-push uses), verify the JWT with node's crypto
 const req = createRequire(process.argv[2] ? process.argv[2] + "/" : import.meta.url);

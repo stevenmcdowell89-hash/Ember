@@ -1,9 +1,11 @@
 import assets from "./assets.js";
 import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from "./sync.js";
 import { runPush, pushTest, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
+import { d1Store, aiStatus, enrich, chat, CAP_USD } from "./ai.js";
 
 // Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data),
-// VAPID_PUBLIC / VAPID_PRIVATE (Web Push key pair, v10.0; see src/push.js).
+// VAPID_PUBLIC / VAPID_PRIVATE (Web Push key pair, v10.0; see src/push.js), ANTHROPIC_API_KEY (optional, v12.0: the AI
+// layer in src/ai.js stays dormant without it; Steven adds it himself in the Cloudflare dashboard).
 // Nothing secret is in this file, the repo or the bundle. Without a matching token the app shows sample data.
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -59,6 +61,7 @@ async function api(req, env, ctx, path) {
     }
     if (path.startsWith("/api/push")) return pushApi(req, env, path);
     if (path === "/api/patterns") return patternsApi(req, env);
+    if (path.startsWith("/api/ai")) return aiApi(req, env, path);
     if (path === "/api/input" && req.method === "POST") {
       const b = await req.json();
       // round 15: lifting logs (sets / routine / exercise / tm) share the same table; nothing is ever deleted
@@ -86,6 +89,24 @@ async function patternsApi(req, env) {
   if (ok.length) await env.DB.batch(ok.map((f) => st.bind(f.id, JSON.stringify(f), b.date, b.date)));
   await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('pattern_run', ?)").bind(JSON.stringify({ v: String(b.v || ""), date: b.date, tests: +b.tests || 0, window: +b.window || 0, ids: ok.map((f) => f.id), at: Date.now() })).run();
   return json({ ok: true, n: ok.length });
+}
+
+// AI (v12.0): status + the off switch, re-wording a code-written text (fail-soft: the code text comes back on any problem),
+// and chat (the only AI-only feature). The phone sends the text its own code wrote plus the numbers behind it.
+const str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
+async function aiApi(req, env, path) {
+  const store = d1Store(env);
+  if (path === "/api/ai" && req.method === "GET") return json({ ...(await aiStatus(env, store)), log: await store.recent(15) });
+  if (req.method !== "POST") return json({ error: "not found" }, 404);
+  const b = await req.json().catch(() => ({}));
+  if (path === "/api/ai/cfg") { await store.setCfg({ on: !!b.on }); return json(await aiStatus(env, store)); }
+  if (path === "/api/ai/enrich") {
+    const kind = str(b.kind, 40), text = str(b.text, 4000);
+    if (!/^[a-z:/-]{2,40}$/.test(kind) || !text) return json({ error: "bad" }, 400);
+    return json(await enrich(env, store, { kind, key: str(b.key, 120), text, facts: str(b.facts, 6000), words: Math.min(160, +b.words || 90), report: !!b.report }));
+  }
+  if (path === "/api/ai/chat") return json(await chat(env, store, { messages: Array.isArray(b.messages) ? b.messages : [], facts: str(b.facts, 6000), context: str(b.context, 300) }));
+  return json({ error: "not found" }, 404);
 }
 
 // Notifications (v10.0): settings, this phone's subscription, a test push and the delivery log

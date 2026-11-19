@@ -3,6 +3,7 @@
 // and the code-written message below always goes out unchanged if that hook times out, has no budget or is switched off.
 //
 import { plannerB, modePeriods, modeOn } from "../public/model.js";
+import { d1Store, pushLine } from "./ai.js";
 // Secrets (wrangler secret put, never in the repo): VAPID_PUBLIC (base64url raw P-256 point), VAPID_PRIVATE (base64url d).
 // Tables: push_sub (from 0001, one row per phone; never deleted, `off`/`gone` live in its JSON) and push_log (0003).
 
@@ -56,16 +57,17 @@ export const TYPES = {
   workout: { name: "After a workout", ready: true, def: true },
   bedtime: { name: "Bedtime reminder", ready: true, def: true },
   sunday: { name: "Sunday review + Longevity", ready: true, def: true },
-  monthly: { name: "Monthly report", ready: false, def: false, later: "arrives with the monthly report (v3 round 3)" },
+  monthly: { name: "Monthly report", ready: true, def: true },
   nudge: { name: "Live strain nudge", ready: false, def: false, later: "arrives with the live nudge (v3 round 4)" },
 };
+export const CFG_V = 2; // v2 (v12.0): monthly became ready, so a "false" saved before v12.0 (when it was locked off) is not his choice
 export const DEFAULT_PUSH_CFG = { on: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.def])), lead: 90, quiet: { from: "23:00", to: "07:00" } };
 export const LEADS = [60, 90, 120];
 const hhmm = (s) => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 export function cleanCfg(c = {}) {
   const d = DEFAULT_PUSH_CFG, on = {};
-  for (const k in TYPES) on[k] = TYPES[k].ready ? (typeof c.on?.[k] === "boolean" ? c.on[k] : d.on[k]) : false;
-  return { on, lead: LEADS.includes(+c.lead) ? +c.lead : d.lead, quiet: { from: hhmm(c.quiet?.from) ? c.quiet.from : d.quiet.from, to: hhmm(c.quiet?.to) ? c.quiet.to : d.quiet.to } };
+  for (const k in TYPES) on[k] = TYPES[k].ready ? (typeof c.on?.[k] === "boolean" && !(k === "monthly" && (c.v || 1) < 2) ? c.on[k] : d.on[k]) : false;
+  return { v: CFG_V, on, lead: LEADS.includes(+c.lead) ? +c.lead : d.lead, quiet: { from: hhmm(c.quiet?.from) ? c.quiet.from : d.quiet.from, to: hhmm(c.quiet?.to) ? c.quiet.to : d.quiet.to } };
 }
 
 // ---------- London clock ----------
@@ -89,28 +91,36 @@ const clk = (m) => `${pad(Math.floor((m % 1440) / 60))}:${pad(m % 60)}`;
 //   recs: {date: "HH:MM"} (Ember's recommended bedtime for that evening, recommendedBeds()), done: Set("type|key") }
 // Returns [{ type, key, due, until, msg }] or { skip } entries for pushes that can no longer go (quiet hours ate their window).
 export const MORNING_UNTIL = 13 * 60, SUNDAY_AT = 9 * 60, SUNDAY_UNTIL = 21 * 60, WORKOUT_HOURS = 4, EARLY_MIN = 7;
-export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set() }) {
+// state: "low" | "ok" | "good" | null, from pushState(): last night's HRV and resting HR against his 30-day averages.
+// It only picks the words (no figures in a push: Steven, 18 Nov); the brief the push opens has the numbers.
+const MORNING_BODY = { low: "Your body is still recovering this morning. Tap for today's brief: the likely why and one thing to do.", good: "You've recovered well overnight. Tap for today's brief and what today can take.", ok: "Last night's sleep is in. Tap for this morning's brief: how you've recovered and today's one move." };
+export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set(), state = null }) {
   const L = london(now), out = [], want = (type, key) => cfg.on[type] && !done.has(type + "|" + key);
   // Morning: last night's sleep has landed (stored on the wake date) and it's still the morning
   if (want("morning", L.date) && today && today.sTotal > 0 && String(today.sEnd || "").slice(0, 10) === L.date && L.min < MORNING_UNTIL)
-    out.push({ type: "morning", key: L.date, due: now, until: fromLondon(L.date, MORNING_UNTIL), msg: { title: "Your recovery is ready", body: "Last night's sleep is in. Tap to see how you've recovered and what today looks like.", url: "/#readiness", actions: [{ action: "a1", title: "Recovery", url: "/#readiness" }, { action: "a2", title: "Sleep", url: "/#night/" + L.date }] } });
+    out.push({ type: "morning", key: L.date, due: now, until: fromLondon(L.date, MORNING_UNTIL), msg: { title: "Your recovery is ready", body: MORNING_BODY[state] || MORNING_BODY.ok, url: "/#brief/morning", actions: [{ action: "a1", title: "Brief", url: "/#brief/morning" }, { action: "a2", title: "Sleep", url: "/#night/" + L.date }] } });
   // After a workout: a session that ended in the last few hours and hasn't had its push
   for (const a of acts) {
     if (!a.startLocal || !want("workout", a.id)) continue;
     const endWall = Date.parse(a.startLocal.slice(0, 19) + "Z") + (a.dur || 0) * 60e3;
     if (!(endWall <= L.wall + 5 * 60e3 && L.wall - endWall < WORKOUT_HOURS * 3600e3)) continue;
     const strength = /strength|weight/i.test(a.type || ""), nm = (a.name || "Workout").slice(0, 60);
-    out.push({ type: "workout", key: a.id, due: now, until: now + (WORKOUT_HOURS * 3600e3 - (L.wall - endWall)), msg: { title: `${nm}: review ready`, body: strength ? "Session saved. Log your sets so the strain and muscle part count them." : "Session saved. Tap to see how it went against your usual.", url: "/#act/" + a.id, actions: strength ? [{ action: "a1", title: "Log sets", url: "/#log/" + a.id }, { action: "a2", title: "Session", url: "/#act/" + a.id }] : [] } });
+    out.push({ type: "workout", key: a.id, due: now, until: now + (WORKOUT_HOURS * 3600e3 - (L.wall - endWall)), msg: { title: `${nm}: review ready`, body: strength ? "Session saved. Log your sets so the strain and muscle part count them." : "Session saved. Tap for how it went against your usual and what to do next.", url: "/#brief/workout/" + a.id, actions: strength ? [{ action: "a1", title: "Log sets", url: "/#log/" + a.id }, { action: "a2", title: "Brief", url: "/#brief/workout/" + a.id }] : [{ action: "a1", title: "Brief", url: "/#brief/workout/" + a.id }, { action: "a2", title: "Session", url: "/#act/" + a.id }] } });
   }
   // Bedtime (v10.1, every night): lead minutes before tonight's planned bedtime, else Ember's recommended bedtime
   for (const eve of [L.date, addDays(L.date, -1)]) {
     const bed = plans[eve] || recs[eve], mine = !!plans[eve]; if (!bed || !want("bedtime", eve)) continue;
     const bm = toMin(bed), bedTs = fromLondon(bm < 12 * 60 ? addDays(eve, 1) : eve, bm), due = bedTs - cfg.lead * 60e3;
-    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. A good time to start winding down.`, url: "/#bedtime", actions: [{ action: "a1", title: "Tonight's plan", url: "/#bedtime" }, { action: "a2", title: "Journal", url: "/#journal" }] } });
+    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. ${state === "low" ? "Recovery has been low today, so a gentle wind-down now helps you bounce back." : "A good time to start winding down."}`, url: "/#brief/bedtime", actions: [{ action: "a1", title: "Tonight", url: "/#brief/bedtime" }, { action: "a2", title: "Journal", url: "/#journal" }] } });
   }
   // Sunday: the weekly review (Sun–Sat) and the Longevity score both update on Sunday morning
   if (L.dow === 0 && want("sunday", L.date) && L.min >= SUNDAY_AT && L.min < SUNDAY_UNTIL)
     out.push({ type: "sunday", key: L.date, due: fromLondon(L.date, SUNDAY_AT), until: fromLondon(L.date, SUNDAY_UNTIL), msg: { title: "Your weekly review is ready", body: "Last week against the week before, with this week's Longevity score.", url: "/#week", actions: [{ action: "a1", title: "Weekly review", url: "/#week" }, { action: "a2", title: "Longevity", url: "/#hs" }] } });
+  // Monthly (v12.0): the 1st of the month from 09:00, the report for the month just ended
+  if (L.date.slice(8) === "01" && want("monthly", L.date.slice(0, 7)) && L.min >= SUNDAY_AT && L.min < SUNDAY_UNTIL) {
+    const ym = addDays(L.date, -1).slice(0, 7), nm = new Date(ym + "-15T12:00:00Z").toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
+    out.push({ type: "monthly", key: L.date.slice(0, 7), due: fromLondon(L.date, SUNDAY_AT), until: fromLondon(L.date, SUNDAY_UNTIL), msg: { title: `Your ${nm} report is ready`, body: "The month in one page: VO₂ max, resting HR, HRV, sleep, bedtimes, training and your strongest patterns.", url: "/#month/" + ym, actions: [] } });
+  }
   // Quiet hours hold a push back; if its window closes before they end, it is logged as skipped instead
   return out.map((p) => {
     if (!inQuiet(L.min, cfg.quiet)) return p;
@@ -127,6 +137,21 @@ export function recommendedBed(rows, eve, modes = []) {
   if (!days.length || days[days.length - 1].date !== eve) { const n = Math.round(Date.parse(eve + "T00:00:00Z") / 864e5); days.push({ n, date: eve, dow: new Date(n * 864e5).getUTCDay(), onset: null, wake: null, total: null, nap: 0, strain: null, away: modeOn(modes, eve) }); }
   const P = plannerB(days); if (!P || P.bedtime == null || Number.isNaN(P.bedtime)) return null;
   return clk(((Math.round(P.bedtime / 5) * 5) % 1440 + 1440) % 1440);
+}
+
+// Today's state for the push wording: last night's HRV and resting HR against his 30-day averages (illness/travel days left
+// out). Words only. The phone's readiness score isn't on the Worker, so this is its two overnight inputs, not the score.
+const okn = (x) => x != null && Number.isFinite(+x) && x !== "";
+export function pushState(rows, date, modes = []) {
+  const i = rows.findIndex((r) => r.date === date), cur = i >= 0 ? rows[i].j : null;
+  const prior = rows.slice(Math.max(0, (i >= 0 ? i : rows.length) - 30), i >= 0 ? i : rows.length).filter((r) => !modeOn(modes, r.date)).map((r) => r.j);
+  const avg = (k) => { const v = prior.map((x) => x[k]).filter(okn).map(Number); return v.length >= 10 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const hrv = cur && okn(cur.hrv) ? +cur.hrv : null, rhr = cur && okn(cur.rhr) ? +cur.rhr : null, ah = avg("hrv"), ar = avg("rhr");
+  if (hrv == null || ah == null) return { state: null, words: "" };
+  const lowH = hrv < ah * 0.9, highR = rhr != null && ar != null && rhr > ar + 2, goodH = hrv > ah * 1.05, goodR = rhr != null && ar != null && rhr <= ar;
+  const state = (lowH && highR) || hrv < ah * 0.85 ? "low" : goodH && goodR ? "good" : "ok";
+  const words = [`Last night's HRV was ${lowH ? "below" : goodH ? "above" : "close to"} his usual level`, rhr != null && ar != null ? `resting heart rate ${highR ? "above" : goodR ? "at or below" : "close to"} its usual level` : "", `overall recovery today: ${state}`].filter(Boolean).join("; ") + ".";
+  return { state, words };
 }
 
 // ---------- storage ----------
@@ -166,7 +191,7 @@ export async function runPush(env, now = Date.now()) {
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT key, value FROM input WHERE kind='bedplan' AND key >= ?").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT type, key, status FROM push_log WHERE sent_at > ?").bind(now - 3 * 864e5).all(),
-    env.DB.prepare("SELECT date, json_extract(json, '$.sStart') AS sStart, json_extract(json, '$.sEnd') AS sEnd, json_extract(json, '$.sTotal') AS sTotal, json_extract(json, '$.sAwake') AS sAwake, json_extract(json, '$.sNap') AS sNap, json_extract(json, '$.strain') AS strain FROM day WHERE date BETWEEN ? AND ? ORDER BY date").bind(addDays(L.date, -125), L.date).all(),
+    env.DB.prepare("SELECT date, json_extract(json, '$.sStart') AS sStart, json_extract(json, '$.sEnd') AS sEnd, json_extract(json, '$.sTotal') AS sTotal, json_extract(json, '$.sAwake') AS sAwake, json_extract(json, '$.sNap') AS sNap, json_extract(json, '$.strain') AS strain, json_extract(json, '$.hrv') AS hrv, json_extract(json, '$.rhr') AS rhr FROM day WHERE date BETWEEN ? AND ? ORDER BY date").bind(addDays(L.date, -125), L.date).all(),
     env.DB.prepare("SELECT key, value FROM input WHERE kind='mode'").all(),
   ]);
   const fails = {}, done = new Set();
@@ -186,10 +211,13 @@ export async function runPush(env, now = Date.now()) {
     }
     if (Object.keys(fresh).length) await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('bed_rec', ?)").bind(JSON.stringify(fresh)).run();
   }
-  const due = duePushes({ now, cfg, today: today ? JSON.parse(today.json) : null, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done });
+  const S = pushState(rows, L.date, modes);
+  const due = duePushes({ now, cfg, today: today ? JSON.parse(today.json) : null, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done, state: S.state });
   const sent = [];
   for (const p of due) {
     if (p.skip) { await env.DB.prepare("INSERT INTO push_log (type, key, status, detail, due_at, sent_at) VALUES (?, ?, 'skipped', ?, ?, ?)").bind(p.type, p.key, p.skip, p.due, now).run(); continue; }
+    // AI may re-word the body (3 s, no new figures: its facts are words only); anything else and the code's body goes out
+    if (env.ANTHROPIC_API_KEY && p.type !== "monthly") p.msg = { ...p.msg, body: await pushLine(env, d1Store(env), { type: p.type, key: p.key, body: p.msg.body, facts: S.words }) };
     await deliver(env, p); sent.push(p.type + "|" + p.key);
   }
   return { sent };

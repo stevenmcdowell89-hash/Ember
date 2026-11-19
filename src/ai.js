@@ -1,0 +1,139 @@
+// The AI layer (v12.0, v3 round 3): wired, dormant until Steven adds ANTHROPIC_API_KEY as a Worker secret.
+// Strictly fail-soft. Every call is given the text Ember's own code already wrote (public/coach.js); the AI may only re-word
+// it. If there is no key, the switch is off, the month's budget can't cover the call, it times out, errors, refuses, or
+// uses a number that isn't in the code's text or facts, the code-written text is returned unchanged. Chat is the only part
+// that needs AI; without it, chat says so plainly.
+// Models: Sonnet 5.5 day to day (outlook, page notes, briefs, push lines, chat), Opus 5.5 for the reports' paragraph.
+// Budget: a hard $20 a month, tracked in D1 (ai_log). Before each call the worst case of that call must fit under the cap.
+import Anthropic from "@anthropic-ai/sdk";
+
+export const CAP_USD = 20;
+export const MODELS = { day: "claude-sonnet-5-5", report: "claude-opus-5-5" };
+// $ per million tokens (Anthropic first-party prices, Nov 2026). Cache writes 1.25× input. Unknown models (a server-side
+// fallback, say) are priced at the dearest rate here so the cap stays safe.
+export const PRICES = { "claude-sonnet-5-5": { in: 2, out: 10, cr: 0.1 }, "claude-opus-5-5": { in: 4, out: 20, cr: 0.2 }, "claude-sonnet-5": { in: 2, out: 10, cr: 0.2 }, "claude-opus-4-8": { in: 5, out: 25, cr: 0.5 } };
+const DEAREST = { in: 5, out: 25, cr: 0.5 };
+export const priceOf = (model) => PRICES[model] || Object.entries(PRICES).find(([k]) => String(model || "").startsWith(k))?.[1] || DEAREST;
+export function costOf(model, u = {}) {
+  const p = priceOf(model);
+  return ((u.input_tokens || 0) * p.in + (u.cache_creation_input_tokens || 0) * p.in * 1.25 + (u.cache_read_input_tokens || 0) * p.cr + (u.output_tokens || 0) * p.out) / 1e6;
+}
+// Worst case before sending: ~3.5 characters a token (rounded up) plus the whole output allowance
+export const worstCost = (model, chars, maxTokens) => { const p = priceOf(model); return (Math.ceil(chars / 3.5) * p.in + maxTokens * p.out) / 1e6; };
+export const month = (now = Date.now()) => new Date(now).toISOString().slice(0, 7);
+
+// ---------- the number check ----------
+// Every number in the AI's text must appear in the code-written text or the facts (formatting aside: 12,000 = 12000,
+// 7.0 = 7), plus the standard windows Ember uses. Otherwise the AI text is thrown away.
+const WINDOWS = ["7", "14", "30", "60", "90"];
+export const nums = (s) => (String(s).replace(/zones? 4[–-]5/gi, "").match(/\d[\d,]*(?:[.:]\d+)?/g) || []).map((x) => x.replace(/,(?=\d{3}\b)/g, ""));
+const norm = (x) => (/:/.test(x) ? x.padStart(5, "0") : String(+x));
+export function checkNumbers(text, allowedText, strict = false) {
+  const ok = new Set([...nums(allowedText), ...(strict ? [] : WINDOWS)].map(norm)), bad = nums(text).map(norm).filter((x) => !ok.has(x));
+  return { ok: !bad.length, bad };
+}
+// Coaching, not diagnosis: anything that names a condition or treatment goes back to the code version
+export const MEDICAL = /\b(diagnos\w*|disease|disorder|infection|covid|influenza|virus|apnoea|apnea|insomnia|arrhythmia|afib|atrial|depress\w*|anxiety disorder|medication|prescri\w*|dose|supplement dose)\b/i;
+
+const SYSTEM = `You are the coach inside Ember, Steven's personal health and training app (Garmin data). You re-word short texts that Ember's own code has already written from his data.
+Rules:
+- Use only the numbers that appear in the CODE TEXT or FACTS, exactly as given. Never calculate, estimate or introduce any other number, time or percentage.
+- Keep the meaning, the one clear action and the order. Plain British English, warm and direct, second person. No headings, no lists, no emoji.
+- Explain the likely why in plain physiology where the text allows (HRV, resting heart rate, sleep pressure, nervous system); say "your data suggests", never claim certainty.
+- Coaching only, never diagnosis: do not name illnesses, conditions, medicines or supplement doses.
+- Never repeat raw figures without saying what they mean. Stay within the length asked.
+Reply with the re-worded text only.`;
+
+// ---------- storage (D1 in the Worker; an in-memory version in scripts/test/ai.mjs) ----------
+export function d1Store(env) {
+  const DB = env.DB; let ready = null;
+  const init = () => (ready ||= DB.batch([
+    DB.prepare("CREATE TABLE IF NOT EXISTS ai_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, month TEXT NOT NULL, kind TEXT NOT NULL, model TEXT, in_tok INTEGER, out_tok INTEGER, usd REAL NOT NULL DEFAULT 0, status TEXT NOT NULL, detail TEXT)"),
+    DB.prepare("CREATE TABLE IF NOT EXISTS ai_cache (key TEXT PRIMARY KEY, text TEXT NOT NULL, at INTEGER NOT NULL)"),
+  ]));
+  return {
+    async spent(m) { await init(); const r = await DB.prepare("SELECT COALESCE(SUM(usd), 0) AS s, COUNT(*) AS n FROM ai_log WHERE month = ? AND usd > 0").bind(m).first(); return { usd: r?.s || 0, calls: r?.n || 0 }; },
+    async log(row) { await init(); await DB.prepare("INSERT INTO ai_log (at, month, kind, model, in_tok, out_tok, usd, status, detail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(row.at, row.month, row.kind, row.model || null, row.inTok ?? null, row.outTok ?? null, row.usd || 0, row.status, row.detail || null).run(); },
+    async getCache(k) { await init(); const r = await DB.prepare("SELECT text FROM ai_cache WHERE key = ?").bind(k).first(); return r ? r.text : null; },
+    async putCache(k, text) { await init(); await DB.prepare("INSERT OR REPLACE INTO ai_cache (key, text, at) VALUES (?, ?, ?)").bind(k, text, Date.now()).run(); },
+    async cfg() { const r = await DB.prepare("SELECT value FROM meta WHERE key = 'ai_cfg'").first(); const c = r ? JSON.parse(r.value) : {}; return { on: c.on !== false }; },
+    async setCfg(c) { await DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('ai_cfg', ?)").bind(JSON.stringify({ on: !!c.on, at: Date.now() })).run(); },
+    async recent(n = 20) { await init(); return (await DB.prepare("SELECT at, kind, model, usd, status, detail FROM ai_log ORDER BY id DESC LIMIT ?").bind(n).all()).results; },
+  };
+}
+
+// Whether AI can be used right now, and why not if it can't (shown in Settings)
+export async function aiStatus(env, store, now = Date.now()) {
+  const cfg = await store.cfg(), s = await store.spent(month(now)), key = !!env.ANTHROPIC_API_KEY;
+  const why = !key ? "no key" : !cfg.on ? "off" : s.usd >= CAP_USD - 0.05 ? "budget" : null;
+  return { key, on: cfg.on, active: !why, why, spent: Math.round(s.usd * 100) / 100, calls: s.calls, cap: CAP_USD, month: month(now) };
+}
+
+const client = (env, o = {}) => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 0, timeout: o.timeout, fetch: o.fetch });
+const textOf = (r) => (r.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+
+// One model call with the budget gate and the spend log. Returns { text } or { fail } (never throws).
+async function call(env, store, { kind, model, system, messages, maxTokens, effort, timeout, fetch, now = Date.now() }) {
+  const m = month(now), chars = JSON.stringify(messages).length + system.length;
+  const s = await store.spent(m);
+  if (s.usd + worstCost(model, chars, maxTokens) > CAP_USD) { await store.log({ at: now, month: m, kind, model, status: "skipped", detail: "budget" }); return { fail: "budget" }; }
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeout);
+  try {
+    const req = client(env, { timeout, fetch }).beta.messages.create({
+      model, max_tokens: maxTokens, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort }, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages,
+    }, { signal: ac.signal });
+    // the race makes the timeout hard even if a fetch ignores the abort signal
+    const r = await Promise.race([req, new Promise((_, no) => ac.signal.addEventListener("abort", () => no(new Error("timeout"))))]);
+    const usd = costOf(r.model || model, r.usage);
+    const status = r.stop_reason === "refusal" ? "refused" : r.stop_reason === "max_tokens" ? "cut off" : "ok";
+    await store.log({ at: now, month: m, kind, model: r.model || model, inTok: (r.usage?.input_tokens || 0) + (r.usage?.cache_read_input_tokens || 0) + (r.usage?.cache_creation_input_tokens || 0), outTok: r.usage?.output_tokens || 0, usd, status });
+    if (status !== "ok") return { fail: status };
+    const text = textOf(r); return text ? { text } : { fail: "empty" };
+  } catch (e) {
+    const fail = ac.signal.aborted ? "timeout" : "error";
+    await store.log({ at: now, month: m, kind, model, status: fail, detail: String(e?.status || e?.message || e).slice(0, 160) }).catch(() => {});
+    return { fail };
+  } finally { clearTimeout(timer); }
+}
+
+// Re-word a code-written text. Always returns a text: { text, ai: true } or the code text with { ai: false, why }.
+// key: a cache key (kind + date + a hash of the code text), so opening a page twice costs nothing.
+export async function enrich(env, store, { kind, key, text, facts = "", words = 90, report = false, strict = false, timeout = 8000, fetch, now }) {
+  const plain = (why) => ({ text, ai: false, why });
+  if (!text || !env.ANTHROPIC_API_KEY) return plain("no key");
+  const cfg = await store.cfg(); if (!cfg.on) return plain("off");
+  const ck = key ? `${kind}|${key}` : null;
+  if (ck) { const c = await store.getCache(ck); if (c) return { text: c, ai: true, cached: true }; }
+  const model = report ? MODELS.report : MODELS.day;
+  const user = `${report ? `Write this as one short paragraph (at most ${words} words) for his ${kind} report.` : `Re-word this ${kind} text in at most ${words} words.`}\n\nCODE TEXT:\n${text}\n\nFACTS (his real numbers, already checked):\n${facts || "(none beyond the code text)"}`;
+  const r = await call(env, store, { kind, model, system: SYSTEM, messages: [{ role: "user", content: user }], maxTokens: report ? 3000 : 1500, effort: report ? "medium" : "low", timeout, fetch, now });
+  if (r.fail) return plain(r.fail);
+  const chk = checkNumbers(r.text, text + "\n" + facts, strict);
+  if (!chk.ok) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "numbers not in his data: " + chk.bad.slice(0, 5).join(", ") }); return plain("unchecked number"); }
+  if (MEDICAL.test(r.text)) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "medical wording" }); return plain("medical wording"); }
+  if (ck) await store.putCache(ck, r.text);
+  return { text: r.text, ai: true };
+}
+
+// Chat (the only AI-only feature). messages: [{ role: "user"|"assistant", content }]; facts = the code's numbers for the page.
+export async function chat(env, store, { messages = [], facts = "", context = "", timeout = 20000, fetch, now }) {
+  const st = await aiStatus(env, store, now);
+  if (!st.active) return { off: st.why, text: st.why === "budget" ? `Chat is paused: this month's AI budget ($${CAP_USD}) is used up. Everything else in Ember works as normal.` : st.why === "off" ? "Chat needs AI, which is switched off in Settings. Everything else in Ember works without it." : "Chat needs AI turned on (Steven's Anthropic key on the Worker). Everything else in Ember works without it." };
+  const msgs = messages.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { off: "bad", text: "Ask a question first." };
+  const sys = `${SYSTEM}\nIn this chat you answer his questions about his data instead of re-wording. Answer in at most 120 words. Use only numbers from FACTS; general research findings may be described in words, without figures.\n\nPAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}`;
+  const r = await call(env, store, { kind: "chat", model: MODELS.day, system: sys, messages: msgs, maxTokens: 2000, effort: "low", timeout, fetch, now });
+  if (r.fail) return { off: r.fail, text: r.fail === "budget" ? "Chat is paused: this month's AI budget is used up." : "The coach couldn't answer just now. Try again in a minute." };
+  const chk = checkNumbers(r.text, facts + "\n" + msgs.map((m) => m.content).join("\n"));
+  if (MEDICAL.test(r.text)) return { text: "That sounds like a question for your GP rather than a coach. Ember can show you the numbers, but it can't diagnose.", ai: true };
+  return { text: r.text, ai: true, unchecked: chk.ok ? null : chk.bad };
+}
+
+// A one-line push body worded by AI, if available within 3 s; otherwise the code's own body goes out unchanged.
+export async function pushLine(env, store, { type, key, body, facts, fetch, now }) {
+  try {
+    const r = await enrich(env, store, { kind: "push:" + type, key, text: body, facts, words: 22, strict: true, timeout: 3000, fetch, now });
+    return r.ai && r.text.length <= 180 ? r.text : body;
+  } catch { return body; }
+}

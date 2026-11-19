@@ -108,7 +108,7 @@ export const entryTracked = (e) => (Array.isArray(e?.tracked) ? e.tracked : DEFA
 
 // ---------- behaviours ----------
 const CAT = { padel: "Padel days", strength: "Strength days", run: "Run days", ride: "Ride days", walk: "Days with a 30+ min walk" };
-function behaviours(days, journal, custom) {
+export function behaviours(days, journal = {}, custom = []) {
   const B = [], cats = new Set(); for (const d of days) for (const a of d.acts || []) cats.add(a.cat);
   for (const c of cats) if (CAT[c]) B.push({ k: "cat:" + c, label: CAT[c], f: (d) => (d.acts || []).some((a) => a.cat === c && (c !== "walk" || a.dur >= 30)) });
   B.push({ k: "evening", label: "Evening training (a session starting after 7 pm)", f: (d) => (d.acts || []).some((a) => a.start >= 19 * 60) });
