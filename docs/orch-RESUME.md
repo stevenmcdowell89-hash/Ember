@@ -343,7 +343,9 @@ from HANDOVER-r19.
 - **13:58 Steven v3.0: B (coach as WHOOP sheet)** + "create a subtask here for push notifications, ai and whatever else. List out what is agreed... Once they're ready I'll give the go ahead on this top level task" (NOT a build go).
   **13:53 v4.0 plans spec:** structured pieces from grouped dropdown + value, each measured, plan met when all met; AI builds via same config (not memory/prompt); one plan at a time, superseding = explicit decision; Garmin limits not limits (examples were shapes); no alarms, guidance only.
   → **r38 relayed 14:17** to session_01Rng7AEpfuHgzP8E3Mu12NM (docs + Todoist only): record B (principle 1 change at build time in all 3 places), create v3 subtasks (agreed-only + open Qs, C_Review), fold v4 spec into docs. v3/v4 → In progress. Replies 6j3XvJmPWXR7jHwg, 6j3XvJmH56Cg89j8.
-- **Running workers:** session_01Rng7AJN5NJGPEY1ff7mdNK (r37 build), session_01Rng7AEpfuHgzP8E3Mu12NM (r38 docs).
+- **r38 done 14:19** (d9942e0): v3 subtasks (C_Review, Needs me) 6j3XvWCVfpr8wpP8 Push notifications · 6j3XvWFjmRWwwpP8 AI coach (sheet) · 6j3XvW9r5r9RJhv8 Sunday review + monthly deep dive ·
+  6j3XvWGRpR2MmH98 Still to decide (journal, illness/travel, best bed window, muscle map). Parent v3 Needs me C_Decision (his go-ahead pending). v4 Needs me C_Review. v3 worker idle, $6.44 total.
+- **Running workers:** session_01Rng7AJN5NJGPEY1ff7mdNK (r37 build v9.2).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
