@@ -5,6 +5,46 @@ v3.0 (`6j39R64mpgQfcfQg`: three WHOOP screenshots + the APK side question) and v
 AI). It builds on `v3-followup-push-ai.md` and `v4-additional-features.md`. Research only: no app code, no deploy, nothing
 written to his D1. He hasn't picked A/B/C, so this updates the design and the options; it decides nothing.
 
+## Recorded since (19 Nov, r40): settled items and answers
+
+- **Push:** the bedtime lead is **90 min by default, configurable 60/90/120** (16:31). He asked for a push when a new
+  Longevity score is available, if that's separate from the weekly review (17:23). It isn't: `weekEndIdx` makes the
+  review and the Longevity score both land on Sunday morning. So it's folded into the Sunday review push unless he
+  wants it separate. Push is now fully agreed.
+- **AI coach:**
+  - models: the **Sonnet + Opus mix** (16:35);
+  - budget: **$20 a month as a hard cap** (16:37);
+  - reference: WHOOP (useful); anti-reference: Garmin Active Intelligence (not useful).
+  - Open: **who works out the patterns.** He was given both approaches:
+    - code-first statistics with the AI explaining (proposed: reliable, cheap, checkable, but limited to coded checks);
+    - the AI reading raw data (finds the unexpected, but unreliable at maths, about +$5 a month on Sonnet or +$10 on
+      Opus, hard to check);
+    - a middle ground: the coach asks the code to run a specific comparison on request in chat.
+  - Budget check: the mix is ≈ $15.62 a month cached and $19.70 worst case, so it fits. The first trims would be the
+    afternoon refresh (−$1.53) and capping chats a day. At the cap: template wording, and the reports still go out
+    without the AI paragraph.
+- **Reports** (17:15): **built mechanically from data, the same format every time, enriched by AI (Opus) only.** "Its
+  own page" meant each **report** gets a page in Ember opened from the push. He read it as "model".
+  - Proposed weekly-review changes (not agreed): the Longevity score and change inline; average bedtime ± spread;
+    training minutes / zone 4–5 / strength hard sets; steps; later the Opus paragraph and the plan section.
+- **Bedtime planner** (17:13): he wants need, debt and load weighed **and** consistency accounted for, with swings
+  limited.
+  - Today it only anchors on the 28-night circular-mean bedtime, clamped −30/+15. There's no night-to-night limit, no
+    SRI weighting, no use of last night's actual bedtime, and no split between weekday and weekend wake times.
+  - Options: **A**, a ±15 min/night swing limit plus smaller debt payback when SRI is low; **B (recommended)**, a weekly
+    anchor (moves ≤ 15 min a week) plus a small nudge (≤ 20–30 min, ≤ 15 min change a night) that shrinks when SRI is low.
+  - It's a live-app change, so it needs his go. It could be a small round before v3, and it covers "best bed window".
+- **Muscle map (v4.0)** (17:19):
+  - research-backed weekly-set figures per muscle group (hypertrophy, maintenance, minimum effective dose);
+  - two views, toggleable or combined: **hypertrophy** (groups against set requirements, showing focus) and **recovery**
+    (sets weighted by heaviness with a half-life decay, to spot overwork);
+  - every targetable muscle;
+  - each workout maps main + supporting muscles.
+  - Today: 9 groups, primary muscles only, RIR-weighted hard sets, a weekly per-muscle count exists.
+  - Open: the mapping source, the set figures, what counts as "heaviness", Garmin-recorded vs logged sets.
+- **v5.0 Tidy Up (Parked):** the earlier text-fit and layout items may be obsolete after v9.x. New item: a focused
+  styling review of the Longevity page ("lost a little bit of its focus", nothing major).
+
 ## Recorded since (19 Nov, r39): Steven shaped the v3.0 subtasks
 
 - **Push notifications** (15:05): **web app push, no APK for now** ("Web app is fine for now"). "Yes to the rest" moves
