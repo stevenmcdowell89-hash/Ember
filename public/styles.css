@@ -706,3 +706,4 @@ ul.why { margin: 6px 0 10px; padding-left: 18px; } ul.why li { margin: 6px 0; li
 tr.wsep td { padding-top: 14px; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 @media (min-width: 1000px) { .askb, .coach-mini { bottom: 18px; } }
 .pt .tag, .ochips .tag, .ohead .tag { font: 600 11px Inter, sans-serif; color: var(--blue); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; }
+.olink { background: none; border: 0; padding: 4px 0; color: var(--amber, #f5b83d); font: inherit; cursor: pointer; }

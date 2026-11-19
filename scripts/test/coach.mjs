@@ -3,7 +3,7 @@
 import { sampleData, buildModel, DEFAULT_CONFIG, dayNum, planner } from "../../public/model.js";
 import { runPatterns } from "../../public/patterns.js";
 import { sleepDebt } from "../../public/insights.js";
-import { outlook, brief, pageNote, rotate, markSeen, weekExtras, monthly, prevMonth, monthOf, plainFinding, ROTATE_DAYS } from "../../public/coach.js";
+import { outlook, brief, pageNote, pageBrief, pageKind, rotate, markSeen, weekExtras, monthly, prevMonth, monthOf, plainFinding, ROTATE_DAYS } from "../../public/coach.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const src = sampleData(dayNum(new Date("2026-11-19T12:00:00Z"))), J = {};
 src.days.slice(-120).forEach((d, i) => { const tags = i % 4 === 0 ? ["alcohol"] : []; J[d.date] = { tags, tracked: ["alcohol"] }; });
@@ -27,6 +27,12 @@ const Bb = brief("bedtime", C); ok(Bb.card && /^\d\d:\d\d$/.test(Bb.card.bed) &&
 ok(brief("bedtime", { ...C, plan: "22:40" }).card.bed === "22:40", "a planned bedtime wins over the suggestion");
 ok(brief("workout", C, "nope").missing, "unknown session id → says it's not in yet");
 ok(pageNote("bedtime", C).line && pageNote("sleep", C) !== undefined, "page notes for bedtime and sleep");
+
+// v12.1: each page's coach leads with its own brief, never the generic outlook
+{ const ks = ["sleep", "training", "longevity", "readiness", "bedtime", "workout"], Bs = ks.map((k) => pageBrief(k, C));
+  ok(Bs.every((B) => B && B.line && B.lead && B.move?.txt && !bad({ lead: B.lead, why: B.why, rows: B.rows, move: B.move })), "page briefs for sleep, training, longevity, readiness, bedtime and a workout: complete, no undefined/NaN");
+  ok(new Set(Bs.map((B) => B.lead)).size === ks.length && new Set(Bs.map((B) => B.line)).size === ks.length && !Bs.some((B) => B.lead === O.lead), "every page's coach says something different, and none repeats the Daily outlook");
+  ok(pageKind("healthspan") === "longevity" && pageKind("night") === "sleep" && pageKind("act") === "workout" && pageKind("m", "hrv") === "readiness" && pageKind("") === "today" && pageKind("journal") === null, "page → coach kind map"); }
 
 // rotation: new first; a finding shown in the last 7 days waits unless it moved; topics spread
 const F = [{ id: "a", beh: "strain", d: -1, score: 3 }, { id: "b", beh: "cat:padel", d: -0.9, score: 2.5 }, { id: "c", beh: "j:alcohol", d: -0.8, score: 1 }, { id: "e", beh: "latebed", d: -0.6, score: 0.5 }];

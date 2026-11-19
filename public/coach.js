@@ -2,7 +2,7 @@
 // writes the plain version. Nothing in this file calls AI. When AI is on, src/ai.js may only re-word a text that this file
 // wrote, using only the numbers this file put in it (checked one by one), and anything it can't back goes out as written here.
 // Steven's rule (19 Nov 20:04): nothing depends on AI; chat is the only AI-only part.
-import { mean, sd, circMean, circSD, healthspan, weekEndIdx } from "./model.js";
+import { mean, sd, circMean, circSD, healthspan, weekEndIdx, levers, direction, HS_FACTORS } from "./model.js";
 import { behaviours } from "./patterns.js";
 
 const ok = (x) => x != null && Number.isFinite(x);
@@ -201,6 +201,92 @@ export function brief(kind, C, arg) {
   const lead = V.ready.v == null ? "Last night's sleep is in; readiness is still being worked out." : `Readiness ${V.ready.v}% (${word(V.ready.v)}; 30-day avg ${r0(V.ready.avg)}%).${ok(V.sleep.v) ? ` You slept ${dur(V.sleep.v)} of ${dur(V.sleep.need)} needed.` : ""}`;
   const O = outlook(C);
   return { kind: "morning", title: "This morning", lead, rows: rws, why, move: O.move, card: null, gp: O.gp, question: O.question };
+}
+
+// ---------- each page's own coaching (v12.1, Steven 22:43: "Every page gives the same information") ----------
+// The coach opened from a page leads with that page's brief: its numbers vs normal, the likely why, one move and its own
+// patterns. The Daily outlook belongs to Today. Returns null for pages with nothing of their own (journal, settings…).
+export const PAGE_KIND = { sleep: "sleep", night: "sleep", consistency: "sleep", bedtime: "bedtime", training: "training", target: "training", load: "training", day: "training", muscles: "training", muscle: "training",
+  act: "workout", log: "workout", healthspan: "longevity", hs: "longevity", factor: "longevity", readiness: "readiness", health: "readiness", "": "today", d: "today" };
+const METRIC_KIND = { hrv: "readiness", rhr: "readiness", sHR: "readiness", resp: "readiness", sStress: "readiness", sleep: "sleep", debt: "sleep", sri: "sleep", deep: "sleep", rem: "sleep", strain: "training", steps: "training", bb: "readiness" };
+export const pageKind = (r, arg) => (r === "m" ? METRIC_KIND[arg] || null : PAGE_KIND[r] ?? null);
+const SLEEP_OUT = ["score", "sleep", "deep", "rem", "awake", "hrv"];
+const relM = (m) => (m > 720 ? m - 1440 : m);
+const pick = (C, pred, n = 2) => rotate((C.PAT?.findings || []).filter(pred), C.seen || {}, C.M.today.date, n).map((x) => ({ id: x.f.id, good: x.f.good, why: x.why, text: plainFinding(x.f), research: researchFor(x.f.beh), topic: x.topic, x }));
+export function pageBrief(kind, C, arg) {
+  const { M, P, DEBT } = C, n = M.days.length, V = vsNormal(M, P, DEBT), bed = C.plan || clk(P.bedtime);
+  if (kind === "workout") { const B = brief("workout", C, arg); return { ...B, line: B.missing ? "This session isn't in yet" : B.move?.txt || B.lead, look: pick(C, (f) => !f.beh.startsWith("j:") && f.beh !== "latebed" && f.beh !== "earlybed") }; }
+  if (kind === "bedtime") { const B = brief("bedtime", C); return { ...B, title: "Tonight's bedtime", line: `Bed by ${bed}: here's why`, look: pick(C, (f) => SLEEP_OUT.includes(f.out) || f.beh === "latebed" || f.beh === "earlybed" || f.beh.startsWith("j:")) }; }
+  if (kind === "readiness") { const B = brief("morning", C); return { ...B, title: "Your recovery", line: V.ready.v == null ? "Recovery: waiting for last night" : `Readiness ${V.ready.v}%: the why and today's move`, look: pick(C, (f) => f.out === "ready" || f.out === "hrv" || f.out === "rhr") }; }
+  if (kind === "sleep") {
+    const sl = M.days.find((q) => q.date === V.sleepDate) || M.today, i = M.days.indexOf(sl), prior = M.days.slice(Math.max(0, i - 30), i).filter((q) => !q.away);
+    const avg = (k) => mean(prior.map((q) => q[k])), on = prior.map((q) => q.onset).filter(ok), onAvg = on.length >= 7 ? relM(circMean(on)) : null, sri = M.today.sri, sriAvg = mean(prior.map((q) => q.sri));
+    const cmp = (v, a, up, tol) => (!ok(v) || !ok(a) ? "" : Math.abs(v - a) <= tol ? "ok" : (v > a) === up ? "good" : "poor");
+    const rows = [
+      ok(sl.total) ? { k: "sleep", l: "Asleep", v: dur(sl.total), ref: ok(V.sleep.need) ? `need ${dur(V.sleep.need)}` : "", tone: !ok(V.sleep.need) ? "" : sl.total >= V.sleep.need ? "good" : sl.total >= V.sleep.need - 45 ? "ok" : "poor", go: "night/" + sl.date } : null,
+      ok(sl.deep) ? { k: "deep", l: "Deep", v: dur(sl.deep), ref: ok(avg("deep")) ? `30-day avg ${dur(avg("deep"))}` : "", tone: cmp(sl.deep, avg("deep"), true, 10), go: "m/deep" } : null,
+      ok(sl.rem) ? { k: "rem", l: "REM", v: dur(sl.rem), ref: ok(avg("rem")) ? `30-day avg ${dur(avg("rem"))}` : "", tone: cmp(sl.rem, avg("rem"), true, 10), go: "m/rem" } : null,
+      ok(sl.awake) ? { k: "awake", l: "Awake in the night", v: dur(sl.awake), ref: ok(avg("awake")) ? `30-day avg ${dur(avg("awake"))}` : "", tone: cmp(sl.awake, avg("awake"), false, 10), go: "night/" + sl.date } : null,
+      ok(sl.onset) ? { k: "onset", l: "Asleep at", v: clk(sl.onset), ref: ok(onAvg) ? `usually ${clk(onAvg)}` : "", tone: ok(onAvg) ? (Math.abs(relM(sl.onset) - onAvg) <= 30 ? "good" : "ok") : "", go: "consistency" } : null,
+      ok(sri) ? { k: "sri", l: "Regularity (SRI)", v: r0(sri), ref: ok(sriAvg) ? `30-day avg ${r0(sriAvg)}` : "", tone: sri >= 80 ? "good" : sri >= 70 ? "ok" : "poor", go: "consistency" } : null,
+      ok(V.debt.v) ? { k: "debt", l: "Sleep debt", v: dur(V.debt.v), ref: "aim under 30 min", tone: V.debt.v <= 30 ? "good" : V.debt.v <= 90 ? "ok" : "poor", go: "m/debt" } : null,
+    ].filter(Boolean);
+    const why = [];
+    if (ok(sl.onset) && ok(onAvg) && relM(sl.onset) - onAvg >= 30) why.push(`You fell asleep at ${clk(sl.onset)}, later than your usual ${clk(onAvg)}. With the same wake time that comes off the end of the night, where most REM is.`);
+    if (ok(sl.total) && ok(V.sleep.need) && sl.total < V.sleep.need - 30) why.push(`${dur(sl.total)} asleep against a need of ${dur(V.sleep.need)}.`);
+    if (ok(sl.deep) && ok(avg("deep")) && sl.deep < avg("deep") - 15) why.push(`Deep sleep was ${dur(sl.deep)} against your usual ${dur(avg("deep"))}. Deep sleep comes early in the night; alcohol, a late meal or a hard late session tend to cut it.`);
+    if (ok(sl.rem) && ok(avg("rem")) && sl.rem < avg("rem") - 15) why.push(`REM was ${dur(sl.rem)} against your usual ${dur(avg("rem"))}. REM builds towards the morning, so a late night or an early alarm costs it most.`);
+    if (ok(sl.awake) && ok(avg("awake")) && sl.awake > avg("awake") + 15) why.push(`You were awake ${dur(sl.awake)} in the night, more than your usual ${dur(avg("awake"))}.`);
+    const did = didOn(M, i - 1, C.journal, C.custom);
+    for (const f of [...(C.PAT?.negative || []), ...(C.PAT?.positive || [])]) if (did.has(f.beh) && SLEEP_OUT.includes(f.out) && why.length < 5) why.push(`${daySentence(f, "The day before", true)} On your data that goes with ${effectOf(f)}. ${researchFor(f.beh)}`);
+    if (ok(V.debt.v) && V.debt.v >= 60) why.push(`Sleep debt is ${dur(V.debt.v)} over the last 7 nights; tonight's suggested bedtime already takes part of it back.`);
+    if (!why.length) why.push("Last night was close to your normal on length, stages and timing.");
+    const lead = ok(sl.total) ? `Last night: ${dur(sl.total)} asleep${ok(sl.onset) ? `, ${clk(sl.onset)} to ${clk(sl.wake)}` : ""}${ok(V.sleep.need) ? `, against a need of ${dur(V.sleep.need)}` : ""}.${ok(V.debt.v) ? ` Sleep debt ${dur(V.debt.v)}.` : ""}` : "Last night's sleep isn't in yet.";
+    return { kind, title: "Your sleep", line: ok(V.debt.v) && V.debt.v >= 60 ? `Sleep debt ${dur(V.debt.v)}: bed by ${bed} tonight` : `Last night ${dur(sl.total)}: what stood out`, lead, rows, why,
+      move: { txt: `Be in bed by ${bed} tonight${C.plan ? " (your plan)" : ""}, and keep tomorrow's wake time steady: regular timing does as much for your sleep as length.`, go: "bedtime" },
+      look: pick(C, (f) => SLEEP_OUT.includes(f.out) || f.beh === "latebed" || f.beh === "earlybed"), question: "How did last night feel compared with the numbers?" };
+  }
+  if (kind === "training") {
+    const d = M.today, T = d.target, wk = M.days.slice(Math.max(0, n - 7)), base = M.days.slice(Math.max(0, n - 35), n - 7);
+    const sum = (w, f) => w.flatMap((q) => q.acts || []).reduce((s, a) => s + (f(a) || 0), 0), weeks = base.length / 7 || 1;
+    const tr = (a) => (a.cat !== "walk" ? a.dur : 0), z = (a) => a.z45, ses = (a) => (a.cat !== "walk" ? 1 : 0);
+    const tw = sum(wk, tr), tb = sum(base, tr) / weeks, zw = sum(wk, z), zb = sum(base, z) / weeks, sw = sum(wk, ses), sb = sum(base, ses) / weeks;
+    const hit = wk.slice(0, -1).filter((q) => q.target?.state === "in").length, ry = T?.ratioY;
+    const rows = [
+      T && ok(d.strain) ? { k: "strain", l: "Strain today", v: r1(d.strain), ref: T.paused ? "target paused" : `target ${r1(T.lo)}–${r1(T.hi)}`, tone: T.paused ? "" : d.strain > T.hi ? "poor" : d.strain >= T.lo ? "good" : "ok", go: "target" } : null,
+      { k: "train", l: "Training, last 7 days", v: dur(tw), ref: `usual week ${dur(tb)}`, tone: "", go: "training" },
+      { k: "z45", l: "Zones 4–5, last 7 days", v: dur(zw), ref: `usual week ${dur(zb)}`, tone: zw >= 10 ? "good" : "ok", go: "training" },
+      { k: "ses", l: "Sessions, last 7 days", v: r0(sw), ref: `usual week ${r1(sb)}`, tone: "", go: "training" },
+      { k: "hit", l: "Days in strain target", v: `${hit} of ${Math.max(0, wk.length - 1)}`, ref: "last 6 days", tone: hit >= 4 ? "good" : hit >= 2 ? "ok" : "poor", go: "target" },
+      ok(ry) ? { k: "ratio", l: "Load ratio", v: r1(ry) + "×", ref: "steady 0.8–1.3", tone: ry > 1.3 ? "poor" : ry < 0.8 ? "ok" : "good", go: "load" } : null,
+    ].filter(Boolean);
+    const why = [];
+    if (ok(ry) && ry > 1.3) why.push(`Your load is ramping: the last week is ${r1(ry)}× your usual. Fitness comes from that, but injury and illness risk rise when it stays above 1.3 for long.`);
+    else if (ok(ry) && ry < 0.8) why.push(`A light stretch: the last week is ${r1(ry)}× your usual load. Fine as a recovery week; longer than that and fitness starts to slip.`);
+    if (T && !T.paused) why.push(`Today's target is ${["Recover", "Maintain", "Build"][T.step]} (${r1(T.lo)}–${r1(T.hi)}) because readiness is ${V.ready.v ?? "–"}%. ${T.step === 0 ? "Recovery days are what let the hard ones pay off." : T.step === 2 ? "You've recovered enough to take a harder day." : "A middle day: train, but don't empty the tank."}`);
+    if (zw < 10 && zb >= 10) why.push(`Only ${dur(zw)} in zones 4–5 this week against your usual ${dur(zb)}; that hard time is what moves VO₂ max.`);
+    const did = didOn(M, n - 1, C.journal, C.custom);
+    for (const f of [...(C.PAT?.negative || []), ...(C.PAT?.positive || [])]) if (did.has(f.beh) && !f.beh.startsWith("j:") && why.length < 4) why.push(`${daySentence(f, "Today", false)} On your data that goes with ${effectOf(f)}. ${researchFor(f.beh)}`);
+    const move = !T || T.paused ? { txt: "Move as you feel; today's target is paused.", go: "target" } : ok(d.strain) && d.strain > T.hi ? { txt: `You're past today's window (${r1(T.hi)}): keep the rest of the day easy.`, go: "target" } : ok(d.strain) && d.strain >= T.lo ? { txt: "You're in today's window: anything more today is extra load, not extra benefit.", go: "target" } : { txt: `${r1(T.lo - (d.strain || 0))} strain to reach today's window (${r1(T.lo)}–${r1(T.hi)}).`, go: "target" };
+    return { kind, title: "Your training", line: move.txt.length > 60 ? (ok(d.strain) && T && !T.paused ? `Strain ${r1(d.strain)} of ${r1(T.lo)}–${r1(T.hi)} today` : "This week's training") : move.txt, lead: `Last 7 days: ${dur(tw)} of training over ${r0(sw)} sessions, ${dur(zw)} in zones 4–5 (a usual week: ${dur(tb)}, ${dur(zb)}).`, rows, why, move,
+      look: pick(C, (f) => !f.beh.startsWith("j:") && f.beh !== "latebed" && f.beh !== "earlybed"), question: "What's planned for the rest of the week?" };
+  }
+  if (kind === "longevity") {
+    let H, L; try { H = healthspan(M); L = healthspan(M, weekEndIdx(M, 1)); } catch { return null; }
+    const lv = levers(M, H).slice(0, 3), dWk = H.hsAge - L.hsAge, yr = (x) => `${Math.abs(x).toFixed(2)} yr`;
+    const better = HS_FACTORS.filter((f) => direction(H, f.id).dir === "better").map((f) => f.name), worse = HS_FACTORS.filter((f) => direction(H, f.id).dir === "worse").map((f) => f.name);
+    const rows = [{ k: "age", l: "Longevity age", v: r1(H.hsAge), ref: `your age ${r0(H.age)}`, tone: H.hsAge <= H.age ? "good" : "poor", go: "hs" },
+      { k: "wk", l: "Change vs last week", v: `${dWk > 0 ? "+" : dWk < 0 ? "−" : "±"}${Math.abs(dWk).toFixed(2)} yr`, ref: "lower is better", tone: dWk < -0.05 ? "good" : dWk > 0.05 ? "poor" : "ok", go: "hs" },
+      ...lv.map((l, k) => ({ k: "lv" + k, l: `${k ? "Next" : "Biggest"} lever: ${l.f.name}`, v: yr(l.gain), ref: `${l.f.fmt(l.from)} → ${l.f.fmt(l.to)}`, tone: "", go: "factor/" + l.f.id }))];
+    const why = [];
+    if (better.length) why.push(`Improving over the last 30 days: ${list(better.map(lc))}. The 6-month figure behind your longevity age follows these over the next months.`);
+    if (worse.length) why.push(`Slipping over the last 30 days: ${list(worse.map(lc))}.`);
+    if (!better.length && !worse.length) why.push("Every factor is holding steady against its 6-month level.");
+    if (lv[0]) why.push(`${lv[0].f.name} is where the curve is steepest for you right now, so the same effort is worth more years there than anywhere else.`);
+    return { kind, title: "Your longevity", line: lv[0] ? `Biggest lever: ${lv[0].f.name} (${yr(lv[0].gain)})` : "Your longevity this week", lead: `Longevity age ${r1(H.hsAge)}, ${r1(Math.abs(H.age - H.hsAge))} years ${H.hsAge <= H.age ? "younger" : "older"} than your age; ${dWk <= 0 ? "down" : "up"} ${yr(dWk)} on last week.`, rows, why,
+      move: lv[0] ? { txt: `${lv[0].f.leverTxt}: worth about ${yr(lv[0].gain)} once it's your normal.`, go: "factor/" + lv[0].f.id } : { txt: "Keep the habits that hold every factor where it is.", go: "hs" }, look: [], question: "Which of these could you change this month?" };
+  }
+  return null;
 }
 
 // ---------- coach notes for pages (one line on the Ask button; the full note in the coach sheet) ----------

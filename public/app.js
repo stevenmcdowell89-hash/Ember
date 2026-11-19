@@ -1,11 +1,11 @@
 import { modePeriods, modeOn, PLAN_B, debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, READY_SC, tgtPoint, STRAIN_RAMP, STRAIN_B, STRAIN_K, STRAIN_TMAX, STRAIN_TH, strainScale, mean, median, sd, circMean, circSD, dayNum, iso } from "./model.js";
 import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP, KB_REF_E1RM, KB_REF_REPS, MAX_HS_PER_SET } from "./lift.js";
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
-import { outlook as coachOutlook, brief as coachBrief, pageNote, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
+import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v12.1 · build 2026-11-19 22:42";
+const BUILD = "v12.1 · build 2026-11-19 22:47";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1471,15 +1471,18 @@ const factsOf = (o) => [o.lead, ...(o.rows || []).map((r) => `${r.l}: ${r.v}${r.
 const aiMark = () => `<div class="ai-mark ks" hidden>✦ Worded by the coach (AI) from Ember's numbers; the numbers below are Ember's own.</div>`;
 
 // The Ask button: small when the page has nothing to say, a one-line note when it has (WHOOP reference, 19 Nov 13:11)
-const NOTE_PAGES = { sleep: "sleep", night: "night", consistency: "consistency", bedtime: "bedtime", training: "training", target: "target", load: "load", act: "act", readiness: "readiness", healthspan: "healthspan", hs: "hs" };
+// v12.1 (Steven 22:43: "Every page gives the same information"): the coach opened from a page leads with that page's own
+// brief (public/coach.js pageBrief); the Daily outlook is Today's. page = the hash it was opened from ("sleep", "act/123").
+const routeOf = (page) => { const [r, arg] = String(page || "").replace(/^#/, "").split("/"); return { r: r || "", arg }; };
+const briefFor = (page, C = CC()) => { const { r, arg } = routeOf(page), k = pageKind(r, arg); if (!k || k === "today") return { k, B: null }; try { return { k, B: pageBrief(k, C, arg) }; } catch (e) { return { k, B: null }; } };
 function askButton(r) {
   let b = $("#askBtn"); if (!b) { b = document.createElement("button"); b.id = "askBtn"; b.className = "askb"; document.body.appendChild(b); b.onclick = () => openCoach(b.dataset.page || ""); }
   if (!M || r === "brief") { b.hidden = true; return; }
-  let note = null; try { note = NOTE_PAGES[r] ? pageNote(NOTE_PAGES[r], CC()) : null; } catch {}
-  b.hidden = !!(coachState.open); b.dataset.page = r || "";
-  b.className = "askb" + (note ? " has" : "");
-  b.innerHTML = note ? `<span class="cspark" aria-hidden="true">✦</span><span class="al">${esc(note.line)}</span>` : `<span class="cspark" aria-hidden="true">✦</span><span class="vh">Ask the coach</span>`;
-  b.setAttribute("aria-label", note ? "Coach: " + note.line : "Ask the coach");
+  const page = location.hash.slice(1), { B } = briefFor(page);
+  b.hidden = !!(coachState.open); b.dataset.page = page;
+  b.className = "askb" + (B ? " has" : "");
+  b.innerHTML = B ? `<span class="cspark" aria-hidden="true">✦</span><span class="al">${esc(B.line)}</span>` : `<span class="cspark" aria-hidden="true">✦</span><span class="vh">Ask the coach</span>`;
+  b.setAttribute("aria-label", B ? "Coach: " + B.line : "Ask the coach");
 }
 const coachState = { open: false, min: false, page: "", chat: [] };
 function coachEl() {
@@ -1490,32 +1493,35 @@ function coachEl() {
 }
 function minCoach() { coachState.min = true; coachState.open = false; $("#coach").hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = false; const b = $("#askBtn"); if (b) b.hidden = true; }
 function closeCoach() { coachState.open = false; coachState.min = false; const s = $("#coach"); if (!s) return; s.hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = false; }
+const lookHtml = (look, empty) => look.length ? `<div class="ex-h">Your patterns here</div>${look.map((l) => `<div class="pf ${l.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div class="pt">${esc(l.text)}${l.why === "new" || l.why === "changed" ? ` <span class="tag">${l.why}</span>` : ""}</div><div class="ks">${esc(l.research)}</div></div></div>`).join("")}<a class="link ks" data-go="patterns">All your patterns ›</a>` : empty;
 function openCoach(page = "", o = {}) {
   if (!M) return; const s = coachEl(); coachState.open = true; coachState.min = false; if (!o.restore || page !== coachState.page) coachState.page = page;
   if (o.ask) coachState.chat.push({ role: "assistant", content: o.ask });
-  const C = CC(), O = coachOutlook(C), r = coachState.page;
-  let note = null; try { note = NOTE_PAGES[r] && r !== "readiness" ? pageNote(NOTE_PAGES[r], C) : null; } catch {}
-  const live = !isSample();
+  const C = CC(), { k, B } = briefFor(coachState.page, C), live = !isSample();
+  const O = B ? null : coachOutlook(C), X = B || O; // X: what this sheet is about (a page's brief, or Today's outlook)
+  const head = B ? `<div class="eyebrow">${esc(B.title)} · ${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div>`
+    : `<div class="eyebrow">Daily outlook · ${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div><div class="ohead" style="color:${scoreCol(O.V.ready.v)}">${esc(O.head)}</div>`;
   s.innerHTML = `<div class="grab"></div><div class="sh-h"><h3><span class="cspark">✦</span> Coach</h3><div class="row"><button class="btn ghost sm" id="cMin">Minimise</button><button class="btn ghost sm" id="cX" aria-label="Close">✕</button></div></div>
-  ${note ? `<div class="cnote"><div class="eyebrow">On this page</div><div class="kv sm">${esc(note.line)}</div>${note.body.map((t, i) => `<p class="${i ? "ks" : ""}">${esc(t)}</p>`).join("")}</div>` : ""}
-  <div class="eyebrow">Daily outlook · ${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div>
-  <div class="ohead" style="color:${scoreCol(O.V.ready.v)}">${esc(O.head)}</div>
-  <p class="olead" id="cLead">${esc(O.lead)}</p>${aiMark()}
-  ${numRows(O.rows)}
-  <div class="ex-h">Likely why</div><ul class="why">${O.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
-  <a class="cmove tap" data-go="${O.move.go}"><span class="eyebrow">Today's one move</span><b>${esc(O.move.txt)}</b></a>
-  ${O.look.length ? `<div class="ex-h">Worth a look today</div>${O.look.map((l) => `<div class="pf ${l.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div class="pt">${esc(l.text)}${l.why === "new" || l.why === "changed" ? ` <span class="tag">${l.why}</span>` : ""}</div><div class="ks">${esc(l.research)}</div></div></div>`).join("")}<a class="link ks" data-go="patterns">All your patterns ›</a>` : `<div class="ks">No new patterns to show today: your patterns need a few more weeks of data, or you've seen them all this week.</div>`}
-  ${O.gp ? `<p class="gp">${esc(O.gp)}</p>` : ""}
+  ${head}
+  <p class="olead" id="cLead">${esc(X.lead)}</p>${aiMark()}
+  ${X.rows?.length ? numRows(X.rows) : ""}
+  ${X.why?.length ? `<div class="ex-h">Likely why</div><ul class="why">${X.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+  ${X.move ? `<a class="cmove tap" data-go="${X.move.go}"><span class="eyebrow">${B ? "The one move" : "Today's one move"}</span><b>${esc(X.move.txt)}</b></a>` : ""}
+  ${lookHtml(X.look || [], B ? "" : `<div class="ks">No new patterns to show today: your patterns need a few more weeks of data, or you've seen them all this week.</div>`)}
+  ${X.gp ? `<p class="gp">${esc(X.gp)}</p>` : ""}
+  ${B ? `<button class="link ks olink" id="cToday">Today's outlook ›</button>` : !k || k === "today" ? "" : ""}
+  ${!B && coachState.page && k !== "today" ? `<div class="ks">Nothing specific to coach on this page, so here's today's outlook.</div>` : ""}
   <div class="ex-h">Ask</div><div class="chat" id="cChat">${coachState.chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("")}</div>
   <form class="askrow" id="cAsk"><input id="cQ" placeholder="Ask a question…" autocomplete="off" aria-label="Ask the coach a question"><button class="btn sm">Ask</button></form>
   <div class="ks">${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers." : "Chat needs AI turned on. Everything above is Ember's own code and works without it."}</div>
   <p class="ks cfoot">Written by Ember's code from your data. ${live ? `<a class="link" data-go="about">How the coach works</a>` : ""}</p>`;
   s.hidden = false; $("#coachBg").hidden = false; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = true; if (!o.restore) s.scrollTop = 0;
   $("#cMin").onclick = minCoach; $("#cX").onclick = closeCoach;
+  const ct = $("#cToday"); if (ct) ct.onclick = () => openCoach("");
   s.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", () => minCoach()));
-  $("#cAsk").onsubmit = (e) => { e.preventDefault(); const q = $("#cQ").value.trim(); if (q) askCoach(q, O); };
-  store.set("coachSeen", markSeen(C.seen, O.look.map((l) => l.x), M.today.date));
-  aiFill($("#cLead"), "outlook", [O.lead, ...O.why, O.move.txt].join(" "), factsOf(O), { words: 110 });
+  $("#cAsk").onsubmit = (e) => { e.preventDefault(); const q = $("#cQ").value.trim(); if (q) askCoach(q, X); };
+  store.set("coachSeen", markSeen(C.seen, (X.look || []).map((l) => l.x), M.today.date));
+  aiFill($("#cLead"), B ? "page-" + k : "outlook", [X.lead, ...(X.why || []), X.move?.txt || ""].join(" "), factsOf(X), { words: 110 });
 }
 async function askCoach(q, O) {
   coachState.chat.push({ role: "user", content: q }); const box = $("#cChat"); const add = (role, t) => { box.insertAdjacentHTML("beforeend", `<div class="msg ${role}">${esc(t)}</div>`); };
