@@ -17,8 +17,14 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r35 handed back 13:34** (4242613, docs/research/v3-v4-ai-plans.md, HANDOVER-r35, artifact 4uw85NRe5oUw3Z2dhEPzzb). v3 comment 6j3Xg8Rw34g99V28: **A (rec)** coach as a page (#coach), Sonnet daily + Opus reports/plan-making
   ≈ $15.62 cached / $19.70 worst; plan hooks in v3, plan engine = v4 round 1. **B** coach as WHOOP sheet (changes principle 1 in all 3 places). **C** A + Capacitor. APK self-contained: no.
   v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
-- **Pending send_later:** `trig_01Xs5bKVQXMcyjc5LEV9YYiN` (20:00 UTC). Last poll 18:30 UTC (quiet since Steven 18:04). Orch 18:30: ~40%, ~$12.5.
+- **18:40–18:45 Steven:** coach "Middle ground sounds good"; completed Reports subtask; bedtime "V3. Anything left on this subtask?"; muscle map "B is ok" + RPE must be MUSCULAR effort, per exercise (KB sets hard from whole body/cardio; session RPE for multi-lift is vague).
+  → **r43 relayed 19:24** to session_01Rng7AEpfuHgzP8E3Mu12NM: fold coach/reports/journal+bedtime into v3 requirements; parent summary; muscular-effort definition; KB live fix timing still open (default v4).
+- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r43). **Pending send_later:** `trig_01Kfk96Tby2uFPjewDJQ8s2k` (19:40 UTC; 20:00 one disabled). Last poll 19:24 UTC.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
+
+## STEVEN'S WAKE-GAP RULE (19 Nov 19:24 UTC, overrides every earlier gap rule incl. the start prompt's)
+"bring the polling time down please, gaps are too long" → **15 min** while a worker runs or within 30 min of his last comment; **30 min** otherwise. Overnight unchanged: no wakes 00:00–07:00 London (00:00 counts), use 07:05.
+Carry this into every successor's start prompt.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
 
