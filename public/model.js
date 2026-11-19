@@ -2,11 +2,14 @@
 // Formula ids (F-xxx) match the in-app Formula log.
 import { sampleLift, liftInputs, exList, maxes, sessionLift, liftStrain } from "./lift.js";
 
-export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v7", target: "target v2", healthspan: "longevity v2" };
+export const MODEL = { health: "health monitor v1", load: "load v3", readiness: "readiness v4", sleep: "sleep v2", strain: "strain v8", target: "target v2", healthspan: "longevity v2" };
 // Strain v3 scale (same constants as src/sync.js): HR at or above 20% of reserve, then 21 · ln(1 + T/k) / ln(1 + Tmax/k),
 // fitted to WHOOP's published activity values (1 h walking ≈ 6.5, 1 h running ≈ 12).
 export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014; // v5 (r29): exponent 3.2, scale fitted to his WHOOP sessions; ramp 0→1 from 20% to 35% HRR (src/sync.js sw)
-export const strainScale = (T) => (T == null ? null : Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
+// v8 (r37): soft top above 16 (same as src/sync.js): 16 + 5·(1 − e^(−(L−16)/5)); nothing below 16 changes, 21 is never reached
+export const STRAIN_KNEE = 16, STRAIN_SOFT = 5;
+const softTop = (L) => (L <= STRAIN_KNEE ? L : STRAIN_KNEE + STRAIN_SOFT * (1 - Math.exp(-(L - STRAIN_KNEE) / STRAIN_SOFT)));
+export const strainScale = (T) => (T == null ? null : softTop((21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)));
 // Standard normal CDF (Abramowitz–Stegun 7.1.26)
 export const phi = (z) => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2); return z >= 0 ? (1 + y) / 2 : (1 - y) / 2; };
 

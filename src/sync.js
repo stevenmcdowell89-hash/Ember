@@ -112,7 +112,7 @@ async function syncDays(g, env, start, end) {
 // as readiness's rhrBase), not that morning's. Before v6 a high resting HR after a hard day, bad sleep or illness raised
 // the starting point of the scale, so the same walking scored less on exactly the days it costs more. Readiness still
 // uses that day's resting HR (that is where "running hot" shows), and so does load/TRIMP.
-export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014, STRAIN_V = 6;
+export const STRAIN_TH = 0.2, STRAIN_RAMP = 0.15, STRAIN_B = 3.2, STRAIN_K = 17, STRAIN_TMAX = 1014, STRAIN_V = 7;
 // baseline resting HR per date: mean of the previous 60 calendar days' resting HR (at least 14 values), else that day's
 export function rhrBaseFor(rhrByDate, date) {
   const t = Date.parse(date + "T00:00:00Z"), v = [];
@@ -123,7 +123,12 @@ async function rhrMap(env, from) {
   const rows = (await env.DB.prepare("SELECT date, json FROM day WHERE date >= ?").bind(from).all()).results;
   return Object.fromEntries(rows.map((r) => [r.date, JSON.parse(r.json).rhr]).filter(([, v]) => v));
 }
-export const strainScale = (T) => (T == null ? null : Math.round(Math.min(21, (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K)) * 10) / 10);
+// v7 (round 37): soft top. Below 16 the log scale is unchanged; above 16 each extra point takes progressively more load
+// (16 + 5·(1 − e^(−(L−16)/5))), so the scale only approaches 21 and never reaches it (WHOOP-like). No hard cap needed.
+export const STRAIN_KNEE = 16, STRAIN_SOFT = 5;
+export const strainRaw = (T) => (21 * Math.log(1 + T / STRAIN_K)) / Math.log(1 + STRAIN_TMAX / STRAIN_K);
+export const softTop = (L) => (L <= STRAIN_KNEE ? L : STRAIN_KNEE + STRAIN_SOFT * (1 - Math.exp(-(L - STRAIN_KNEE) / STRAIN_SOFT)));
+export const strainScale = (T) => (T == null ? null : Math.round(softTop(strainRaw(T)) * 10) / 10);
 const bw = (x) => x * 0.64 * Math.exp(1.92 * x);
 // strain weight: Banister-type weight with exponent STRAIN_B × a ramp from 0 at STRAIN_TH to 1 at STRAIN_TH + STRAIN_RAMP (load/TRIMP keeps plain bw)
 export const sw = (x) => { if (x < STRAIN_TH) return 0; const c = Math.min(1, x); return c * 0.64 * Math.exp(STRAIN_B * c) * Math.min(1, (x - STRAIN_TH) / STRAIN_RAMP); };

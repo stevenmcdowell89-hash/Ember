@@ -328,3 +328,7 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
 - **Round 34 (v9.1, 19 Nov 2026): Steven's answers to r33.** Today's readiness sentence dropped (grid stays); new
   home-screen icon (svg + 192/512/180 PNGs, apple-touch-icon); the bundler now carries PNGs as base64. Cache `hd-v9.1`.
   Notes in `docs/handovers/HANDOVER-r34.md`.
+- **Round 37 (v9.2, 2026-11-19): soft top on the strain scale.** Task `6j3HhvVmRV7wCcrg`; notes in
+  `docs/handovers/HANDOVER-r37.md`. `strainScale` in `src/sync.js` and `public/model.js`: the log value L is unchanged up
+  to 16; above it, `16 + 5·(1 − e^(−(L−16)/5))`, so 21 is approached but never reached (it used to clamp at 21 from
+  T ≈ 1014). `STRAIN_V` 7 (cron recompute of derived strain). Yesterday 18.2 → 17.8, 24 Jul 19.6 → 18.6; ranges unchanged.
