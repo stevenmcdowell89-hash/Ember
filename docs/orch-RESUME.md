@@ -337,7 +337,9 @@ from HANDOVER-r19.
 - **13:33 Steven completed v9.0/v9.1 redesign `6j3Whmq5Hr3W6F4g`** ("This looks good"). Done.
 - **13:34 Steven on strain `6j3HhvVmRV7wCcrg`** (6j3XgGP7gQpxFXx8, not completed): "Practically out of reach or actually out of reach? Like a run in the morning and Padel in the evening shouldn't max out my strain"
   → **r36 answer-only relayed 13:52** to session_01Rng7AJN5NJGPEY1ff7mdNK (37%, $11.16). Reply 6j3Xm8FGhhMxj9F8. Strain → In progress.
-- **Running workers:** session_01Rng7AJN5NJGPEY1ff7mdNK (r36).
+- **r36 answered 13:53** on strain (Needs me C_Test): scale clamps at 21 (T ≥ 1014). Z2 run + padel 701 → 19.1; 20 Sep run + padel 824 → 20.0; hardest run (3 May) + padel 1185 → 21.0.
+  **A (rec):** soft top L>16 → 16 + 5·(1 − e^(−(L−16)/5)); <16 unchanged; yesterday 18.2 → 17.8, max ~19.4. **B:** Tmax 1600 (shifts all down; padel 16.8 → 15.2). On his pick: build v9.2 with this worker (37%+).
+- **Running workers:** none.
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
