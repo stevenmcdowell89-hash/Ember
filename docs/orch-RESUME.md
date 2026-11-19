@@ -2,6 +2,13 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 19 Nov 2026 11:15 UTC (orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, first poll)
+
+- Took over from session_01Rng7AF3quk5VCTrk8azSxH. Step 0 OK (list_repos lists Ember; Todoist tools are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`).
+- Nothing new from Steven since 10:46. Status comment 6j37XWqgHchH4Cvg edited (new orchestrator id, private link line kept).
+- **Running workers:** none. **Pending send_later:** `trig_01EppByRFTajtwWnZBjBjqkC` (11:35 UTC). Open items unchanged from the handover below.
+- get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
+
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
 
 **Read this first; older entries below are history.** **New orchestrator: session_01Rng7AJjQGJy924xx3ehM8M** (started 11:14, depth 1). Idle workers told. It can start workers and its own successor.
