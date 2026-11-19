@@ -2,6 +2,7 @@
 // writes its words and picks the page it opens. A later AI round may only add a teaser line through a fail-soft hook,
 // and the code-written message below always goes out unchanged if that hook times out, has no budget or is switched off.
 //
+import { planner } from "../public/model.js";
 // Secrets (wrangler secret put, never in the repo): VAPID_PUBLIC (base64url raw P-256 point), VAPID_PRIVATE (base64url d).
 // Tables: push_sub (from 0001, one row per phone; never deleted, `off`/`gone` live in its JSON) and push_log (0003).
 
@@ -58,13 +59,13 @@ export const TYPES = {
   monthly: { name: "Monthly report", ready: false, def: false, later: "arrives with the monthly report (v3 round 3)" },
   nudge: { name: "Live strain nudge", ready: false, def: false, later: "arrives with the live nudge (v3 round 4)" },
 };
-export const DEFAULT_PUSH_CFG = { on: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.def])), lead: 90, quiet: { from: "23:00", to: "07:00" }, usualBed: null };
+export const DEFAULT_PUSH_CFG = { on: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.def])), lead: 90, quiet: { from: "23:00", to: "07:00" } };
 export const LEADS = [60, 90, 120];
 const hhmm = (s) => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 export function cleanCfg(c = {}) {
   const d = DEFAULT_PUSH_CFG, on = {};
   for (const k in TYPES) on[k] = TYPES[k].ready ? (typeof c.on?.[k] === "boolean" ? c.on[k] : d.on[k]) : false;
-  return { on, lead: LEADS.includes(+c.lead) ? +c.lead : d.lead, quiet: { from: hhmm(c.quiet?.from) ? c.quiet.from : d.quiet.from, to: hhmm(c.quiet?.to) ? c.quiet.to : d.quiet.to }, usualBed: hhmm(c.usualBed) ? c.usualBed : null };
+  return { on, lead: LEADS.includes(+c.lead) ? +c.lead : d.lead, quiet: { from: hhmm(c.quiet?.from) ? c.quiet.from : d.quiet.from, to: hhmm(c.quiet?.to) ? c.quiet.to : d.quiet.to } };
 }
 
 // ---------- London clock ----------
@@ -84,10 +85,11 @@ const togo = (ms) => { const m = Math.max(5, Math.round(ms / 3e5) * 5), h = Math
 const clk = (m) => `${pad(Math.floor((m % 1440) / 60))}:${pad(m % 60)}`;
 
 // ---------- what is due now (pure: unit-tested in scripts/test/push.mjs) ----------
-// state: { now, cfg, today: day row JSON for London today, acts: [{id,name,type,startLocal,dur}], plans: {date: "HH:MM"}, done: Set("type|key") }
+// state: { now, cfg, today: day row JSON for London today, acts: [{id,name,type,startLocal,dur}], plans: {date: "HH:MM"},
+//   recs: {date: "HH:MM"} (Ember's recommended bedtime for that evening, recommendedBeds()), done: Set("type|key") }
 // Returns [{ type, key, due, until, msg }] or { skip } entries for pushes that can no longer go (quiet hours ate their window).
 export const MORNING_UNTIL = 13 * 60, SUNDAY_AT = 9 * 60, SUNDAY_UNTIL = 21 * 60, WORKOUT_HOURS = 4, EARLY_MIN = 7;
-export function duePushes({ now, cfg, today, acts = [], plans = {}, done = new Set() }) {
+export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set() }) {
   const L = london(now), out = [], want = (type, key) => cfg.on[type] && !done.has(type + "|" + key);
   // Morning: last night's sleep has landed (stored on the wake date) and it's still the morning
   if (want("morning", L.date) && today && today.sTotal > 0 && String(today.sEnd || "").slice(0, 10) === L.date && L.min < MORNING_UNTIL)
@@ -100,11 +102,11 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, done = new S
     const strength = /strength|weight/i.test(a.type || ""), nm = (a.name || "Workout").slice(0, 60);
     out.push({ type: "workout", key: a.id, due: now, until: now + (WORKOUT_HOURS * 3600e3 - (L.wall - endWall)), msg: { title: `${nm}: review ready`, body: strength ? "Session saved. Log your sets so the strain and muscle part count them." : "Session saved. Tap to see how it went against your usual.", url: "/#act/" + a.id, actions: strength ? [{ action: "a1", title: "Log sets", url: "/#log/" + a.id }, { action: "a2", title: "Session", url: "/#act/" + a.id }] : [] } });
   }
-  // Bedtime: lead minutes before tonight's planned bedtime (his plan for that evening, else his usual bedtime)
+  // Bedtime (v10.1, every night): lead minutes before tonight's planned bedtime, else Ember's recommended bedtime
   for (const eve of [L.date, addDays(L.date, -1)]) {
-    const bed = plans[eve] || cfg.usualBed; if (!bed || !want("bedtime", eve)) continue;
+    const bed = plans[eve] || recs[eve], mine = !!plans[eve]; if (!bed || !want("bedtime", eve)) continue;
     const bm = toMin(bed), bedTs = fromLondon(bm < 12 * 60 ? addDays(eve, 1) : eve, bm), due = bedTs - cfg.lead * 60e3;
-    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `About ${togo(bedTs - now)} to go: a good time to start winding down.`, url: "/#bedtime", actions: [{ action: "a1", title: "Tonight's plan", url: "/#bedtime" }] } });
+    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. A good time to start winding down.`, url: "/#bedtime", actions: [{ action: "a1", title: "Tonight's plan", url: "/#bedtime" }] } });
   }
   // Sunday: the weekly review (Sun–Sat) and the Longevity score both update on Sunday morning
   if (L.dow === 0 && want("sunday", L.date) && L.min >= SUNDAY_AT && L.min < SUNDAY_UNTIL)
@@ -115,6 +117,16 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, done = new S
     const end = toMin(cfg.quiet.to), endTs = fromLondon(end > L.min ? L.date : addDays(L.date, 1), end);
     return endTs >= p.until ? { ...p, skip: "quiet hours" } : null;
   }).filter(Boolean);
+}
+
+// Ember's recommended bedtime for an evening: the same planner the app shows (public/model.js), fed the last 35 stored
+// nights in the shape fromGarmin gives it. The per-phone "load term" setting isn't known here, so it counts as off.
+export function recommendedBed(rows, eve) {
+  const days = rows.filter((r) => r.date <= eve).slice(-35).map((r) => { const x = r.j, base = Date.parse(r.date + "T00:00:00Z");
+    return { date: r.date, onset: x.sStart != null ? (x.sStart - base) / 6e4 : null, wake: x.sEnd != null ? (x.sEnd - base) / 6e4 : null, total: x.sTotal ?? null, awake: x.sAwake ?? null, nap: x.sNap || 0, load: 0, sleepNeedG: x.sNeed ?? null }; });
+  if (days.filter((d) => d.total != null && d.onset != null).length < 5) return null;
+  const b = planner({ days, cfg: { loadTerm: false } }).bedtime; if (b == null || Number.isNaN(b)) return null;
+  const m = ((Math.round(b / 5) * 5) % 1440 + 1440) % 1440; return clk(m);
 }
 
 // ---------- storage ----------
@@ -149,17 +161,20 @@ export async function runPush(env, now = Date.now()) {
   await ensureTables(env);
   const subs = await liveSubs(env); if (!subs.length) return { skipped: "no phones" };
   const cfg = await getCfg(env), L = london(now);
-  const [today, acts, plans, log] = await Promise.all([
+  const [today, acts, plans, log, recent] = await Promise.all([
     env.DB.prepare("SELECT json FROM day WHERE date=?").bind(L.date).first(),
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT key, value FROM input WHERE kind='bedplan' AND key >= ?").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT type, key, status FROM push_log WHERE sent_at > ?").bind(now - 3 * 864e5).all(),
+    env.DB.prepare("SELECT date, json FROM day WHERE date BETWEEN ? AND ? ORDER BY date").bind(addDays(L.date, -40), L.date).all(),
   ]);
   const fails = {}, done = new Set();
   for (const r of log.results) { const k = r.type + "|" + r.key; if (r.status === "sent" || r.status === "skipped") done.add(k); if (r.status === "failed") fails[k] = (fails[k] || 0) + 1; }
   for (const k in fails) if (fails[k] >= 3) done.add(k);
   const pl = {}; for (const r of plans.results) { const v = JSON.parse(r.value); if (v?.bed && hhmm(v.bed)) pl[r.key] = v.bed; }
-  const due = duePushes({ now, cfg, today: today ? JSON.parse(today.json) : null, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, done });
+  const rows = recent.results.map((r) => ({ date: r.date, j: JSON.parse(r.json) })), recs = {};
+  if (cfg.on.bedtime) for (const eve of [L.date, addDays(L.date, -1)]) if (!pl[eve]) recs[eve] = recommendedBed(rows, eve);
+  const due = duePushes({ now, cfg, today: today ? JSON.parse(today.json) : null, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done });
   const sent = [];
   for (const p of due) {
     if (p.skip) { await env.DB.prepare("INSERT INTO push_log (type, key, status, detail, due_at, sent_at) VALUES (?, ?, 'skipped', ?, ?, ?)").bind(p.type, p.key, p.skip, p.due, now).run(); continue; }

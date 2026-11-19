@@ -80,3 +80,10 @@ has his planned time and the minutes to go. Settings are one set for all his pho
 
 ## Cost
 Opus 5.5, no subagents. See the task comment for the get_session figure at hand-back.
+
+## v10.1 (20:34 UTC): bedtime push every night
+Steven 20:30: "The bedtime notification should fire every day … 90 mins before recommended or planned bedtime". Bed =
+tonight's plan, else `recommendedBed()` (the app's `planner()` from `public/model.js` on the last 35 stored nights, rounded
+to 5 min; needs ≥ 5 nights; load term off). "Usual bedtime" removed from settings and logic. Push body says "Your plan" or
+"Suggested bedtime". Tests 31/31; local cron sent "Bed at 22:05 tonight / Suggested bedtime …" with no plan. Deployed
+81eb6fd4; live stamp `v10.1 · build 2026-11-19 20:34`, sample checks clean at 412/800/1280.

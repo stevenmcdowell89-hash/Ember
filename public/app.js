@@ -3,7 +3,7 @@ import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, sl
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v10.0 · build 2026-11-19 20:14";
+const BUILD = "v10.1 · build 2026-11-19 20:34";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1222,11 +1222,11 @@ function About() {
 const PUSH_TXT = {
   morning: "Once last night's sleep lands in the morning sync (until 13:00). Opens Recovery, with a Sleep button.",
   workout: "When a session lands, within 4 hours of it ending. Opens that session; lifts get a Log sets button.",
-  bedtime: "Before tonight's planned bedtime. Opens Tonight's bedtime, where you can change the plan.",
+  bedtime: "Every night, before your plan for tonight or, if you haven't planned, Ember's suggested bedtime. Opens Tonight's bedtime.",
   sunday: "Sunday from 09:00, when the weekly review and the Longevity score update. Opens the review, with a Longevity button.",
 };
 const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", test: "Test" };
-const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: false, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" }, usualBed: null }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: false, later: "arrives with the monthly report (v3 round 3)" }, nudge: { name: "Live strain nudge", ready: false, later: "arrives with the live nudge (v3 round 4)" } }, phones: [], log: [], key: null };
+const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: false, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: false, later: "arrives with the monthly report (v3 round 3)" }, nudge: { name: "Live strain nudge", ready: false, later: "arrives with the live nudge (v3 round 4)" } }, phones: [], log: [], key: null };
 let PUSH = null;
 const pushApi = async (path, body) => { const r = await fetch("/api/push" + path, body ? { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify(body) } : { headers: { "x-view-token": token() } }); if (!r.ok) throw new Error("push " + r.status); return r.json(); };
 const b64uToU8 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -1243,11 +1243,11 @@ function savePlan(date, bed) {
 const minOf = (s) => (s ? +s.slice(0, 2) * 60 + +s.slice(3, 5) : null);
 const round5 = (m) => clock(Math.round(m / 5) * 5);
 function planPanel(P) {
-  const eve = eveDate(), plan = planFor(eve), sug = round5(P.bedtime), lead = PUSH?.cfg?.lead || 90, usual = PUSH?.cfg?.usualBed;
-  const shown = plan || usual, rem = shown ? clock(minOf(shown) - lead) : null;
-  return `<section class="panel" id="plan">${sec("Your plan for tonight", info("Planning tonight", `<p>The suggestion above is Ember's. <b>Your plan</b> is the time you mean to be in bed tonight; the bedtime reminder counts back from it (${lead} min before, set under Notifications).</p><p>Nights you don't plan use your usual bedtime from Notifications, if you've set one. With neither, no bedtime reminder is sent.</p><p>Plans are kept in your data, one per night, so the reminder works with the app closed. Times before noon count as after midnight.</p>`))}
+  const eve = eveDate(), plan = planFor(eve), sug = round5(P.bedtime), lead = PUSH?.cfg?.lead || 90;
+  const rem = clock(minOf(plan || sug) - lead);
+  return `<section class="panel" id="plan">${sec("Your plan for tonight", info("Planning tonight", `<p>The suggestion above is Ember's. <b>Your plan</b> is the time you mean to be in bed tonight; the bedtime reminder counts back from it (${lead} min before, set under Notifications).</p><p>Nights you don't plan use Ember's suggested bedtime, so the reminder comes every night either way.</p><p>Plans are kept in your data, one per night, so the reminder works with the app closed. Times before noon count as after midnight.</p>`))}
   <div class="row wrap planrow"><input type="time" id="pl-t" value="${plan || sug}" step="300" aria-label="Planned bedtime"><button class="btn" id="pl-save">${plan ? "Update plan" : "Plan this time"}</button><button class="btn ghost" id="pl-sug">Use suggested ${sug}</button></div>
-  <div class="ks" id="pl-msg">${plan ? `Planned: bed at <b>${plan}</b>.` : usual ? `Not planned yet: your usual ${usual} applies.` : "Not planned yet."}${rem ? ` Reminder around ${rem}${PUSH?.cfg?.on?.bedtime === false ? " (bedtime reminder is off)" : ""}.` : ""} <a class="link" data-go="notify">Notifications ›</a></div></section>`;
+  <div class="ks" id="pl-msg">${plan ? `Planned: bed at <b>${plan}</b>.` : `Not planned: the suggested ${sug} is used.`} Reminder around ${rem}${PUSH?.cfg?.on?.bedtime === false ? " (bedtime reminder is off)" : ""}. <a class="link" data-go="notify">Notifications ›</a></div></section>`;
 }
 function bindPlan(P) {
   const t = $("#pl-t"); if (!t) return; const eve = eveDate();
@@ -1286,7 +1286,6 @@ async function Notify() {
   <section class="panel"><div class="sec"><span>What to send</span></div>${Object.keys(PUSH.types).map(sw).join("")}</section>
   <section class="panel"><div class="sec"><span>Bedtime reminder</span></div>
     <div class="f"><span>How long before bed</span><div class="seg" id="pn-lead">${PUSH.leads.map((l) => `<button data-l="${l}" class="${C.lead === l ? "on" : ""}" ${sample ? "disabled" : ""}>${l} min</button>`).join("")}</div></div>
-    <label class="f wrapf"><span>Usual bedtime <span class="ks">for nights you don't plan; empty = no reminder those nights</span></span><input type="time" id="pn-usual" value="${C.usualBed || ""}" step="300" ${sample ? "disabled" : ""}></label>
     <a class="howto tap" data-go="bedtime"><span>Plan tonight's bedtime</span><span class="more">›</span></a></section>
   <section class="panel"><div class="sec"><span>Quiet hours</span></div><div class="ks">Nothing is sent between these times; a push that falls inside waits until they end, or is skipped if its moment has passed.</div>
     <div class="f"><span>From</span><input type="time" id="pn-qf" value="${C.quiet.from}" step="300" ${sample ? "disabled" : ""}></div><div class="f"><span>To</span><input type="time" id="pn-qt" value="${C.quiet.to}" step="300" ${sample ? "disabled" : ""}></div></section>
@@ -1298,7 +1297,6 @@ async function Notify() {
   const saveCfg = async (patch) => { PUSH.cfg = { ...PUSH.cfg, ...patch, on: { ...PUSH.cfg.on, ...(patch.on || {}) }, quiet: { ...PUSH.cfg.quiet, ...(patch.quiet || {}) } }; try { PUSH.cfg = (await pushApi("/cfg", { cfg: PUSH.cfg })).cfg; } catch { msg("Couldn't save: no connection?"); } };
   view.querySelectorAll("[data-pt]").forEach((el) => (el.onchange = () => saveCfg({ on: { [el.dataset.pt]: el.checked } })));
   view.querySelectorAll("#pn-lead button").forEach((b) => (b.onclick = () => { saveCfg({ lead: +b.dataset.l }); view.querySelectorAll("#pn-lead button").forEach((x) => x.classList.toggle("on", x === b)); }));
-  $("#pn-usual").onchange = (e) => saveCfg({ usualBed: e.target.value || null });
   $("#pn-qf").onchange = (e) => e.target.value && saveCfg({ quiet: { from: e.target.value } });
   $("#pn-qt").onchange = (e) => e.target.value && saveCfg({ quiet: { to: e.target.value } });
   const on = $("#pn-on"); if (on) on.onclick = async () => {

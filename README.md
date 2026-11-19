@@ -352,4 +352,8 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     hours, delivery log with Sent / Shown delay / Tapped); "Your plan for tonight" on `#bedtime`; Today's Tonight card
     shows the plan. `sw.js` shows the push (badge `badge-96.png`) and on tap focuses Ember and opens the page (Back works).
     Cache `hd-v10.0`.
+- **v10.1 (2026-11-19): bedtime push every night** (Steven 20:30). Lead (60/90/120, 90 default) before tonight's plan if he
+  made one, otherwise before Ember's recommended bedtime: `recommendedBed()` in `src/push.js` runs the app's own
+  `planner()` (imported from `public/model.js`) on the last 35 stored nights, rounded to 5 min like the "Use suggested"
+  button (the per-phone load-term setting counts as off). The "usual bedtime" setting from v10.0 is gone. Cache `hd-v10.1`.
 

@@ -1,6 +1,6 @@
 // Push tests (v10.0): when each push is due (pure logic) and, if http_ece is installable, that the RFC 8291 payload
 // decrypts and the VAPID JWT verifies. Run: node scripts/test/push.mjs [path to a node_modules holding http_ece]
-import { duePushes, cleanCfg, london, fromLondon, inQuiet, encryptPayload, vapidAuth } from "../../src/push.js";
+import { duePushes, recommendedBed, cleanCfg, london, fromLondon, inQuiet, encryptPayload, vapidAuth } from "../../src/push.js";
 import { createRequire } from "node:module";
 import crypto from "node:crypto";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
@@ -34,9 +34,15 @@ ok(duePushes({ now: T("2026-11-19T21:15:00Z"), cfg, plans }).length === 0, "bedt
 d = duePushes({ now: T("2026-11-19T21:24:00Z"), cfg, plans });
 ok(d.length === 1 && d[0].type === "bedtime" && d[0].msg.url === "/#bedtime" && d[0].msg.title === "Bed at 23:00 tonight", "bedtime at the check within 7 min of 21:30");
 ok(duePushes({ now: T("2026-11-19T23:01:00Z"), cfg, plans }).length === 0, "no bedtime push after bedtime");
-ok(duePushes({ now: T("2026-11-19T21:24:00Z"), cfg }).length === 0, "no plan and no usual bedtime → nothing");
-d = duePushes({ now: T("2026-11-19T22:02:00Z"), cfg: cleanCfg({ usualBed: "23:30" }) });
-ok(d.length === 1 && d[0].key === "2026-11-19", "usual bedtime used when not planned");
+ok(duePushes({ now: T("2026-11-19T21:24:00Z"), cfg }).length === 0, "no plan and no recommendation → nothing");
+d = duePushes({ now: T("2026-11-19T22:02:00Z"), cfg, recs: { "2026-11-19": "23:30" } });
+ok(d.length === 1 && d[0].key === "2026-11-19" && /Suggested/.test(d[0].msg.body), "recommended bedtime used every night when not planned");
+d = duePushes({ now: T("2026-11-19T21:24:00Z"), cfg, plans, recs: { "2026-11-19": "22:00" } });
+ok(d.length === 1 && d[0].msg.title === "Bed at 23:00 tonight" && /Your plan/.test(d[0].msg.body), "a plan beats the recommendation");
+// recommendedBed: 30 nights asleep 23:00–07:00 → about 23:00 give or take the planner's need/clamp
+const rows = Array.from({ length: 30 }, (_, k) => { const date = new Date(Date.UTC(2026, 9, 21 + k)).toISOString().slice(0, 10), base = Date.parse(date + "T00:00:00Z"); return { date, j: { sStart: base - 60 * 6e4, sEnd: base + 7 * 3600e3, sTotal: 450, sAwake: 20 } }; });
+const rb = recommendedBed(rows, rows[29].date); ok(/^2[23]:[0-5][05]$/.test(rb || ""), "recommendedBed from stored nights: " + rb);
+ok(recommendedBed(rows.slice(0, 3), rows[2].date) === null, "recommendedBed needs 5+ nights");
 d = duePushes({ now: T("2026-11-19T22:59:00Z"), cfg: cleanCfg({ lead: 120 }), plans: { "2026-11-19": "01:00" } });
 ok(d.length === 1 && !d[0].skip, "after-midnight bedtime (01:00, lead 120 → 23:00) counts for that evening");
 d = duePushes({ now: T("2026-11-19T23:01:00Z"), cfg: cleanCfg({ lead: 60 }), plans: { "2026-11-19": "23:45" } });
