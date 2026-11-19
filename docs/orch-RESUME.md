@@ -17,7 +17,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r35 handed back 13:34** (4242613, docs/research/v3-v4-ai-plans.md, HANDOVER-r35, artifact 4uw85NRe5oUw3Z2dhEPzzb). v3 comment 6j3Xg8Rw34g99V28: **A (rec)** coach as a page (#coach), Sonnet daily + Opus reports/plan-making
   ≈ $15.62 cached / $19.70 worst; plan hooks in v3, plan engine = v4 round 1. **B** coach as WHOOP sheet (changes principle 1 in all 3 places). **C** A + Capacitor. APK self-contained: no.
   v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
-- **Running workers:** none. **Pending send_later:** `trig_01R9GKVgncqPk5HzQDpJnpww` (16:02 UTC; 14:38 one disabled). Last poll 14:32 UTC. Orch 14:32: 29%, ~$6.
+- **Running workers:** none. **Pending send_later:** `trig_01HJcjvYUT8oyaRCLC4a3m2k` (16:24 UTC). Last poll 16:04 UTC. Orch 16:04: 31%, $7.18.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
@@ -347,7 +347,10 @@ from HANDOVER-r19.
   6j3XvWGRpR2MmH98 Still to decide (journal, illness/travel, best bed window, muscle map). Parent v3 Needs me C_Decision (his go-ahead pending). v4 Needs me C_Review. v3 worker idle, $6.44 total.
 - **v9.2 live 14:30:** **v9.2 · build 2026-11-19 14:18**, hd-v9.2, 883d494, HANDOVER-r37, STRAIN_V 7 (18 Nov 17.8, 24 Jul 18.6). Orch live.cjs 14:32 clean. Strain Needs me C_Test (6j3Xxj635Mj8vVVg).
   Worker flagged (not changed): strain ⓘ "padel days around 11–14" text stale since v8.8 — fix only if Steven says. Worker session_01Rng7AJN5NJGPEY1ff7mdNK idle, $17.85 total (fresh worker for the next build if >55%).
-- **Running workers:** none.
+- **15:02–15:06 Steven shaped v3 subtasks** (not completed): push 6j3c7JvP365465M8 "Web app is fine for now. I think yes to the rest"; monthly 6j3c76vfrQvvvqM8 "yes to all these except longevity... bedtimes, trends this period, summary of activities";
+  still-to-decide 6j3c6wVwh5WM5whg journal yes, illness/travel yes, bed window "not clear how different from what we had now", muscle map → v4 ("thoughts... hypertrophy as well as recovery").
+  → **r39 relayed 16:04** to session_01Rng7AEpfuHgzP8E3Mu12NM (docs/Todoist only). AI coach subtask: no input from him yet.
+- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r39).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
