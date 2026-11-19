@@ -91,3 +91,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 23:03 UTC · v8.9 live, orch ran live.cjs (clean); Steven 22:55 baseline RHR → r32 v8.10 build relayed; wake 23:13.
 - 18 Nov 23:15 UTC · v8.10 live, orch live.cjs clean; strain task Needs me C_Test.
 - 18 Nov 23:38 UTC · 2 v5.0 items noted; overnight, next wake 07:05 London; orch $8.63, 39%.
+- 19 Nov 07:06 UTC · quiet overnight; Status edited; next 08:37; orch $9.65, 44%.
