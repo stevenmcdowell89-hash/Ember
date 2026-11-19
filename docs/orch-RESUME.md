@@ -368,7 +368,9 @@ from HANDOVER-r19.
 - **r41 done 17:48** (8a7a092): push subtask completed by him; spec folded into v3 parent description "v3.0 requirements" (placeholders for coach/reports/journal+bedtime). Bedtime B: asked now (v9.3) or with v3, default v3 (6j3f2JGw8vpJMv28).
   Reports agreed (fold when he completes). Coach middle ground explained (~450 code checks + AI "run a check" tool + novelty; ≈$17 cached/$21 worst; free-plan CPU may need Workers Paid $5 — ask first). Muscle map answers + heaviness proposal.
   v3 worker idle $14.01 total.
-- **Running workers:** none.
+- **18:04 Steven muscle map:** "A hard set is defined as what?" + RIR approach fails for kettlebell density work (Neupert-style 20 min autoregulated; "100 clean and presses with 2 24kg kettlebells in 20mins" not counted as hypertrophy or load).
+  → **r42 relayed 18:10** to session_01Rng7AEpfuHgzP8E3Mu12NM (research; flag any live-app counting fix needing his go).
+- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r42).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
