@@ -145,3 +145,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 22:49 UTC · v12.1 live (22:42) checked on real data: Opus weekly+monthly summaries now appear (2nd open), AI $0.05/7 calls; page-specific coach in progress as v12.2 (worker ~46%); check 6j3gW8H83q3gWwm8; next 22:51.
 - 19 Nov 22:52 UTC · per-page coach live (build 22:47, same v12.1/hd-v12.1 → asked worker for cache-bump-only v12.2); orch checked Longevity + Sleep coach on real data; v3 Needs me C_Test (6j3gX7qhwg9FGXg8).
 - 19 Nov 22:54 UTC · v12.2 live (22:52, cache bump), curl-checked; v3 Needs me C_Test; worker idle $16.22; next 22:58.
+- 19 Nov 23:17 UTC · 5-min run done (22:59/23:05/23:11/23:17 quiet); v12.2 awaiting his test; next 23:47 then 07:05. Orch $12.39, 53%.

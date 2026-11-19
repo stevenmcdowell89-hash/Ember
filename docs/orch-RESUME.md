@@ -39,7 +39,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Per-page coach** shipped 22:47 (under v12.1); orch checked Longevity + Sleep coach on real data (page-specific, AI-worded, numbers match). Asked for cache bump → **v12.2 · build 2026-11-19 22:52, hd-v12.2** (b683ed3/04ff22f), curl-checked.
   Comment 6j3gX7qhwg9FGXg8; **v3 Needs me C_Test.** Round 3 worker session_01Rng7AEwdrXYcZ7wx87VkZ9 idle, ~50%, **$16.22** (HANDOVER-r50, r51; artifact 6hdfNiLa3uh5GinDJqDqZP). Reuse for small fixes while < 55%.
 - **Next v3:** round 4 (chat + live strain nudge) on his OK.
-- **Running workers:** none. **Pending send_later:** `trig_01Qf9Ym8y8yYj6mrrb2BF4Fz` (22:58 UTC; 5-min cadence until 23:15 per Steven 22:45). Orch 22:54: $9.53, 42%.
+- **Running workers:** none. 5-min run (22:45–23:15) ended quiet; Steven's last comment 22:43. **Pending send_later:** `trig_01FioVAJuC5CWA9EMfSwVSXo` (23:47 UTC; then overnight → 07:05 London if quiet). Orch 23:17: **$12.39, 53%** (hand over at ~65%).
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
