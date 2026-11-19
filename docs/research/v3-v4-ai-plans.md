@@ -5,6 +5,34 @@ v3.0 (`6j39R64mpgQfcfQg`: three WHOOP screenshots + the APK side question) and v
 AI). It builds on `v3-followup-push-ai.md` and `v4-additional-features.md`. Research only: no app code, no deploy, nothing
 written to his D1. He hasn't picked A/B/C, so this updates the design and the options; it decides nothing.
 
+## Recorded since (19 Nov, r45): muscle map, "are we forcing something in?"
+
+His challenge (20:02): is this really a good measure for hypertrophy or strain? The honest assessment:
+
+- **Hypertrophy:**
+  - **Solid:** weekly sets per muscle. Pelland et al. 2024 meta-regression: dose-response with diminishing returns, and
+    fractional counting of indirect sets (×0.5) fit best.
+  - **Solid but modest:** closeness to failure. Robinson et al. 2024: hypertrophy rises as estimated RIR falls; strength
+    much less so.
+  - **Forced, and dropped:** "volume-load ÷ reference set". Tonnage over-weights load, and load matters little for
+    hypertrophy across ~30–85% 1RM near failure.
+  - **Guidelines, not trials:** MEV/MAV/MRV per muscle (RP). Shown as guideline ranges.
+- **Recovery:** the time course after resistance training is about 24–72 h, longer after failure and high volume (e.g.
+  Morán-Navarro 2017), with the repeated-bout effect for trained people. **No validated half-life model exists**, so
+  "x% recovered" would be false precision. Use 3 coarse states plus a soreness override.
+- **Strain:** HR-based Banister load. Session RPE × minutes (Foster) is the validated whole-session RT load. Adding
+  muscle sets into HR strain is a heuristic (WHOOP Strength Trainer), so the muscle map doesn't feed strain. The
+  existing STRAIN-4 add-on is kept; the KB count is fixed with the same set rule.
+
+**Revised proposal (replaces B; to confirm):**
+- weekly sets per muscle, main 1 / supporting 0.5;
+- per-set credit by muscle effort: 8–10 = 1.0, 7 = 0.9, 5–6 = 0.7, ≤ 4 = 0.5;
+- density blocks count the sets done, rated by the block's last-5-minute muscle effort, capped at ~10 counted sets per
+  muscle per session (a heuristic);
+- his example (20×5 C&P at effort 7) = 10 sets for shoulders, triceps and glutes, 5 for supporting muscles;
+- recovery view = fresh / recovering / still loaded;
+- the live KB fix uses the same rule, in v4.0 by default.
+
 ## Recorded since (19 Nov, r43): v3.0 requirements complete
 
 - **Coach:** the middle ground is chosen (18:40). The full coach spec is folded into the v3.0 parent description.
