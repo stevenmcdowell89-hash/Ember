@@ -17,7 +17,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r35 handed back 13:34** (4242613, docs/research/v3-v4-ai-plans.md, HANDOVER-r35, artifact 4uw85NRe5oUw3Z2dhEPzzb). v3 comment 6j3Xg8Rw34g99V28: **A (rec)** coach as a page (#coach), Sonnet daily + Opus reports/plan-making
   ≈ $15.62 cached / $19.70 worst; plan hooks in v3, plan engine = v4 round 1. **B** coach as WHOOP sheet (changes principle 1 in all 3 places). **C** A + Capacitor. APK self-contained: no.
   v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
-- **Running workers:** none. **Pending send_later:** `trig_01JDPmHKvtYuz6hsg9e1Pr21` (14:38 UTC). Last poll 14:18 UTC. Orch 14:18: 26%, $5.36.
+- **Running workers:** none. **Pending send_later:** `trig_01R9GKVgncqPk5HzQDpJnpww` (16:02 UTC; 14:38 one disabled). Last poll 14:32 UTC. Orch 14:32: 29%, ~$6.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
@@ -345,7 +345,9 @@ from HANDOVER-r19.
   → **r38 relayed 14:17** to session_01Rng7AEpfuHgzP8E3Mu12NM (docs + Todoist only): record B (principle 1 change at build time in all 3 places), create v3 subtasks (agreed-only + open Qs, C_Review), fold v4 spec into docs. v3/v4 → In progress. Replies 6j3XvJmPWXR7jHwg, 6j3XvJmH56Cg89j8.
 - **r38 done 14:19** (d9942e0): v3 subtasks (C_Review, Needs me) 6j3XvWCVfpr8wpP8 Push notifications · 6j3XvWFjmRWwwpP8 AI coach (sheet) · 6j3XvW9r5r9RJhv8 Sunday review + monthly deep dive ·
   6j3XvWGRpR2MmH98 Still to decide (journal, illness/travel, best bed window, muscle map). Parent v3 Needs me C_Decision (his go-ahead pending). v4 Needs me C_Review. v3 worker idle, $6.44 total.
-- **Running workers:** session_01Rng7AJN5NJGPEY1ff7mdNK (r37 build v9.2).
+- **v9.2 live 14:30:** **v9.2 · build 2026-11-19 14:18**, hd-v9.2, 883d494, HANDOVER-r37, STRAIN_V 7 (18 Nov 17.8, 24 Jul 18.6). Orch live.cjs 14:32 clean. Strain Needs me C_Test (6j3Xxj635Mj8vVVg).
+  Worker flagged (not changed): strain ⓘ "padel days around 11–14" text stale since v8.8 — fix only if Steven says. Worker session_01Rng7AJN5NJGPEY1ff7mdNK idle, $17.85 total (fresh worker for the next build if >55%).
+- **Running workers:** none.
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
