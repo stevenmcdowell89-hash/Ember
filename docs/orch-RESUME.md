@@ -2,6 +2,29 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
+
+**Read this first; older entries below are history.** Successor started by me (depth 3); it can start workers and its own successor.
+
+- **WAKE GAPS (Steven, 19 Nov 19:24):** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; no wakes 00:00–07:00 London (00:00 counts) → 07:05. **First wake for the successor: 07:05 London 20 Nov** (unless a worker message wakes it).
+- **Live:** **v12.3 · build 2026-11-19 23:36** (hd-v12.3), checked by me on his real data 23:44: clean at 412/800/1280; home fits (readiness, strain, last night, health monitor above the fold) with the phase chip "✦ Wind down · bed by 23:00"; coach prose = insight + research + his patterns (no number parroting); steps axis 0–20k.
+- **Status task** `6j37XWMhFmf2Fmpg`, live comment `6j37XWqgHchH4Cvg` (edit in place; KEEP the "Your private link:" line).
+- **Live checks:** `K=<key from Status comment> node scripts/test/live.cjs <dir>`; extra pages via a small Playwright script on `/?k=<key>#<page>` (the coach opens by clicking the ✦ chip/button; #settings/#coach hashes don't open sheets). AI log: `curl "<ember>/api/ai?k=<key>"` (spent, calls, rejected rows). Never save journal entries/modes on his data.
+- **Todoist tools** are now `mcp__Todoist__*` (server renamed). Re-load each wake. **The activity feed can lag several minutes: also query find-activity with initiatorId 57255011 + objectType comment and NO projectId, and re-check before calling a poll quiet** (I missed his 23:18 comment for ~5 min).
+- **Models:** after 20 Nov 09:00 UTC: Fable (claude-fable-5-2) first, Opus 5.5 fallback, for orchestrator and workers.
+
+**Open items**
+1. **v3.0 `6j39R64mpgQfcfQg`** (Needs me, C_Test): v12.3 awaiting his test (check comment 6j3gqMX64pr69cPg). AI is ON with his key (ANTHROPIC_API_KEY Worker secret); $0.08 this month at 23:20, $20 hard cap.
+   - Flagged to him, his call: after the planned bedtime has passed the chip/coach still says "bed by 23:00"; proposed "as soon as you can". Tidy only if he doesn't object (small; in a v12.4 with anything else he says).
+   - Earlier unanswered: "New or emerging" on Patterns repeats top-5 lines (his call).
+   - v12.3 worker **session_01Rng7AFm3PxZit8bhRC2jmD** idle (HANDOVER-r52, artifact 693bFVsYnTrvYRf5jsqyzM); reuse for v12.4 fixes while < 55%. Round-3 worker session_01Rng7AEwdrXYcZ7wx87VkZ9 retired (~50%, $16.22, HANDOVER-r50/r51).
+   - **Next v3 step:** round 4 (chat polish + live strain nudge) on his OK.
+2. **AI coach subtask `6j3XvWFjmRWwwpP8`** (he reopened 21:40 with WHOOP push/brief screenshots): recorded + folded into v3 description; told him he can re-complete it. His to close.
+3. **v4.0 `6j39RrMm8qXvhQ5g`** (Needs me, C_Review): plans spec + muscle map agreed, for later.
+4. **v5.0 Tidy Up `6j39VhM5Hw99px88`** (Parked): his 23:19 steps-scale note fixed in v12.3 (reply 6j3gqMVCgxVP95vg).
+
+**Spend 19 Nov (measured):** workers ≈ $87 + v12.3 worker (see get_session); orchestrators $25.50, $25.62, this one ≈ $15.5.
+
 ## State at 19 Nov 2026 21:20 UTC (orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, first poll)
 
 - Took over from session_01Rng7AJjQGJy924xx3ehM8M. Step 0 OK (list_repos lists Ember; Todoist tools `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`).
