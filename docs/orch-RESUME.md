@@ -20,6 +20,9 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Recorded (reply 6j3gGH59VG63cwfg) and folded into the v3 description ("Push → its own brief"). Patterns rules from 21:31/21:47 also folded in. He can re-complete the subtask.
 - Still unanswered: my "New or emerging repeats top-5 lines" question (6j3g9PXMfJvfM99g).
 - **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (r49). **Pending send_later:** `trig_01Dz9jSXiaCAiboFwXU4Pv46` (22:15 UTC). Orch 22:00: $2.64, 22%.
+- **v11.3 live 21:59** (deploy 934e24a8, 37c26cb, hd-v11.3, patterns v3.1, HANDOVER-r49). Orch live.cjs + #patterns 22:03 clean on real data; lifting panel gone. Check comment 6j3gGp4XCRMhj4C8. v3 Needs me C_Test.
+  Build worker session_01Rng7AGsMCUtdCXJ9Ht43T8 **RETIRED** (60%, $18.94). **Next build = FRESH worker from HANDOVER-r44..r49 + README** (his D1 read-only copy was only in that worker's scratchpad; a new worker must export its own read-only copy).
+- **Running workers:** none. **Pending send_later:** `trig_01Dz9jSXiaCAiboFwXU4Pv46` (22:15 UTC).
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
