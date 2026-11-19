@@ -11,7 +11,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Task → Decided; reply 6j3X4W6q9WgQcvrg. **On hand-back: curl stamp + live.cjs with the key.**
 - **v9.1 live 11:41:** **v9.1 · build 2026-11-19 11:38**, hd-v9.1, commit 7e288ee, HANDOVER-r34. Orch live.cjs 11:43 clean at 3 sizes, sentence gone, icon (ember pulse) checked.
   Task → Needs me C_Test (check 6j3X5XMqm7hqJJ68). Worker session_01Rng7AGwH5PoDa4YwdQLWtU idle, 37%, $8.50 (reuse for fixes while <60%).
-- **Running workers:** none (was r34). **Pending send_later:** `trig_01RNfvmx2SSLq1NGCsLeQu1L` (13:29 UTC). Last poll 11:58 UTC. Orch 11:58: 16%, $1.85.
+- **13:08–13:12 Steven (not completed, no A/B/C pick):** v4.0 6j3XVwwh83XvVx9g plans tie into AI (flight 4am → bed/wake shift, wake 6am, VO2 max, strength minutes, green recovery before Sat padel; auto-measured, no manual entry except journal; prompts acknowledge plans only when relevant, "don't over serve it").
+  v3.0 6j3XW9pfxqmMgrh8 / 6j3XWHJ6Gf2Jwqxg / 6j3XWQ7Vx74gm3V8 (3 WHOOP screenshots): Daily Outlook button opens AI chat; per-page expandable feedback; small Ask button. 6j3XWWh934QCQCv8: APK → move processing on-device instead of Cloudflare?
+  → **r35 research relayed 13:30** to session_01Rng7AEpfuHgzP8E3Mu12NM (22%, $3.55), may touch both v3 and v4 tasks; no build. Replies 6j3XfWmhqr6rXmg8 (v3), 6j3XfWq4vQ9RW3Cg (v4). Both → In progress.
+- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r35, research). **Pending send_later:** `trig_019z1S8uRPj9eU4pFeYWp49F` (13:51 UTC). Last poll 13:30 UTC. Orch 13:30: 19%, $2.30.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)

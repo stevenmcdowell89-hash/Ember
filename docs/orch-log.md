@@ -102,3 +102,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 11:36 UTC · Steven 11:30 answered v9.0 Qs (1 yes, 5 yes, rest no change) → r34 v9.1 relayed to session_01Rng7AGwH5PoDa4YwdQLWtU (30%, $5.62); task → Decided; next 11:57 (trig_012Qmw8viWuEzMSDHCMAbwk6); orch $0.78, 12%.
 - 19 Nov 11:43 UTC · v9.1 live (11:38, hd-v9.1, 7e288ee, HANDOVER-r34); orch live.cjs clean at 3 sizes, icon looked at; task → Needs me C_Test (check 6j3X5XMqm7hqJJ68); worker $8.50 37% idle; next 11:57; orch $1.41, 15%.
 - 19 Nov 11:58 UTC · quiet (nothing from Steven since 11:30); next 13:29 (trig_01RNfvmx2SSLq1NGCsLeQu1L); orch $1.85, 16%.
+- 19 Nov 13:30 UTC · Steven 13:08 (v4 plans↔AI) + 13:10–13:12 (v3 WHOOP AI screenshots, APK on-device Q) → r35 research relayed to session_01Rng7AEpfuHgzP8E3Mu12NM (22%, $3.55); v3+v4 → In progress; next 13:51 (trig_019z1S8uRPj9eU4pFeYWp49F); orch $2.30, 19%.
