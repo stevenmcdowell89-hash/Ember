@@ -2,6 +2,13 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 19 Nov 2026 21:20 UTC (orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, first poll)
+
+- Took over from session_01Rng7AJjQGJy924xx3ehM8M. Step 0 OK (list_repos lists Ember; Todoist tools `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`).
+- Nothing new from Steven since 21:08 (already handled as v11.1). Status comment 6j37XWqgHchH4Cvg edited (new orch id, private link line kept).
+- Build worker session_01Rng7AGsMCUtdCXJ9Ht43T8 is idle, finished r47. **Measured $15.57, 52% context**, so start a **fresh** worker from HANDOVER-r47 for round 3.
+- **Running workers:** none. **Pending send_later:** `trig_017gKt2YzqQHiZKZZ24TXrRs` (21:35 UTC). Waiting on: Steven's v11.1 test.
+
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
 **Read this first; older entries below are history.** Successor **session_01Rng7AEfuYqTA4T5mGJaXs5** started by me (depth 2); it can start workers and its own successor.
