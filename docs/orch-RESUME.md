@@ -29,6 +29,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Running workers:** session_01Rng7AEwdrXYcZ7wx87VkZ9 (r50). **Pending send_later:** `trig_01YJgwg2axxVWTtGyyfbcGS2` (22:48 UTC). Orch 22:33: $4.88, 29%.
 - **22:35 live "Poll now":** Steven 22:34 "What do I need to call the secret in cloudflare" → answered (6j3gRF6cWM22G528): `ANTHROPIC_API_KEY`, Secret, Workers & Pages → ember → Settings → Variables and Secrets; suggested an Anthropic console spend limit too. Worker told (next).
   v12.0 deployed by worker 22:33 (2124c8c, stamp "v12.0 · build 2026-11-19 22:31"); worker still running live checks. Todoist tools now `mcp__Todoist__*`.
+- **v12.0 handed back 22:38** (afe81185, 2124c8c/31aac13, HANDOVER-r50, artifact 6hdfNiLa3uh5GinDJqDqZP). Orch real-data check 22:42: clean (no errors/overflow at 412/800/1280; brief/morning, brief/bedtime, week, month/2026-10, coach sheet via tapping Daily outlook; #settings and #coach hashes just show Today).
+  **Steven already added ANTHROPIC_API_KEY** (/api/ai?k=… → key true, active, 3 calls, $0.01). Found: Opus weekly+monthly TIMEOUT; outlook rejected "numbers not in his data: NaN, NaN"; wording "counts as high-strain days"/"counts as rest days".
+  → **r51 v12.1 relayed 22:41** (now) to session_01Rng7AEwdrXYcZ7wx87VkZ9. Check comment 6j3gVF8mgvRWp2Gg; v3 → In progress. On hand-back: stamp, live.cjs, pages, /api/ai log (opus ok? no NaN rejects?).
+- **Running workers:** session_01Rng7AEwdrXYcZ7wx87VkZ9 (r51). **Pending send_later:** `trig_01YJgwg2axxVWTtGyyfbcGS2` (moved to 22:57 UTC).
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
