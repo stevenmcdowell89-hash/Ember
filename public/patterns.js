@@ -12,7 +12,7 @@
 // Guard: Welch t per comparison, Benjamini–Hochberg q ≤ 0.10 across all of them, |effect| ≥ 0.35 SD and a minimum real
 // difference. Ranked by |effect| × confidence. New / emerging: passes now but didn't in the 90 days before, or grew a lot.
 
-export const PATTERNS_V = "patterns v2";
+export const PATTERNS_V = "patterns v3";
 export const WINDOW = 90;
 const ok = (x) => x != null && Number.isFinite(x);
 const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
@@ -118,6 +118,9 @@ function behaviours(days, journal, custom) {
   B.push({ k: "rest", label: "Rest days (no workout)", f: (d) => !(d.acts || []).some((a) => a.cat !== "walk") });
   B.push({ k: "steps12k", label: "Very active days (12,000+ steps)", f: (d) => (ok(d.steps) ? d.steps >= 12000 : null) });
   B.push({ k: "steps5k", label: "Low-movement days (under 5,000 steps)", f: (d) => (ok(d.steps) ? d.steps < 5000 : null) });
+  // Strain is a behaviour again (v11.2, Steven 21:31): his top-quarter strain days, whatever made them high
+  const st = days.map((d) => d.strain).filter(ok).sort((a, b) => a - b), p75 = st.length >= 20 ? st[Math.floor(st.length * 0.75)] : null;
+  if (p75 != null) B.push({ k: "strain", label: `High-strain days (${p75.toFixed(1)}+)`, p75, f: (d) => (ok(d.strain) ? d.strain >= p75 : null) });
   B.push({ k: "latebed", label: "Late nights (asleep after midnight)", noSleepLen: true, f: (d, n) => (n && ok(n.onset) ? n.onset >= 0 : null) });
   B.push({ k: "earlybed", label: "Early nights (asleep before 22:30)", noSleepLen: true, f: (d, n) => (n && ok(n.onset) ? n.onset < -90 : null) });
   const keys = new Set(); for (const e of Object.values(journal)) { for (const t of entryTracked(e)) keys.add(t); for (const t of e?.tags || []) keys.add(t); }
@@ -134,15 +137,23 @@ const val = (o, v) => (o.unit === "min" ? hmin(v) : o.unit ? `${Math.round(v * 1
 const dif = (o, v) => (o.unit === "min" ? hmin(v) : o.unit ? `${Math.round(Math.abs(v) * 10) / 10} ${o.unit}` : `${Math.round(Math.abs(v))} points`);
 const sgn = (o, v) => `${v > 0 ? "+" : "−"}${o.unit === "min" ? hmin(v) : o.unit ? Math.round(Math.abs(v) * 10) / 10 + " " + o.unit : Math.round(Math.abs(v))}`;
 
-// One window's tests: every behaviour × outcome (lag 0 only), from day i0 to i1 (behaviour days)
-function testWindow(days, B, i0, i1, NMIN) {
+const LATER = { ready: "in readiness the morning after next", score: "in the following night's sleep score", hrv: "in the following night's HRV", rhr: "in resting HR the morning after next", sleep: "in the following night's sleep", deep: "in the following night's deep sleep", rem: "in the following night's REM", awake: "in the following night's time awake" };
+const ACT_NAME = { "cat:padel": "padel", "cat:run": "running", "cat:ride": "riding", "cat:walk": "walks" };
+const o2 = (o, v) => `${o.short} ${sgn(o, v)}`;
+// One window's tests: every behaviour × outcome, from day i0 to i1 (behaviour days). lag 0 reads the next morning's row
+// (that night's sleep, next morning's readiness); lag 1 reads one row further on (the following night, the morning after
+// next) and leaves out days where the same behaviour happened again the next day, so a "lasting" effect is not just a repeat.
+function testWindow(days, B, i0, i1, NMIN, lag = 0, only = null) {
   const tests = [];
   for (const b of B) for (const o of OUTCOMES) {
     if (b.noSleepLen && o.sleepLen) continue; // tautology: a late night is a short night
+    if (only && !only(b, o)) continue;
     const yes = [], no = [];
-    for (let i = Math.max(0, i0); i <= Math.min(i1, days.length - 2); i++) {
-      const d = days[i], n = days[i + 1]; if (d.away || n.away) continue;
-      const x = b.f(d, n), y = o.f(n); if (x == null || !ok(y)) continue; (x ? yes : no).push(y);
+    for (let i = Math.max(0, i0); i <= Math.min(i1, days.length - 2 - lag); i++) {
+      const d = days[i], n = days[i + 1], t = days[i + 1 + lag]; if (d.away || n.away || t.away) continue;
+      const x = b.f(d, n), y = o.f(t); if (x == null || !ok(y)) continue;
+      if (lag && x && b.f(n, days[i + 2]) === true) continue;
+      (x ? yes : no).push(y);
     }
     if (yes.length < NMIN || no.length < NMIN) continue;
     const w = welch(yes, no); if (w) tests.push({ b, o, nYes: yes.length, nNo: no.length, ...w });
@@ -173,6 +184,31 @@ export function runPatterns(days, journal = {}, opt = {}) {
   // the days each behaviour happened in the window, to fold twins together (padel is usually also the evening session)
   const yesDays = {}; for (const b of B) { const set = new Set(); for (let i = Math.max(0, last - N); i < last; i++) if (!days[i].away && b.f(days[i], days[i + 1]) === true) set.add(i); yesDays[b.k] = set; }
   const overlap = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n++; return n / (Math.min(a.size, b.size) || 1); }; // share of the rarer one's days
+  // Strain or the activity? (Steven's rule.) For each activity whose finding goes the same way as high strain, test high-strain
+  // days WITHOUT that activity against ordinary days without it. If the effect holds there too, strain is the cause and the
+  // activity line is dropped; if not, it's specific to the activity and the strain line is dropped. Strength is reported on
+  // its own either way.
+  const split = {};
+  const sb = B.find((b) => b.k === "strain");
+  if (sb && S.strain) {
+    for (const k of Object.keys(S).filter((k) => k.startsWith("cat:") && k !== "cat:strength" && S[k].good === S.strain.good)) {
+      const cb = B.find((b) => b.k === k), o = S.strain.head.o, yes = [], no = [];
+      for (let i = Math.max(0, last - N); i <= last - 1; i++) { const d = days[i], n = days[i + 1]; if (d.away || n.away || cb.f(d, n)) continue; const x = sb.f(d, n), y = o.f(n); if (x == null || !ok(y)) continue; (x ? yes : no).push(y); }
+      const w = yes.length >= NMIN && no.length >= NMIN ? welch(yes, no) : null;
+      const holds = !!w && w.p < 0.05 && Math.abs(w.d) >= DMIN && Math.sign(w.diff) === Math.sign(S.strain.head.diff);
+      split[k] = { holds, n: yes.length, diff: w ? w.diff : null, o, name: ACT_NAME[k] || k.slice(4) };
+    }
+    const ks = Object.keys(split);
+    if (ks.length) {
+      const hold = ks.filter((k) => split[k].holds);
+      if (hold.length) { S.strain.note = hold.map((k) => `Holds on high-strain days without ${split[k].name} too (${split[k].n} days, ${o2(split[k].o, split[k].diff)}), so it's the strain, not the ${split[k].name}${S[k].head.o.k === S.strain.head.o.k && (S[k].head.ma - S.strain.head.ma) * (S.strain.head.o.up ? 1 : -1) < 0 ? `; ${split[k].name} days are the hardest of them (${S[k].head.o.short} ${val(S[k].head.o, S[k].head.ma)})` : ""}.`).join(" "); for (const k of hold) delete S[k]; }
+      else { for (const k of ks) S[k].note = `Specific to ${split[k].name}: high-strain days without it ${split[k].n < NMIN ? `were too few to test (${split[k].n})` : `showed no clear effect (${split[k].n} days)`}.`; delete S.strain; }
+    }
+  }
+  // Lasting effects: the same behaviour's headline, one step further on; shown only if it passes the guard on its own
+  const lag1 = testWindow(days, B.filter((b) => S[b.k]), last - N, last - 2, NMIN, 1);
+  // only the same direction counts as lasting (an opposite move the day after is a rebound, e.g. a rest day before a hard one)
+  const L1 = {}; for (const t of lag1) if (passes(t, DMIN, Q) && t.o.k === S[t.b.k]?.head.o.k && Math.sign(t.diff) === Math.sign(S[t.b.k].head.diff)) L1[t.b.k] = t;
   const findings = Object.entries(S).map(([k, s]) => {
     const h = s.head, o = h.o, prev = P[k];
     // "new" only when the 90 days before had enough nights to test it and it didn't show; "stronger" when it grew a lot
@@ -181,12 +217,13 @@ export function runPatterns(days, journal = {}, opt = {}) {
     return { id: "beh:" + k, kind: s.good ? "positive" : "negative", beh: k, label: h.b.label, journal: !!h.b.journal, out: o.k, good: s.good, emerging,
       yes: r1(h.ma), no: r1(h.mb), diff: r1(h.diff), d: r2(h.d), q: r4(h.q), nYes: h.nYes, nNo: h.nNo, score: r2(s.score), unit: o.unit,
       text: `${h.b.label} → ${o.when} ${dif(o, h.diff)} ${h.diff > 0 ? "higher" : "lower"} (${val(o, h.ma)} vs ${val(o, h.mb)})`,
-      also: also ? `Also: ${also}` : "", n: `${h.nYes} with vs ${h.nNo} without` };
+      also: also ? `Also: ${also}` : "", n: `${h.nYes} with vs ${h.nNo} without`, note: s.note || "",
+      lasts: L1[k] ? `Lasts: still ${dif(o, L1[k].diff)} ${L1[k].diff > 0 ? "higher" : "lower"} ${LATER[o.k]} (${val(o, L1[k].ma)} vs ${val(o, L1[k].mb)})` : "" };
   });
   // Twins: two behaviours where ≥ 70% of the rarer one's days are also the other's, same direction → keep the stronger, name the other
   findings.sort((a, b) => b.score - a.score);
   for (let i = 0; i < findings.length; i++) for (let j = i + 1; j < findings.length; j++) {
-    const a = findings[i], b = findings[j]; if (a.twin || b.twin || a.good !== b.good) continue;
+    const a = findings[i], b = findings[j]; if (a.twin || b.twin || a.good !== b.good || a.beh === "cat:strength" || b.beh === "cat:strength") continue;
     if (overlap(yesDays[a.beh], yesDays[b.beh]) >= 0.7) { b.twin = a.id; a.also = (a.also ? a.also + ". " : "") + `Mostly the same days as: ${b.label.replace(/ \(.*\)$/, "").toLowerCase()}`; }
   }
   const live = findings.filter((f) => !f.twin);
@@ -195,6 +232,9 @@ export function runPatterns(days, journal = {}, opt = {}) {
   const emerging = live.filter((f) => f.emerging).slice(0, 3);
   // why fewer than 5: behaviours that had enough nights to test at all
   const tested = new Set(now.map((t) => t.b.k)).size;
-  return { v: PATTERNS_V, date: days[last].date, window: N, tests: now.length, tested, behaviours: B.length, positive, negative, emerging, findings: live };
+  // Weightlifting is reported on its own; if it can't be, say why
+  const sbk = B.find((b) => b.k === "cat:strength"); let nLift = 0; if (sbk) for (let i = Math.max(0, last - N); i < last; i++) if (!days[i].away && sbk.f(days[i])) nLift++;
+  const strength = live.some((f) => f.beh === "cat:strength") ? { state: "found" } : nLift < NMIN ? { state: "few", n: nLift } : { state: "none", n: nLift };
+  return { v: PATTERNS_V, date: days[last].date, window: N, tests: now.length, tested, behaviours: B.length, positive, negative, emerging, strength, findings: live };
 }
 const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100, r4 = (x) => Math.round(x * 1e4) / 1e4;

@@ -661,3 +661,4 @@ tr.tap { cursor: pointer; }
 .jsave { gap: 12px; align-items: center; margin-top: 14px; }
 .pf .pt { font-weight: 500; }
 .pf .pn { font-size: 11.5px; }
+.pf .plast { color: var(--ink); }

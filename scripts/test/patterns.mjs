@@ -19,7 +19,6 @@ ok(!R.findings.some((f) => /the night after|night later/.test(f.text)), "no old 
 ok(!R.findings.some((f) => f.beh === "j:sauna"), "a logged behaviour with no real effect doesn't pass the guard");
 ok(!R.findings.some((f) => f.beh === "j:caffeine"), "a tracked-but-never-tapped behaviour has no 'yes' nights, so no finding");
 ok(new Set(R.findings.map((f) => f.beh)).size === R.findings.length, "one finding per behaviour");
-ok(!R.findings.some((f) => /strain/i.test(f.label)), "strain is never a behaviour");
 ok(!R.findings.some((f) => (f.beh === "latebed" || f.beh === "earlybed") && ["sleep", "deep", "rem", "awake"].includes(f.out)), "bedtime timing never tested against sleep length");
 ok(R.positive.length <= 5 && R.negative.length <= 5 && R.positive.every((f) => f.good) && R.negative.every((f) => !f.good), "top 5 each way, right sides");
 // Illness days are excluded: marking every alcohol evening + next day as ill removes the finding
@@ -27,6 +26,28 @@ const src3 = { ...src, inputs: { ...src.inputs, mode: Object.fromEntries(Object.
 const M3 = buildModel(src3, DEFAULT_CONFIG, { rpe: {}, checkin: {} });
 ok(!runPatterns(M3.days, J).findings.some((f) => f.beh.startsWith("j:alcohol")), "illness/travel days are left out of the patterns");
 ok(M3.days.some((d) => d.away === "ill" && d.target.paused === "ill" && d.target.state === null), "target paused on illness days");
+// v11.2: strain vs padel (his rule), weightlifting on its own, lasting effects only when genuine
+{
+  const mk = (plant) => { const S = sampleData(dayNum(new Date("2026-11-19T12:00:00Z"))); const ds = S.days;
+    for (let i = 0; i < ds.length - 2; i++) plant(ds, i); return buildModel(S, DEFAULT_CONFIG, { rpe: {}, checkin: {} }); };
+  // A: everything high-strain lowers next HRV (padel or not) → reported as strain, no padel line
+  let MA = mk(() => {}); const strainBy = Object.fromEntries(MA.days.map((d) => [d.date, d.strain])), st = MA.days.slice(-90).map((d) => d.strain).filter((x) => x != null).sort((a, b) => a - b), p75 = st[Math.floor(st.length * 0.75)];
+  MA = mk((ds, i) => { if (strainBy[ds[i].date] >= p75 && ds[i + 1].hrv) ds[i + 1].hrv -= 14; });
+  const RA = runPatterns(MA.days, {});
+  ok(RA.findings.some((f) => f.beh === "strain" && /holds on high-strain days without/i.test(f.note || "")) && !RA.findings.some((f) => f.beh === "cat:padel"), "general strain effect → one strain line, padel dropped: " + (RA.findings.find((f) => f.beh === "strain")?.note || "none"));
+  // B: only padel lowers next HRV → reported as padel, strain dropped
+  const MB = mk((ds, i) => { if (ds[i].acts?.some((a) => a.cat === "padel") && ds[i + 1].hrv) ds[i + 1].hrv -= 14; });
+  const RB = runPatterns(MB.days, {});
+  const pad = RB.findings.find((f) => f.beh === "cat:padel");
+  ok(pad && !RB.findings.some((f) => f.beh === "strain"), "padel-only effect → padel line, no strain line: " + (pad ? pad.note : "missing"));
+  // C: a lasting effect (two days of lower HRV after padel) shows as "Lasts"; a one-day effect doesn't
+  const MC = mk((ds, i) => { if (ds[i].acts?.some((a) => a.cat === "padel")) { if (ds[i + 1].hrv) ds[i + 1].hrv -= 16; if (ds[i + 2].hrv) ds[i + 2].hrv -= 16; } });
+  const pc = runPatterns(MC.days, {}).findings.find((f) => f.lasts);
+  ok(pc && /^Lasts: still .* lower/.test(pc.lasts), "a two-day effect shows a Lasts line: " + (pc ? pc.text + " | " + pc.lasts : "missing"));
+  ok(!RB.findings.some((f) => f.lasts), "a one-day effect has no Lasts line anywhere");
+  ok(!RB.findings.some((f) => /the night after/.test(f.text + f.lasts)), "never 'the night after'");
+  ok(["found", "few", "none"].includes(RB.strength.state), "weightlifting status reported: " + JSON.stringify(RB.strength));
+}
 ok(JOURNAL_CATALOG.length >= 40 && JOURNAL_SECTIONS.every(([sec]) => JOURNAL_CATALOG.some((t) => t.s === sec)) && new Set(JOURNAL_CATALOG.map((t) => t.k)).size === JOURNAL_CATALOG.length, `journal catalogue: ${JOURNAL_CATALOG.length} behaviours in ${JOURNAL_SECTIONS.length} sections, unique keys`);
 // stats helpers
 const w = welch([1, 2, 3, 4, 5, 6], [11, 12, 13, 14, 15, 16]); ok(w.p < 0.001 && w.d < -3, "welch sees a big difference");

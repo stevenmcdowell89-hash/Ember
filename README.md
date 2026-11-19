@@ -387,4 +387,13 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     per behaviour: headline readiness, else sleep score, else the strongest; other outcomes folded into "Also". Twins
     (≥ 70% of the rarer one's days shared) merged. Page = top 5 better, top 5 worse, new/emerging; says why if fewer.
   - **Plans (v4.0)**: a plan adds the journal behaviours it relies on to his tracked list by default if missing.
+- **Round 48 (v11.2, 2026-11-19): patterns v3** (Steven 21:31). Notes in `docs/handovers/HANDOVER-r48.md`.
+  - **Strain is a behaviour again**: high-strain days (his top quarter over 180 days, 12.3+ now). Strain vs activity, his
+    rule: when an activity (padel, runs, rides, walks) shows the same effect, Ember tests high-strain days WITHOUT that
+    activity against ordinary days without it (p < 0.05, |d| ≥ 0.35, same direction). Holds → one strain line (activity
+    dropped, named in a note); doesn't → the activity line (strain dropped). Strength is never merged.
+  - **Weightlifting** has its own panel: found / tested with no clear effect (n) / too few sessions (n < 6).
+  - **Lasting effects**: lag 1 (the following night, readiness the morning after next) tested for the behaviours found,
+    leaving out days where the behaviour repeated the next day; shown as "Lasts: still …" on the same line only if it passes
+    the guard on its own AND goes the same way (an opposite move is a rebound, not a lasting effect).
 
