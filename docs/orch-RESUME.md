@@ -15,7 +15,7 @@ starting the successor while successor depth <= limit - 1).
   2–3 options + rec, no build. Task → In progress; reply 6j3PcP4gjhQ94Cx8.
 - **Running workers:** session_01Rng7AFuCnxJcmTTR3PKFbd (r27). If it passes 65%, start a fresh worker from HANDOVER-r27.
 - **Other open:** v3.0 `6j39R64mpgQfcfQg`, v4.0 `6j39RrMm8qXvhQ5g` (C_Review, his to read); v5.0 `6j39VhM5Hw99px88` parked.
-- **Pending send_later:** `trig_01QN3bwCfusqqBb45V8aRrRi` (moved to 10:55 UTC while v9.0 runs). Last poll 10:34 UTC 19 Nov. Note: each quiet wake now costs ~$4 (cache rewrite); hand over at 65%.
+- **Pending send_later:** `trig_01QN3bwCfusqqBb45V8aRrRi` (11:12 UTC). Last poll 10:50 UTC 19 Nov. Note: each quiet wake now costs ~$4 (cache rewrite); hand over at 65%.
 - **r27 handed back 21:24** (comment 6j3PchJXRXv9h6V8, HANDOVER-r27 9dbe750, $7.62; worker $18.70, 43%). Saturating scale 21·T^p/(T^p+c^p).
   **Opt 1 (rec):** c 55, p 1.16, fixed R 4–9 / M 9–14 / B 14–18. Opt 2: c 64, p 1.10, R 4–8 / M 8–13 / B 12–17. Needs me, C_Decision.
   **On his pick: brief the v8.8 build from HANDOVER-r27** (same worker if <60%). Orchestrator 21:26: 13% ctx, $1.14.
@@ -72,6 +72,9 @@ starting the successor while successor depth <= limit - 1).
   → **Fresh worker session_01Rng7AGwH5PoDa4YwdQLWtU started 10:33** (build v9.0 / hd-v9.0, visual only, extrapolate to all tabs, questions for anything
   needing functionality, sample-mode checks, HANDOVER-r33, C_Test). Task → In progress; picked-up 6j3Wj76XRQ7RppFg.
   **On hand-back: orchestrator runs live.cjs with the key.** Orchestrator 10:34: 57%, $23.27 → hand over soon (65%).
+- **v9.0 live 10:47:** **v9.0 · build 2026-11-19 10:46**, hd-v9.0, commit 905b289, HANDOVER-r33, artifact VA4rrzxEmStPfu8cuBppn9. Worker sample checks on 22 routes clean.
+  Orchestrator live.cjs 10:50 with key: clean at all 3 sizes, target 6.2 Recover; phone Today shot looked right. Check comment 6j3Wpg4MP2JVf8r8.
+  Task Needs me C_Test. Worker session_01Rng7AGwH5PoDa4YwdQLWtU idle (reuse for redesign fixes). Orchestrator 10:50: 59%, $24.19.
 
 ## HANDOVER 18 Nov 2026 19:31 UTC (from orchestrator session_01Rng7AFUfu7ZGok9Lq4gEMq, context 63%, measured $15.77)
 

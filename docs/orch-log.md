@@ -95,3 +95,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 08:37 UTC · one v5.0 note (07:53); Status edited; next 10:08; orch $13.78, 48%.
 - 19 Nov 10:10 UTC · quiet; Status edited (v5.0 wording fixed); next 11:41; orch $18.32, 53%.
 - 19 Nov 10:34 UTC · new request visual redesign → v9.0 worker session_01Rng7AGwH5PoDa4YwdQLWtU; wake 10:55; orch $23.27, 57%.
+- 19 Nov 10:50 UTC · v9.0 live, orch live.cjs clean; task Needs me C_Test; next 11:12; orch $24.19, 59%.
