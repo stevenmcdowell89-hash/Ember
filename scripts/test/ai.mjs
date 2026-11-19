@@ -1,6 +1,6 @@
 // AI layer tests (v12.0) with a mocked Anthropic API: no real calls, no key, nothing sent anywhere.
 // Run: node scripts/test/ai.mjs
-import { enrich, runReports, nums, chat, pushLine, aiStatus, checkNumbers, costOf, worstCost, CAP_USD, MODELS, MEDICAL } from "../../src/ai.js";
+import { enrich, runReports, nums, chat, pushLine, aiStatus, checkNumbers, checkInsight, sentences, costOf, worstCost, CAP_USD, MODELS, MEDICAL } from "../../src/ai.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 
 const memStore = (spent = 0, on = true) => { const rows = [], cache = {}; let cfg = { on };
@@ -72,6 +72,28 @@ const code = "Readiness is 43% today (moderate; 30-day avg 61%). HRV 39 ms (avg 
   const codeTxt = "Readiness is 43% today (moderate; 30-day avg 61%). HRV 39 ms (avg 57), resting HR 59 bpm (avg 51). Today's strain target is Maintain, 7.5–13.0. Be in bed by 23:00.";
   ok(checkNumbers("Readiness 43%, below your usual 61. HRV 39, resting HR 59, so aim for 7.5–13 strain and bed by 23:00.", codeTxt).ok, "a valid re-wording with commas, ranges, 13 vs 13.0 and a time passes");
   const bad = checkNumbers("HRV 39, resting HR 59; aim for 8 hours and bed by 22:45.", codeTxt); ok(!bad.ok && bad.bad.join() === "8,22:45" && !bad.bad.includes("NaN"), "invented 8 hours and 22:45 are rejected by name"); }
+
+// v12.3 (Steven 23:18): insight, not restatement. His numbers stay guarded; attributed research figures may pass.
+{ const his = "Readiness: 43% (30-day avg 61%)\nHRV: 39 ms (30-day avg 57 ms)\nSleep last night: 6h 12m (need 7h 40m)\nBe in bed by 23:10.";
+  ok(checkInsight("Sleep research puts most adults' need at 7–9 hours. Your 6h 12m last night is why today feels heavier.", his).ok, "research figure in its own attributed sentence (7–9 h) + his own 6h 12m → passes");
+  ok(checkInsight("Studies of HRV-guided training found that HRV usually rebounds within 24–48 hours of easier load.", his).ok, "\"HRV dips 24–48 h\" attributed to studies → passes");
+  ok(checkInsight("A 2019 meta-analysis found evening exercise ending 1 hour before bed doesn't harm sleep.", his).ok, "a dated, attributed study (2019, 1 hour) → passes");
+  const a = checkInsight("Your HRV of 34 ms says you're still recovering.", his); ok(!a.ok && a.bad.includes("34"), "a figure presented as HIS that isn't in his data (HRV 34) → rejected");
+  const b = checkInsight("Research shows you need 8 hours tonight.", his); ok(!b.ok && b.bad.includes("8"), "a research figure applied to him (\"you need 8 hours\") → rejected: general figures must stay general");
+  const c = checkInsight("Tonight aim for 8 hours.", his); ok(!c.ok, "an unattributed new figure → rejected");
+  const d = checkInsight("Most adults need 7.5 hours. Your readiness of 43% is below your 61% normal.", his); ok(d.ok && d.general.length === 1, "decimals don't split sentences; one general sentence found");
+  ok(sentences("HRV 5.2 ms. Next one!\nThird").length === 3, "sentence splitter keeps decimals");
+  // the coach's take: wider knowledge prompt, his data as the only personal figures, research allowed, his numbers checked
+  const take = "Your body is still catching up: HRV under its usual range means the rest-and-repair side isn't back in charge yet.\n\nSleep research puts most adults' need at 7–9 hours, and a short night lowers the ceiling for the next day. Tonight matters more than today's session: be in bed by 23:10.";
+  const f = mock(() => res(reply(take))), s = memStore(); const r = await enrich(env, s, { kind: "page-morning", key: "v3|x", text: "Your body hasn't absorbed the last day or two yet.\nTonight: sleep need…", facts: his, mode: "insight", words: 170, fetch: f });
+  ok(r.ai && r.text === take, "insight mode: a take with a research figure and only his numbers is used");
+  const sys = f.calls[0].body.system[0].text, user = f.calls[0].body.messages[0].content;
+  ok(/do NOT read them back/.test(sys) && /what it means later/.test(sys) && /General research figures are welcome/.test(sys) && /HIS DATA/.test(user) && /EMBER'S FINDINGS/.test(user) && f.calls[0].body.max_tokens === 2000, "insight prompt: no read-back, wider knowledge, what it means later; his data and Ember's findings as evidence");
+  const f2 = mock(() => res(reply("Your HRV of 31 ms is low. Studies say 7–9 hours."))); const r2 = await enrich(env, memStore(), { kind: "page-morning", key: "v3|y", text: "x", facts: his, mode: "insight", fetch: f2 });
+  ok(!r2.ai && r2.why === "unchecked number", "insight mode: an invented personal figure (HRV 31) → code text");
+  const f3 = mock(() => res(reply("Studies say 7–9 hours."))); ok((await pushLine(env, memStore(), { type: "bedtime", key: "k9", body: "Bed soon.", facts: "", fetch: f3 })) === "Bed soon.", "push lines stay strict: no research figures in a notification");
+  const f4 = mock(() => res(reply("Your HRV is 39 ms against 57 usually. Studies of HRV-guided training suggest 24–48 hours of easier load."))); const r4 = await chat(env, memStore(), { messages: [{ role: "user", content: "Why is my HRV low?" }], facts: his, fetch: f4 });
+  ok(r4.ai && !r4.unchecked, "chat: attributed research figures aren't flagged; his numbers check"); }
 
 // status, pricing, the number check
 { const st = await aiStatus({}, memStore()); ok(!st.active && st.why === "no key" && st.cap === 20, "status: dormant without a key, $20 cap");

@@ -3,7 +3,7 @@
 import { sampleData, buildModel, DEFAULT_CONFIG, dayNum, planner } from "../../public/model.js";
 import { runPatterns } from "../../public/patterns.js";
 import { sleepDebt } from "../../public/insights.js";
-import { outlook, brief, pageNote, pageBrief, pageKind, rotate, markSeen, weekExtras, monthly, prevMonth, monthOf, plainFinding, ROTATE_DAYS } from "../../public/coach.js";
+import { outlook, brief, pageNote, pageBrief, pageKind, homePhase, homeBrief, dayBrief, chipFor, autoPrompt, KNOW, rotate, markSeen, weekExtras, monthly, prevMonth, monthOf, plainFinding, ROTATE_DAYS } from "../../public/coach.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const src = sampleData(dayNum(new Date("2026-11-19T12:00:00Z"))), J = {};
 src.days.slice(-120).forEach((d, i) => { const tags = i % 4 === 0 ? ["alcohol"] : []; J[d.date] = { tags, tracked: ["alcohol"] }; });
@@ -17,7 +17,14 @@ const bad = (s) => /undefined|NaN|null|\[object/.test(JSON.stringify(s));
 
 const O = outlook(C);
 ok(O.head && O.lead && O.move?.txt && O.rows.length >= 4 && !bad({ lead: O.lead, why: O.why, move: O.move, rows: O.rows }), "outlook: head, lead, numbers vs normal, move; no undefined/NaN");
-ok(/30-day avg/.test(O.lead) && O.rows.some((r) => r.k === "hrv" && /30-day avg/.test(r.ref)), "outlook shows his 30-day normal");
+ok(O.rows.some((r) => r.k === "hrv" && /30-day avg/.test(r.ref)), "outlook shows his 30-day normal (in the table)");
+// v12.3 (Steven 23:18: "regurgitating numbers"): the numbers are in the table once; the prose says what they mean
+for (const [nm, X] of [["outlook", O], ["morning", brief("morning", C)], ["bedtime", brief("bedtime", C)], ["day", dayBrief(C)]]) {
+  ok(!/\d/.test(X.lead), `${nm}: the lead has no figures (meaning, not a read-back): "${X.lead}"`);
+  ok(X.later?.length >= 1 && X.later.every((l) => l.when && l.txt) && X.consider?.length === 1, `${nm}: says what it means next (${X.later.map((l) => l.when).join(", ")}) and one thing to consider`);
+  const tableNums = X.rows.map((r) => r.v); ok(!X.why.some((w) => tableNums.some((v) => /\d/.test(v) && w.includes(v))), `${nm}: the why lines don't repeat the table's values`); }
+ok(Object.values(KNOW).flatMap(Object.values).every((t) => t.length > 40) && /Stutz|Gabbett|Windred|Kiviniemi|Mandsager/.test(JSON.stringify(KNOW) + JSON.stringify(pageBrief("longevity", C))), "the hand-written knowledge set names its research");
+{ const W = brief("workout", C); ok(W.later.length >= 1 && W.consider.length === 1 && !/strain \d/.test(W.lead), "workout brief: what it means later and what to consider, no strain read-back in the lead"); }
 ok(O.look.length >= 1 && O.look.every((l) => l.text && l.research), "outlook picks patterns, each with plain wording and research");
 for (const k of ["morning", "bedtime", "workout"]) { const B = brief(k, C); ok(B.lead && B.move?.txt && B.question && !bad({ lead: B.lead, why: B.why, move: B.move, rows: B.rows }), `${k} brief: lead, why, one move, a question back`); }
 const Bm = brief("morning", C); ok(Bm.why.some((w) => /alcohol/i.test(w)), "morning brief names last night's alcohol, because his own patterns show it costs him");
@@ -33,6 +40,23 @@ ok(pageNote("bedtime", C).line && pageNote("sleep", C) !== undefined, "page note
   ok(Bs.every((B) => B && B.line && B.lead && B.move?.txt && !bad({ lead: B.lead, why: B.why, rows: B.rows, move: B.move })), "page briefs for sleep, training, longevity, readiness, bedtime and a workout: complete, no undefined/NaN");
   ok(new Set(Bs.map((B) => B.lead)).size === ks.length && new Set(Bs.map((B) => B.line)).size === ks.length && !Bs.some((B) => B.lead === O.lead), "every page's coach says something different, and none repeats the Daily outlook");
   ok(pageKind("healthspan") === "longevity" && pageKind("night") === "sleep" && pageKind("act") === "workout" && pageKind("m", "hrv") === "readiness" && pageKind("") === "today" && pageKind("journal") === null, "page → coach kind map"); }
+
+// v12.3: the home screen by time of day (wake 07:00 = 420, suggested bed 23:00, push lead 90 → 21:30)
+{ const P = (now, o = {}) => homePhase({ now, wake: 420, bed: 23 * 60, lead: 90, ...o });
+  ok(P(430) === "recovery" && P(539) === "recovery", "07:10 and 08:59 (wake + under 2 h) → recovery and last night");
+  ok(P(540) === "day" && P(1289) === "day", "09:00 (wake + 2 h) to 21:29 → the day so far");
+  ok(P(1290) === "winddown" && P(1430) === "winddown" && P(60) === "winddown", "from the bedtime push (21:30) to 01:00 → wind down");
+  ok(P(1290, { bed: "23:40" }) === "day" && P(1330, { bed: "23:40" }) === "winddown", "a planned 23:40 moves the switch to 22:10");
+  ok(P(1340, { bed: "00:30", lead: 120 }) === "day" && P(1350, { bed: "00:30", lead: 120 }) === "winddown", "a bedtime after midnight (00:30, 120 min lead) → wind down from 22:30");
+  ok(P(600, { wake: null }) === "recovery" && P(800, { wake: null }) === "day", "no sleep recorded yet: morning → recovery, afternoon → the day");
+  ok(P(660, { wake: 600 }) === "recovery" && P(720, { wake: 600 }) === "day", "a late wake (10:00) keeps recovery until 12:00");
+  const labels = ["recovery", "day", "winddown"].map((ph) => chipFor(ph, C)); ok(new Set(labels.map((l) => l.label)).size === 3 && labels.every((l) => l.label && l.sub && !bad(l)), "the chip's label changes with the phase: " + labels.map((l) => `${l.label} · ${l.sub}`).join(" | "));
+  const H = ["recovery", "day", "winddown"].map((ph) => homeBrief(ph, C)); ok(H.every((B) => B.lead && B.move?.txt && B.later?.length && !bad({ lead: B.lead, why: B.why, rows: B.rows, later: B.later })) && new Set(H.map((B) => B.lead)).size === 3, "each phase opens its own coach: recovery, the day so far, wind down");
+  ok(dayBrief(C).rows.some((r) => r.k === "strain") && dayBrief(C).rows.some((r) => r.k === "steps"), "the day so far: strain vs target and steps"); }
+// v12.3: the ✦ button prompts the analysis only where it's asked for
+ok(autoPrompt("act") && autoPrompt("log") && !autoPrompt("sleep") && !autoPrompt("training") && !autoPrompt("readiness") && !autoPrompt("bedtime") && !autoPrompt("m"), "auto-prompt on a workout; never on Sleep, Training, Readiness, Bedtime or a metric");
+ok(autoPrompt("hs", { hsRefresh: "2026-11-15", hsSeen: "2026-11-08" }) && !autoPrompt("hs", { hsRefresh: "2026-11-15", hsSeen: "2026-11-15" }) && autoPrompt("healthspan", { hsRefresh: "2026-11-15", hsSeen: null }), "Longevity prompts on its first open after the weekly refresh only");
+ok(autoPrompt("health", { health: "red" }) && autoPrompt("health", { health: "amber" }) && !autoPrompt("health", { health: "green" }) && !autoPrompt("week") && !autoPrompt("month"), "health monitor prompts only when a signal is off; the reports prompt through their own summary");
 
 // rotation: new first; a finding shown in the last 7 days waits unless it moved; topics spread
 const F = [{ id: "a", beh: "strain", d: -1, score: 3 }, { id: "b", beh: "cat:padel", d: -0.9, score: 2.5 }, { id: "c", beh: "j:alcohol", d: -0.8, score: 1 }, { id: "e", beh: "latebed", d: -0.6, score: 0.5 }];

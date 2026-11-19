@@ -103,7 +103,7 @@ async function aiApi(req, env, path, ctx) {
   if (path === "/api/ai/enrich") {
     const kind = str(b.kind, 40), text = str(b.text, 4000);
     if (!/^[a-z:/-]{2,40}$/.test(kind) || !text) return json({ error: "bad" }, 400);
-    const r = await enrich(env, store, { kind, key: str(b.key, 120), text, facts: str(b.facts, 6000), words: Math.min(160, +b.words || 90), report: !!b.report });
+    const r = await enrich(env, store, { kind, key: str(b.key, 120), text, facts: str(b.facts, 6000), words: Math.min(220, +b.words || 90), report: !!b.report, mode: b.mode === "insight" ? "insight" : "reword" });
     // a queued report paragraph is written straight after this response (the cron retries it with a longer timeout)
     if (r.why === "pending" && ctx) ctx.waitUntil(runReports(env, store, { timeout: REPORT_TIMEOUT.request, max: 1 }).catch(() => {}));
     return json(r);

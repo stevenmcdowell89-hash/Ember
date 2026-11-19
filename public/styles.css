@@ -707,3 +707,14 @@ tr.wsep td { padding-top: 14px; text-transform: uppercase; letter-spacing: .06em
 @media (min-width: 1000px) { .askb, .coach-mini { bottom: 18px; } }
 .pt .tag, .ochips .tag, .ohead .tag { font: 600 11px Inter, sans-serif; color: var(--blue); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; }
 .olink { background: none; border: 0; padding: 4px 0; color: var(--amber, #f5b83d); font: inherit; cursor: pointer; }
+/* v12.3: Today's coach chip (replaces the Daily outlook block). It sits in the date row where the always-disabled › of Today
+   was, so readiness, strain, sleep and the health monitor fit on opening again. Two short lines: the phase and its state. */
+.hchip { flex: 1.15; min-width: 0; height: 44px; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 7px; align-items: center; align-content: center; padding: 0 10px 0 11px; border: 1px solid var(--line2); border-radius: 14px; background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: 600 13px/1.15 Inter, system-ui, sans-serif; }
+.hchip .cspark { grid-row: 1 / 3; font-size: 15px; } .hchip b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hchip .hsub { grid-column: 2; grid-row: 2; color: var(--muted); font: 500 11.5px/1.15 Inter, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.hchip .more { grid-column: 3; grid-row: 1 / 3; color: var(--muted); }
+.hchip.ph-recovery .cspark { color: var(--green); } .hchip.ph-day .cspark { color: var(--amber); } .hchip.ph-winddown .cspark { color: var(--blue); }
+.dayhead:has(.hchip) .datepick { flex: 1; }
+ul.later li b { color: var(--ink); }
+.olead p { margin: 0 0 8px; } .olead p:last-child { margin-bottom: 0; }
+.dayhead:has(.hchip) { max-width: 640px; }

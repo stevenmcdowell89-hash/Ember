@@ -1,11 +1,11 @@
 import { modePeriods, modeOn, PLAN_B, debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, READY_SC, tgtPoint, STRAIN_RAMP, STRAIN_B, STRAIN_K, STRAIN_TMAX, STRAIN_TH, strainScale, mean, median, sd, circMean, circSD, dayNum, iso } from "./model.js";
 import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP, KB_REF_E1RM, KB_REF_REPS, MAX_HS_PER_SET } from "./lift.js";
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
-import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
+import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, homePhase, homeBrief, chipFor, autoPrompt, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v12.2 · build 2026-11-19 22:52";
+const BUILD = "v12.3 · build 2026-11-19 23:36";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -198,7 +198,7 @@ function Home(date) {
   const pastLine = (T, v) => (v == null ? "No strain data that day." : v < T.lo ? `Finished ${f1(T.lo - v)} under the window.` : v <= T.hi ? "Finished in the window." : `Finished ${f1(v - T.hi)} over the window.`);
   const last = M.days.slice(-7);
   let html = `<div class="dash">
-  <div class="dayhead"><button class="btn ghost sm" ${prev ? `data-go="d/${prev.date}"` : "disabled"} aria-label="Previous day">‹</button><label class="datepick">${(() => { const w = live ? "Today" : dayWord(d.date); return w ? `${w}<span class="ks"> · ${dlong(d.date)}</span>` : dlong(d.date); })()}<input type="date" id="hpick" value="${d.date}" min="${GM.days[0].date}" max="${GM.today.date}"></label><button class="btn ghost sm" ${next ? `data-go="${next.date === GM.today.date ? "" : "d/" + next.date}"` : "disabled"} aria-label="Next day">›</button></div>
+  <div class="dayhead"><button class="btn ghost sm" ${prev ? `data-go="d/${prev.date}"` : "disabled"} aria-label="Previous day">‹</button><label class="datepick">${(() => { const w = live ? "Today" : dayWord(d.date); return w ? `${w}<span class="ks"> · ${live ? short(d.date) : dlong(d.date)}</span>` : dlong(d.date); })()}<input type="date" id="hpick" value="${d.date}" min="${GM.days[0].date}" max="${GM.today.date}"></label>${live ? homeChip() : `<button class="btn ghost sm" ${next ? `data-go="${next.date === GM.today.date ? "" : "d/" + next.date}"` : "disabled"} aria-label="Next day">›</button>`}</div>
   ${modeBanner(d, live)}
   <a class="panel hero tap" data-go="${live ? "readiness" : "night/" + d.date}" style="--acc:${scoreCol(R.score)}"><i class="glow" aria-hidden="true"></i>
     <div class="hero-top"><div class="hero-l"><span class="clbl">Readiness</span><div class="hero-row"><span class="hero-num" style="color:${scoreCol(R.score)}">${R.score ?? "–"}<small>%</small></span><span class="hero-w" style="color:${scoreCol(R.score)}">${readyWord(R.score)}</span></div></div>
@@ -211,7 +211,6 @@ function Home(date) {
     ${targetBar(T, d.strain, typNow)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
     ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}${live && d.strainEst ? `<div class="ks">Includes ${f1(d.strainHr - strainScale(d.strainHrT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day HR catches up.</div>` : ""}${d.strainM > 0 ? `<div class="ks">Includes +${f1(d.strain - d.strainHr)} from your logged sets (heart rate alone: ${f1(d.strainHr)}).</div>` : ""}${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
   </a>` : ""}
-  ${live ? outlookCard() : ""}
   <section class="pair">
     <a class="panel tap half sleepc" data-go="night/${sl.date}"><span class="clbl">${live ? "Last night" : "Night before"}</span><span class="hv">${hmL(sl.total)}</span>
       <div><div class="lbar sl"><i style="width:${Math.min(100, (sleepPct ?? 0) * 100)}%"></i></div><div class="lbar-ax"><span>${sleepPct != null ? f0(sleepPct * 100) + "%" : "–"}</span><span>of ${hmL(need)} needed</span></div></div>
@@ -247,7 +246,7 @@ function Home(date) {
   if (live) html += `<a class="howto tap" data-go="checkin"><span>Morning check-in (optional)${ciDone ? " · done today" : ""}</span><span class="more">›</span></a>`;
   html += `</section></div>` + Footer();
   view.innerHTML = html; document.documentElement.style.setProperty("--state", scoreCol(R.score));
-  const oc = $("#outl"); if (oc) oc.onclick = (e) => { e.preventDefault(); openCoach(""); };
+  const oc = $("#hchip"); if (oc) oc.onclick = (e) => { e.preventDefault(); openCoach(""); };
   const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) location.hash = v >= GM.today.date ? "" : "d/" + v; };
 const hrs = Array.from({ length: 24 }, (_, h) => h);
   charts.tc = (w) => chart({ w, x: hrs, h: 140, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
@@ -540,7 +539,7 @@ const METRICS = {
     what: "Garmin's 0–100 energy reserve. Sleep and calm time charge it; activity and stress drain it. Garmin computes it from HRV, stress and activity; it isn't an input to our readiness.",
     scale: (d) => ({ v: d.bbHigh, min: 0, max: 100, bands: [[0, 25, "very low", COL.red], [25, 50, "low", COL.amber], [50, 75, "medium", COL.teal], [75, 100, "high", COL.green]], fmt: f0, youLabel: "today's peak" }),
     todo: "A morning peak of 75+ means you recharged well. If you wake below 50 for several days, look at sleep length, alcohol and late training.", caption: "Each bar runs from the day's low to its high. Tap a day for its 24-hour line." },
-  steps: { name: "Steps", c: COL.teal, fn: (d) => d.steps, fmt: f0, yfmt: (v) => (v >= 1000 ? f0(v / 1000) + "k" : f0(v)), bars: true, ev: "Established", good: "up", pickDay: true, bands: [{ lo: 8000, hi: 99999, c: COL.green, label: "8k+" }],
+  steps: { name: "Steps", c: COL.teal, fn: (d) => d.steps, fmt: f0, yfmt: (v) => (v >= 1000 ? f0(v / 1000) + "k" : f0(v)), bars: true, ev: "Established", good: "up", pickDay: true, bands: [{ lo: 8000, hi: null, c: COL.green, label: "8k+" }],
     what: "Daily steps from the watch. Mortality benefits level off around 8,000–10,000 a day for adults under 60 (Paluch 2022).",
     scale: (d) => ({ v: d.steps, min: 0, max: 16000, bands: [[0, 5000, "low", COL.red], [5000, 8000, "OK", COL.amber], [8000, 12000, "good", COL.green], [12000, 16000, "very active", COL.blue]], fmt: f0, youLabel: "today" }),
     todo: "The weekly average matters more than any one day.", caption: "Bars: daily steps. Green band: 8,000 and up." },
@@ -681,7 +680,7 @@ function Bedtime() {
   ${planPanel(P)}</div>${Footer()}`;
   bindPlan(P);
   // The reminder line needs the push settings (lead, usual bedtime); fetch them once, then redraw just the panel
-  if (!PUSH && token() && !isSample()) pushApi("").then((j) => { PUSH = j; const el = $("#plan"); if (el && location.hash.slice(1) === "bedtime") { el.outerHTML = planPanel(P); bindPlan(P); } }).catch(() => {});
+  if (!PUSH && token() && !isSample()) pushApi("").then((j) => { PUSH = j; rememberLead(); const el = $("#plan"); if (el && location.hash.slice(1) === "bedtime") { el.outerHTML = planPanel(P); bindPlan(P); } }).catch(() => {});
 }
 let conN = store.get("conN", 14), conWeeks = store.get("conWeeks", 13);
 const relM = (m) => (m > 720 ? m - 1440 : m);
@@ -1235,7 +1234,7 @@ function About() {
     <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. The one control that changes a page in place is the date: the ‹ › arrows at the top of Today (and on day, night and metric pages) step through dates like a date picker, and Back steps back through the dates you visited. Pop-up sheets are used for three things only: Settings, the <span class="info static">i</span> explainers, and the coach (✦), which you can minimise to check the page underneath and bring back to ask.</li>
     <li><b>Explanations on tap.</b> Your values, targets, normal bands and charts are always on the page, with your value placed on a good / ok / poor scale. The explanation (what it is, what to do about it, how it's calculated) sits behind the <span class="info static">i</span> next to a title, so pages stay light.</li>
     <li><b>Readable charts.</b> Every chart has a labelled axis with units, gridlines you can follow across, a ring on today and a caption saying how to read it. Each chart has one reference: where there's a shaded band (your normal or a good range), that band is it, with no average line on top. Charts without a band get a dashed "avg" line instead. Any other line has its own colour and is named in the caption.</li></ol></section>
-  <section class="panel wide"><div class="ex-h">The coach ✦</div><p class="ks">The Daily outlook on Today, the ✦ button on every page and the brief each notification opens all come from Ember's own code: your numbers against your 30-day normal, the likely why (from last night's signals, your week's strain and the patterns your own data shows), one clear move, and a few patterns that rotate so you don't see the same ones each day (new or changed first, one per topic, a shown one waits a week unless it moves). None of it needs AI. With AI on (your own Anthropic key on the Worker; Sonnet 5.5 day to day, Opus 5.5 for the weekly and monthly summaries), the coach may re-word a text using only the numbers already in it; each number is checked, and anything that fails the check, times out or hits the $20 monthly cap falls back to the plain version. Chat is the one part that only works with AI. Coaching, not diagnosis.</p></section>
+  <section class="panel wide"><div class="ex-h">The coach ✦</div><p class="ks">On Today, the ✦ chip in the date row follows your day: from waking until two hours after, your recovery and last night; then your day so far; and from your bedtime reminder, winding down and tonight's sleep need. Tap it to open the coach. Elsewhere the ✦ button stays small and nothing is worked out until you tap it, except on a workout, the first time you open Longevity after its weekly refresh, and the Health monitor when a signal is off, where it shows a one-line prompt. The weekly and monthly reports have their own summary. Each coach page puts your numbers in a table once, against your 30-day normal, and the words go on what they mean: the likely why, what it means for tonight, tomorrow and this week, and one thing worth considering, from a small set of research notes and the patterns in your own data. None of that needs AI. With AI on (your own Anthropic key on the Worker; Sonnet 5.5, Opus 5.5 for the reports), the coach writes its own take with wider knowledge: any number it gives about you is checked against your data, and research figures are allowed only as general statements, attributed to the research. Anything that fails the check, times out or hits the $20 monthly cap falls back to Ember's own notes. Chat is the one part that only works with AI. Coaching, not diagnosis.</p></section>
   <section class="panel"><div class="ex-h">Colours</div><table class="kv"><tr><td><i class="sw" style="background:${COL.green}"></i>Readiness good</td><td>67+</td></tr><tr><td><i class="sw" style="background:${COL.amber}"></i>Readiness moderate</td><td>34–66</td></tr><tr><td><i class="sw" style="background:${COL.red}"></i>Readiness poor</td><td>below 34</td></tr><tr><td><i class="sw" style="background:${DOM.strain}"></i>Strain</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.sleep}"></i>Sleep</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hr}"></i>Heart rate</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hrv}"></i>HRV</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.bb}"></i>Body Battery</td><td></td></tr></table></section>
   <section class="panel"><div class="ex-h">Evidence badges</div><p>${badge("Established")} a published method used as published.</p><p>${badge("Adapted")} a published method with our inputs or thresholds.</p><p>${badge("Heuristic")} my own construction, no published validation: treat as a guide.</p><p>${badge("Presentation")} Garmin's number shown as is.</p><p class="ks">Every formula is in the <a class="link" data-go="formulas">formula log</a>.</p></section>
   <section class="panel wide"><div class="ex-h">Where the data comes from</div><p class="ks">Your Garmin data is pulled every 15 minutes, and again when you open the app if the last pull is over 10 minutes old. Garmin only has what your watch has synced to your phone, so "data up to" can lag by a few minutes to an hour. Heart rate outside workouts is every 2 minutes; Body Battery comes as about six turning points a day; Garmin shares no stress or sleep-stage timeline.</p></section>
@@ -1296,7 +1295,7 @@ const SAMPLE_LOG = () => { const t = Date.now(), h = 3600e3; return [{ type: "wo
 async function Notify() {
   const sample = isSample() || !token();
   view.innerHTML = back() + `<h1 class="ptitle">Notifications</h1><div class="loading">Loading…</div>`;
-  if (!sample) { try { PUSH = await pushApi(""); } catch (e) { PUSH = { ...PUSH_DEFAULT, err: String(e.message) }; } } else PUSH = { ...PUSH_DEFAULT, log: SAMPLE_LOG() };
+  if (!sample) { try { PUSH = await pushApi(""); rememberLead(); } catch (e) { PUSH = { ...PUSH_DEFAULT, err: String(e.message) }; } } else PUSH = { ...PUSH_DEFAULT, log: SAMPLE_LOG() };
   if (location.hash.slice(1) !== "notify") return;
   const C = PUSH.cfg, sub = await mySub().catch(() => null), perm = "Notification" in window ? Notification.permission : "unsupported";
   const installed = matchMedia("(display-mode: standalone)").matches;
@@ -1458,31 +1457,53 @@ const hashS = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h 
 // Swap a code-written text for the AI's wording, if AI is on and the Worker passes it. el keeps the code text otherwise.
 function aiFill(el, kind, text, facts = "", o = {}) {
   if (!el || !aiOn()) return;
-  fetch("/api/ai/enrich", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key: M.today.date + "|" + hashS(text + facts), text, facts, words: o.words || 90, report: !!o.report }) })
+  const mode = o.mode || "insight"; // v12.3: the coach's own take (wider knowledge), not a re-wording
+  fetch("/api/ai/enrich", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key: "v3|" + M.today.date + "|" + hashS(text + facts), text, facts, words: o.words || 90, report: !!o.report, mode }) })
     .then((r) => (r.ok ? r.json() : null)).then((r) => {
       // v12.1: report paragraphs are written in the background; the slot says so until the next open
       if (r && r.why === "pending" && o.show && el.isConnected) { el.textContent = "The coach is writing this summary now. It appears here the next time you open this page."; el.classList.add("ks"); o.show.hidden = false; return; }
-      if (!r || !r.ai || !el.isConnected) return; el.textContent = r.text; el.classList.add("by-ai"); if (o.show) o.show.hidden = false; const m = el.parentElement?.querySelector(".ai-mark"); if (m) m.hidden = false; }).catch(() => {});
+      if (!r || !r.ai || !el.isConnected) return;
+      if (o.paras) el.innerHTML = r.text.split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join(""); else el.textContent = r.text;
+      el.classList.add("by-ai"); if (o.hide) o.hide.hidden = true; if (o.show) o.show.hidden = false; const m = el.parentElement?.querySelector(".ai-mark"); if (m) m.hidden = false; }).catch(() => {});
 }
 const CC = () => { const lv = levers(M)[0]; return { M, P: planner(M), DEBT, PAT: runPatternsCached(), journal: SRC.inputs.journal || {}, custom: jconf().custom, plan: planFor(eveDate()), seen: store.get("coachSeen", {}), lever: lv ? { name: lv.f.name, txt: `${lv.f.name} is the one realistic change worth the most years on your longevity age right now. The Longevity page shows the step and what it's worth.` } : null }; };
 const TONE_COL = { good: COL.green, ok: COL.amber, poor: COL.red, "": COL.muted };
 const numRows = (rs) => `<table class="kv brows">${rs.map((r) => `<tr ${r.go ? `class="tap" data-go="${r.go}"` : ""}><td><i class="tdot" style="background:${TONE_COL[r.tone || ""]}"></i>${esc(r.l)}</td><td><b>${esc(r.v)}</b></td><td class="ks">${esc(r.ref || "")}</td></tr>`).join("")}</table>`;
 const factsOf = (o) => [o.lead, ...(o.rows || []).map((r) => `${r.l}: ${r.v}${r.ref ? " (" + r.ref + ")" : ""}`), ...(o.why || []), o.move?.txt || ""].join("\n");
-const aiMark = () => `<div class="ai-mark ks" hidden>✦ Worded by the coach (AI) from Ember's numbers; the numbers below are Ember's own.</div>`;
+const rowFacts = (o) => (o.rows || []).map((r) => `${r.l}: ${r.v}${r.ref ? " (" + r.ref + ")" : ""}`).join("\n") || o.lead;
+const aiMark = () => `<div class="ai-mark ks" hidden>✦ The coach's take (AI, Sonnet 5.5), from Ember's numbers and findings; the table below is Ember's own.</div>`;
 
 // The Ask button: small when the page has nothing to say, a one-line note when it has (WHOOP reference, 19 Nov 13:11)
 // v12.1 (Steven 22:43: "Every page gives the same information"): the coach opened from a page leads with that page's own
 // brief (public/coach.js pageBrief); the Daily outlook is Today's. page = the hash it was opened from ("sleep", "act/123").
 const routeOf = (page) => { const [r, arg] = String(page || "").replace(/^#/, "").split("/"); return { r: r || "", arg }; };
-const briefFor = (page, C = CC()) => { const { r, arg } = routeOf(page), k = pageKind(r, arg); if (!k || k === "today") return { k, B: null }; try { return { k, B: pageBrief(k, C, arg) }; } catch (e) { return { k, B: null }; } };
+// v12.3: Today's coach follows the time of day (homePhase in coach.js): recovery from waking, the day so far from wake + 2 h,
+// wind down from the bedtime push (tonight's plan or the suggested bedtime, minus the push lead).
+const rememberLead = () => { if (PUSH?.cfg?.lead) store.set("pushLead", PUSH.cfg.lead); };
+const leadMin = () => PUSH?.cfg?.lead || store.get("pushLead", 90);
+const PH_TEST = (() => { try { const v = new URLSearchParams(location.search).get("ph"); return ["recovery", "day", "winddown"].includes(v) ? v : null; } catch { return null; } })(); // sample-mode screenshots only
+function phaseNow() {
+  if (PH_TEST && isSample()) return PH_TEST;
+  const t = new Date(), d = M.today, wake = d.wake != null && d.total != null ? d.wake : null;
+  return homePhase({ now: t.getHours() * 60 + t.getMinutes(), wake, bed: planFor(eveDate()) || planner(M).bedtime, lead: leadMin() });
+}
+const briefFor = (page, C = CC()) => { const { r, arg } = routeOf(page), k = pageKind(r, arg); if (!k) return { k, B: null }; try { return { k, B: k === "today" ? homeBrief(phaseNow(), C) : pageBrief(k, C, arg) }; } catch (e) { return { k, B: null }; } };
+// Longevity prompts its analysis once per weekly refresh: the first time it's opened after the refresh (kept for that visit)
+let hsPromptFor = null;
+const hsRefresh = () => { try { return M.days[weekEndIdx(M, 0)]?.date || null; } catch { return null; } };
+// The ✦ button (Steven 23:18: "keep the button, but don't force any analysis"): small on every page; it carries a
+// one-line prompt only where coach.js autoPrompt says so. Nothing is worked out or sent to AI until it's tapped.
 function askButton(r) {
   let b = $("#askBtn"); if (!b) { b = document.createElement("button"); b.id = "askBtn"; b.className = "askb"; document.body.appendChild(b); b.onclick = () => openCoach(b.dataset.page || ""); }
-  if (!M || r === "brief") { b.hidden = true; return; }
-  const page = location.hash.slice(1), { B } = briefFor(page);
+  if (!M || r === "brief" || !r) { b.hidden = true; return; } // Today has its own chip
+  const page = location.hash.slice(1), ref = hsRefresh();
+  if ((r === "hs" || r === "healthspan") && ref && store.get("hsCoachSeen", null) !== ref) { hsPromptFor = ref; store.set("hsCoachSeen", ref); }
+  const prompt = autoPrompt(r, { hsRefresh: ref, hsSeen: hsPromptFor === ref ? null : store.get("hsCoachSeen", null), health: M.today.health?.level || null });
+  const B = prompt ? briefFor(page).B : null;
   b.hidden = !!(coachState.open); b.dataset.page = page;
   b.className = "askb" + (B ? " has" : "");
-  b.innerHTML = B ? `<span class="cspark" aria-hidden="true">✦</span><span class="al">${esc(B.line)}</span>` : `<span class="cspark" aria-hidden="true">✦</span><span class="vh">Ask the coach</span>`;
-  b.setAttribute("aria-label", B ? "Coach: " + B.line : "Ask the coach");
+  b.innerHTML = B ? `<span class="cspark" aria-hidden="true">✦</span><span class="al">${esc(B.line || B.title)}</span>` : `<span class="cspark" aria-hidden="true">✦</span><span class="vh">Ask the coach</span>`;
+  b.setAttribute("aria-label", B ? "Coach: " + (B.line || B.title) : "Ask the coach");
 }
 const coachState = { open: false, min: false, page: "", chat: [] };
 function coachEl() {
@@ -1492,36 +1513,44 @@ function coachEl() {
   return $("#coach");
 }
 function minCoach() { coachState.min = true; coachState.open = false; $("#coach").hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = false; const b = $("#askBtn"); if (b) b.hidden = true; }
-function closeCoach() { coachState.open = false; coachState.min = false; const s = $("#coach"); if (!s) return; s.hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = false; }
+function closeCoach() { coachState.open = false; coachState.min = false; const s = $("#coach"); if (!s) return; s.hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = !!(location.hash.slice(1) === "" || location.hash.startsWith("#brief")); }
 const lookHtml = (look, empty) => look.length ? `<div class="ex-h">Your patterns here</div>${look.map((l) => `<div class="pf ${l.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div class="pt">${esc(l.text)}${l.why === "new" || l.why === "changed" ? ` <span class="tag">${l.why}</span>` : ""}</div><div class="ks">${esc(l.research)}</div></div></div>`).join("")}<a class="link ks" data-go="patterns">All your patterns ›</a>` : empty;
+// v12.3: the prose is about meaning; the numbers are in the table once. "What it means next" and "Worth considering" come from
+// coach.js (a hand-written knowledge set + his own patterns), so they're there without AI. With AI on, the coach's own take
+// replaces these code notes (they're what it was given), and the table and the one move stay Ember's.
+const notesHtml = (X) => `${X.why?.length ? `<div class="ex-h">Likely why</div><ul class="why">${X.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+  ${X.later?.length ? `<div class="ex-h">What it means next</div><ul class="why later">${X.later.map((l) => `<li><b>${esc(l.when)}.</b> ${esc(l.txt)}</li>`).join("")}</ul>` : ""}
+  ${X.consider?.length ? `<div class="ex-h">Worth considering</div><ul class="why">${X.consider.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}`;
+const takeText = (X) => [X.lead, ...(X.why || []), ...(X.later || []).map((l) => `${l.when}: ${l.txt}`), ...(X.consider || []), X.move?.txt ? "Move: " + X.move.txt : ""].filter(Boolean).join("\n");
 function openCoach(page = "", o = {}) {
   if (!M) return; const s = coachEl(); coachState.open = true; coachState.min = false; if (!o.restore || page !== coachState.page) coachState.page = page;
   if (o.ask) coachState.chat.push({ role: "assistant", content: o.ask });
-  const C = CC(), { k, B } = briefFor(coachState.page, C), live = !isSample();
-  const O = B ? null : coachOutlook(C), X = B || O; // X: what this sheet is about (a page's brief, or Today's outlook)
-  const head = B ? `<div class="eyebrow">${esc(B.title)} · ${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div>`
-    : `<div class="eyebrow">Daily outlook · ${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div><div class="ohead" style="color:${scoreCol(O.V.ready.v)}">${esc(O.head)}</div>`;
+  const C = CC(); let { k, B } = briefFor(coachState.page, C); const live = !isSample();
+  const home = k === "today" || !coachState.page, fallback = !B && !home; if (!B) B = homeBrief(phaseNow(), C);
+  const X = B;
+  const head = `<div class="eyebrow">${esc(X.title)} · ${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div>`;
   s.innerHTML = `<div class="grab"></div><div class="sh-h"><h3><span class="cspark">✦</span> Coach</h3><div class="row"><button class="btn ghost sm" id="cMin">Minimise</button><button class="btn ghost sm" id="cX" aria-label="Close">✕</button></div></div>
   ${head}
-  <p class="olead" id="cLead">${esc(X.lead)}</p>${aiMark()}
+  <div class="olead" id="cLead"><p>${esc(X.lead)}</p></div>${aiMark()}
   ${X.rows?.length ? numRows(X.rows) : ""}
-  ${X.why?.length ? `<div class="ex-h">Likely why</div><ul class="why">${X.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
-  ${X.move ? `<a class="cmove tap" data-go="${X.move.go}"><span class="eyebrow">${B ? "The one move" : "Today's one move"}</span><b>${esc(X.move.txt)}</b></a>` : ""}
-  ${lookHtml(X.look || [], B ? "" : `<div class="ks">No new patterns to show today: your patterns need a few more weeks of data, or you've seen them all this week.</div>`)}
+  <div id="cNotes">${notesHtml(X)}</div>
+  ${X.move ? `<a class="cmove tap" data-go="${X.move.go}"><span class="eyebrow">The one move</span><b>${esc(X.move.txt)}</b></a>` : ""}
+  ${lookHtml(X.look || [], "")}
   ${X.gp ? `<p class="gp">${esc(X.gp)}</p>` : ""}
-  ${B ? `<button class="link ks olink" id="cToday">Today's outlook ›</button>` : !k || k === "today" ? "" : ""}
-  ${!B && coachState.page && k !== "today" ? `<div class="ks">Nothing specific to coach on this page, so here's today's outlook.</div>` : ""}
+  ${home || fallback ? "" : `<button class="link ks olink" id="cToday">Today's coach ›</button>`}
+  ${fallback ? `<div class="ks">Nothing specific to coach on this page, so here's today.</div>` : ""}
   <div class="ex-h">Ask</div><div class="chat" id="cChat">${coachState.chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("")}</div>
   <form class="askrow" id="cAsk"><input id="cQ" placeholder="Ask a question…" autocomplete="off" aria-label="Ask the coach a question"><button class="btn sm">Ask</button></form>
   <div class="ks">${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers." : "Chat needs AI turned on. Everything above is Ember's own code and works without it."}</div>
-  <p class="ks cfoot">Written by Ember's code from your data. ${live ? `<a class="link" data-go="about">How the coach works</a>` : ""}</p>`;
+  <p class="ks cfoot">Written by Ember's code from your data and a small research set. ${live ? `<a class="link" data-go="about">How the coach works</a>` : ""}</p>`;
   s.hidden = false; $("#coachBg").hidden = false; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = true; if (!o.restore) s.scrollTop = 0;
   $("#cMin").onclick = minCoach; $("#cX").onclick = closeCoach;
   const ct = $("#cToday"); if (ct) ct.onclick = () => openCoach("");
   s.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", () => minCoach()));
   $("#cAsk").onsubmit = (e) => { e.preventDefault(); const q = $("#cQ").value.trim(); if (q) askCoach(q, X); };
   store.set("coachSeen", markSeen(C.seen, (X.look || []).map((l) => l.x), M.today.date));
-  aiFill($("#cLead"), B ? "page-" + k : "outlook", [X.lead, ...(X.why || []), X.move?.txt || ""].join(" "), factsOf(X), { words: 110 });
+  // the one AI call, only now that he's tapped (no call on page open)
+  if (!o.restore) aiFill($("#cLead"), "page-" + (home || fallback ? X.kind || "today" : k), takeText(X), rowFacts(X), { words: 170, paras: true, hide: $("#cNotes") });
 }
 async function askCoach(q, O) {
   coachState.chat.push({ role: "user", content: q }); const box = $("#cChat"); const add = (role, t) => { box.insertAdjacentHTML("beforeend", `<div class="msg ${role}">${esc(t)}</div>`); };
@@ -1532,11 +1561,11 @@ async function askCoach(q, O) {
   coachState.chat.push({ role: "assistant", content: ans }); add("assistant", ans);
 }
 
-// Today's Daily Outlook card: opens the coach (Steven, 19 Nov 13:10: "the daily outlook button will open the ai chat")
-function outlookCard() {
-  let O; try { O = coachOutlook(CC()); } catch (e) { return ""; }
-  return `<a class="panel tap outl" id="outl" role="button" aria-label="Open the coach: daily outlook"><div class="row sp"><span class="clbl"><span class="cspark">✦</span> Daily outlook</span><span class="more">coach ›</span></div>
-    <div class="ohead" style="color:${scoreCol(O.V.ready.v)}">${esc(O.head)}</div><div class="ks">${esc(O.move.txt)}</div>${O.look.length ? `<div class="ks ochips">${O.look.map((l) => `<span class="tag">${esc(l.topic)}</span>`).join("")} worth a look</div>` : ""}</a>`;
+// Today's coach chip (v12.3, replaces the always-on Daily outlook block): one slim line whose label follows the time of day
+// and what's available. Nothing is worked out beyond the label, and no AI is called, until it's tapped.
+function homeChip() {
+  let c, ph; try { ph = phaseNow(); c = chipFor(ph, CC()); } catch (e) { return ""; }
+  return `<button class="hchip ph-${ph}" id="hchip" aria-label="Open the coach: ${esc(c.label)}, ${esc(c.sub)}"><span class="cspark" aria-hidden="true">✦</span><b>${esc(c.label)}</b><span class="hsub">${esc(c.sub)}</span><span class="more">›</span></button>`;
 }
 
 // ---------- push → its own brief (WHOOP reference, 19 Nov 21:40) ----------
@@ -1545,8 +1574,8 @@ function Brief(kind, arg) {
   const card = B.card ? `<section class="panel bedcard sleepc"><div class="row sp"><div><div class="eyebrow">In bed by</div><div class="huge">${B.card.bed}</div><div class="ks">${esc(B.card.txt)}</div></div><span class="moon" aria-hidden="true">☾</span></div>
     ${B.card.planned ? `<div class="ks c-green">Committed for tonight ✓</div>` : `<button class="btn wide" id="bCommit">+ Commit to ${B.card.bed}</button>`}<a class="link ks" data-go="bedtime">How it's worked out ›</a></section>` : "";
   view.innerHTML = back() + `<h1 class="ptitle">${esc(B.title)}</h1><div class="cols">
-  <section class="panel wide brief"><div class="eyebrow">${kind === "workout" ? esc(B.sub || "") + " · " : ""}${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div><p class="olead" id="bLead">${esc(B.lead)}</p>${aiMark()}${B.missing ? "" : numRows(B.rows)}</section>
-  ${B.why?.length ? `<section class="panel">${sec("Likely why")}<ul class="why">${B.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}
+  <section class="panel wide brief"><div class="eyebrow">${kind === "workout" ? esc(B.sub || "") + " · " : ""}${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div><div class="olead" id="bLead"><p>${esc(B.lead)}</p></div>${aiMark()}${B.missing ? "" : numRows(B.rows)}</section>
+  ${B.why?.length || B.later?.length ? `<section class="panel" id="bNotes">${notesHtml(B)}</section>` : ""}
   ${B.move ? `<a class="panel tap cmove big" data-go="${B.move.go}"><span class="eyebrow">The one move</span><b>${esc(B.move.txt)}</b></a>` : ""}
   ${card}
   ${B.question ? `<section class="panel">${sec("A question back")}<p>${esc(B.question)}</p><button class="btn ghost" id="bAsk">Answer in the coach</button><div class="ks">${aiOn() ? "" : "Answering needs AI turned on; the brief above doesn't."}</div></section>` : ""}
@@ -1555,7 +1584,7 @@ function Brief(kind, arg) {
   </div>${Footer()}`;
   const cb = $("#bCommit"); if (cb) cb.onclick = () => { savePlan(eveDate(), B.card.bed); render(); };
   const qa = $("#bAsk"); if (qa) qa.onclick = () => openCoach("", { ask: B.question });
-  if (!B.missing) aiFill($("#bLead"), "brief-" + kind, [B.lead, ...(B.why || []), B.move?.txt || ""].join(" "), factsOf(B), { words: 110 });
+  if (!B.missing) aiFill($("#bLead"), "brief-" + kind, takeText(B), rowFacts(B), { words: 170, paras: true, hide: $("#bNotes") });
 }
 
 // ---------- monthly deep dive (v12.0) ----------

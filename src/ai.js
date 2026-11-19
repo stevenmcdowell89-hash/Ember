@@ -34,6 +34,23 @@ export function checkNumbers(text, allowedText, strict = false) {
   const ok = new Set([...nums(allowedText), ...(strict ? [] : WINDOWS)].map(norm)), bad = nums(text).map(norm).filter((x) => !ok.has(x));
   return { ok: !bad.length, bad };
 }
+// v12.3 (Steven 23:18: "regurgitating numbers … no wider insight"): the insight check. His numbers stay guarded, and
+// clearly attributed general-knowledge figures may pass. Sentence by sentence: a sentence that talks about him (you /
+// your …) may only use numbers from his data; a sentence with no "you" that is attributed to research or the general
+// population ("studies", "most adults", "guidelines", "on average" …) may carry its own figures. Any other number fails.
+const YOU = /\b(you|your|you're|you've|you'll|yours|yourself)\b/i;
+export const ATTRIB = /\b(research|stud(y|ies)|trials?|meta-analys[ie]s|evidence|guidelines?|literature|population|most (adults|people)|adults|people|on average|in general|typically|experts?|scientists?|data from|according to|biobank|recommend\w*|advice|findings?)\b/i;
+export const sentences = (t) => String(t).replace(/(\d)\.(\d)/g, "$1․$2").split(/(?<=[.!?])\s+|\n+/).map((x) => x.replace(/․/g, ".").trim()).filter(Boolean);
+export function checkInsight(text, allowedText) {
+  const ok = new Set([...nums(allowedText), ...WINDOWS].map(norm)), bad = [], general = [];
+  for (const sn of sentences(text)) {
+    const ns = nums(sn).map(norm).filter((x) => !ok.has(x)); if (!ns.length) continue;
+    if (!YOU.test(sn) && ATTRIB.test(sn)) { general.push(sn); continue; }
+    bad.push(...ns);
+  }
+  return { ok: !bad.length, bad, general };
+}
+
 // Coaching, not diagnosis: anything that names a condition or treatment goes back to the code version
 export const MEDICAL = /\b(diagnos\w*|disease|disorder|infection|covid|influenza|virus|apnoea|apnea|insomnia|arrhythmia|afib|atrial|depress\w*|anxiety disorder|medication|prescri\w*|dose|supplement dose)\b/i;
 
@@ -45,6 +62,20 @@ Rules:
 - Coaching only, never diagnosis: do not name illnesses, conditions, medicines or supplement doses.
 - Never repeat raw figures without saying what they mean. Stay within the length asked.
 Reply with the re-worded text only.`;
+// v12.3: the coach's own take. Ember's code gives it his numbers and the findings from his own data as evidence, not as a
+// script: the AI's job is the wider knowledge the code can't hold (Steven 23:18).
+const SYSTEM_INSIGHT = `You are the coach inside Ember, Steven's personal health and training app (Garmin data). Ember's code has already put his numbers in a table on screen, so do NOT read them back to him.
+Your job is insight he can't get from the table:
+- what the state means physiologically (HRV, resting heart rate, sleep stages and pressure, the nervous system, training adaptation);
+- what it means later: tonight, tomorrow and this week, and what follows if the pattern continues;
+- what to consider or do, drawing on sports-science and sleep research, naming the study or field where you can.
+Rules:
+- Any number about HIM must be one that appears in HIS DATA, exactly as given; use few of them. Never calculate or estimate new figures about him.
+- General research figures are welcome, but put each in its own sentence that does not say "you" or "your", and attribute it ("Sleep research puts most adults' need at 7–9 hours.", "Studies of HRV-guided training found…").
+- EMBER'S FINDINGS are statistics from his own data, computed by code; use them as evidence and don't contradict them.
+- Coaching only, never diagnosis: do not name illnesses, conditions, medicines or supplement doses.
+- Plain British English, warm and direct, second person. 2 or 3 short paragraphs separated by a blank line. No headings, no lists, no emoji.
+Reply with the text only.`;
 
 // ---------- storage (D1 in the Worker; an in-memory version in scripts/test/ai.mjs) ----------
 export function d1Store(env) {
@@ -118,7 +149,7 @@ export async function enrich(env, store, args) {
   const cfg = await store.cfg(); if (!cfg.on) return plain("off");
   const ck = key ? `${kind}|${key}` : null;
   if (ck) { const c = await store.getCache(ck); if (c) return { text: c, ai: true, cached: true }; }
-  if (report && !direct) { if (!ck) return plain("no key for report"); await store.queue(ck, { kind, key, text, facts: args.facts || "", words: args.words || 110 }); return plain("pending"); }
+  if (report && !direct) { if (!ck) return plain("no key for report"); await store.queue(ck, { kind, key, text, facts: args.facts || "", words: args.words || 110, mode: args.mode || "reword" }); return plain("pending"); }
   return generate(env, store, { ...args, ck });
 }
 export async function runReports(env, store, { timeout = REPORT_TIMEOUT.cron, max = 2, fetch, now } = {}) {
@@ -131,13 +162,15 @@ export async function runReports(env, store, { timeout = REPORT_TIMEOUT.cron, ma
   }
   return out;
 }
-async function generate(env, store, { kind, text, facts = "", words = 90, report = false, strict = false, timeout = 8000, fetch, now, ck }) {
+async function generate(env, store, { kind, text, facts = "", words = 90, report = false, strict = false, mode = "reword", timeout = 8000, fetch, now, ck }) {
   const plain = (why) => ({ text, ai: false, why });
-  const model = report ? MODELS.report : MODELS.day;
-  const user = `${report ? `Write this as one short paragraph (at most ${words} words) for his ${kind} report.` : `Re-word this ${kind} text in at most ${words} words.`}\n\nCODE TEXT:\n${text}\n\nFACTS (his real numbers, already checked):\n${facts || "(none beyond the code text)"}`;
-  const r = await call(env, store, { kind, model, system: SYSTEM, messages: [{ role: "user", content: user }], maxTokens: report ? 2500 : 1500, effort: "low", timeout, fetch, now });
+  const model = report ? MODELS.report : MODELS.day, insight = mode === "insight" && !strict;
+  const user = insight
+    ? `${report ? `Write the coach's take on his ${kind} report in one or two short paragraphs (at most ${words} words): what the period means, what it sets up for the next one, and what to consider.` : `Write the coach's take for his ${kind} view in at most ${words} words.`}\n\nHIS DATA (on screen already; the only figures about him you may use):\n${facts || text}\n\nEMBER'S FINDINGS AND NOTES (code-written from his data):\n${text}`
+    : `${report ? `Write this as one short paragraph (at most ${words} words) for his ${kind} report.` : `Re-word this ${kind} text in at most ${words} words.`}\n\nCODE TEXT:\n${text}\n\nFACTS (his real numbers, already checked):\n${facts || "(none beyond the code text)"}`;
+  const r = await call(env, store, { kind, model, system: insight ? SYSTEM_INSIGHT : SYSTEM, messages: [{ role: "user", content: user }], maxTokens: report ? 2500 : insight ? 2000 : 1500, effort: "low", timeout, fetch, now });
   if (r.fail) return plain(r.fail);
-  const chk = checkNumbers(r.text, text + "\n" + facts, strict);
+  const chk = insight ? checkInsight(r.text, text + "\n" + facts) : checkNumbers(r.text, text + "\n" + facts, strict);
   if (!chk.ok) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "numbers not in his data: " + chk.bad.slice(0, 5).join(", ") }); return plain("unchecked number"); }
   if (MEDICAL.test(r.text)) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "medical wording" }); return plain("medical wording"); }
   if (ck) await store.putCache(ck, r.text);
@@ -150,10 +183,10 @@ export async function chat(env, store, { messages = [], facts = "", context = ""
   if (!st.active) return { off: st.why, text: st.why === "budget" ? `Chat is paused: this month's AI budget ($${CAP_USD}) is used up. Everything else in Ember works as normal.` : st.why === "off" ? "Chat needs AI, which is switched off in Settings. Everything else in Ember works without it." : "Chat needs AI turned on (Steven's Anthropic key on the Worker). Everything else in Ember works without it." };
   const msgs = messages.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { off: "bad", text: "Ask a question first." };
-  const sys = `${SYSTEM}\nIn this chat you answer his questions about his data instead of re-wording. Answer in at most 120 words. Use only numbers from FACTS; general research findings may be described in words, without figures.\n\nPAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}`;
+  const sys = `${SYSTEM_INSIGHT}\nIn this chat you answer his questions about his data, in plain prose. Answer in at most 120 words. Numbers about him only from FACTS; general research figures are fine in their own sentence without "you", attributed to the research. Add wider knowledge and what it means later, not a read-back of FACTS.\n\nPAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}`;
   const r = await call(env, store, { kind: "chat", model: MODELS.day, system: sys, messages: msgs, maxTokens: 2000, effort: "low", timeout, fetch, now });
   if (r.fail) return { off: r.fail, text: r.fail === "budget" ? "Chat is paused: this month's AI budget is used up." : "The coach couldn't answer just now. Try again in a minute." };
-  const chk = checkNumbers(r.text, facts + "\n" + msgs.map((m) => m.content).join("\n"));
+  const chk = checkInsight(r.text, facts + "\n" + msgs.map((m) => m.content).join("\n"));
   if (MEDICAL.test(r.text)) return { text: "That sounds like a question for your GP rather than a coach. Ember can show you the numbers, but it can't diagnose.", ai: true };
   return { text: r.text, ai: true, unchecked: chk.ok ? null : chk.bad };
 }
