@@ -93,3 +93,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Nov 23:38 UTC · 2 v5.0 items noted; overnight, next wake 07:05 London; orch $8.63, 39%.
 - 19 Nov 07:06 UTC · quiet overnight; Status edited; next 08:37; orch $9.65, 44%.
 - 19 Nov 08:37 UTC · one v5.0 note (07:53); Status edited; next 10:08; orch $13.78, 48%.
+- 19 Nov 10:10 UTC · quiet; Status edited (v5.0 wording fixed); next 11:41; orch $18.32, 53%.
