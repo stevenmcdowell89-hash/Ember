@@ -1,5 +1,8 @@
 # Ember v3.0 follow-up: rich push, app wrapper, AI model and the extra features (research, no build)
 
+> **Update (19 Nov, r35):** the WHOOP-style coach, plans tied into the AI and the "self-contained APK" question are in
+> [`v3-v4-ai-plans.md`](v3-v4-ai-plans.md). Where they differ, that file wins.
+
 Todoist task `6j39R64mpgQfcfQg`, worker session_01Rng7AEpfuHgzP8E3Mu12NM, 18 Nov 2026. Answers Steven's comment of
 18 Nov 22:41 UTC on the first round of research (`v3-serving-the-data.md`). Research only: no app code, no deploy, nothing
 written to his D1. Nothing here is decided for him.

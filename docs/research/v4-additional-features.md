@@ -1,5 +1,8 @@
 # Ember v4.0 "Additional features": research (no build)
 
+> **Update (19 Nov, r35):** the WHOOP-style coach, plans tied into the AI and the "self-contained APK" question are in
+> [`v3-v4-ai-plans.md`](v3-v4-ai-plans.md). Where they differ, that file wins.
+
 Todoist task `6j39RrMm8qXvhQ5g`, worker session_01Rng7AKEUjraeSkzkNQnWH7, 17 Nov 2026. Steven (22:39, 23:12): a weekly
 **plan** (pick targets, or pick a goal like "improve sleep" / "improve fitness" and get a suggested plan), weekly and
 flagged on the weekly check-in; Longevity should suggest plans from its targets; plus other feature ideas from fitness
