@@ -28,3 +28,17 @@ real calls) is the orchestrator's. Spend at hand-back as reported by the orchest
 ## Weak points
 - If the waitUntil run and a cron run pick the same job at the same moment, one paragraph can be paid for twice (cents).
 - A report paragraph appears on the second open after a change, not the first.
+
+## Added: each page's own coach (Steven 22:43, "Every page gives the same information")
+Deployed version 4d97dab9; footer **v12.1 · build 2026-11-19 22:47**. `pageBrief(kind)` in `public/coach.js` gives the
+coach opened from a page its own brief: **sleep** (night/consistency/m/sleep…: asleep vs need, deep/REM/awake vs 30-day
+avg, asleep-at vs usual, SRI, debt; why from those and the day before's behaviours with sleep patterns; move: bedtime),
+**training** (target/load/day/muscles: strain vs target, last 7 days' training/zones 4–5/sessions vs a usual week from
+the 4 weeks before, days in target, load ratio; move from the target), **longevity** (healthspan/hs/factor: age, change
+vs last week, top 3 levers in years, improving/slipping factors; move = the top lever), **readiness** (= the morning
+brief), **bedtime** (= tonight's brief), **workout** (act/log: the session brief). Each shows its own patterns (filtered,
+rotated). The Daily outlook is Today's only; page sheets end with a one-line "Today's outlook ›". Pages with nothing of
+their own (journal, patterns, week, month, settings…) say so and show the outlook. The Ask button's line is the page
+brief's line. AI wording uses kind `page-<kind>`, same fail-soft and number check. Tests: coach.mjs checks every page
+brief is complete and different from the others and from the outlook. Live sample shots incl. the coach from Sleep,
+Training, Longevity and Readiness at 412/800/1280: no page errors, no sideways scroll; looked at.
