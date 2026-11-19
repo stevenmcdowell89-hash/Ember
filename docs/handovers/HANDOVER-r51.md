@@ -42,3 +42,5 @@ their own (journal, patterns, week, month, settings…) say so and show the outl
 brief's line. AI wording uses kind `page-<kind>`, same fail-soft and number check. Tests: coach.mjs checks every page
 brief is complete and different from the others and from the outlook. Live sample shots incl. the coach from Sleep,
 Training, Longevity and Readiness at 412/800/1280: no page errors, no sideways scroll; looked at.
+
+v12.2 (cache bump only, no code change): v12.1's per-page coach had been redeployed under the same cache; footer **v12.2 · build 2026-11-19 22:52**, sw hd-v12.2.
