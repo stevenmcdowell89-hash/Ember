@@ -117,3 +117,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 17:49 UTC · r41 done (8a7a092): push folded into v3 parent 'v3.0 requirements' (he completed push subtask); bedtime B timing Q asked (default v3); reports agreed; coach middle ground ~$17/$21, CPU/Workers Paid $5 flag; muscle map answers + heaviness proposal; v3 worker $14.01; next 18:07.
 - 19 Nov 18:10 UTC · Steven 18:04 muscle map: hard set definition? RIR fails kettlebell density work (Neupert, 100 C&P 2×24kg/20min) → r42 research relayed; next 18:30.
 - 19 Nov 18:11 UTC · r42 done (8529cfb): hard set = RIR share; KB load-counted but × RIR → 100 C&P credited 2.0 vs 13.3; options A/B(rec)/C; LIVE flag: weekly hard sets + STRAIN-4 undercount KB density ~6× (HR load fine) — fix with v9.3 bedtime round or v4, needs his go; v3 worker $15.22; next 18:29.
+- 19 Nov 18:30 UTC · quiet (nothing from Steven since 18:04); next 20:00 (trig_01Xs5bKVQXMcyjc5LEV9YYiN); orch ~$12.5, ~40%.

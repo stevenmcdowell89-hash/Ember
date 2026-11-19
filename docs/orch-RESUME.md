@@ -17,7 +17,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r35 handed back 13:34** (4242613, docs/research/v3-v4-ai-plans.md, HANDOVER-r35, artifact 4uw85NRe5oUw3Z2dhEPzzb). v3 comment 6j3Xg8Rw34g99V28: **A (rec)** coach as a page (#coach), Sonnet daily + Opus reports/plan-making
   ≈ $15.62 cached / $19.70 worst; plan hooks in v3, plan engine = v4 round 1. **B** coach as WHOOP sheet (changes principle 1 in all 3 places). **C** A + Capacitor. APK self-contained: no.
   v4 comment 6j3Xg8Wg62Wxx7pg. Both Needs me (C_Decision / C_Review). Worker idle, reads $3.55 total (counter may lag). Build only on his pick.
-- **Running workers:** none. **Pending send_later:** `trig_012xgVxEsgFiJ6JhF8gE3RBG` (17:45 UTC; 17:36 one disabled). Last poll 17:25 UTC. Orch 17:25: 34%, $10.25.
+- **Pending send_later:** `trig_01Xs5bKVQXMcyjc5LEV9YYiN` (20:00 UTC). Last poll 18:30 UTC (quiet since Steven 18:04). Orch 18:30: ~40%, ~$12.5.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
