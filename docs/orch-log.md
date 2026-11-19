@@ -120,3 +120,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 18:30 UTC · quiet (nothing from Steven since 18:04); next 20:00 (trig_01Xs5bKVQXMcyjc5LEV9YYiN); orch ~$12.5, ~40%.
 - 19 Nov 19:24 UTC · Steven (live) asked 'check now' + shorter gaps → new rule 15 min active / 30 min quiet; 18:40–18:45: coach middle ground, reports completed, bedtime with V3, muscle map B + muscular RPE → r43 relayed; next 19:40 (trig_01Kfk96Tby2uFPjewDJQ8s2k).
 - 19 Nov 19:26 UTC · r43 done (36e1deb): v3 requirements complete in parent (6j3fRcvp4fF254Pg), only his go-ahead left; coach + journal/bedtime folded; muscle map muscular effort 1–10 proposal; KB fix defaults v4; v3 worker $16.27; next 19:40.
+- 19 Nov 19:41 UTC · quiet (Steven last 18:45); next 20:11 (trig_01KbJJ21WiaxaWpM2jXKcXJa); orch $17.81, 48%.
