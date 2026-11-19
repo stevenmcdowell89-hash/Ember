@@ -144,3 +144,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 22:46 UTC · Steven 22:43 'Every page gives the same information' → page-specific coach added to v12.1; live 'every 5 min for 30'; next 22:51.
 - 19 Nov 22:49 UTC · v12.1 live (22:42) checked on real data: Opus weekly+monthly summaries now appear (2nd open), AI $0.05/7 calls; page-specific coach in progress as v12.2 (worker ~46%); check 6j3gW8H83q3gWwm8; next 22:51.
 - 19 Nov 22:52 UTC · per-page coach live (build 22:47, same v12.1/hd-v12.1 → asked worker for cache-bump-only v12.2); orch checked Longevity + Sleep coach on real data; v3 Needs me C_Test (6j3gX7qhwg9FGXg8).
+- 19 Nov 22:54 UTC · v12.2 live (22:52, cache bump), curl-checked; v3 Needs me C_Test; worker idle $16.22; next 22:58.

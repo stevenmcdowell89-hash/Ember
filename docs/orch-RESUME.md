@@ -35,7 +35,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **22:45 Steven live: "Check now, and every 5mins for the next 30"** → 5-min wakes until ~23:15, then back to 15/30.
 - **22:43 Steven (v3): "Every page gives the same information."** + screenshot (coach from Longevity = one-line "On this page" + full generic Daily outlook).
   → ADDED to v12.1 (now): page-specific coach (sleep/training/workout/longevity/metric pages each get their own brief; Daily outlook only on Today). Reply 6j3gVxxhqPg3Gmj8.
-- **Running workers:** session_01Rng7AEwdrXYcZ7wx87VkZ9 (r51 v12.1). **Pending send_later:** `trig_01YJgwg2axxVWTtGyyfbcGS2` (22:51 UTC, 5-min cadence).
+- **v12.1 (22:42)** checked 22:49: Opus weekly/monthly summaries appear on 2nd open, NaN fixed, wording fixed. AI $0.05 / 7 calls (incl. his chat). Check 6j3gW8H83q3gWwm8.
+- **Per-page coach** shipped 22:47 (under v12.1); orch checked Longevity + Sleep coach on real data (page-specific, AI-worded, numbers match). Asked for cache bump → **v12.2 · build 2026-11-19 22:52, hd-v12.2** (b683ed3/04ff22f), curl-checked.
+  Comment 6j3gX7qhwg9FGXg8; **v3 Needs me C_Test.** Round 3 worker session_01Rng7AEwdrXYcZ7wx87VkZ9 idle, ~50%, **$16.22** (HANDOVER-r50, r51; artifact 6hdfNiLa3uh5GinDJqDqZP). Reuse for small fixes while < 55%.
+- **Next v3:** round 4 (chat + live strain nudge) on his OK.
+- **Running workers:** none. **Pending send_later:** `trig_01Qf9Ym8y8yYj6mrrb2BF4Fz` (22:58 UTC; 5-min cadence until 23:15 per Steven 22:45). Orch 22:54: $9.53, 42%.
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
