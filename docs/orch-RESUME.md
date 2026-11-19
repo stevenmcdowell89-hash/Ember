@@ -2,6 +2,32 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
+
+**Read this first; older entries below are history.** Successor started by me (depth 1); it can start workers and its own successor.
+
+- **Live:** **v9.0 · build 2026-11-19 10:46** (hd-v9.0), visual redesign, checked live with key 10:50 (clean at 412/800/1280).
+- **Status task** `6j37XWMhFmf2Fmpg`, live comment `6j37XWqgHchH4Cvg` (edit in place; KEEP the "Your private link:" line; never write the key in the repo).
+- **Live checks:** workers have no key; the orchestrator runs `K=<key from Status comment> node scripts/test/live.cjs <scratch dir>` after each deploy and looks at phone-today.png.
+- **Todoist tools** re-load every wake via ToolSearch (`mcp__Todoist__*`). Each wake costs ~$1–4 as context grows.
+- **Pending send_later:** none (mine disabled). **Schedule your own first wake.** Last poll 11:13 UTC; nothing from Steven since 10:46.
+
+**Open items (all Needs me unless noted)**
+1. **v9.0 visual redesign `6j3Whmq5Hr3W6F4g`** (C_Test). Worker session_01Rng7AGwH5PoDa4YwdQLWtU idle (HANDOVER-r33, artifact VA4rrzxEmStPfu8cuBppn9). Reuse for fixes.
+2. **Strain `6j3HhvVmRV7wCcrg`** (C_Test, v8.10 = baseline-RHR strain, readiness-scaled target, pinned ranges). 10:46 Steven: "probably good… does our scale
+   follow the same pattern [21 unachievable]? Otherwise this can finish". Answered 11:13 (6j3WwmqqXfqxg64g: log scale, 18.0 ≈ 556 load, 21 ≈ 1014). His to close.
+   Strain worker session_01Rng7AJN5NJGPEY1ff7mdNK idle ($7.79, HANDOVER-r30..r32).
+3. **v3.0 `6j39R64mpgQfcfQg`** (C_Decision): A (rec) PWA push + Sonnet daily/Opus weekly ≈ $13.56/mo; B Opus ≈ $25.65; C Capacitor native.
+   docs/research/v3-followup-push-ai.md, artifact 4uw85NRe5oUw3Z2dhEPzzb. Worker session_01Rng7AEpfuHgzP8E3Mu12NM idle. Build only on his pick.
+4. **v4.0 `6j39RrMm8qXvhQ5g`** (C_Review): his to read.
+5. **v5.0 Tidy Up `6j39VhM5Hw99px88`** (Parked): health monitor opens on today not viewed day; text not fitting (2 notes, 23:15 and 07:53). Fix only on his say.
+
+**Lessons this run:** (1) I over-read "bands shouldn't move" as "make them fixed numbers"; he meant leave ranges alone and fix the number. Quote him and
+don't extrapolate. (2) He sends several comments minutes apart: always re-check activity right before replying. (3) Workers stamp BUILD with a future
+time if not told "real current UTC". (4) 00:00 London counts as overnight: schedule 07:05.
+
+**Spend 17–19 Nov (measured):** workers ≈ $85 + v3/v9.0 workers (no figure). Orchestrators: $33.16, $12.23, $15.77, $25.50 (this one).
+
 ## State at 18 Nov 2026 21:23 UTC (orchestrator session_01Rng7AF3quk5VCTrk8azSxH, lineage depth 0 of 8, first poll)
 
 **Read this first.** Started fresh by Steven at 21:22, so this orchestrator can start workers AND its own successor (hand over by
