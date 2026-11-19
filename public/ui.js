@@ -62,15 +62,15 @@ export function rangeSpark(vals, { w = 148, h = 64, band, threshold, color = COL
   if (ok.length < 2) return `<svg width="${w}" height="${h}"></svg>`;
   const refs = band ? band : threshold != null ? [threshold] : [];
   let lo = Math.min(...ok, ...refs), hi = Math.max(...ok, ...refs); const padv = (hi - lo || 1) * 0.18; lo -= padv; hi += padv;
-  const g = 22, X = (i) => g + 4 + (i / (v.length - 1)) * (w - g - 10), Y = (x) => 6 + (1 - (x - lo) / (hi - lo)) * (h - 12);
+  const g = 22, X = (i) => g + 4 + (i / (v.length - 1)) * (w - g - 10), Y = (x) => 14 + (1 - (x - lo) / (hi - lo)) * (h - 28);
   let s = `<svg class="rspark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">`;
   if (band) s += `<rect x="${g}" width="${w - g}" y="${Y(band[1])}" height="${Math.max(1, Y(band[0]) - Y(band[1]))}" fill="${COL.bandN}" rx="2"/><text x="0" y="${Y(band[0]) - Y(band[1]) < 11 ? Y(band[1]) - 1 : Y(band[1]) + 3.5}" class="rs-ax">${fmt(band[1])}</text><text x="0" y="${Y(band[0]) - Y(band[1]) < 11 ? Y(band[0]) + 9 : Y(band[0]) + 3.5}" class="rs-ax">${fmt(band[0])}</text>`;
   else if (threshold != null) s += `<line x1="${g}" x2="${w}" y1="${Y(threshold)}" y2="${Y(threshold)}" stroke="${COL.dim}" stroke-dasharray="3 3"/><text x="0" y="${Y(threshold) + 3.5}" class="rs-ax">${fmt(threshold)}</text>`;
   let p = ""; v.forEach((x, i) => { if (x != null) p += `${p ? "L" : "M"}${X(i).toFixed(1)},${Y(x).toFixed(1)}`; });
   const li = v.length - 1 - [...v].reverse().findIndex((x) => x != null), lx = X(li), ly = Y(v[li]);
-  const prev = v.slice(0, li).filter((x) => x != null).pop(), below = prev != null && Y(prev) < ly ? true : ly < 16 ? true : false;
+  const prev = v.slice(0, li).filter((x) => x != null).pop(), below = prev != null && Y(prev) < ly;
   s += `<path d="${p}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx}" cy="${ly}" r="4" fill="${out ? COL.orange : color}"/>`;
-  s += `<text x="${lx - 5}" y="${below ? Math.min(h - 1, ly + 15) : Math.max(9, ly - 7)}" text-anchor="end" class="rs-v" style="fill:${out ? COL.soft : COL.ink}">${fmt(v[li])}</text>`;
+  s += `<text x="${lx - 8}" y="${below ? Math.min(h - 1, ly + 16) : Math.max(9, ly - 9)}" text-anchor="end" class="rs-v" style="fill:${out ? COL.soft : COL.ink}">${fmt(v[li])}</text>`;
   return s + "</svg>";
 }
 

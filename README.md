@@ -325,3 +325,6 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   strain card with blue band / ember fill / white "typical by now" tick + key + stat row, half-card pairs, `rangeSpark()`
   (ui.js) for HRV / resting HR / regularity, day bars for target hit, four stat tiles. Other pages pick the look up through
   the tokens; sleep heroes and Tonight use the lavender sleep card. The three principles are unchanged. Cache `hd-v9.0`.
+- **Round 34 (v9.1, 19 Nov 2026): Steven's answers to r33.** Today's readiness sentence dropped (grid stays); new
+  home-screen icon (svg + 192/512/180 PNGs, apple-touch-icon); the bundler now carries PNGs as base64. Cache `hd-v9.1`.
+  Notes in `docs/handovers/HANDOVER-r34.md`.

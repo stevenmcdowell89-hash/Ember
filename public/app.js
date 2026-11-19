@@ -3,7 +3,7 @@ import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, sl
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v9.0 · build 2026-11-19 10:46";
+const BUILD = "v9.1 · build 2026-11-19 11:38";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -199,7 +199,6 @@ function Home(date) {
     <div class="hero-top"><div class="hero-l"><span class="clbl">Readiness</span><div class="hero-row"><span class="hero-num" style="color:${scoreCol(R.score)}">${R.score ?? "–"}<small>%</small></span><span class="hero-w" style="color:${scoreCol(R.score)}">${readyWord(R.score)}</span></div></div>
       <div class="drivers" aria-label="Last night against your normal">${drv("HRV", sl.hrv, f0, d.hrvBand, "up", d.hrvBand ? `${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : "")}${drv("RHR", d.rhr ?? y.rhr, f0, d.rhrBand, "down", d.rhrBand ? `${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])}` : "")}${drv("Sleep", sl.total, hm, need != null ? [need, Infinity] : null, "up", need != null ? hm(need) : "")}</div></div>
     <div class="lbar"><i style="width:${Math.max(0, Math.min(100, R.score ?? 0))}%;background:${scoreCol(R.score)}"></i></div><div class="lbar-ax"><span>0</span><span>50</span><span>100</span></div>
-    <div class="ks ${toneCls(lastNightLine(R).tone)}">${esc(lastNightLine(R).txt)}</div>
   </a>
   ${T ? `<a class="panel target tap" data-go="${live ? "target" : "day/" + d.date}">
     <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span><span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>

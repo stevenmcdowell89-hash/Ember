@@ -64,7 +64,7 @@ export default {
     if (path.startsWith("/api/")) return api(req, env, ctx, path);
     if (path === "/" || !assets[path]) path = "/index.html";
     const a = assets[path];
-    return new Response(a.body, { headers: { "content-type": a.type, "cache-control": path === "/sw.js" || path === "/index.html" ? "no-cache" : "public, max-age=300" } });
+    return new Response(a.b64 ? Uint8Array.from(atob(a.body), (c) => c.charCodeAt(0)) : a.body, { headers: { "content-type": a.type, "cache-control": path === "/sw.js" || path === "/index.html" ? "no-cache" : "public, max-age=300" } });
   },
   // Hourly background sync (wrangler.jsonc → triggers.crons). Push notifications would hang off this later.
   async scheduled(event, env, ctx) { ctx.waitUntil(runSync(env, { reason: "cron" })); },
