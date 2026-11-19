@@ -5,6 +5,38 @@ v3.0 (`6j39R64mpgQfcfQg`: three WHOOP screenshots + the APK side question) and v
 AI). It builds on `v3-followup-push-ai.md` and `v4-additional-features.md`. Research only: no app code, no deploy, nothing
 written to his D1. He hasn't picked A/B/C, so this updates the design and the options; it decides nothing.
 
+## Recorded since (19 Nov, r39): Steven shaped the v3.0 subtasks
+
+- **Push notifications** (15:05): **web app push, no APK for now** ("Web app is fine for now"). "Yes to the rest" moves
+  these into agreed:
+  - the monthly report as a push;
+  - an on/off switch per type;
+  - quiet hours;
+  - a delivery log.
+
+  **Still open: the exact bedtime lead time** within his 1–2 h (60/90/120). "Yes to the rest" didn't pick a number, so
+  the suggestion is a setting that starts at 90 min.
+- **Monthly deep dive** (15:04, his wording "Monthly"):
+  - covers VO₂ max, resting HR, the HRV trend, sleep, training load and the month's strongest patterns;
+  - **plus** his bedtimes, any trends noticed this period and a summary of his activities ("all of that type of stuff");
+  - **excludes Longevity** ("that has its own home and updates weekly");
+  - the Sunday review's scope is unchanged.
+
+  Still open: whether each report also gets its own page, and which model writes them.
+- **Journal: yes. Illness/travel mode: yes** (15:02).
+- **Muscle map** moves to v4.0 as its own subtask ("Muscle map (recovery + hypertrophy)"). He has thoughts to add,
+  linked to hypertrophy as well as recovery.
+- **Best bed window: still open.** He asked how it differs from what Ember has now. The answer given:
+  - the existing planner (`planner()` in `public/model.js`, F-SLP-4) sets **how much** sleep he needs tonight. That's his
+    usual + 30 min (at least 7 h), plus 25% of the weighted debt up to 45 min, minus naps, plus 15 min on a high-load
+    day, divided by sleep efficiency. It counts back from his median wake time and is clamped to −30/+15 min around his
+    usual bedtime;
+  - a bed window would learn **when** from his outcomes, replacing the "usual bedtime" anchor;
+  - the difference is small, and the coach's pattern-finding would surface a better bedtime anyway.
+
+  **Suggested: drop it as a separate feature.** His call.
+- The subtask is renamed **"Journal, illness/travel mode, bed window"**. The AI coach subtask has no comment from him yet.
+
 ## Recorded since (19 Nov, r38): Steven's decisions and plan spec
 
 **v3.0 coach: option B chosen (13:58).** This is not a build go-ahead; he gives that on the top-level v3.0 task once the
