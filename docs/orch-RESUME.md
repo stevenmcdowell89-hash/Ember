@@ -15,6 +15,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **v11.2 live 21:38** (b5a97548 deploy, 5084645, hd-v11.2, patterns v3, HANDOVER-r48). Orch live.cjs + #patterns 21:42 clean on real data. STRAIN wins (high-strain −24, holds without padel −13); lifting 8 days no effect; no genuine lag-1.
   Check comment 6j3g9PXMfJvfM99g (flagged: "New or emerging" repeats top-5 lines; his call). v3 Needs me C_Test. Worker idle, ~52%, $15.58 → **next build = FRESH worker from HANDOVER-r48.**
 - **Running workers:** none. **Pending send_later:** `trig_01P385HWnHABxPgLc313QVok` (moved to 21:58 UTC).
+- **21:47 Steven (v3, not completed):** "don't force" the weightlifting panel; keep lifting separate from strain, show only if it has a pattern. → **r49 v11.3 relayed 21:59** (now) to session_01Rng7AGsMCUtdCXJ9Ht43T8. Reply 6j3gGH4FfMw4PCH8; v3 → In progress.
+- **21:39–21:40 Steven on AI coach subtask 6j3XvWFjmRWwwpP8** (reopened it): WHOOP push ("Time to prioritize rest… red recovery… gentle wind down") + the evening brief it opens (numbers vs 30d avg, why, one move "in bed by 23:10", question back, commit-bedtime card) = **round 3 reference**.
+  Recorded (reply 6j3gGH59VG63cwfg) and folded into the v3 description ("Push → its own brief"). Patterns rules from 21:31/21:47 also folded in. He can re-complete the subtask.
+- Still unanswered: my "New or emerging repeats top-5 lines" question (6j3g9PXMfJvfM99g).
+- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (r49). **Pending send_later:** `trig_01Dz9jSXiaCAiboFwXU4Pv46` (22:15 UTC). Orch 22:00: $2.64, 22%.
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
