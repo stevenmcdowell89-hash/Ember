@@ -22,7 +22,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **r43 done 19:25** (36e1deb): **v3.0 requirements complete** in parent description (push, coach middle ground, reports, journal+illness/travel+bedtime B); parent comment 6j3fRcvp4fF254Pg: only his go-ahead left
   (build needs his Anthropic API key as Worker secret; ask before Workers Paid $5). Muscle map: "Muscle effort 1–10" per exercise/block proposal awaiting his wording OK. KB live fix → v4 by default.
   **On his v3 go:** start a FRESH build worker (v3 round 1 = push, per plan in docs/research/v3-v4-ai-plans.md); research worker session_01Rng7AEpfuHgzP8E3Mu12NM ($16.27) can stay for docs.
-- **Running workers:** none. **Pending send_later:** `trig_01KbJJ21WiaxaWpM2jXKcXJa` (20:11 UTC). Last poll 19:41 UTC. Orch 19:41: 48%, $17.81.
+- **20:04 Steven v3.0 GO** (6j3fh623cCGqQ35g): "nothing must be tied to ai. Everything except for ai specific features like chat, should be enriched by ai only. I don't want the push notifications etc failing because we run out of ai spend. I also may want to stop ai spend in the future and keep the rest. Otherwise good to go".
+  He completed coach + journal/bedtime subtasks (20:01). → **Fresh build worker session_01Rng7AGsMCUtdCXJ9Ht43T8 started 20:05: v3 ROUND 1 = push (v10.0, hd-v10.0, HANDOVER-r44, no AI calls)**.
+  v3 task → Decided, label C_Test; reply 6j3fhGWFP8wCQJ4g. **On hand-back: curl stamp + live.cjs with key; look at Settings → notifications.** Later rounds: 2 pattern engine+journal+illness/travel+bedtime B; 3 coach+reports; 4 chat+nudge.
+- **20:02 Steven muscle map:** "Is this actually a good measure for hypertrophy or strain, or are we forcing something in?" → **r45 research** to session_01Rng7AEpfuHgzP8E3Mu12NM (docs only; must not edit v3 parent).
+- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (v3 r1 build), session_01Rng7AEpfuHgzP8E3Mu12NM (r45). **Pending send_later:** `trig_01TpZc7KtAAp74VGpKYMz9gV` (20:21 UTC). Last poll 20:06 UTC. Orch ~50%, ~$19.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## STEVEN'S WAKE-GAP RULE (19 Nov 19:24 UTC, overrides every earlier gap rule incl. the start prompt's)
