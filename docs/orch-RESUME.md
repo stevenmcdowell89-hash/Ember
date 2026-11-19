@@ -2,6 +2,33 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
+
+**Read this first; older entries below are history.** Successor started by me (depth 2); it can start workers and its own successor.
+
+- **WAKE GAPS (Steven, 19 Nov 19:24):** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; no wakes 00:00–07:00 London (00:00 counts) → 07:05.
+- **Live:** **v11.1 · build 2026-11-19 21:13** (hd-v11.1), checked live with key 21:20 (clean at 412/800/1280; #patterns, #journal, #myjournal looked at).
+- **Status task** `6j37XWMhFmf2Fmpg`, live comment `6j37XWqgHchH4Cvg` (edit in place; KEEP the "Your private link:" line; never write the key in the repo).
+- **Live checks:** `K=<key from Status comment> node scripts/test/live.cjs <scratch dir>`; for extra pages I used a small Playwright script opening `/?k=<key>#<page>` at 412 px (pages: notify, bedtime, journal, myjournal, mode, patterns). Never save journal entries / modes on his data.
+- **Todoist tools** re-load every wake via ToolSearch (`mcp__Todoist__*`). Steven often says "Check now / Poll now / Go now" live in this session: "Go now" = act on the latest without waiting.
+- **Models:** Opus 5.5 until 20 Nov 09:00 UTC; then Fable first (claude-fable-5-2), Opus 5.5 fallback, for orchestrator and workers.
+
+**Open items**
+1. **v3.0 `6j39R64mpgQfcfQg`** (Needs me, C_Test). GO given 20:04 with HARD RULE: nothing depends on AI (AI only enriches, fail-soft; chat is the only AI-only feature). Requirements live in the task description ("v3.0 requirements" + "v3 rounds").
+   - Round 1 push: **v10.0** (20:14) + **v10.1** (20:34: bedtime push every night, lead before plan else recommended). He said "That works" (20:30). His phone is subscribed.
+   - Round 2: **v11.0** (20:43) pattern engine, journal, illness/travel mode (#mode), bedtime planner B. **21:08 he said journal + patterns "aren't great"** → **v11.1** (21:13): 52-behaviour sectioned catalogue, #myjournal tracked list, nightly entry = tracked only; Patterns = top 5 better/worse + new/emerging, behaviour → next-morning readiness / that night's sleep, merged duplicates, no tautologies. Check comment 6j3g5WcrgWHx68jg. **Awaiting his test of v11.1.**
+   - **Round 3 next (on his OK):** AI coach sheet + insights, reports (weekly-review changes, monthly report + push), Opus enrichment. Needs his **Anthropic API key as a Worker secret** (he adds it; never in repo/comments) and changing principle 1 (sheets) in CLAUDE.md, About page, README. Ask before Workers Paid ($5). Round 4: chat + live strain nudge.
+   - Build worker **session_01Rng7AGsMCUtdCXJ9Ht43T8** (idle, ~40%, $10.99; HANDOVER-r44/r46/r47). Reuse while < 55%, else fresh worker from HANDOVER-r47.
+2. **v4.0 `6j39RrMm8qXvhQ5g`** (Needs me, C_Review): plans spec (structured pieces from grouped dropdown + value; AI builds via same config; one plan at a time; plans add behaviours to his active journal by default; no alarms).
+   Subtask **Muscle map `6j3cQCmh7jgqWxWg`**: simpler shape AGREED 20:09 (sets/week main 1 / support 0.5, muscular-effort credit, KB blocks = sets capped ~10, guideline ranges, 3-state recovery, no strain feed). **KB undercount in live app** → fix in v4.0 unless he says "now".
+3. **v5.0 Tidy Up `6j39VhM5Hw99px88`** (Parked): old text-fit notes may be obsolete; added a focused Longevity page styling review. Fix only on his say.
+- **Research worker** session_01Rng7AEpfuHgzP8E3Mu12NM: 51%, $20.58 → **don't reuse; start a fresh one** for research.
+- **Pending send_later:** mine disabled at handover. **Schedule your own first wake** (15 min if v11.1 test is fresh). Last poll 21:20 UTC; Steven's last comment 21:08 (+ live "Go now" ~21:08).
+
+**Lessons this run:** (1) Read the WHOLE comment (find-comments by id) — activity previews truncate. (2) Steven's critiques are specific: fix exactly, quote him verbatim in briefs. (3) Python RESUME edits with assert: if it fails, fix immediately (one silent miss today). (4) A test browser always shows "notifications blocked" — that's expected.
+
+**Spend 19 Nov (measured):** orchestrator $25.62 (this one); workers today: redesign $8.50, strain $17.85, research $20.58, push/round-2 $10.99.
+
 ## State at 19 Nov 2026 11:15 UTC (orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, first poll)
 
 - Took over from session_01Rng7AF3quk5VCTrk8azSxH. Step 0 OK (list_repos lists Ember; Todoist tools are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`).
