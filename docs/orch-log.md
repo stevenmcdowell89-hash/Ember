@@ -147,3 +147,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 22:54 UTC · v12.2 live (22:52, cache bump), curl-checked; v3 Needs me C_Test; worker idle $16.22; next 22:58.
 - 19 Nov 23:17 UTC · 5-min run done (22:59/23:05/23:11/23:17 quiet); v12.2 awaiting his test; next 23:47 then 07:05. Orch $12.39, 53%.
 - 19 Nov 23:24 UTC · live 'Check now' + 'I added a comment at 23:18?': feed had lagged; read 23:18 (coach rethink) + 23:19 (steps scale) → fresh worker session_01Rng7AFm3PxZit8bhRC2jmD v12.3; next 23:39.
+- 19 Nov 23:40 UTC · quiet (no new Steven comments, re-checked without projectId); v12.3 worker deploying; next 23:55. Orch $14.93, 59%.

@@ -43,7 +43,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   **23:19 (v5.0 Tidy Up):** steps charts top out at 120k → scale to his data.
   → **Fresh worker session_01Rng7AFm3PxZit8bhRC2jmD started 23:23 = v12.3** (both). Replies 6j3gjH6Xf8RJ7HCg (v3), 6j3gjH5VQMjVWCpg (v5). v3 → In progress. On hand-back: real-data check incl. home above the fold at 412, chip, coach wording, steps chart, /api/ai.
   **LESSON:** before calling a poll quiet, also query find-activity with initiatorId + objectType comment and NO projectId, and re-query a minute later; the feed lags.
-- Old: - **Running workers:** none. 5-min run (22:45–23:15) ended quiet; Steven's last comment 22:43. **Pending send_later:** `trig_01FioVAJuC5CWA9EMfSwVSXo` (moved to 23:39 UTC; worker running). Orch 23:17: **$12.39, 53%** (hand over at ~65%).
+- Old: - **Running workers:** none. 5-min run (22:45–23:15) ended quiet; Steven's last comment 22:43. **Pending send_later:** `trig_01UCRYV7JrBqHLhn7fA9Rkub` (23:55 UTC; then 07:05 if no hand-back). Orch 23:40: $14.93, 59% → hand over after the v12.3 check. Orch 23:17: **$12.39, 53%** (hand over at ~65%).
 
 ## HANDOVER 19 Nov 2026 21:22 UTC (from orchestrator session_01Rng7AJjQGJy924xx3ehM8M, depth 1 of 8, context 62%, measured $25.62)
 
