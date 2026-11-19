@@ -359,7 +359,10 @@ from HANDOVER-r19.
   consistency/limit swings ("shouldn't be as basic")? Muscle map spec (hypertrophy view vs sets/week MEV; recovery view sets×heaviness half-life; all muscles; main + supporting). v5.0: old notes may be
   obsolete after restyle; add focused Longevity page styling review ("nothing major").
   → **r40 relayed 17:24** to session_01Rng7AEpfuHgzP8E3Mu12NM (docs/Todoist only; bedtime = research + options, any planner change needs his go).
-- **Running workers:** session_01Rng7AEpfuHgzP8E3Mu12NM (r40).
+- **r40 done 17:27** (04f9bc9): push fully agreed (Longevity score lands Sunday → folded into Sunday push unless separate wanted); coach $20 cap, mix fits ($15.62/$19.70), code-first vs AI-raw vs middle left for him;
+  reports clarified ("own page" = Ember page per report), weekly-review proposals; **bedtime:** planner only anchors on 28-night mean bedtime clamped −30/+15 (no swing limit/SRI) → A swing limit / **B (rec)** weekly anchor + small nudge, SRI-weighted
+  — live-app change needing his go (small round before v3). Muscle map spec recorded. v5 desc updated (Parked). v3 worker idle $10.37 total (reuse while <60%).
+- **Running workers:** none.
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
