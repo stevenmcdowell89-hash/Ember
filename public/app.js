@@ -1,10 +1,11 @@
 import { modePeriods, modeOn, PLAN_B, debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, READY_SC, tgtPoint, STRAIN_RAMP, STRAIN_B, STRAIN_K, STRAIN_TMAX, STRAIN_TH, strainScale, mean, median, sd, circMean, circSD, dayNum, iso } from "./model.js";
 import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP, KB_REF_E1RM, KB_REF_REPS, MAX_HS_PER_SET } from "./lift.js";
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
+import { outlook as coachOutlook, brief as coachBrief, pageNote, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v11.3 · build 2026-11-19 21:59";
+const BUILD = "v12.0 · build 2026-11-19 22:31";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -35,6 +36,8 @@ async function loadData({ fresh = true } = {}) {
   try { SRC = fromGarmin(await fetchRaw()); loadState = { status: "garmin", msg: "" }; }
   catch (e) { if (!SRC) { SRC = sampleData(dayNum(new Date())); loadState = { status: "sample", msg: String(e.message) }; } else loadState = { status: "garmin", msg: "offline" }; }
   rebuild(); render(); setTimeout(storePatterns, 1500);
+  // AI status (v12.0): once known, pages that can be re-worded (briefs, reports) render again; nothing waits for it
+  if (!isSample()) aiLoad().then(() => { if (aiOn() && /^#(brief|month|week)/.test(location.hash)) render(); });
   // Opening the app asks the Worker for a fresh Garmin pull when the last one is over 10 minutes old (rate-limited server-side)
   if (fresh && !isSample()) {
     const age = Date.now() - Date.parse(SRC.sync?.last?.at || 0);
@@ -208,6 +211,7 @@ function Home(date) {
     ${targetBar(T, d.strain, typNow)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
     ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}${live && d.strainEst ? `<div class="ks">Includes ${f1(d.strainHr - strainScale(d.strainHrT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day HR catches up.</div>` : ""}${d.strainM > 0 ? `<div class="ks">Includes +${f1(d.strain - d.strainHr)} from your logged sets (heart rate alone: ${f1(d.strainHr)}).</div>` : ""}${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
   </a>` : ""}
+  ${live ? outlookCard() : ""}
   <section class="pair">
     <a class="panel tap half sleepc" data-go="night/${sl.date}"><span class="clbl">${live ? "Last night" : "Night before"}</span><span class="hv">${hmL(sl.total)}</span>
       <div><div class="lbar sl"><i style="width:${Math.min(100, (sleepPct ?? 0) * 100)}%"></i></div><div class="lbar-ax"><span>${sleepPct != null ? f0(sleepPct * 100) + "%" : "–"}</span><span>of ${hmL(need)} needed</span></div></div>
@@ -243,6 +247,7 @@ function Home(date) {
   if (live) html += `<a class="howto tap" data-go="checkin"><span>Morning check-in (optional)${ciDone ? " · done today" : ""}</span><span class="more">›</span></a>`;
   html += `</section></div>` + Footer();
   view.innerHTML = html; document.documentElement.style.setProperty("--state", scoreCol(R.score));
+  const oc = $("#outl"); if (oc) oc.onclick = (e) => { e.preventDefault(); openCoach(""); };
   const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) location.hash = v >= GM.today.date ? "" : "d/" + v; };
 const hrs = Array.from({ length: 24 }, (_, h) => h);
   charts.tc = (w) => chart({ w, x: hrs, h: 140, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
@@ -1152,7 +1157,7 @@ function Health() {
 // ---------- WEEKLY REVIEW (round 8) ----------
 let wkBack = 0;
 function Week() {
-  const W = weeklyReview(M, wkBack), a = W.a, b = W.b;
+  const W = weeklyReview(M, wkBack), a = W.a, b = W.b, X = weekExtras(M, wkBack), xa = X.a, xb = X.b;
   const dm = (x, y, f, good) => (x == null || y == null ? "<span class=ks>–</span>" : /^[0.]*$|^0h 00m$|^0 min$/.test(f(Math.abs(x - y))) ? `<span class="ks">same</span>` : `<span class="${(x > y) === (good === "up") ? "c-green" : "c-amber"}">${x > y ? "▲" : "▼"} ${f(Math.abs(x - y))}</span>`);
   const row = (go, l, x, y, f, good) => `<tr class="tap" data-go="${go}"><td>${l}</td><td>${x == null ? "–" : f(x)}</td><td class="ks">${y == null ? "–" : f(y)}</td><td>${dm(x, y, f, good)}</td></tr>`;
   const dayL = (q, why) => (q ? `<a class="hstep tap" data-go="night/${q.d.date}"><div><b>${dlabel(q.d.date)} · ${q.d.ready.score}%</b><div class="ks">${esc(why)}</div></div><span class="more">›</span></a>` : `<div class="ks">–</div>`);
@@ -1170,12 +1175,24 @@ function Week() {
     ${row("m/rhr", "Resting HR, average", a.rhr, b.rhr, f1, "down")}
     ${row("readiness", "Readiness, average", a.ready, b.ready, f0, "up")}
     ${row("training", "Sessions", a.sessions, b.sessions, f0, "up")}
-    ${row("health", "Health-monitor days off", a.health, b.health, f0, "down")}</table></section>
+    ${row("health", "Health-monitor days off", a.health, b.health, f0, "down")}
+    <tr class="ks wsep"><td colspan="4">Longevity, bedtimes, training and steps</td></tr>
+    ${row("hs", "Longevity age <span class=ks>updates Sundays</span>", X.hs.a, X.hs.b, (v) => f1(v) + (v >= 10 ? " yrs" : " yr"), "down")}
+    <tr class="tap" data-go="consistency"><td>Average bedtime <span class=ks>asleep at</span></td><td>${xa.bed == null ? "–" : clock(xa.bed)}</td><td class="ks">${xb.bed == null ? "–" : clock(xb.bed)}</td><td>${dm(xa.bed == null ? null : relM(xa.bed), xb.bed == null ? null : relM(xb.bed), (v) => f0(v) + " min", "down")}</td></tr>
+    ${row("consistency", "Bedtime varied by (±)", xa.bedSd, xb.bedSd, (v) => f0(v) + " min", "down")}
+    ${row("training", "Training time", xa.train, xb.train, hmL, "up")}
+    ${row("training", "Zone 4–5 minutes", xa.z45, xb.z45, (v) => f0(v) + " min", "up")}
+    ${row("muscles", "Strength hard sets", xa.hard, xb.hard, f1, "up")}
+    ${row("m/steps", "Steps, daily average", xa.steps, xb.steps, f0, "up")}</table></section>
+  <section class="panel wide" id="wAiP" hidden>${sec("The coach's summary")}<p class="olead" id="wAi"></p><div class="ks">✦ Written by AI (Opus 5.5) from the numbers on this page.</div></section>
   <section class="panel">${sec("Best day")}${dayL(W.best, W.whyBest ? "The day before: " + W.whyBest : "")}</section>
   <section class="panel">${sec("Worst day")}${dayL(W.worst, "Likely cause: " + W.whyWorst)}</section>
   <a class="panel tap" data-go="hs">${sec("Longevity", more("this week's score ›"))}<div class="ks">The weekly longevity score updates on the same day.</div></a>
+  <a class="panel tap" data-go="month">${sec("Monthly report", more("last month ›"))}<div class="ks">The month just ended: VO₂ max, resting HR, HRV, sleep, bedtimes, training and patterns.</div></a>
   </div>${Footer()}`;
   view.querySelectorAll("[data-wb]").forEach((x) => (x.onclick = () => { wkBack = Math.max(0, Math.min(7, wkBack + +x.dataset.wb)); render(); }));
+  // v12.0: the Opus paragraph is optional; without AI this section stays hidden and the review is complete as it is
+  if (aiOn()) aiFill($("#wAi"), "weekly", [`Week ${short(W.start)}–${short(W.end)}.`, `Sleep ${hmL(a.sleep)} a night (week before ${hmL(b.sleep)}), sleep debt ${hmL(a.debt)}.`, `HRV ${f0(a.hrv)} ms (${f0(b.hrv)}), resting HR ${f1(a.rhr)} bpm (${f1(b.rhr)}), readiness ${f0(a.ready)} (${f0(b.ready)}).`, `${a.hit} of ${a.hitOf} days in the strain target.`, `Training ${hmL(xa.train)}, zone 4–5 ${f0(xa.z45)} min, ${f1(xa.hard)} hard sets, ${f0(xa.steps)} steps a day.`, xa.bed != null ? `Average bedtime ${clock(xa.bed)} (± ${f0(xa.bedSd)} min).` : "", X.hs.a != null ? `Longevity age ${f1(X.hs.a)} (${f1(X.hs.b)}).` : "", `Focus: ${W.focus.txt}`].join(" "), "", { report: true, words: 110, show: $("#wAiP") });
 }
 
 // ---------- VO₂ MAX TREND (round 8) ----------
@@ -1215,9 +1232,10 @@ function About() {
   view.innerHTML = back() + `<h1 class="ptitle">How to read Ember</h1><div class="cols">
   <a class="panel wide tap" data-go="howto">${sec("How to use it", more("morning, before and after training ›"))}<div class="ks">What to look at, and when.</div></a>
   <section class="panel wide"><div class="ex-h">Three rules the whole app follows</div>
-    <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. The one control that changes a page in place is the date: the ‹ › arrows at the top of Today (and on day, night and metric pages) step through dates like a date picker, and Back steps back through the dates you visited. Pop-up sheets are used for two things only: Settings, and the <span class="info static">i</span> explainers.</li>
+    <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. The one control that changes a page in place is the date: the ‹ › arrows at the top of Today (and on day, night and metric pages) step through dates like a date picker, and Back steps back through the dates you visited. Pop-up sheets are used for three things only: Settings, the <span class="info static">i</span> explainers, and the coach (✦), which you can minimise to check the page underneath and bring back to ask.</li>
     <li><b>Explanations on tap.</b> Your values, targets, normal bands and charts are always on the page, with your value placed on a good / ok / poor scale. The explanation (what it is, what to do about it, how it's calculated) sits behind the <span class="info static">i</span> next to a title, so pages stay light.</li>
     <li><b>Readable charts.</b> Every chart has a labelled axis with units, gridlines you can follow across, a ring on today and a caption saying how to read it. Each chart has one reference: where there's a shaded band (your normal or a good range), that band is it, with no average line on top. Charts without a band get a dashed "avg" line instead. Any other line has its own colour and is named in the caption.</li></ol></section>
+  <section class="panel wide"><div class="ex-h">The coach ✦</div><p class="ks">The Daily outlook on Today, the ✦ button on every page and the brief each notification opens all come from Ember's own code: your numbers against your 30-day normal, the likely why (from last night's signals, your week's strain and the patterns your own data shows), one clear move, and a few patterns that rotate so you don't see the same ones each day (new or changed first, one per topic, a shown one waits a week unless it moves). None of it needs AI. With AI on (your own Anthropic key on the Worker; Sonnet 5.5 day to day, Opus 5.5 for the weekly and monthly summaries), the coach may re-word a text using only the numbers already in it; each number is checked, and anything that fails the check, times out or hits the $20 monthly cap falls back to the plain version. Chat is the one part that only works with AI. Coaching, not diagnosis.</p></section>
   <section class="panel"><div class="ex-h">Colours</div><table class="kv"><tr><td><i class="sw" style="background:${COL.green}"></i>Readiness good</td><td>67+</td></tr><tr><td><i class="sw" style="background:${COL.amber}"></i>Readiness moderate</td><td>34–66</td></tr><tr><td><i class="sw" style="background:${COL.red}"></i>Readiness poor</td><td>below 34</td></tr><tr><td><i class="sw" style="background:${DOM.strain}"></i>Strain</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.sleep}"></i>Sleep</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hr}"></i>Heart rate</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hrv}"></i>HRV</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.bb}"></i>Body Battery</td><td></td></tr></table></section>
   <section class="panel"><div class="ex-h">Evidence badges</div><p>${badge("Established")} a published method used as published.</p><p>${badge("Adapted")} a published method with our inputs or thresholds.</p><p>${badge("Heuristic")} my own construction, no published validation: treat as a guide.</p><p>${badge("Presentation")} Garmin's number shown as is.</p><p class="ks">Every formula is in the <a class="link" data-go="formulas">formula log</a>.</p></section>
   <section class="panel wide"><div class="ex-h">Where the data comes from</div><p class="ks">Your Garmin data is pulled every 15 minutes, and again when you open the app if the last pull is over 10 minutes old. Garmin only has what your watch has synced to your phone, so "data up to" can lag by a few minutes to an hour. Heart rate outside workouts is every 2 minutes; Body Battery comes as about six turning points a day; Garmin shares no stress or sleep-stage timeline.</p></section>
@@ -1229,13 +1247,14 @@ function About() {
 // the cron can read them; the subscription is this phone's. The delivery log tells an Ember delay (sent late) from a phone
 // delay (shown late): "sent" is when the Worker handed it to Google's push service, "shown" when this phone displayed it.
 const PUSH_TXT = {
-  morning: "Once last night's sleep lands in the morning sync (until 13:00). Opens Recovery, with a Sleep button.",
-  workout: "When a session lands, within 4 hours of it ending. Opens that session; lifts get a Log sets button.",
-  bedtime: "Every night, before your plan for tonight or, if you haven't planned, Ember's suggested bedtime. Opens Tonight's bedtime.",
+  morning: "Once last night's sleep lands in the morning sync (until 13:00). Opens this morning's brief: your numbers against your normal, the likely why and one move.",
+  workout: "When a session lands, within 4 hours of it ending. Opens that session's brief; lifts get a Log sets button.",
+  bedtime: "Every night, before your plan for tonight or, if you haven't planned, Ember's suggested bedtime. Opens tonight's brief with the bedtime card.",
   sunday: "Sunday from 09:00, when the weekly review and the Longevity score update. Opens the review, with a Longevity button.",
+  monthly: "The 1st of each month from 09:00. Opens the report for the month just ended.",
 };
 const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", test: "Test" };
-const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: false, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: false, later: "arrives with the monthly report (v3 round 3)" }, nudge: { name: "Live strain nudge", ready: false, later: "arrives with the live nudge (v3 round 4)" } }, phones: [], log: [], key: null };
+const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: true, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: false, later: "arrives with the live nudge (v3 round 4)" } }, phones: [], log: [], key: null };
 let PUSH = null;
 const pushApi = async (path, body) => { const r = await fetch("/api/push" + path, body ? { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify(body) } : { headers: { "x-view-token": token() } }); if (!r.ok) throw new Error("push " + r.status); return r.json(); };
 const b64uToU8 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -1427,6 +1446,140 @@ function Patterns() {
   </div>${Footer()}`;
 }
 
+
+// ---------- THE COACH (v12.0, v3 round 3) ----------
+// Ember's own code writes everything the coach says (public/coach.js). AI is optional: when it's on, it may re-word a
+// code-written text using only the numbers in it (checked on the Worker); if anything goes wrong the code text stays.
+// The coach opens as a sheet you can minimise to check the page underneath and bring back (rule 1, v12.0).
+let AI = null; // { active, why, spent, cap } from /api/ai; null in sample mode or before it loads
+const aiOn = () => !!(AI && AI.active && token() && !isSample());
+async function aiLoad() { if (!token() || isSample()) { AI = null; return; } try { const r = await fetch("/api/ai", { headers: { "x-view-token": token() } }); AI = r.ok ? await r.json() : null; } catch { AI = null; } }
+const hashS = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+// Swap a code-written text for the AI's wording, if AI is on and the Worker passes it. el keeps the code text otherwise.
+function aiFill(el, kind, text, facts = "", o = {}) {
+  if (!el || !aiOn()) return;
+  fetch("/api/ai/enrich", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key: M.today.date + "|" + hashS(text + facts), text, facts, words: o.words || 90, report: !!o.report }) })
+    .then((r) => (r.ok ? r.json() : null)).then((r) => { if (!r || !r.ai || !el.isConnected) return; el.textContent = r.text; el.classList.add("by-ai"); if (o.show) o.show.hidden = false; const m = el.parentElement?.querySelector(".ai-mark"); if (m) m.hidden = false; }).catch(() => {});
+}
+const CC = () => { const lv = levers(M)[0]; return { M, P: planner(M), DEBT, PAT: runPatternsCached(), journal: SRC.inputs.journal || {}, custom: jconf().custom, plan: planFor(eveDate()), seen: store.get("coachSeen", {}), lever: lv ? { name: lv.f.name, txt: `${lv.f.name} is the one realistic change worth the most years on your longevity age right now. The Longevity page shows the step and what it's worth.` } : null }; };
+const TONE_COL = { good: COL.green, ok: COL.amber, poor: COL.red, "": COL.muted };
+const numRows = (rs) => `<table class="kv brows">${rs.map((r) => `<tr ${r.go ? `class="tap" data-go="${r.go}"` : ""}><td><i class="tdot" style="background:${TONE_COL[r.tone || ""]}"></i>${esc(r.l)}</td><td><b>${esc(r.v)}</b></td><td class="ks">${esc(r.ref || "")}</td></tr>`).join("")}</table>`;
+const factsOf = (o) => [o.lead, ...(o.rows || []).map((r) => `${r.l}: ${r.v}${r.ref ? " (" + r.ref + ")" : ""}`), ...(o.why || []), o.move?.txt || ""].join("\n");
+const aiMark = () => `<div class="ai-mark ks" hidden>✦ Worded by the coach (AI) from Ember's numbers; the numbers below are Ember's own.</div>`;
+
+// The Ask button: small when the page has nothing to say, a one-line note when it has (WHOOP reference, 19 Nov 13:11)
+const NOTE_PAGES = { sleep: "sleep", night: "night", consistency: "consistency", bedtime: "bedtime", training: "training", target: "target", load: "load", act: "act", readiness: "readiness", healthspan: "healthspan", hs: "hs" };
+function askButton(r) {
+  let b = $("#askBtn"); if (!b) { b = document.createElement("button"); b.id = "askBtn"; b.className = "askb"; document.body.appendChild(b); b.onclick = () => openCoach(b.dataset.page || ""); }
+  if (!M || r === "brief") { b.hidden = true; return; }
+  let note = null; try { note = NOTE_PAGES[r] ? pageNote(NOTE_PAGES[r], CC()) : null; } catch {}
+  b.hidden = !!(coachState.open); b.dataset.page = r || "";
+  b.className = "askb" + (note ? " has" : "");
+  b.innerHTML = note ? `<span class="cspark" aria-hidden="true">✦</span><span class="al">${esc(note.line)}</span>` : `<span class="cspark" aria-hidden="true">✦</span><span class="vh">Ask the coach</span>`;
+  b.setAttribute("aria-label", note ? "Coach: " + note.line : "Ask the coach");
+}
+const coachState = { open: false, min: false, page: "", chat: [] };
+function coachEl() {
+  let s = $("#coach"); if (s) return s;
+  document.body.insertAdjacentHTML("beforeend", `<div class="coach-bg" id="coachBg" hidden></div><section class="sheet coach" id="coach" hidden role="dialog" aria-label="Coach"></section><button class="coach-mini" id="coachMini" hidden><span class="cspark">✦</span> Coach <span class="ks">tap to bring back</span></button>`);
+  $("#coachBg").onclick = minCoach; $("#coachMini").onclick = () => openCoach(coachState.page, { restore: true });
+  return $("#coach");
+}
+function minCoach() { coachState.min = true; coachState.open = false; $("#coach").hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = false; const b = $("#askBtn"); if (b) b.hidden = true; }
+function closeCoach() { coachState.open = false; coachState.min = false; const s = $("#coach"); if (!s) return; s.hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = false; }
+function openCoach(page = "", o = {}) {
+  if (!M) return; const s = coachEl(); coachState.open = true; coachState.min = false; if (!o.restore || page !== coachState.page) coachState.page = page;
+  if (o.ask) coachState.chat.push({ role: "assistant", content: o.ask });
+  const C = CC(), O = coachOutlook(C), r = coachState.page;
+  let note = null; try { note = NOTE_PAGES[r] && r !== "readiness" ? pageNote(NOTE_PAGES[r], C) : null; } catch {}
+  const live = !isSample();
+  s.innerHTML = `<div class="grab"></div><div class="sh-h"><h3><span class="cspark">✦</span> Coach</h3><div class="row"><button class="btn ghost sm" id="cMin">Minimise</button><button class="btn ghost sm" id="cX" aria-label="Close">✕</button></div></div>
+  ${note ? `<div class="cnote"><div class="eyebrow">On this page</div><div class="kv sm">${esc(note.line)}</div>${note.body.map((t, i) => `<p class="${i ? "ks" : ""}">${esc(t)}</p>`).join("")}</div>` : ""}
+  <div class="eyebrow">Daily outlook · ${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div>
+  <div class="ohead" style="color:${scoreCol(O.V.ready.v)}">${esc(O.head)}</div>
+  <p class="olead" id="cLead">${esc(O.lead)}</p>${aiMark()}
+  ${numRows(O.rows)}
+  <div class="ex-h">Likely why</div><ul class="why">${O.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
+  <a class="cmove tap" data-go="${O.move.go}"><span class="eyebrow">Today's one move</span><b>${esc(O.move.txt)}</b></a>
+  ${O.look.length ? `<div class="ex-h">Worth a look today</div>${O.look.map((l) => `<div class="pf ${l.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div class="pt">${esc(l.text)}${l.why === "new" || l.why === "changed" ? ` <span class="tag">${l.why}</span>` : ""}</div><div class="ks">${esc(l.research)}</div></div></div>`).join("")}<a class="link ks" data-go="patterns">All your patterns ›</a>` : `<div class="ks">No new patterns to show today: your patterns need a few more weeks of data, or you've seen them all this week.</div>`}
+  ${O.gp ? `<p class="gp">${esc(O.gp)}</p>` : ""}
+  <div class="ex-h">Ask</div><div class="chat" id="cChat">${coachState.chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("")}</div>
+  <form class="askrow" id="cAsk"><input id="cQ" placeholder="Ask a question…" autocomplete="off" aria-label="Ask the coach a question"><button class="btn sm">Ask</button></form>
+  <div class="ks">${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers." : "Chat needs AI turned on. Everything above is Ember's own code and works without it."}</div>
+  <p class="ks cfoot">Written by Ember's code from your data. ${live ? `<a class="link" data-go="about">How the coach works</a>` : ""}</p>`;
+  s.hidden = false; $("#coachBg").hidden = false; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = true; if (!o.restore) s.scrollTop = 0;
+  $("#cMin").onclick = minCoach; $("#cX").onclick = closeCoach;
+  s.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", () => minCoach()));
+  $("#cAsk").onsubmit = (e) => { e.preventDefault(); const q = $("#cQ").value.trim(); if (q) askCoach(q, O); };
+  store.set("coachSeen", markSeen(C.seen, O.look.map((l) => l.x), M.today.date));
+  aiFill($("#cLead"), "outlook", [O.lead, ...O.why, O.move.txt].join(" "), factsOf(O), { words: 110 });
+}
+async function askCoach(q, O) {
+  coachState.chat.push({ role: "user", content: q }); const box = $("#cChat"); const add = (role, t) => { box.insertAdjacentHTML("beforeend", `<div class="msg ${role}">${esc(t)}</div>`); };
+  add("user", q); $("#cQ").value = "";
+  let ans;
+  if (!aiOn()) ans = isSample() ? "Chat needs AI turned on, and this is sample data. Everything above is Ember's own code and works without it." : AI?.why === "budget" ? "Chat is paused: this month's AI budget ($20) is used up. Everything else works as normal." : AI?.why === "off" ? "Chat needs AI, which is switched off in Settings. Everything else in Ember works without it." : "Chat needs AI turned on (your Anthropic key on the Worker). Everything else in Ember works without it.";
+  else { add("assistant pending", "…"); try { const r = await fetch("/api/ai/chat", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ messages: coachState.chat.slice(-12), facts: factsOf(O), context: location.hash }) }); const j = r.ok ? await r.json() : null; ans = j?.text || "The coach couldn't answer just now."; if (j?.unchecked) ans += "\n(Some figures in this answer aren't from your data: treat them as general guidance.)"; } catch { ans = "The coach couldn't answer just now."; } box.querySelector(".pending")?.remove(); }
+  coachState.chat.push({ role: "assistant", content: ans }); add("assistant", ans);
+}
+
+// Today's Daily Outlook card: opens the coach (Steven, 19 Nov 13:10: "the daily outlook button will open the ai chat")
+function outlookCard() {
+  let O; try { O = coachOutlook(CC()); } catch (e) { return ""; }
+  return `<a class="panel tap outl" id="outl" role="button" aria-label="Open the coach: daily outlook"><div class="row sp"><span class="clbl"><span class="cspark">✦</span> Daily outlook</span><span class="more">coach ›</span></div>
+    <div class="ohead" style="color:${scoreCol(O.V.ready.v)}">${esc(O.head)}</div><div class="ks">${esc(O.move.txt)}</div>${O.look.length ? `<div class="ks ochips">${O.look.map((l) => `<span class="tag">${esc(l.topic)}</span>`).join("")} worth a look</div>` : ""}</a>`;
+}
+
+// ---------- push → its own brief (WHOOP reference, 19 Nov 21:40) ----------
+function Brief(kind, arg) {
+  const C = CC(), B = coachBrief(kind === "workout" || kind === "bedtime" ? kind : "morning", C, arg);
+  const card = B.card ? `<section class="panel bedcard sleepc"><div class="row sp"><div><div class="eyebrow">In bed by</div><div class="huge">${B.card.bed}</div><div class="ks">${esc(B.card.txt)}</div></div><span class="moon" aria-hidden="true">☾</span></div>
+    ${B.card.planned ? `<div class="ks c-green">Committed for tonight ✓</div>` : `<button class="btn wide" id="bCommit">+ Commit to ${B.card.bed}</button>`}<a class="link ks" data-go="bedtime">How it's worked out ›</a></section>` : "";
+  view.innerHTML = back() + `<h1 class="ptitle">${esc(B.title)}</h1><div class="cols">
+  <section class="panel wide brief"><div class="eyebrow">${kind === "workout" ? esc(B.sub || "") + " · " : ""}${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div><p class="olead" id="bLead">${esc(B.lead)}</p>${aiMark()}${B.missing ? "" : numRows(B.rows)}</section>
+  ${B.why?.length ? `<section class="panel">${sec("Likely why")}<ul class="why">${B.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}
+  ${B.move ? `<a class="panel tap cmove big" data-go="${B.move.go}"><span class="eyebrow">The one move</span><b>${esc(B.move.txt)}</b></a>` : ""}
+  ${card}
+  ${B.question ? `<section class="panel">${sec("A question back")}<p>${esc(B.question)}</p><button class="btn ghost" id="bAsk">Answer in the coach</button><div class="ks">${aiOn() ? "" : "Answering needs AI turned on; the brief above doesn't."}</div></section>` : ""}
+  ${kind === "workout" && B.act ? `<a class="panel tap" data-go="act/${B.act.id}">${sec("The session", more("full detail ›"))}<div class="ks">Heart rate, zones and your last sessions compared.</div></a>` : ""}
+  ${B.gp ? `<p class="gp wide">${esc(B.gp)}</p>` : ""}
+  </div>${Footer()}`;
+  const cb = $("#bCommit"); if (cb) cb.onclick = () => { savePlan(eveDate(), B.card.bed); render(); };
+  const qa = $("#bAsk"); if (qa) qa.onclick = () => openCoach("", { ask: B.question });
+  if (!B.missing) aiFill($("#bLead"), "brief-" + kind, [B.lead, ...(B.why || []), B.move?.txt || ""].join(" "), factsOf(B), { words: 110 });
+}
+
+// ---------- monthly deep dive (v12.0) ----------
+function Month(ym) {
+  const last = prevMonth(monthOf(M.today.date)), first = monthOf(M.days[0].date), cur = ym && /^\d{4}-\d\d$/.test(ym) ? ym : last;
+  const R = monthly(M, cur, { vo2Hist: SRC.vo2Hist || [], PAT: cur === last ? runPatternsCached() : null });
+  const nav = `<div class="seg"><button data-go="month/${prevMonth(cur)}" ${prevMonth(cur) < first ? "disabled" : ""} aria-label="Previous month">‹</button><button data-go="month/${nextMonth(cur)}" ${nextMonth(cur) > last ? "disabled" : ""} aria-label="Next month">›</button></div>`;
+  if (!R) { view.innerHTML = back() + `<h1 class="ptitle">Monthly report</h1><section class="panel"><div class="row sp"><div class="huge">${monthName(cur)}</div>${nav}</div><div class="ks">Not enough data in this month.</div></section>${Footer()}`; return; }
+  const a = R.a, b = R.b, pm = monthName(prevMonth(cur)).split(" ")[0];
+  const ch = (x, y, f, good) => (x == null || y == null ? `<span class="ks">–</span>` : /^[0.]*$|^0 min$|^00:00$/.test(f(Math.abs(x - y))) ? `<span class="ks">same</span>` : `<span class="${(x > y) === (good === "up") ? "c-green" : "c-amber"}">${x > y ? "▲" : "▼"} ${f(Math.abs(x - y))}</span>`);
+  const row = (go, l, x, y, f, good, fd = f) => `<tr ${go ? `class="tap" data-go="${go}"` : ""}><td>${l}</td><td>${x == null ? "–" : f(x)}</td><td class="ks">${y == null ? "–" : f(y)}</td><td>${ch(x, y, fd, good)}</td></tr>`;
+  const rb = (v) => (v == null ? null : relM(v)), minF = (v) => f0(v) + " min";
+  const hd = `<tr class="ks"><td></td><td>${monthName(cur).split(" ")[0].slice(0, 3)}</td><td>${pm.slice(0, 3)}</td><td>change</td></tr>`;
+  const cats = Object.entries(a.byCat).sort((x, y) => y[1].min - x[1].min);
+  const summary = [`${R.name}: ${a.sessions} sessions, ${cdur(a.train)} of training, ${cdur(a.z45)} in zones 4–5.`, `Sleep averaged ${cdur(a.sleep)} a night; HRV ${f0(a.hrv)} ms; resting HR ${f1(a.rhr)} bpm.`, a.bed != null ? `Average bedtime ${cclk(a.bed)} (± ${f0(a.bedSd)} min).` : "", ...R.trends.map((t) => t.txt)].filter(Boolean).join(" ");
+  info("Monthly report", `<p>The month just ended, built from your data in the same layout every month, against the month before. A push arrives on the 1st. Longevity isn't here: it has its own page and updates weekly.</p><p><b>Trends noticed</b> are the measures that moved by at least half their usual day-to-day spread compared with the month before. <b>Strongest patterns</b> are the top lines from Patterns (last 90 days). Illness/travel days are left out of HRV, resting HR and readiness.</p><p>When AI is on, Opus 5.5 adds a short written summary at the top from these numbers only. Without it, the report is complete as it is.</p>`, true);
+  view.innerHTML = back() + `<h1 class="ptitle">Monthly report</h1><div class="cols">
+  <section class="panel hero-d wide"><div class="row sp"><div><div class="kl">Month</div><div class="huge">${R.name}</div><div class="ks">${R.days} days${a.away ? `, ${a.away} in illness/travel mode` : ""} · against ${pm}</div></div>${nav}</div></section>
+  <section class="panel wide" id="mAiP" hidden>${sec("The coach's summary")}<p class="olead" id="mAi"></p><div class="ks">✦ Written by AI (Opus 5.5) from the numbers on this page.</div></section>
+  <section class="panel">${sec("Fitness")}<table class="kv wk4">${hd}
+    <tr class="tap" data-go="vo2"><td>VO₂ max</td><td>${R.vo2 ? f1(R.vo2.v) : "–"}</td><td class="ks">${R.vo2 && !R.vo2.stale ? f1(R.vo2.from) : "–"}</td><td>${R.vo2 && !R.vo2.stale ? ch(R.vo2.v, R.vo2.from, f1, "up") : `<span class="ks">${R.vo2 ? "no new reading" : "–"}</span>`}</td></tr>
+    ${row("m/rhr", "Resting HR, avg", a.rhr, b?.rhr, f1, "down")}${row("m/hrv", "HRV, avg", a.hrv, b?.hrv, f0, "up")}${row("readiness", "Readiness, avg", a.ready, b?.ready, f0, "up")}</table>
+    <div class="ks">HRV through the month: ${a.hrvSlope == null ? "not enough nights" : `${a.hrvSlope > 0 ? "rising" : "falling"}, about ${f0(Math.abs(a.hrvSlope * a.n))} ms start to end`}.</div></section>
+  <section class="panel">${sec("Sleep")}<table class="kv wk4">${hd}${row("m/sleep", "Sleep a night", a.sleep, b?.sleep, cdur, "up")}${row("m/deep", "Deep", a.deep, b?.deep, cdur, "up")}${row("m/rem", "REM", a.rem, b?.rem, cdur, "up")}${row("consistency", "Regularity (SRI)", a.sri, b?.sri, f0, "up")}</table></section>
+  <section class="panel">${sec("Bedtimes")}<table class="kv wk4">${hd}${row("consistency", "Average bedtime", rb(a.bed), rb(b?.bed), cclk, "down", minF)}${row("consistency", "Varied by (±)", a.bedSd, b?.bedSd, (v) => f0(v) + " min", "down")}${row("consistency", "Asleep after midnight", a.late, b?.late, f0, "down")}</table><div class="ks">Bedtime = when you fell asleep. ${a.nights} nights.</div></section>
+  <section class="panel">${sec("Training load")}<table class="kv wk4">${hd}${row("training", "Sessions", a.sessions, b?.sessions, f0, "up")}${row("training", "Training time", a.train, b?.train, cdur, "up")}${row("training", "Zones 4–5", a.z45, b?.z45, cdur, "up")}${row("load", "Load (TRIMP)", a.load, b?.load, f0, "up")}${row("muscles", "Hard sets", a.hard, b?.hard, f1, "up")}${row("target", "Days in strain target", a.inTarget, b?.inTarget, f0, "up")}${row("m/steps", "Steps a day", a.steps, b?.steps, f0, "up")}</table></section>
+  <section class="panel">${sec("Your activities")}${cats.length ? `<table class="kv">${cats.map(([c, v]) => `<tr><td><span class="cat" style="--c:${CAT_COL[c]}">${CAT_AB[c]}</span> ${CATS[c] || c}</td><td>&nbsp;${v.n}×</td><td class="ks">${cdur(v.min)}${v.strain.length ? ` · strain ${f1(mean(v.strain))}` : ""}</td></tr>`).join("")}</table>` : `<div class="ks">No sessions.</div>`}</section>
+  <section class="panel">${sec("Trends noticed")}${R.trends.length ? R.trends.map((t) => `<div class="pf ${t.good ? "good" : "bad"}"><i aria-hidden="true"></i><div class="pt">${esc(t.txt)}</div></div>`).join("") : `<div class="ks">Nothing moved more than its usual spread against ${pm}.</div>`}</section>
+  <section class="panel">${sec("Strongest patterns", `<a class="more link" data-go="patterns">all ›</a>`)}${R.patterns.length ? R.patterns.map((f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div class="pt">${esc(f.text)}</div></div>`).join("") : `<div class="ks">${cur === last ? "None passed the fluke guard yet." : "Patterns are worked out for the latest 90 days, so they show on the latest month only."}</div>`}</section>
+  </div>${Footer()}`;
+  if (aiOn()) { const el = $("#mAi"); el.textContent = ""; aiFill(el, "monthly", summary, "", { report: true, words: 120, show: $("#mAiP") }); }
+}
+
 // ---------- settings (a sheet: allowed by rule 1) ----------
 function sheet(html) { const s = $("#sheet"); s.innerHTML = `<div class="grab"></div>${html}`; s.hidden = false; $("#sheetBg").hidden = false; s.scrollTop = 0; }
 function closeSheet() { $("#sheet").hidden = true; $("#sheetBg").hidden = true; }
@@ -1439,7 +1592,12 @@ function Inputs() {
   <label class="f">Sex <select id="i-sex"><option ${cfg.sex !== "female" ? "selected" : ""}>male</option><option ${cfg.sex === "female" ? "selected" : ""}>female</option></select></label>
   <label class="f"><span>VO₂ max <span class="ks">not in the Garmin API</span></span><input type="number" id="i-vo2" value="${cfg.vo2 ?? ""}" placeholder="none"></label>
   <label class="f"><span>Body fat % <span class="ks">${SRC.bodyFat ? `scale ${SRC.bodyFat}%` : ""}</span></span><input type="number" id="i-bf" value="${cfg.bodyFat ?? ""}" placeholder="${SRC.bodyFat ?? "none"}"></label>
-  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="notify">Notifications</button><button class="btn ghost" data-go="journal">Journal</button><button class="btn ghost" data-go="mode">Illness / travel</button><button class="btn ghost" data-go="patterns">Patterns</button><button class="btn ghost" data-go="maxes">Maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
+  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="notify">Notifications</button><button class="btn ghost" data-go="journal">Journal</button><button class="btn ghost" data-go="mode">Illness / travel</button><button class="btn ghost" data-go="patterns">Patterns</button><button class="btn ghost" data-go="month">Monthly report</button><button class="btn ghost" data-go="maxes">Maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
+  // Coach AI (v12.0): status, this month's spend against the $20 cap, and the off switch. Nothing else depends on it.
+  const aiTxt = () => !token() || isSample() ? "Sample mode: no AI." : !AI ? "Checking…" : !AI.key ? "Not set up. Ember works fully without it; add your Anthropic key to the Worker to turn on AI wording and chat." : `${!AI.on ? "Off" : AI.why === "budget" ? "Paused: this month's budget is used" : "On"} · $${(AI.spent || 0).toFixed(2)} of $${AI.cap} this month (${AI.calls || 0} calls).`;
+  $("#sheet").insertAdjacentHTML("beforeend", `<div class="ex-h" style="margin-top:16px">Coach AI</div><div class="ks" id="aiS">${aiTxt()}</div>${AI && AI.key ? `<button class="btn ghost sm" id="aiT" style="margin-top:8px">${AI.on ? "Switch AI off" : "Switch AI on"}</button>` : ""}<p class="ks">Without AI everything still works: the coach, briefs, pushes and reports are written by Ember's own code. AI only re-words them and answers chat. Hard cap $20 a month.</p>`);
+  const at = $("#aiT"); if (at) at.onclick = async () => { at.disabled = true; try { const r = await fetch("/api/ai/cfg", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ on: !AI.on }) }); if (r.ok) AI = { ...AI, ...(await r.json()) }; } catch {} Inputs(); };
+  if (token() && !isSample() && !AI && !Inputs.tried) (Inputs.tried = true), aiLoad().then(() => { if ($("#aiS") && !$("#sheet").hidden) Inputs(); });
   $("#i-save").onclick = () => { const n = (id) => { const v = $(id).value; return v === "" ? null : +v; }; cfg = { ...cfg, birthYear: n("#i-by"), sex: $("#i-sex").value, vo2: n("#i-vo2"), bodyFat: n("#i-bf") }; store.set("cfg", cfg); rebuild(); closeSheet(); render(); };
   $("#i-reset").onclick = () => { cfg = { ...DEFAULT_CONFIG }; store.set("cfg", {}); rebuild(); closeSheet(); render(); };
   const s = $("#i-sync"); if (s) s.onclick = async () => { s.textContent = "Syncing…"; try { await fetch("/api/sync?force=1", { method: "POST", headers: { "x-view-token": token() } }); } catch {} closeSheet(); loadData({ fresh: false }); };
@@ -1463,7 +1621,8 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   ({ "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, mode: Mode, patterns: Patterns }[r || ""] || (() => Home()))();
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, mode: Mode, patterns: Patterns, brief: () => Brief(arg, location.hash.split("/")[2]), month: () => Month(arg) }[r || ""] || (() => Home()))();
+  askButton(r);
 }
 document.addEventListener("click", (e) => {
   const ib = e.target.closest("[data-info]");
@@ -1472,7 +1631,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest(".rpe,.ci-scale,#ci,.seg,.pan,.datepick,select,details,button.btn:not([data-go])")) return;
   const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); closeSheet(); const to = g.dataset.go; if (g.dataset.tab != null) tabNow = to; if (location.hash.slice(1) === to) render(); else location.hash = to; scrollTo(0, 0); }
 }, true);
-addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { if (coachState.open) minCoach(); render(); scrollTo(0, 0); }); // a page change keeps the coach, minimised
 // The page's own explainer (an explain() with no title) puts its ⓘ next to the page title, whenever a page renders (some render after an await)
 new MutationObserver(() => { const h = view.querySelector("h1.ptitle"); if (!h || h.querySelector(".info")) return; const id = Object.keys(INFO).find((k) => INFO[k].page); if (id) h.insertAdjacentHTML("beforeend", `<button class="info" data-info="${id}" aria-label="Explain this page">i</button>`); }).observe(view, { childList: true });
 addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });

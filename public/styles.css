@@ -662,3 +662,47 @@ tr.tap { cursor: pointer; }
 .pf .pt { font-weight: 500; }
 .pf .pn { font-size: 11.5px; }
 .pf .plast { color: var(--ink); }
+
+/* ---------- v12.0: the coach (sheet you can minimise), Ask button, Daily outlook, briefs, monthly ---------- */
+.cspark { color: var(--amber, #f5b83d); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.askb { position: fixed; right: 14px; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 8px; height: 44px; min-width: 44px; max-width: min(78vw, 420px); padding: 0 14px; border-radius: 22px; border: 1px solid var(--line2); background: var(--panel2); color: var(--ink); font: 600 13.5px/1.2 Inter, system-ui, sans-serif; box-shadow: 0 6px 20px #0008; justify-content: center; }
+.askb .cspark { font-size: 16px; }
+.askb.has { padding: 0 16px 0 12px; }
+.askb .al { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.coach-bg { position: fixed; inset: 0; background: #0007; z-index: 30; }
+.sheet.coach { max-height: 90vh; z-index: 31; }
+.coach .sh-h .row { gap: 6px; }
+.coach-mini { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 20; height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--line2); background: var(--panel2); color: var(--ink); font: 600 14px/1 Inter, system-ui, sans-serif; box-shadow: 0 6px 20px #0008; white-space: nowrap; }
+.coach-mini .ks { font-weight: 400; margin-left: 4px; }
+.ohead { font: 700 22px/1.2 var(--num); margin: 4px 0 6px; }
+.olead { font-size: 16px; line-height: 1.55; margin: 6px 0 10px; }
+.olead.by-ai { color: var(--ink); }
+.ai-mark { margin: -4px 0 10px; }
+.brows td { padding: 7px 0; vertical-align: top; }
+.brows td:nth-child(2) { text-align: right; padding: 7px 10px; white-space: nowrap; }
+.brows td:nth-child(3) { text-align: right; }
+.tdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+ul.why { margin: 6px 0 10px; padding-left: 18px; } ul.why li { margin: 6px 0; line-height: 1.5; }
+.cmove { display: block; border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; margin: 10px 0 14px; background: var(--panel2); }
+.cmove b { display: block; font-size: 15.5px; margin-top: 2px; }
+.cmove.big b { font-size: 18px; }
+.cnote { border-left: 3px solid var(--amber, #f5b83d); padding: 2px 0 2px 12px; margin: 0 0 14px; }
+.cnote p { margin: 6px 0; }
+.gp { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.chat { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.chat .msg { padding: 9px 12px; border-radius: 12px; max-width: 88%; white-space: pre-wrap; font-size: 14.5px; }
+.chat .msg.user { align-self: flex-end; background: var(--ink); color: #0b0d11; }
+.chat .msg.assistant { align-self: flex-start; background: var(--panel2); border: 1px solid var(--line2); }
+.askrow { display: flex; gap: 8px; margin: 6px 0; } .askrow input { flex: 1; min-width: 0; }
+.cfoot { margin-top: 12px; }
+.outl { border-color: #5a4416; }
+.outl .ohead { font-size: 20px; margin: 6px 0 4px; }
+.ochips { margin-top: 6px; } .ochips .tag { margin-right: 4px; }
+.bedcard { border: 1px dashed var(--line2); }
+.bedcard .moon { font-size: 34px; color: var(--violet, #a99bff); }
+.bedcard .btn.wide { margin: 12px 0 6px; }
+.brief .olead { font-size: 17px; }
+tr.wsep td { padding-top: 14px; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+@media (min-width: 1000px) { .askb, .coach-mini { bottom: 18px; } }
+.pt .tag, .ochips .tag, .ohead .tag { font: 600 11px Inter, sans-serif; color: var(--blue); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; }

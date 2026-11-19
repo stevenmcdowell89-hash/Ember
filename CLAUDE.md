@@ -37,7 +37,8 @@ the per-round briefs are in `docs/handovers/`.
 ## The three app principles (also on the in-app "How to read Ember" page)
 1. **One navigation rule.** The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens
    that thing's own page, with Back to return. Nothing switches tab or expands in place. The one in-place control is the date
-   (‹ › arrows step through dates like a picker). Pop-up sheets only for Settings and the ⓘ explainers.
+   (‹ › arrows step through dates like a picker). Pop-up sheets only for Settings, the ⓘ explainers and the coach (v12.0:
+   a sheet you can minimise to check the page underneath and bring back; links inside it open pages as usual).
 2. **Explanations on tap.** Values, targets, normal bands and charts are always on the page, with the value placed on a
    good / ok / poor scale. The explanation (what it is, what to do, how it's calculated) sits behind the ⓘ next to a title.
 3. **Readable charts.** Labelled axis with units, gridlines you can follow, a ring on today, a caption saying how to read it.

@@ -145,12 +145,12 @@ export function outlook(C) {
 // kind: morning | workout (arg = activity id) | bedtime. Each has: lead, numbers vs normal, likely why, ONE move, a question back.
 export function brief(kind, C, arg) {
   const { M, P, DEBT } = C, V = vsNormal(M, P, DEBT), t = tone(V), T = M.today.target, bed = C.plan || clk(P.bedtime), wake = clk(P.wakeTarget);
-  const card = { bed, wake, planned: !!C.plan, need: dur(P.need), txt: C.plan ? "Your plan for tonight." : `Getting to bed by this time gets you about ${dur(P.need)} before ${wake}.` };
+  const card = { bed, wake, planned: !!C.plan, need: dur(P.need), txt: C.plan ? "Your plan for tonight." : `Getting to bed by this time gives you about ${dur(P.need)} of sleep before ${wake}.` };
   if (kind === "workout") {
-    const a = M.acts.find((q) => String(q.id) === String(arg)) || M.today.acts[M.today.acts.length - 1];
+    const a = M.acts.find((q) => String(q.id) === String(arg)) || (arg ? null : M.acts[M.acts.length - 1]);
     if (!a) return { kind, title: "After your session", lead: "This session isn't in Ember's data yet. It shows once Garmin has it.", rows: [], why: [], move: null, card, missing: true };
     const same = M.acts.filter((q) => q.cat === a.cat && q.id !== a.id && q.date < a.date).slice(-5), avg = (k) => mean(same.map((q) => q[k]));
-    const d = M.byDate[a.date] || M.today, Td = d.target, nm = a.name || a.cat;
+    const d = M.byDate[a.date] || M.today, Td = d.target, nm = a.name || a.cat.charAt(0).toUpperCase() + a.cat.slice(1);
     const r = [
       { k: "strain", l: "Session strain", v: r1(a.wStrain), ref: same.length ? `your last ${same.length}: ${r1(avg("wStrain"))}` : "", tone: "" },
       { k: "dur", l: "Duration", v: dur(a.dur), ref: same.length ? `usual ${dur(avg("dur"))}` : "", tone: "" },
@@ -176,7 +176,7 @@ export function brief(kind, C, arg) {
   if (kind === "bedtime") {
     const lead = V.ready.v == null ? `Bed by ${bed} tonight.` : t === "low" ? `Recovery is ${V.ready.v}% today (30-day avg ${r0(V.ready.avg)}%) and sleep debt is ${dur(V.debt.v)}: tonight is for recovering.` : t === "good" ? `Recovery is ${V.ready.v}% today (30-day avg ${r0(V.ready.avg)}%): a regular night keeps it there.` : `Recovery is ${V.ready.v}% today (30-day avg ${r0(V.ready.avg)}%), with ${dur(V.debt.v)} of sleep debt.`;
     if (ok(M.today.strain) && T && !T.paused) rws.push({ k: "strain", l: "Strain today", v: r1(M.today.strain), ref: `target ${r1(T.lo)}–${r1(T.hi)}`, tone: M.today.strain > T.hi ? "poor" : M.today.strain >= T.lo ? "good" : "ok" });
-    return { kind, title: "Tonight", lead, rows: rws, why, move: { txt: `Be in bed by ${bed}.${C.plan ? " That's your plan." : ` That lines up with your card and gives you about ${dur(P.need)} before ${wake}.`}`, go: "bedtime" }, card, gp: V.health?.level === "red" ? GP : "",
+    return { kind, title: "Tonight", lead, rows: rws, why, move: { txt: `Be in bed by ${bed}.${C.plan ? " That's your plan." : ` That lines up with your card and gives you about ${dur(P.need)} of sleep before ${wake}.`}`, go: "bedtime" }, card, gp: V.health?.level === "red" ? GP : "",
       question: why.some((w) => /under their strain target/.test(w)) ? "What kept your days light this week: travel, work, or a planned easy stretch?" : "Anything tonight that might get in the way of that bedtime?" };
   }
   // morning
