@@ -46,7 +46,11 @@ ok(M3.days.some((d) => d.away === "ill" && d.target.paused === "ill" && d.target
   ok(pc && /^Lasts: still .* lower/.test(pc.lasts), "a two-day effect shows a Lasts line: " + (pc ? pc.text + " | " + pc.lasts : "missing"));
   ok(!RB.findings.some((f) => f.lasts), "a one-day effect has no Lasts line anywhere");
   ok(!RB.findings.some((f) => /the night after/.test(f.text + f.lasts)), "never 'the night after'");
-  ok(["found", "few", "none"].includes(RB.strength.state), "weightlifting status reported: " + JSON.stringify(RB.strength));
+  ok(RB.strength === undefined, "no forced weightlifting status");
+  // strength is never merged into the strain line: a planted lifting effect shows as its own line when strain also shows
+  const MD = mk((ds, i) => { if (ds[i].acts?.some((a) => a.cat === "strength") && ds[i + 1].hrv) ds[i + 1].hrv -= 16; });
+  const RD = runPatterns(MD.days, {});
+  ok(RD.findings.some((f) => f.beh === "cat:strength") && !RD.findings.some((f) => f.beh === "strain" && /strength/.test(f.note || "")), "a lifting effect stays its own line, never folded into strain");
 }
 ok(JOURNAL_CATALOG.length >= 40 && JOURNAL_SECTIONS.every(([sec]) => JOURNAL_CATALOG.some((t) => t.s === sec)) && new Set(JOURNAL_CATALOG.map((t) => t.k)).size === JOURNAL_CATALOG.length, `journal catalogue: ${JOURNAL_CATALOG.length} behaviours in ${JOURNAL_SECTIONS.length} sections, unique keys`);
 // stats helpers

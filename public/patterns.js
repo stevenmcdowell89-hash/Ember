@@ -12,7 +12,7 @@
 // Guard: Welch t per comparison, Benjamini–Hochberg q ≤ 0.10 across all of them, |effect| ≥ 0.35 SD and a minimum real
 // difference. Ranked by |effect| × confidence. New / emerging: passes now but didn't in the 90 days before, or grew a lot.
 
-export const PATTERNS_V = "patterns v3";
+export const PATTERNS_V = "patterns v3.1";
 export const WINDOW = 90;
 const ok = (x) => x != null && Number.isFinite(x);
 const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
@@ -186,8 +186,8 @@ export function runPatterns(days, journal = {}, opt = {}) {
   const overlap = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n++; return n / (Math.min(a.size, b.size) || 1); }; // share of the rarer one's days
   // Strain or the activity? (Steven's rule.) For each activity whose finding goes the same way as high strain, test high-strain
   // days WITHOUT that activity against ordinary days without it. If the effect holds there too, strain is the cause and the
-  // activity line is dropped; if not, it's specific to the activity and the strain line is dropped. Strength is reported on
-  // its own either way.
+  // activity line is dropped; if not, it's specific to the activity and the strain line is dropped. Strength is never merged
+  // into strain (its effect is different): it shows like any other behaviour, only if it has a pattern.
   const split = {};
   const sb = B.find((b) => b.k === "strain");
   if (sb && S.strain) {
@@ -232,9 +232,6 @@ export function runPatterns(days, journal = {}, opt = {}) {
   const emerging = live.filter((f) => f.emerging).slice(0, 3);
   // why fewer than 5: behaviours that had enough nights to test at all
   const tested = new Set(now.map((t) => t.b.k)).size;
-  // Weightlifting is reported on its own; if it can't be, say why
-  const sbk = B.find((b) => b.k === "cat:strength"); let nLift = 0; if (sbk) for (let i = Math.max(0, last - N); i < last; i++) if (!days[i].away && sbk.f(days[i])) nLift++;
-  const strength = live.some((f) => f.beh === "cat:strength") ? { state: "found" } : nLift < NMIN ? { state: "few", n: nLift } : { state: "none", n: nLift };
-  return { v: PATTERNS_V, date: days[last].date, window: N, tests: now.length, tested, behaviours: B.length, positive, negative, emerging, strength, findings: live };
+  return { v: PATTERNS_V, date: days[last].date, window: N, tests: now.length, tested, behaviours: B.length, positive, negative, emerging, findings: live };
 }
 const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100, r4 = (x) => Math.round(x * 1e4) / 1e4;

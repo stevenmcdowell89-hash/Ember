@@ -392,7 +392,7 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     rule: when an activity (padel, runs, rides, walks) shows the same effect, Ember tests high-strain days WITHOUT that
     activity against ordinary days without it (p < 0.05, |d| ≥ 0.35, same direction). Holds → one strain line (activity
     dropped, named in a note); doesn't → the activity line (strain dropped). Strength is never merged.
-  - **Weightlifting** has its own panel: found / tested with no clear effect (n) / too few sessions (n < 6).
+  - **Weightlifting** is its own behaviour, never merged into strain. (v11.3: no forced panel; it shows only if it has a pattern.)
   - **Lasting effects**: lag 1 (the following night, readiness the morning after next) tested for the behaviours found,
     leaving out days where the behaviour repeated the next day; shown as "Lasts: still …" on the same line only if it passes
     the guard on its own AND goes the same way (an opposite move is a rebound, not a lasting effect).
