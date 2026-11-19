@@ -25,10 +25,12 @@ export const qual = (q) => (q ? q.toLowerCase().replace(/_/g, " ") : "–");
 export const ord = (k) => k + (k % 10 === 1 && k !== 11 ? "st" : k % 10 === 2 && k !== 12 ? "nd" : k % 10 === 3 && k !== 13 ? "rd" : "th");
 
 // ---------- palette: one accent per domain ----------
-export const COL = { green: "#3ccf8e", amber: "#f0b44c", red: "#f06a5d", blue: "#6aa8ff", violet: "#a08bff", teal: "#45c7cf", grey: "#3a414c", orange: "#ff8a4c", ink: "#edf0f4", muted: "#98a1ad", dim: "#69727e" };
+// v9.0 palette (Steven's design steer, 19 Nov 2026): warm dark base; ember = today/attention, blue = normal or target band,
+// lavender = sleep, amber = warning/load, green = healthy. Same roles as before, new values.
+export const COL = { green: "#5fc9a0", amber: "#f5b83d", red: "#ff8a6b", blue: "#8fb0ff", violet: "#a99bff", teal: "#4fc4c4", grey: "#3a322c", orange: "#ff7a45", ink: "#f4eee8", muted: "#b5aba2", dim: "#9c928a", band: "#2f4470", bandN: "#25344f", soft: "#ffb38a" };
 export const DOM = { sleep: COL.violet, strain: COL.orange, recovery: COL.green, hr: COL.red, hrv: COL.blue, bb: COL.teal, stress: COL.amber };
 export const ST_COL = { green: COL.green, amber: COL.amber, red: COL.red, high: COL.blue, none: COL.grey, insufficient: COL.grey };
-export const CAT_COL = { strength: "#a08bff", padel: "#45c7cf", run: "#3ccf8e", ride: "#f0b44c", walk: "#98a1ad", other: "#69727e" };
+export const CAT_COL = { strength: "#a99bff", padel: "#4fc4c4", run: "#5fc9a0", ride: "#f5b83d", walk: "#b5aba2", other: "#9c928a" };
 export const CAT_AB = { strength: "STR", padel: "PDL", run: "RUN", ride: "RDE", walk: "WLK", other: "ACT" };
 export const STG = { deep: "#4b63e0", light: "#8496f5", rem: "#b394ff", awake: "#5d6572" };
 export const scoreCol = (s) => (s == null ? COL.grey : s >= 67 ? COL.green : s >= 34 ? COL.amber : COL.red);
@@ -50,6 +52,25 @@ export function spark(vals, color, { w = 140, h = 34, band, bars = false } = {})
   if (bars) { const bw = (w / v.length) * 0.56; v.forEach((x, i) => { if (x != null) s += `<rect x="${X(i) - bw / 2}" y="${Y(x)}" width="${bw}" height="${Math.max(1, Y(lo) - Y(x))}" rx="1" fill="${color}" opacity="${i === v.length - 1 ? 1 : 0.42}"/>`; }); }
   else { let p = ""; v.forEach((x, i) => { if (x != null) p += `${p ? "L" : "M"}${X(i).toFixed(1)},${Y(x).toFixed(1)}`; }); const last = v.length - 1 - [...v].reverse().findIndex((x) => x != null);
     s += `<path d="${p}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${X(last)}" cy="${Y(v[last])}" r="2.6" fill="${color}"/>`; }
+  return s + "</svg>";
+}
+
+// v9.0 RangeSparkline (Today's HRV, resting HR and regularity cards): last N values against your normal band (shaded, its two
+// limits labelled in an 18 px gutter) or a dashed threshold; the last value is labelled, its dot in ember when out of range.
+export function rangeSpark(vals, { w = 148, h = 64, band, threshold, color = COL.blue, out = false, fmt = (x) => Math.round(x), label = "" } = {}) {
+  const v = vals.map((x) => (x == null || Number.isNaN(x) ? null : x)), ok = v.filter((x) => x != null);
+  if (ok.length < 2) return `<svg width="${w}" height="${h}"></svg>`;
+  const refs = band ? band : threshold != null ? [threshold] : [];
+  let lo = Math.min(...ok, ...refs), hi = Math.max(...ok, ...refs); const padv = (hi - lo || 1) * 0.18; lo -= padv; hi += padv;
+  const g = 22, X = (i) => g + 4 + (i / (v.length - 1)) * (w - g - 10), Y = (x) => 6 + (1 - (x - lo) / (hi - lo)) * (h - 12);
+  let s = `<svg class="rspark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">`;
+  if (band) s += `<rect x="${g}" width="${w - g}" y="${Y(band[1])}" height="${Math.max(1, Y(band[0]) - Y(band[1]))}" fill="${COL.bandN}" rx="2"/><text x="0" y="${Y(band[0]) - Y(band[1]) < 11 ? Y(band[1]) - 1 : Y(band[1]) + 3.5}" class="rs-ax">${fmt(band[1])}</text><text x="0" y="${Y(band[0]) - Y(band[1]) < 11 ? Y(band[0]) + 9 : Y(band[0]) + 3.5}" class="rs-ax">${fmt(band[0])}</text>`;
+  else if (threshold != null) s += `<line x1="${g}" x2="${w}" y1="${Y(threshold)}" y2="${Y(threshold)}" stroke="${COL.dim}" stroke-dasharray="3 3"/><text x="0" y="${Y(threshold) + 3.5}" class="rs-ax">${fmt(threshold)}</text>`;
+  let p = ""; v.forEach((x, i) => { if (x != null) p += `${p ? "L" : "M"}${X(i).toFixed(1)},${Y(x).toFixed(1)}`; });
+  const li = v.length - 1 - [...v].reverse().findIndex((x) => x != null), lx = X(li), ly = Y(v[li]);
+  const prev = v.slice(0, li).filter((x) => x != null).pop(), below = prev != null && Y(prev) < ly ? true : ly < 16 ? true : false;
+  s += `<path d="${p}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx}" cy="${ly}" r="4" fill="${out ? COL.orange : color}"/>`;
+  s += `<text x="${lx - 5}" y="${below ? Math.min(h - 1, ly + 15) : Math.max(9, ly - 7)}" text-anchor="end" class="rs-v" style="fill:${out ? COL.soft : COL.ink}">${fmt(v[li])}</text>`;
   return s + "</svg>";
 }
 

@@ -317,3 +317,11 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   illness no longer makes the same effort score less. Readiness and load/TRIMP keep that day's resting HR. `STRAIN_V` 6
   (cron recompute of stored days and sessions; intraday rows gain `restBase`). Padel sessions move ≤ 0.2, so no refit.
   Cache `hd-v8.10`. Known: sample mode shows a 39 px sideways overflow on phone Today (sample-data tile); real data is 0.
+- **Round 33 (v9.0, 19 Nov 2026): visual redesign, no functional change.** Steven's design steer (`ember-today-reference`,
+  board E). See `docs/handovers/HANDOVER-r33.md`. New tokens in `styles.css :root` (warm dark `#110f0e`, cards `#1a1715`,
+  sleep cards `#17162a`, ember `#ff7a45`, blue band `#2f4470`/`#8fb0ff`) and in `ui.js COL` (same roles, new values);
+  Bricolage Grotesque for numbers, Inter for text; 24/20/18 px radii, 10 px gaps; uppercase card labels (`.clbl`). Today
+  rebuilt into the reference's cards from the same values: readiness hero with last-night driver grid and 0–100 bar,
+  strain card with blue band / ember fill / white "typical by now" tick + key + stat row, half-card pairs, `rangeSpark()`
+  (ui.js) for HRV / resting HR / regularity, day bars for target hit, four stat tiles. Other pages pick the look up through
+  the tokens; sleep heroes and Tonight use the lavender sleep card. The three principles are unchanged. Cache `hd-v9.0`.
