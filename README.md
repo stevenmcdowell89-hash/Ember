@@ -31,6 +31,7 @@ Cloudflare pieces (all on the workers.dev subdomain, no routes):
 | D1 | `sandbox-health-dashboard` (`ab10cb4e-196c-42af-aa31-430d433a7458`) | all his data; kept its old name because D1 has no safe rename |
 | Secret | `VIEW_TOKEN` | the `?k=` key in his private link. Not a Garmin or Cloudflare credential |
 | Secret | `GARMIN_KEY` | Garmin Personal API key; Steven adds it. Without it reads still work and the sync skips |
+| Secret | `ANTHROPIC_API_KEY` | Optional (v12.0). Steven adds it in the Cloudflare dashboard (Workers → ember → Settings → Variables and Secrets). Without it the AI layer (`src/ai.js`) stays dormant and everything except chat works |
 | Secret | `VAPID_PUBLIC` / `VAPID_PRIVATE` | Web Push key pair (v10.0), generated in memory and piped to `wrangler secret bulk`; never stored elsewhere. New keys = every phone must switch notifications on again |
 
 Secrets live on the Worker only (never in this repo or the bundle): `wrangler secret put GARMIN_KEY` / `VIEW_TOKEN`.
@@ -396,4 +397,31 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - **Lasting effects**: lag 1 (the following night, readiness the morning after next) tested for the behaviours found,
     leaving out days where the behaviour repeated the next day; shown as "Lasts: still …" on the same line only if it passes
     the guard on its own AND goes the same way (an opposite move is a rebound, not a lasting effect).
+
+- 2026-11-19 (round 50, **v12.0, v3 round 3: the coach, push briefs, reports; AI wired but dormant**). Built code-first
+  under Steven's 20:04 rule (nothing depends on AI; chat is the only AI-only part).
+  - **Principle 1 changes** (CLAUDE.md, About page, here): pop-up sheets are allowed for Settings, the ⓘ explainers **and
+    the coach**, which you can minimise to check the page underneath and bring back. Links inside it open pages as usual
+    (the coach minimises over the new page).
+  - `public/coach.js` (no AI): numbers vs his 30-day normal, the likely why (last night's signals vs band, yesterday's
+    behaviours that his own Patterns findings say cost or help him, the week's strain vs targets, sleep debt, health
+    monitor), one move, a question back; plain wording + research lines for findings; **rotation** (new/changed first,
+    a shown finding waits 7 days unless |Δd| ≥ 0.3, one per topic); briefs for morning / workout / bedtime; page notes;
+    weekly extras; the monthly report. Fixed GP wording when the health monitor is red.
+  - App: Daily outlook card on Today → coach sheet; ✦ Ask button on every page (a one-line note where the page has one);
+    `#brief/morning|bedtime|workout/<id>` (bedtime card with Commit = the existing bedtime plan input); weekly review rows
+    (Longevity age, average bedtime ± min, training time, zone 4–5 min, hard sets, steps a day) + an Opus slot hidden
+    without AI; `#month/<YYYY-MM>` monthly report (VO₂ max, RHR, HRV avg + trend, sleep, bedtimes, training, activities,
+    trends noticed = moved ≥ 0.5 SD vs the month before, strongest patterns); Settings → Coach AI (status, spend, off switch).
+  - Pushes open their briefs; morning/bedtime wording follows `pushState()` (last night's HRV and RHR vs 30-day averages,
+    words only, no figures); **monthly push** on the 1st 09:00–21:00 (switch unlocked; a pre-v12 locked-off `false` is
+    reset via `cfg.v = 2`).
+  - `src/ai.js` (official `@anthropic-ai/sdk`): Sonnet 5.5 day to day, Opus 5.5 for report paragraphs, server-side
+    refusal fallback (`fallbacks: "default"`). It only re-words a code-written text; every number in the reply must appear
+    in that text or its facts (push lines: no new numbers at all), diagnosis wording is rejected; timeout (8 s pages, 3 s
+    pushes, a hard race), errors, refusals, the off switch (`meta.ai_cfg`) or the **$20/month cap** (D1 `ai_log`, worst
+    case of each call checked before sending) → the code text unchanged. Cached per text in `ai_cache`. Endpoints
+    `/api/ai` (status), `/api/ai/cfg`, `/api/ai/enrich`, `/api/ai/chat`.
+  - Tests: `scripts/test/ai.mjs` (mocked API), `scripts/test/coach.mjs`, push.mjs extended; `scripts/test/shots12.cjs`
+    (sample-mode pages + coach at 3 sizes; `U=<url>` to run against the live Worker).
 
