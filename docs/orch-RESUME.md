@@ -397,7 +397,11 @@ from HANDOVER-r19.
 - **v10.1 live 20:36:** v10.1 · build 2026-11-19 20:34, hd-v10.1, 71d36f1 (bedtime push every night; usual-bedtime setting removed). Orch checks 20:38 clean; his phone shows as subscribed.
 - **v11.0 live 20:49 (v3 round 2):** v11.0 · build 2026-11-19 20:43, hd-v11.0, 864667b, HANDOVER-r46. #patterns (23 findings / 178 checks, phone-side engine posts to `pattern` table), #journal, #mode, #bedtime planner B (23:00 tonight).
   Orch checks 20:52 clean. v3 Needs me C_Test (6j3fwvQ9h74V3rF8). **Next: round 3 (coach sheet + insights, reports, weekly-review changes, monthly) on his OK** — needs his Anthropic API key as Worker secret; same worker session_01Rng7AGsMCUtdCXJ9Ht43T8 if < 55%.
-- **Running workers:** none. Pending wake 21:37 UTC (last poll 21:07, quiet). Orch 20:52: 57%, $23.09 → hand over at ~65%. Pending wake `trig_01GBB1aaXrVq3M1qJN4kfv3K` (20:49 UTC).
+- **21:08 Steven (6j3g3jmm6HFhP3P8, not completed):** "Journal and patterns aren't great." Journal → proper sectioned selector with many behaviours; "my journal" = tracked behaviours; plans add behaviours to active journal by default.
+  Patterns → only top 5 positive + top 5 negative behaviours (recent period) + new/emerging; behaviour → one headline effect, exact timing (no "the night after"); no repeats across HRV/RHR/REM/score; no tautologies (late bed → less sleep), no "high strain" as cause.
+  + Steven live "Go now" → **v11.1 fix relayed 21:09** to session_01Rng7AGsMCUtdCXJ9Ht43T8 (40%, $10.99), HANDOVER-r47. Reply 6j3g3w5j55qvc4qg. v3 → In progress. **On hand-back: curl + live.cjs + #journal #patterns.**
+  Round 3 (coach/reports, needs his API key) only after he's happy with round 2.
+- **Running workers:** session_01Rng7AGsMCUtdCXJ9Ht43T8 (v11.1). Pending wake `trig_0159j64Yy6P8ey89U5QPFWTb` (21:25 UTC). Orch 21:09: ~59%, ~$24 → **hand over at next poll if ≥ 60%**. Pending wake `trig_01GBB1aaXrVq3M1qJN4kfv3K` (20:49 UTC).
 - **Pending send_later:** none.
 - **Last poll:** none. First poll: look back to 17 Nov 15:30 UTC.
 
