@@ -11,7 +11,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Task → Decided; reply 6j3X4W6q9WgQcvrg. **On hand-back: curl stamp + live.cjs with the key.**
 - **v9.1 live 11:41:** **v9.1 · build 2026-11-19 11:38**, hd-v9.1, commit 7e288ee, HANDOVER-r34. Orch live.cjs 11:43 clean at 3 sizes, sentence gone, icon (ember pulse) checked.
   Task → Needs me C_Test (check 6j3X5XMqm7hqJJ68). Worker session_01Rng7AGwH5PoDa4YwdQLWtU idle, 37%, $8.50 (reuse for fixes while <60%).
-- **Running workers:** none (was r34). **Pending send_later:** `trig_012Qmw8viWuEzMSDHCMAbwk6` (11:57 UTC). Orch 11:36: 12%, $0.78.
+- **Running workers:** none (was r34). **Pending send_later:** `trig_01RNfvmx2SSLq1NGCsLeQu1L` (13:29 UTC). Last poll 11:58 UTC. Orch 11:58: 16%, $1.85.
 - get_session reports no cost and 0 used tokens so far; quote "not reported" rather than estimate.
 
 ## HANDOVER 19 Nov 2026 11:15 UTC (from orchestrator session_01Rng7AF3quk5VCTrk8azSxH, depth 0 of 8, context 64%, measured $25.50)
