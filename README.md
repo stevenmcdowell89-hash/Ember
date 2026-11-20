@@ -587,3 +587,20 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   walk or a short session), and at most **2 nudges in any 7 days** (either kind; `runPush` counts sent nudges in
   push_log, `nudgeDry` simulates the cap in date order). Wording names the action, with a build-day variant; still no
   figures. `nudgeDry` adds `gap` per day and a `skips` tally.
+- 2026-11-20 (round 63, **v14.0: weekly plans, v4 round 1**). Steven 16:57/16:59/17:01: plans are habit trackers, picked in
+  WHOOP's three sections. `public/plan.js` (pure, shared with the Worker from round 2):
+  - **Pieces** in Metrics (sleep hours, asleep by / up by on N nights, SRI, steps, days over X steps, exercise / zone 4–5 /
+    zone 1–3 / strength minutes, strain-window days, rest days), Behaviours (a journal item done, or gone without, on N
+    evenings) and Activities (N sessions of a type). No outcome pieces (readiness, HRV, RHR, VO₂ max). Up to 6, validated by
+    `cleanPlan` (the AI drafts in round 2 go through it too).
+  - **Stored** as D1 `input` kind `plan`, one row per plan, never deleted; replacing (always through a confirm page) closes
+    the old one the same day as "replaced"; "End plan" marks it "ended". Neither week counts as missed.
+  - **Measured** per Sun–Sat week (the nights ending Sun–Sat morning for sleep pieces; journal evenings Sun–Sat). Part weeks
+    scale count and total targets; illness/travel days leave the week (all away = paused). States: met / on track / behind /
+    out of reach / missed. "Weeks met" counts met vs missed weeks.
+  - **Pages:** a Today card → `#plan` (pace per piece, weeks met, past weeks) → `#piece/<i>` (12 weeks of bars with the target
+    as the band, the week day by day) · `#planedit` builder (your usual beside every piece, code-built quick starts, warnings
+    that never block) · a Plan section in the weekly review (Keep / Step up / Edit). Plans add the journal behaviours they
+    use to My journal. Sample mode seeds a demo plan in memory.
+  - Tests: `scripts/test/plan.mjs`; screens: `scripts/test/shots140.cjs` (sample mode, asserts no writes).
+    `docs/handovers/HANDOVER-r63.md` has rounds 2–4, including the principle-1 change the muscle-map toggle (1B) needs.
