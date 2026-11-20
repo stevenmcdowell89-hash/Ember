@@ -101,7 +101,7 @@ export const wakeDate = (v) => (v == null || v === "" ? null : typeof v === "num
 export const MORNING_UNTIL = 13 * 60, SUNDAY_AT = 9 * 60, SUNDAY_UNTIL = 21 * 60, WORKOUT_HOURS = 4, EARLY_MIN = 7;
 // state: "low" | "ok" | "good" | null, from pushState(): last night's HRV and resting HR against his 30-day averages.
 // It only picks the words (no figures in a push: Steven, 18 Nov); the brief the push opens has the numbers.
-const MORNING_BODY = { low: "Your body is still recovering this morning. Tap for today's brief: the likely why and one thing to do.", good: "You've recovered well overnight. Tap for today's brief and what today can take.", ok: "Last night's sleep is in. Tap for this morning's brief: how you've recovered and today's one move." };
+const MORNING_BODY = { low: "Your body is still recovering this morning. Tap to see why, with the coach.", good: "You've recovered well overnight. Tap for what today can take.", ok: "Last night's sleep is in. Tap to see how you've recovered." };
 export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set(), state = null, nudge = null }) {
   const L = london(now), out = [], want = (type, key) => cfg.on[type] && !done.has(type + "|" + key);
   // Morning: last night's sleep has landed (stored on the wake date) and it's still the morning

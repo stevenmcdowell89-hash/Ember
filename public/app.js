@@ -901,7 +901,7 @@ const REC_M = {
   load: { l: "Highest load", fn: (a) => a.load, fmt: (v) => f0(v) + " TRIMP", pill: (c) => `Highest-load ${NOUN[c]}` },
   z45: { l: "Most zone 4–5", fn: (a) => a.z45, fmt: minF0, pill: (c) => `Most zone 4–5 · ${NOUN[c]}` },
   hr: { l: "Highest avg HR", fn: (a) => a.avgHR, fmt: bpmF, pill: (c) => `Highest avg HR · ${NOUN[c]}` },
-  hard: { l: "Most hard sets in a session", fn: (a) => a.lift?.hard, fmt: f1, pill: () => "Most hard sets" },
+  hard: { l: "Most hard sets in a session", fn: (a) => a.lift?.hard, fmt: (v) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : f1(v)), pill: () => "Most hard sets" },
 };
 const REC_FOR = { run: ["dist", "durT", "pace5", "strain"], ride: ["dist", "durT", "speed", "strain"], walk: ["dist", "durT", "paceW", "strain"], padel: ["dur", "strain", "z45", "hr"], other: ["dur", "strain", "z45", "hr"], strength: ["hard", "dur", "load"] };
 let recMemo = null;

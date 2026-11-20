@@ -40,7 +40,7 @@ export const NIGHT_TITLE = { calmest: "Your calmest night in a while", "most bro
 // push: { title, body } (no figures, Steven 18 Nov) }. Ranked by weight; "quiet" when nothing stands out.
 export function stories(M, PAT, { i = M.days.length - 1, journal = {}, custom = [] } = {}) {
   const D = M.days, d = D[i], y = D[i - 1], out = [];
-  if (!d || !y) return [{ kind: "quiet", weight: 0.1, facts: {}, line: "Not enough history yet to say what's different about this morning.", push: { title: "Your recovery is ready", body: "Last night's sleep is in. Tap for this morning's brief." } }];
+  if (!d || !y) return [{ kind: "quiet", weight: 0.1, facts: {}, line: "Not enough history yet to say what's different about this morning.", push: { title: "Your recovery is ready", body: "Last night's sleep is in. Tap to open Today with the coach." } }];
   const add = (s) => out.push(s);
   const sY = mainAct(y), sYY = mainAct(D[i - 2]);
   const prior = D.slice(Math.max(0, i - 120), i - 1).filter((q) => !q.away);
@@ -59,7 +59,7 @@ export function stories(M, PAT, { i = M.days.length - 1, journal = {}, custom = 
       line: up && rY >= 35 ? `A big jump: readiness ${rY} → ${rT}, HRV ${r0(y.hrv)} → ${r0(d.hrv)} since yesterday morning.` : up ? `Back on your normal: readiness ${rY} → ${rT}, HRV ${r0(y.hrv)} → ${r0(d.hrv)} since yesterday morning.${lows.length >= 4 ? ` After ${back} of your last ${lows.length} low mornings, a quiet day had you back above 50 like this.` : ""}`
         : `Readiness fell from ${rY} to ${rT} since yesterday morning${sY ? `, after ${actName(sY)} (strain ${r1(sY.wStrain)})` : ""}.${lowNow && lows.length >= 4 ? ` After ${back} of your last ${lows.length} low mornings, a quiet day had you back above 50 the next morning.` : ""}`,
       push: up && rY >= 35 ? { title: "A big bounce overnight", body: "Well above yesterday. Tap for why and what today can take." } : up ? { title: cause ? `Back to normal after ${actName(cause).toLowerCase()}` : "Back to normal", body: `One quiet day undid ${cause ? `${weekday(D[i - 2].date)}'s session` : "the dip"}. Tap for what today can take.` }
-        : { title: sY ? `${actName(sY)} is still in your system` : "A low morning", body: lowNow ? "Keep today easy: on your data a quiet day usually brings you back. Tap for why." : "Lower than yesterday. Tap for the likely why and today's one move." } });
+        : { title: sY ? `${actName(sY)} is still in your system` : "A low morning", body: lowNow ? "Keep today easy: on your data a quiet day usually brings you back. Tap for why." : "Lower than yesterday. Tap for the likely why." } });
   }
 
   // 1b. Low without a big swing: how many low mornings in a row, and how his past runs of low mornings ended
