@@ -167,3 +167,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 09:58 UTC · Steven 09:47 (6j3p28RVHCw88Vmg): 'work is fast, other benefits of B first?' → relayed to r55 worker (final straight-to-C vs hybrid); next 10:13 (trig_01QcMaYwk93E7y48AFrTxahQ). Orch $13.41, 58% → handover soon.
 - 20 Nov 09:59 UTC · r55 worker answered 09:47 (6j3p43Xrj4H4mX28): final rec STRAIGHT TO C (checks+guard → AI loop w/ them as tools + memory, server-side; ~$7–11/mo AI + Workers Paid $5/mo). Complete w/o comment = C + Workers Paid approved; 'C, no Workers Paid' = phone-side, plain push.
 - 20 Nov 10:15 UTC · handover at 64% ($15.19); starting a Fable successor (depth 4).
+- 20 Nov 10:15 UTC · handed over to session_01Rng7AEUp4m75pTzLrEy62p (Fable, depth 4); r55 worker told; no Ember wake pending from me; Status updated; stopping ($15.19, 64%).
