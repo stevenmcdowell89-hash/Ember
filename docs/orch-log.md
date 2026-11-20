@@ -224,3 +224,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 21:36 UTC · v16.0 checked; Strength tile count bug → v16.1; bedtime push due ~21:45.
 - 20 Nov 21:49 UTC · v16.2 ok; evening coach run ok (push 21:45) → Status; Steven 'B' → r65 v15.3. Next 22:04.
 - 20 Nov 21:55 UTC · v16.3 (B mapping) verified on his data; both workers holding.
+- 20 Nov 22:07 UTC · Ai bug → r65 v16.4; nav Today points → r66 reply; 2 v5.0 questions answered. Next 22:22.
