@@ -8,19 +8,19 @@ const nov17 = { items: [{ ex: "bench", rir: null, sets: rep(4, 42.5, 10) }, { ex
 const S = L.sessionLift(nov17, EX);
 ok(near(S.hard, 10.6, 0.05), "17 Nov: bench 3.6 + one ABC complex 7 = 10.6 (was 7.2): " + S.hard);
 ok(JSON.stringify(S.groups) === "[[0],[1,2,3]]", "clean + press + front squat auto-read as one complex");
-ok(S.byM.quads === 7 && S.byM.glutes === 7 && S.byM.hamstrings === 7, "a complex round counts once per muscle: quads 7, not 7 + 3.5");
+ok(S.byM.quads === 7 && S.byM.glutes === 7 && near(S.byM.hamstrings, 3.5), "a complex round counts once per muscle: quads 7, glutes 7 (not summed), hamstrings ½ (StrengthLog)");
 ok(near(S.byM.chest, 3.6), "bench without a tap counts as effort 7 → 0.9 × 4");
-ok(near(S.byM["front-delts"], 7 + 1.8), "front delts: ABC press main 7 + bench supporting ½ × 3.6");
+ok(S.byM["front-delts"] === 10 && S.capped.includes("front-delts"), "front delts: bench main 3.6 + ABC press main 7, capped 10 (StrengthLog: bench front delts primary)");
 const S20 = L.sessionLift({ items: [{ ex: "kb-clean-press", bells: 2, sets: rep(17, 20, 4) }] }, EX);
 ok(!S20.byM.quads && S20.byM["front-delts"] === 10, "clean & press: no quads");
 const sep = L.sessionLift({ items: nov17.items.map((it, i) => (i > 1 ? { ...it, cx: false } : it)) }, EX);
 ok(sep.groups.length === 4 && sep.byM.quads === 7 && near(sep.byM.glutes, 10), "cx:false splits the complex (glutes then sums: 7 + 7, capped 10)");
-ok(!S.byM["rear-delts"] && !S.byM.biceps && !S.byM.calves, "rear delts, biceps, calves get nothing");
+ok(!S.byM["rear-delts"] && !S.byM.biceps && near(S.byM.calves, 3.5), "rear delts, biceps nothing; calves ½ from the front squat");
 ok(L.effOf({ rir: "0-1" }) === 9 && L.effOf({ rir: "6+" }) === 4 && L.effOf({ eff: 7 }) === 7 && L.effOf({}) == null, "old reps-left → effort");
 ok(L.effCredit(10) === 1 && L.effCredit(8) === 1 && L.effCredit(7) === 0.9 && L.effCredit(6) === 0.7 && L.effCredit(5) === 0.7 && L.effCredit(4) === 0.5, "effort credit curve");
 // Steven's example: 100 clean & presses as 20 × 5, effort 7 → 10 main (capped), 5 supporting
 const dens = { items: [{ ex: "kb-clean-press", bells: 2, eff: 7, block: { min: 20 }, sets: rep(20, 24, 5) }] }, SD = L.sessionLift(dens, EX);
-ok(SD.byM["front-delts"] === 10 && SD.byM.triceps === 10 && SD.byM.glutes === 10 && SD.byM.hamstrings === 5 && SD.byM.traps === 5 && !SD.byM.quads, "density block 20×5 @7 → 10 main, 5 supporting");
+ok(SD.byM["front-delts"] === 10 && SD.byM.glutes === 10 && SD.byM.triceps === 5 && SD.byM.hamstrings === 5 && SD.byM.traps === 5 && !SD.byM.quads, "density block 20×5 @7 → 10 main (glutes, front delts), 5 supporting");
 // legacy custom exercise (9 groups)
 const mm = L.exMuscles({ name: "x", muscles: ["shoulders", "core", "back"] });
 ok(mm.main.join() === "front-delts,abs,back" && mm.sup.join() === "side-delts", "old 9-group exercise maps to the 14");
@@ -41,4 +41,7 @@ const old = 7.2, T = L.liftStrain(nov17, EX);
 ok(T.shs > old, "17 Nov strain sets went up: " + T.shs.toFixed(2));
 const kb17 = L.liftStrain({ items: [{ ex: "kb-clean-press", bells: 2, sets: rep(17, 20, 4) }] }, EX);
 ok(near(kb17.items[0].hs, 10), "KB strain: 17 sets × 0.75 (no tap = 7), capped at 10");
+ok(Object.entries(L.EXERCISES).every(([k, e]) => e.src || k === "split-squat"), "every built-in has a StrengthLog source except the split squat");
+const ov = { ...L.EXERCISES, "kb-clean": { ...L.EXERCISES["kb-clean"], main: ["glutes", "hamstrings"], sup: ["traps"], edited: true } };
+ok(L.sessionLift({ items: [{ ex: "kb-clean", eff: 8, sets: rep(5, 24, 2) }] }, ov).byM.hamstrings === 5, "an edited exercise overrides the built-in muscles");
 console.log(bad ? `muscle.mjs: ${bad} of ${n} FAILED` : `muscle.mjs: ${n} checks passed`); if (bad) process.exit(1);

@@ -1,5 +1,5 @@
 import { modePeriods, modeOn, PLAN_B, debtAt, fromGarmin, sampleData, sampleIntraday, sampleStream, buildModel, planner, healthspan, levers, weekEndIdx, direction, factorWeekly, factorInputs, HS_FACTORS, factorHR, vo2Target, HM_SIGNALS, DEFAULT_CONFIG, CATS, MODEL, STRENGTH_K, READY_W, READY_SC, tgtPoint, STRAIN_RAMP, STRAIN_B, STRAIN_K, STRAIN_TMAX, STRAIN_TH, strainScale, mean, median, sd, circMean, circSD, dayNum, iso } from "./model.js";
-import { complexGroups, autoComplex, EXERCISES, MUSCLES, MUSCLE_INFO, muscleOf, exMuscles, volZone, recovery, EFFORT, effLabel, effOf, effCredit, DEFAULT_EFF, SESSION_CAP, MIN_LOAD, WIN_SMALL, WIN_BIG, WIN_EXTRA, TYPES, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP } from "./lift.js";
+import { SRC_BASE, complexGroups, autoComplex, EXERCISES, MUSCLES, MUSCLE_INFO, muscleOf, exMuscles, volZone, recovery, EFFORT, effLabel, effOf, effCredit, DEFAULT_EFF, SESSION_CAP, MIN_LOAD, WIN_SMALL, WIN_BIG, WIN_EXTRA, TYPES, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP } from "./lift.js";
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
 import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, homePhase, homeBrief, chipFor, autoPrompt, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
 import { stories as morningStories, libBehaviours } from "./story.js";
@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v16.2 · build 2026-11-20 21:40";
+const BUILD = "v16.3 · build 2026-11-20 21:50";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1202,17 +1202,34 @@ function RoutineEdit(k) {
   $("#re-save").onclick = () => { saveInput("routine", k, { ...R, name: $("#re-name").value.trim() || R.name }); delete drafts["r:" + k]; done("routines"); };
   $("#re-arch").onclick = () => { saveInput("routine", k, { ...r0, archived: !r0.archived }); delete drafts["r:" + k]; done("routines"); };
 }
+// v15.3: StrengthLog is the source for the built-in muscles; every exercise opens its own page where he can change its
+// main and supporting muscles (built-ins too: saved as his own `exercise` input under the same key, edited: true).
+const mChips = (cls, on = []) => `<div class="row wrap mchips" style="gap:8px">${MUSCLE_INFO.map((m) => `<label class="mchip"><input type="checkbox" value="${m.k}" class="${cls}" ${on.includes(m.k) ? "checked" : ""}> ${m.name}</label>`).join("")}</div>`;
+const exTag = (k, e, L) => (EXERCISES[k] ? (L.exercise[k] ? "edited by you" : e.src ? "StrengthLog" : "Ember's, not verified") : "yours");
 function Exercises() {
   const L = LI(), EX = exList(L);
-  const chips = (cls) => `<div class="row wrap mchips" style="gap:8px">${MUSCLE_INFO.map((m) => `<label class="mchip"><input type="checkbox" value="${m.k}" class="${cls}"> ${m.name}</label>`).join("")}</div>`;
-  view.innerHTML = back() + `<h1 class="ptitle">Exercise list ${info("Exercise list", "<p>Each exercise names its <b>main</b> muscles (1 set per set done on the muscle map) and <b>supporting</b> muscles (½), from RP's 14. It also has a movement size (big compound or isolation, used by strain) and a type. Kettlebell moves take a bell count, so 2 × 24 kg counts as 48 kg.</p><p>The starter mapping is Ember's; tell me if one looks wrong for how you do it.</p>")}</h1>
-  ${TYPES.map((t) => `<section class="panel">${sec(TYPE_LABEL[t])}${Object.entries(EX).filter(([, e]) => e.type === t).map(([k, e]) => `<div class="kvrow"><span>${esc(e.name)}${L.exercise[k] ? ' <span class="ks">· yours</span>' : ""}<div class="ks">${esc(musTxt(e))}</div></span><span class="ks">${cap(e.size)}</span></div>`).join("")}</section>`).join("")}
+  view.innerHTML = back() + `<h1 class="ptitle">Exercise list ${info("Exercise list", `<p>Each exercise names its <b>main</b> muscles (1 set per set done on the muscle map) and <b>supporting</b> muscles (½), from RP's 14.</p><p><b>Source:</b> the built-in exercises use <a class="link" href="${SRC_BASE}exercise-directory/" target="_blank" rel="noopener">StrengthLog</a>'s "primary" (main) and "secondary" (supporting) muscles, checked 20 Nov 2026. StrengthLog's lower back and adductors aren't among the 14, so they don't count; obliques count as abs. The split squat has no StrengthLog page, so it's Ember's own.</p><p><b>Tap any exercise to change its muscles</b> for how you do it. Your change applies to all your logged sessions, past and future.</p>`)}</h1>
+  ${TYPES.map((t) => `<section class="panel">${sec(TYPE_LABEL[t])}${Object.entries(EX).filter(([, e]) => e.type === t).map(([k, e]) => `<a class="kvrow tap" data-go="exercise/${k}"><span>${esc(e.name)} <span class="ks">· ${exTag(k, e, L)}</span><div class="ks">${esc(musTxt(e))}</div></span><span class="ks">${cap(e.size)} ›</span></a>`).join("")}</section>`).join("")}
   <section class="panel">${sec("Add your own")}<label class="f"><span>Name</span><input id="ex-name" placeholder="e.g. KB windmill"></label>
   <label class="f">Type <select id="ex-type">${TYPES.map((t) => `<option value="${t}">${TYPE_LABEL[t]}</option>`).join("")}</select></label><label class="f">Size <select id="ex-size"><option value="compound">Compound</option><option value="isolation">Isolation</option></select></label>
-  <div class="ks" style="margin:10px 0 6px"><b>Main muscles</b> (count 1 per set)</div>${chips("ex-m")}
-  <div class="ks" style="margin:12px 0 6px"><b>Supporting muscles</b> (count ½)</div>${chips("ex-s")}
+  <div class="ks" style="margin:10px 0 6px"><b>Main muscles</b> (count 1 per set)</div>${mChips("ex-m")}
+  <div class="ks" style="margin:12px 0 6px"><b>Supporting muscles</b> (count ½)</div>${mChips("ex-s")}
   <div class="ks" id="ex-msg"></div><div class="row" style="margin-top:12px"><button class="btn" id="ex-add">Add exercise</button></div></section>${Footer()}`;
   $("#ex-add").onclick = () => { const nm = $("#ex-name").value.trim(), ms = [...view.querySelectorAll(".ex-m:checked")].map((c) => c.value), sup = [...view.querySelectorAll(".ex-s:checked")].map((c) => c.value).filter((m) => !ms.includes(m)); if (!nm || !ms.length) { $("#ex-msg").textContent = "Give it a name and at least one main muscle."; return; } let k = "my-" + slug(nm); while (EX[k]) k += "-2"; saveInput("exercise", k, { name: nm, main: ms, sup, size: $("#ex-size").value, type: $("#ex-type").value }); render(); };
+}
+function ExerciseEdit(k) {
+  const L = LI(), EX = exList(L), e = EX[k]; if (!e) { location.hash = "exercises"; return; }
+  const base = EXERCISES[k], mm = exMuscles(e), edited = !!(base && L.exercise[k]);
+  const srcTxt = base ? (base.src ? `StrengthLog lists: <b>${esc(musTxt(base))}</b>. <a class="link" href="${SRC_BASE}${base.src}/" target="_blank" rel="noopener">StrengthLog page ›</a>` : "No StrengthLog page for this one, so it's Ember's own mapping (not verified).") : "Your own exercise.";
+  view.innerHTML = back() + `<h1 class="ptitle">${esc(e.name)}</h1><div class="psub"><span class="ks">${TYPE_LABEL[e.type] || cap(e.type)} · ${cap(e.size)} · ${exTag(k, e, L)}</span></div>
+  <section class="panel wide"><p class="ks">${srcTxt}</p>${edited ? `<p class="ks">You changed this one. Now: <b>${esc(musTxt(e))}</b>.</p>` : ""}
+  <div class="ks" style="margin:10px 0 6px"><b>Main muscles</b> (count 1 per set)</div>${mChips("ee-m", mm.main)}
+  <div class="ks" style="margin:12px 0 6px"><b>Supporting muscles</b> (count ½)</div>${mChips("ee-s", mm.sup)}
+  <div class="ks" id="ee-msg" style="margin-top:8px"></div>
+  <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="ee-save">Save muscles</button>${edited ? `<button class="btn ghost" id="ee-reset">Back to StrengthLog's</button>` : ""}</div>
+  <p class="ks">A change applies to every session you've logged with ${esc(e.name)}, past and future, on the muscle map.${isSample() ? " Sample mode: changes stay on this screen only." : ""}</p></section>${Footer()}`;
+  $("#ee-save").onclick = () => { const ms = [...view.querySelectorAll(".ee-m:checked")].map((c) => c.value), sup = [...view.querySelectorAll(".ee-s:checked")].map((c) => c.value).filter((m) => !ms.includes(m)); if (!ms.length) { $("#ee-msg").textContent = "Pick at least one main muscle."; return; } saveInput("exercise", k, { ...(L.exercise[k] || base || e), name: e.name, main: ms, sup, size: e.size, type: e.type, ...(base ? { edited: true } : {}) }); $("#ee-msg").textContent = "Saved."; render(); };
+  const r = $("#ee-reset"); if (r) r.onclick = () => { saveInput("exercise", k, null); render(); };
 }
 function Maxes() {
   const L = LI(), EX = exList(L), MX = maxes(L, actDateOf, M.today.date);
@@ -2269,7 +2286,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), strength: Strength, records: () => Records(arg) }[r || ""];
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), strength: Strength, records: () => Records(arg) }[r || ""];
   if (page) page(); else NotFound("That page isn't in Ember.");
   askButton(r);
   if (pendingCoach) { const p = pendingCoach; pendingCoach = null; openCoach(p.page, { brief: p.kind, arg: p.arg }); }

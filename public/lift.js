@@ -2,44 +2,48 @@
 // Stored in D1 `input` rows (no migration): kind "sets" (key = activity id), "routine" (key = routine id),
 // "exercise" (key = custom exercise id), "tm" (key = exercise id → training max in kg). Routines are archived, never deleted.
 
-// Starter exercise list (v15.0, round 65). main / sup: the muscles each exercise trains (RP's 14, keys in MUSCLES).
+// Exercise list (v15.3). main / sup: the muscles each exercise trains (RP's 14 keys). Source: StrengthLog's exercise
+// pages (https://www.strengthlog.com/<src>/, "Primary muscles worked" → main, "Secondary muscles worked" → sup ½), read
+// 20 Nov 2026. Their lower back and adductors aren't among RP's 14 (dropped); obliques → abs; forearm flexors →
+// forearms; lateral deltoid → side delts; rotator cuff dropped. src null = no StrengthLog page (Ember's own, unverified).
+// He can override any exercise's muscles in the app (an `exercise` input with the same key, edited: true).
 // A main muscle gets 1 set per set done, a supporting muscle ½ (Pelland et al. 2024: indirect sets fit best at half).
-// size: compound (big, multi-joint) or isolation. type: barbell / dumbbell / kb / bodyweight / machine.
-// kb exercises take a bell count (1 or 2); volume and maxes use the total weight (kg × bells).
+// size: compound or isolation (strain). type: barbell / dumbbell / kb / bodyweight / machine. kb takes a bell count.
 // ballistic: swings, cleans, snatches and clean & press, where heart rate already sees much of the cost (STRAIN-4 discount).
-const E = (name, main, sup, size, type, ballistic = false) => ({ name, main, sup, size, type, ballistic });
+export const SRC_BASE = "https://www.strengthlog.com/";
+const E = (name, main, sup, size, type, src, ballistic = false) => ({ name, main, sup, size, type, src, ballistic });
 export const EXERCISES = {
-  "back-squat": E("Back squat", ["quads", "glutes"], ["hamstrings", "abs"], "compound", "barbell"),
-  "front-squat": E("Front squat", ["quads", "glutes"], ["abs", "back"], "compound", "barbell"),
-  "deadlift": E("Deadlift", ["hamstrings", "glutes", "back"], ["traps", "forearms", "quads"], "compound", "barbell"),
-  "rdl": E("Romanian deadlift", ["hamstrings", "glutes"], ["back", "forearms"], "compound", "barbell"),
-  "bench": E("Bench press", ["chest"], ["triceps", "front-delts"], "compound", "barbell"),
-  "ohp": E("Overhead press", ["front-delts", "triceps"], ["side-delts", "traps", "abs"], "compound", "barbell"),
-  "bb-row": E("Barbell row", ["back"], ["biceps", "rear-delts", "traps", "forearms"], "compound", "barbell"),
-  "db-bench": E("Dumbbell bench press", ["chest"], ["triceps", "front-delts"], "compound", "dumbbell"),
-  "db-row": E("Dumbbell row", ["back"], ["biceps", "rear-delts"], "compound", "dumbbell"),
-  "db-press": E("Dumbbell shoulder press", ["front-delts", "triceps"], ["side-delts"], "compound", "dumbbell"),
-  "split-squat": E("Split squat", ["quads", "glutes"], ["hamstrings"], "compound", "dumbbell"),
-  "db-curl": E("Dumbbell curl", ["biceps"], ["forearms"], "isolation", "dumbbell"),
-  "lat-raise": E("Lateral raise", ["side-delts"], ["traps"], "isolation", "dumbbell"),
-  "tri-ext": E("Triceps extension", ["triceps"], [], "isolation", "dumbbell"),
-  "pull-up": E("Pull-up", ["back"], ["biceps", "rear-delts", "forearms"], "compound", "bodyweight"),
-  "chin-up": E("Chin-up", ["back", "biceps"], ["forearms", "rear-delts"], "compound", "bodyweight"),
-  "dip": E("Dip", ["chest", "triceps"], ["front-delts"], "compound", "bodyweight"),
-  "push-up": E("Push-up", ["chest"], ["triceps", "front-delts", "abs"], "compound", "bodyweight"),
-  "plank": E("Plank (reps = seconds)", ["abs"], [], "isolation", "bodyweight"),
-  "lat-pulldown": E("Lat pulldown", ["back"], ["biceps", "rear-delts"], "compound", "machine"),
-  "leg-press": E("Leg press", ["quads"], ["glutes"], "compound", "machine"),
-  "kb-swing": E("KB swing", ["glutes", "hamstrings"], ["back", "forearms", "abs"], "compound", "kb", true),
-  "kb-clean-press": E("KB clean & press", ["front-delts", "triceps", "glutes"], ["hamstrings", "traps", "side-delts", "abs"], "compound", "kb", true),
-  "kb-clean": E("KB clean", ["glutes", "hamstrings"], ["traps", "back", "forearms"], "compound", "kb", true),
-  "kb-snatch": E("KB snatch", ["glutes", "hamstrings"], ["front-delts", "traps", "back", "forearms"], "compound", "kb", true),
-  "kb-goblet": E("KB goblet squat", ["quads", "glutes"], ["abs"], "compound", "kb"),
-  "kb-front-squat": E("KB front squat", ["quads", "glutes"], ["abs", "back"], "compound", "kb"),
-  "kb-press": E("KB press", ["front-delts", "triceps"], ["side-delts", "abs"], "compound", "kb"),
-  "kb-row": E("KB row", ["back"], ["biceps", "rear-delts"], "compound", "kb"),
-  "kb-tgu": E("KB Turkish get-up", ["abs", "front-delts"], ["glutes", "triceps", "side-delts"], "compound", "kb"),
-  "kb-carry": E("KB farmer's carry (reps = metres)", ["forearms", "traps"], ["abs", "glutes"], "compound", "kb"),
+  "back-squat": E("Back squat", ["quads", "glutes"], ["calves"], "compound", "barbell", "squat"),
+  "front-squat": E("Front squat", ["quads", "glutes"], ["calves"], "compound", "barbell", "front-squat"),
+  "deadlift": E("Deadlift", ["glutes"], ["quads", "hamstrings", "traps", "forearms"], "compound", "barbell", "deadlift"),
+  "rdl": E("Romanian deadlift", ["glutes", "hamstrings"], ["traps", "forearms"], "compound", "barbell", "romanian-deadlift"),
+  "bench": E("Bench press", ["chest", "front-delts"], ["triceps"], "compound", "barbell", "bench-press"),
+  "ohp": E("Overhead press", ["front-delts"], ["triceps", "side-delts"], "compound", "barbell", "overhead-press"),
+  "bb-row": E("Barbell row", ["back", "traps", "rear-delts"], ["biceps", "forearms"], "compound", "barbell", "barbell-row"),
+  "db-bench": E("Dumbbell bench press", ["chest", "front-delts"], ["triceps"], "compound", "dumbbell", "dumbbell-chest-press"),
+  "db-row": E("Dumbbell row", ["back", "traps", "rear-delts"], ["biceps", "forearms"], "compound", "dumbbell", "dumbbell-row"),
+  "db-press": E("Dumbbell shoulder press", ["front-delts"], ["triceps", "side-delts"], "compound", "dumbbell", "dumbbell-shoulder-press"),
+  "split-squat": E("Split squat", ["quads", "glutes"], ["hamstrings"], "compound", "dumbbell", null),
+  "db-curl": E("Dumbbell curl", ["biceps"], ["forearms"], "isolation", "dumbbell", "dumbbell-curl"),
+  "lat-raise": E("Lateral raise", ["side-delts"], ["front-delts"], "isolation", "dumbbell", "dumbbell-lateral-raise"),
+  "tri-ext": E("Triceps extension", ["triceps"], [], "isolation", "dumbbell", "dumbbell-standing-triceps-extension"),
+  "pull-up": E("Pull-up", ["back"], ["biceps", "rear-delts", "forearms"], "compound", "bodyweight", "pull-up"),
+  "chin-up": E("Chin-up", ["back"], ["biceps", "rear-delts", "forearms"], "compound", "bodyweight", "chin-up"),
+  "dip": E("Dip", ["chest", "front-delts", "triceps"], [], "compound", "bodyweight", "bar-dip"),
+  "push-up": E("Push-up", ["chest", "front-delts"], ["triceps", "abs"], "compound", "bodyweight", "push-up"),
+  "plank": E("Plank (reps = seconds)", ["abs"], [], "isolation", "bodyweight", "plank"),
+  "lat-pulldown": E("Lat pulldown", ["back"], ["biceps", "rear-delts", "forearms"], "compound", "machine", "lat-pulldown-with-pronated-grip"),
+  "leg-press": E("Leg press", ["quads", "glutes"], ["hamstrings"], "compound", "machine", "leg-press"),
+  "kb-swing": E("KB swing", ["glutes"], ["hamstrings", "traps", "forearms"], "compound", "kb", "kettlebell-swing", true),
+  "kb-clean-press": E("KB clean & press", ["glutes", "front-delts"], ["hamstrings", "traps", "forearms", "triceps", "side-delts", "abs"], "compound", "kb", "kettlebell-clean-and-press", true),
+  "kb-clean": E("KB clean", ["glutes"], ["hamstrings", "traps", "forearms", "abs"], "compound", "kb", "kettlebell-clean", true),
+  "kb-snatch": E("KB snatch", ["glutes"], ["hamstrings", "traps", "forearms"], "compound", "kb", "kettlebell-snatch", true),
+  "kb-goblet": E("KB goblet squat", ["quads", "glutes"], ["calves"], "compound", "kb", "goblet-squat"),
+  "kb-front-squat": E("KB front squat", ["quads", "glutes"], ["calves"], "compound", "kb", "kettlebell-front-squat"),
+  "kb-press": E("KB press", ["front-delts"], ["triceps", "side-delts"], "compound", "kb", "kettlebell-press"),
+  "kb-row": E("KB row", ["back", "traps", "rear-delts"], ["biceps", "forearms"], "compound", "kb", "kettlebell-row"),
+  "kb-tgu": E("KB Turkish get-up", ["abs", "front-delts", "side-delts", "rear-delts", "glutes"], ["quads", "hamstrings", "traps", "back"], "compound", "kb", "turkish-get-up"),
+  "kb-carry": E("KB farmer's carry (reps = metres)", ["forearms", "abs", "glutes", "traps"], ["quads", "calves", "side-delts"], "compound", "kb", "farmers-walk"),
 };
 // RP's 14 muscles: Renaissance Periodization's volume landmarks, direct working sets a week, as published on each muscle's
 // "hypertrophy training tips" page at rpstrength.com (checked 20 Nov 2026; every landmark is a range there). Coaching

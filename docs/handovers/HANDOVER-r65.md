@@ -88,3 +88,18 @@ that hit quads … you have 15 counted?".
   obliques → abs; forearm flexors → forearms; lateral deltoid → side delts. Full change table is in the task comment.
 - Options put to him: A switch to StrengthLog; B (rec) A + he can edit any exercise's muscles (override via `exercise`
   input with the built-in key); C keep. **Nothing changed or deployed.** Deploy only after the orchestrator's OK.
+
+## v16.3 (deployed 21:50, version 20fb9c86): footer `v16.3 · build 2026-11-20 21:50`, sw `hd-v16.3`
+Steven picked **B** (21:32, comment 6j3vfghWmVCCf9Q8). Named v16.3, not v15.3, because v16.2 (r66 nav work) was live and
+the stamp must not go backwards. Built on top of r66's main.
+- `EXERCISES` now follow StrengthLog (primary → main, secondary → ½; lower back, adductors, rotator cuff dropped;
+  obliques → abs). Each has `src` (StrengthLog slug); split squat `src: null` = Ember's own, unverified.
+- `#exercises`: each row taps to `#exercise/<key>` (new page `ExerciseEdit`): StrengthLog's list with a link to the page,
+  main / supporting chips, Save (an `exercise` input under the same key, `edited: true`), "Back to StrengthLog's" (saves
+  null, so `exList` falls back to the built-in). Tags: StrengthLog / edited by you / yours / Ember's, not verified.
+- His numbers (read-only): 17 Nov counted 10.6; quads 7, glutes 7, front delts 10 (capped: bench main 3.6 + ABC 7),
+  triceps 5.3, hamstrings/traps/forearms/abs/side delts/calves 3.5, chest 3.6. 20 Nov C&P: glutes, front delts 10;
+  hamstrings, traps, forearms, triceps, side delts, abs 5. 7 days: front delts 20, glutes 17, triceps 10.3, hamstrings
+  8.5, traps 8.5, forearms 8.5, abs 8.5, side delts 8.5, quads 7, chest 3.6, calves 3.5; back, rear delts, biceps 0.
+- Strain unchanged (170 / 63 units): strain doesn't use the muscle mapping (novelty needs 3 earlier sessions).
+- Tests: muscle.mjs 25; all suites pass. shots163.cjs at 412/800/1280: clean, no writes.
