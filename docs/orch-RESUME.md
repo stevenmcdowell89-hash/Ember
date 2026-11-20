@@ -23,6 +23,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Check comment **6j3pRwf5FVG6j4g8**; v3 stays **Needs me, C_Test**. Summary sent to the worker (idle, **56%, $17.88**; retire it: next round = fresh Fable worker from HANDOVER-r57; its next lever if he says "still reworded stats" = don't offer ember_stories up front).
   **TOMORROW 07:05+ (first real coach run): read `/api/ai/coach` (today's take), `/api/push` log (morning row, AI line?), `/api/ai` (spend, rejections) with the key, and note the result on v3.**
 - **Running workers:** none. **Pending send_later:** `trig_01APzTDu71NEB5LQba7iV5PB` (11:42 UTC). Orch $5.34, 25%. Steven's last comment: 10:46.
+- **11:44 poll: Steven 11:37 on v3 (6j3pWQh8hmpx3xr8, not completed = discussion):** "And does this extend to intra day insights, or the evening insights? Like how my day is going compared to normal, the goals, all of that stuff?" → answered by me 11:43 (**6j3pXRc8RFf2Rp7g**): morning only for now; day-so-far / evening / after-workout / chat still the older single-call way; same engine can extend (~1–2¢ an open); rec = read tomorrow's real morning take first; **"extend now" = start it today (fresh Fable worker from HANDOVER-r57; quote his 11:37 words)**. Nothing decided.
+- **Running workers:** none. **Pending send_later:** `trig_01PryKjdetqEfBjYWHATreck` (11:59 UTC). Orch $6.49, 28%.
 
 ## HANDOVER 20 Nov 2026 10:15 UTC (from orchestrator session_01Rng7AG1kC9i1Mg5DqTR9rh, depth 3 of 8, context 64%, measured $15.19)
 
