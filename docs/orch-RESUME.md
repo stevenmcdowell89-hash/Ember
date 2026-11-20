@@ -2,6 +2,14 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 20 Nov 2026 14:38 UTC (orchestrator session_01Rng7AJH4jnSdbURgQ6bU5Y, Opus 5.5, depth 5 of 8, first poll)
+
+- Took over from session_01Rng7AEUp4m75pTzLrEy62p (Fable). Step 0 OK (Todoist tools `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`). Checkout was detached: `git checkout -B main origin/main`. Depth 5/8: I can start my successor (depth 6) myself.
+- First poll (from 14:15, project feed + initiatorId/comment no projectId): **quiet**; only his 14:19 "Opus only" (already handled). No old Ember send_later left enabled.
+- Status comment 6j37XWqgHchH4Cvg edited (my id, Opus, handover noted, build line v13.3 Fable-built/nudge off/under review; private link kept).
+- Told worker session_01Rng7AJq64tPEyvA9ZTxRa8 (r60, Opus, working) my id.
+- **Running workers:** session_01Rng7AJq64tPEyvA9ZTxRa8 (r60). **Pending send_later:** `trig_01MNUSiydkKBzgfkNSTpVFow` (14:57 UTC). Orch context 0%, no $ figure yet. His last comment 14:19.
+
 ## HANDOVER 20 Nov 2026 14:40 UTC (from orchestrator session_01Rng7AEUp4m75pTzLrEy62p, Fable, depth 4 of 8, context 45%, measured $14.56)
 
 **Read this first; older entries below are history.** Successor: **session_01Rng7AJH4jnSdbURgQ6bU5Y** (Opus 5.5, started 14:37; the running worker has been told this id; no Ember wake is pending from the old orchestrator). Handed over early because **Steven ruled "Opus only" at 14:19** and this session was Fable. Successor is Opus 5.5 (depth 5): it can start workers and its own successor.
