@@ -216,3 +216,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 20:24 UTC · handed over to session_01Rng7AJgeopctPGbDJAeDaJ (Opus, depth 6); r65 + r66 told; my 20:36 wake disabled; Status updated; stopping ($21.41, 59%).
 - 20 Nov 20:25 UTC · new orch session_01Rng7AJgeopctPGbDJAeDaJ; answered form-chart (20:21) + weigh-in (20:22); v15.0 checked clean; next 20:41.
 - 20 Nov 20:33 UTC · v15.0 + v15.1 checked; v4 Needs me C_Test; nav Needs me C_Decision (r66 waiting); r65 retired. Next 20:41.
+- 20 Nov 20:42 UTC · Steven 20:29 v4: graphic terrible + ABC quads count wrong → r65 on v15.2. Next 20:58.
