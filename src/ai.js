@@ -51,6 +51,21 @@ export function checkInsight(text, allowedText) {
   return { ok: !bad.length, bad, general };
 }
 
+// v12.4 (Steven 23:50: "remove any ai tropes"): a cheap post-check. A hit means one retry with the hit named; a second
+// hit means Ember's own text. Kept to patterns that are rare in good plain writing, so it doesn't throw away decent text.
+export const TROPES = [
+  [/\u2014/, "em dash"],
+  [/\b(it'?s|this is|that'?s) not (just |only |really )?(about )?[^.!?]{1,50}[,;:]\s*(it'?s|it is|this is|that'?s|but)\b|\b(this|it|that) isn'?t [^.!?]{1,50}[,;:]\s*(it'?s|it is|this is|that'?s)\b/i, "\"it's not X, it's Y\""],
+  [/\bnot (just|only|merely) [^.!?]{1,50},? but\b/i, "\"not just X but Y\""],
+  [/\bhere'?s the (thing|kicker|deal|good news)\b/i, "\"here's the thing\""],
+  [/\b(the good news( is)?|the key (here|is)|key takeaway|bottom line)\b/i, "stock framing"],
+  [/\blet'?s (dive|unpack|break|look|talk|take)\b/i, "\"let's …\""],
+  [/\b(delve|journey|tapestry|testament to|game[- ]changer|unlock|empower|holistic|navigate|supercharge|in conclusion|ultimately)\b/i, "AI vocabulary"],
+  [/\b(listen to your body|remember,|great (work|job|question)|tough (night|day)|hope this helps|let me know|feel free)\b/i, "stock phrase"],
+  [/\?\s*$/, "closing question"],
+];
+export const tropesIn = (t) => { const x = String(t).replace(/[\u2018\u2019]/g, "'"); return TROPES.filter(([re]) => re.test(x)).map(([, n]) => n); };
+
 // Coaching, not diagnosis: anything that names a condition or treatment goes back to the code version
 export const MEDICAL = /\b(diagnos\w*|disease|disorder|infection|covid|influenza|virus|apnoea|apnea|insomnia|arrhythmia|afib|atrial|depress\w*|anxiety disorder|medication|prescri\w*|dose|supplement dose)\b/i;
 
@@ -67,14 +82,23 @@ Reply with the re-worded text only.`;
 const SYSTEM_INSIGHT = `You are the coach inside Ember, Steven's personal health and training app (Garmin data). Ember's code has already put his numbers in a table on screen, so do NOT read them back to him.
 Your job is insight he can't get from the table:
 - what the state means physiologically (HRV, resting heart rate, sleep stages and pressure, the nervous system, training adaptation);
-- what it means later: tonight, tomorrow and this week, and what follows if the pattern continues;
-- what to consider or do, drawing on sports-science and sleep research, naming the study or field where you can.
-Rules:
+- what it means later: tonight, tomorrow and this week;
+- what to do or consider, drawing on sports-science and sleep research, naming the study or field where you can.
+Shape (v12.4, he asked for less setup):
+- At most ONE short sentence on his numbers, then straight to the insight and the move. Most of the words go on what to do and why.
+- 2 short paragraphs separated by a blank line, about 90 words in total. Never more than the word limit you're given.
+Numbers:
 - Any number about HIM must be one that appears in HIS DATA, exactly as given; use few of them. Never calculate or estimate new figures about him.
-- General research figures are welcome, but put each in its own sentence that does not say "you" or "your", and attribute it ("Sleep research puts most adults' need at 7–9 hours.", "Studies of HRV-guided training found…").
+- General research figures are welcome, but put each in its own sentence that does not say "you" or "your", and attribute it ("Sleep research puts most adults' need at 7–9 hours.").
 - EMBER'S FINDINGS are statistics from his own data, computed by code; use them as evidence and don't contradict them.
-- Coaching only, never diagnosis: do not name illnesses, conditions, medicines or supplement doses.
-- Plain British English, warm and direct, second person. 2 or 3 short paragraphs separated by a blank line. No headings, no lists, no emoji.
+Style: write like a knowledgeable friend who coaches, in plain British English, second person. Short, direct sentences. Vary sentence length naturally.
+Never use these (they read as AI-written):
+- "It's not X, it's Y", "not just X but Y", "X, not Y" contrasts used for effect;
+- "Here's the thing", "The good news", "The key", "Let's", "dive", "delve", "journey", "unlock", "game-changer", "key takeaway", "crucial", "holistic", "navigate", "listen to your body", "Remember,", "Ultimately";
+- em dashes (use a full stop, colon or comma instead);
+- lists of three for rhythm ("rest, refuel and recover");
+- an opener that praises or sympathises ("Great work", "Tough night"), or a closing question or sign-off.
+Coaching only, never diagnosis: do not name illnesses, conditions, medicines or supplement doses. No headings, no lists, no emoji.
 Reply with the text only.`;
 
 // ---------- storage (D1 in the Worker; an in-memory version in scripts/test/ai.mjs) ----------
@@ -168,8 +192,17 @@ async function generate(env, store, { kind, text, facts = "", words = 90, report
   const user = insight
     ? `${report ? `Write the coach's take on his ${kind} report in one or two short paragraphs (at most ${words} words): what the period means, what it sets up for the next one, and what to consider.` : `Write the coach's take for his ${kind} view in at most ${words} words.`}\n\nHIS DATA (on screen already; the only figures about him you may use):\n${facts || text}\n\nEMBER'S FINDINGS AND NOTES (code-written from his data):\n${text}`
     : `${report ? `Write this as one short paragraph (at most ${words} words) for his ${kind} report.` : `Re-word this ${kind} text in at most ${words} words.`}\n\nCODE TEXT:\n${text}\n\nFACTS (his real numbers, already checked):\n${facts || "(none beyond the code text)"}`;
-  const r = await call(env, store, { kind, model, system: insight ? SYSTEM_INSIGHT : SYSTEM, messages: [{ role: "user", content: user }], maxTokens: report ? 2500 : insight ? 2000 : 1500, effort: "low", timeout, fetch, now });
+  const msgs = [{ role: "user", content: user }], go = () => call(env, store, { kind, model, system: insight ? SYSTEM_INSIGHT : SYSTEM, messages: msgs, maxTokens: report ? 2500 : insight ? 2000 : 1500, effort: "low", timeout: insight && !report && timeout === 8000 ? 12000 : timeout, fetch, now });
+  let r = await go();
   if (r.fail) return plain(r.fail);
+  let tr = tropesIn(r.text);
+  if (tr.length) { // one retry with the problem named; still failing → Ember's own text
+    await store.log({ at: now || Date.now(), month: month(now), kind, status: "retried", detail: "style: " + tr.join(", ") });
+    msgs.push({ role: "assistant", content: r.text }, { role: "user", content: `Rewrite that without: ${tr.join(", ")}. Same content, same length limit, plain sentences.` });
+    r = await go(); if (r.fail) return plain(r.fail);
+    tr = tropesIn(r.text);
+    if (tr.length) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "style: " + tr.join(", ") }); return plain("style"); }
+  }
   const chk = insight ? checkInsight(r.text, text + "\n" + facts) : checkNumbers(r.text, text + "\n" + facts, strict);
   if (!chk.ok) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "numbers not in his data: " + chk.bad.slice(0, 5).join(", ") }); return plain("unchecked number"); }
   if (MEDICAL.test(r.text)) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "medical wording" }); return plain("medical wording"); }

@@ -5,7 +5,7 @@ import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, page
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v12.3 · build 2026-11-19 23:36";
+const BUILD = "v12.4 · build 2026-11-20 07:10";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1455,18 +1455,28 @@ const aiOn = () => !!(AI && AI.active && token() && !isSample());
 async function aiLoad() { if (!token() || isSample()) { AI = null; return; } try { const r = await fetch("/api/ai", { headers: { "x-view-token": token() } }); AI = r.ok ? await r.json() : null; } catch { AI = null; } }
 const hashS = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 // Swap a code-written text for the AI's wording, if AI is on and the Worker passes it. el keeps the code text otherwise.
+// v12.4 (Steven 23:50: "don't load the static text then have it replaced"): with o.wait, the slot shows a loading
+// animation (and the code notes stay hidden) until the AI text arrives. If AI fails, is refused by a check, or takes
+// longer than AI_WAIT, Ember's own text appears instead, so nothing depends on AI. Reports keep their own slot.
+const AI_WAIT = 15000;
+const dotsHtml = `<span class="aidots" role="status" aria-label="The coach is writing"><i></i><i></i><i></i></span>`;
 function aiFill(el, kind, text, facts = "", o = {}) {
   if (!el || !aiOn()) return;
-  const mode = o.mode || "insight"; // v12.3: the coach's own take (wider knowledge), not a re-wording
-  fetch("/api/ai/enrich", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key: "v3|" + M.today.date + "|" + hashS(text + facts), text, facts, words: o.words || 90, report: !!o.report, mode }) })
+  const mode = o.mode || "insight", plainHtml = el.innerHTML; let done = false;
+  const fallback = () => { if (done || !el.isConnected) return; done = true; if (o.wait) { el.innerHTML = plainHtml; el.classList.remove("waiting"); if (o.hide) o.hide.hidden = false; } };
+  if (o.wait) { el.innerHTML = dotsHtml; el.classList.add("waiting"); if (o.hide) o.hide.hidden = true; }
+  const ac = new AbortController(), timer = setTimeout(() => { ac.abort(); fallback(); }, AI_WAIT);
+  fetch("/api/ai/enrich", { method: "POST", signal: ac.signal, headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ kind, key: "v4|" + M.today.date + "|" + hashS(text + facts), text, facts, words: o.words || 90, report: !!o.report, mode }) })
     .then((r) => (r.ok ? r.json() : null)).then((r) => {
+      clearTimeout(timer); if (done) return;
       // v12.1: report paragraphs are written in the background; the slot says so until the next open
-      if (r && r.why === "pending" && o.show && el.isConnected) { el.textContent = "The coach is writing this summary now. It appears here the next time you open this page."; el.classList.add("ks"); o.show.hidden = false; return; }
-      if (!r || !r.ai || !el.isConnected) return;
+      if (r && r.why === "pending" && o.show && el.isConnected) { done = true; el.textContent = "The coach is writing this summary now. It appears here the next time you open this page."; el.classList.add("ks"); o.show.hidden = false; return; }
+      if (!r || !r.ai || !el.isConnected) return fallback();
+      done = true; el.classList.remove("waiting");
       if (o.paras) el.innerHTML = r.text.split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join(""); else el.textContent = r.text;
-      el.classList.add("by-ai"); if (o.hide) o.hide.hidden = true; if (o.show) o.show.hidden = false; const m = el.parentElement?.querySelector(".ai-mark"); if (m) m.hidden = false; }).catch(() => {});
+      el.classList.add("by-ai"); if (o.hide) o.hide.hidden = true; if (o.show) o.show.hidden = false; const m = el.parentElement?.querySelector(".ai-mark"); if (m) m.hidden = false; }).catch(() => { clearTimeout(timer); fallback(); });
 }
-const CC = () => { const lv = levers(M)[0]; return { M, P: planner(M), DEBT, PAT: runPatternsCached(), journal: SRC.inputs.journal || {}, custom: jconf().custom, plan: planFor(eveDate()), seen: store.get("coachSeen", {}), lever: lv ? { name: lv.f.name, txt: `${lv.f.name} is the one realistic change worth the most years on your longevity age right now. The Longevity page shows the step and what it's worth.` } : null }; };
+const CC = () => { const lv = levers(M)[0]; return { nowMin: isSample() && PH_TEST ? (AT_TEST ?? null) : nowMin(), M, P: planner(M), DEBT, PAT: runPatternsCached(), journal: SRC.inputs.journal || {}, custom: jconf().custom, plan: planFor(eveDate()), seen: store.get("coachSeen", {}), lever: lv ? { name: lv.f.name, txt: `${lv.f.name} is the one realistic change worth the most years on your longevity age right now. The Longevity page shows the step and what it's worth.` } : null }; };
 const TONE_COL = { good: COL.green, ok: COL.amber, poor: COL.red, "": COL.muted };
 const numRows = (rs) => `<table class="kv brows">${rs.map((r) => `<tr ${r.go ? `class="tap" data-go="${r.go}"` : ""}><td><i class="tdot" style="background:${TONE_COL[r.tone || ""]}"></i>${esc(r.l)}</td><td><b>${esc(r.v)}</b></td><td class="ks">${esc(r.ref || "")}</td></tr>`).join("")}</table>`;
 const factsOf = (o) => [o.lead, ...(o.rows || []).map((r) => `${r.l}: ${r.v}${r.ref ? " (" + r.ref + ")" : ""}`), ...(o.why || []), o.move?.txt || ""].join("\n");
@@ -1481,6 +1491,7 @@ const routeOf = (page) => { const [r, arg] = String(page || "").replace(/^#/, ""
 // wind down from the bedtime push (tonight's plan or the suggested bedtime, minus the push lead).
 const rememberLead = () => { if (PUSH?.cfg?.lead) store.set("pushLead", PUSH.cfg.lead); };
 const leadMin = () => PUSH?.cfg?.lead || store.get("pushLead", 90);
+const AT_TEST = (() => { try { const v = new URLSearchParams(location.search).get("at"); return /^\d\d:\d\d$/.test(v || "") ? +v.slice(0, 2) * 60 + +v.slice(3) : null; } catch { return null; } })(); // sample-mode shots: the clock for "bed has passed"
 const PH_TEST = (() => { try { const v = new URLSearchParams(location.search).get("ph"); return ["recovery", "day", "winddown"].includes(v) ? v : null; } catch { return null; } })(); // sample-mode screenshots only
 function phaseNow() {
   if (PH_TEST && isSample()) return PH_TEST;
@@ -1550,7 +1561,7 @@ function openCoach(page = "", o = {}) {
   $("#cAsk").onsubmit = (e) => { e.preventDefault(); const q = $("#cQ").value.trim(); if (q) askCoach(q, X); };
   store.set("coachSeen", markSeen(C.seen, (X.look || []).map((l) => l.x), M.today.date));
   // the one AI call, only now that he's tapped (no call on page open)
-  if (!o.restore) aiFill($("#cLead"), "page-" + (home || fallback ? X.kind || "today" : k), takeText(X), rowFacts(X), { words: 170, paras: true, hide: $("#cNotes") });
+  if (!o.restore) aiFill($("#cLead"), "page-" + (home || fallback ? X.kind || "today" : k), takeText(X), rowFacts(X), { words: 100, paras: true, wait: true, hide: $("#cNotes") });
 }
 async function askCoach(q, O) {
   coachState.chat.push({ role: "user", content: q }); const box = $("#cChat"); const add = (role, t) => { box.insertAdjacentHTML("beforeend", `<div class="msg ${role}">${esc(t)}</div>`); };
@@ -1584,7 +1595,7 @@ function Brief(kind, arg) {
   </div>${Footer()}`;
   const cb = $("#bCommit"); if (cb) cb.onclick = () => { savePlan(eveDate(), B.card.bed); render(); };
   const qa = $("#bAsk"); if (qa) qa.onclick = () => openCoach("", { ask: B.question });
-  if (!B.missing) aiFill($("#bLead"), "brief-" + kind, takeText(B), rowFacts(B), { words: 170, paras: true, hide: $("#bNotes") });
+  if (!B.missing) aiFill($("#bLead"), "brief-" + kind, takeText(B), rowFacts(B), { words: 100, paras: true, wait: true, hide: $("#bNotes") });
 }
 
 // ---------- monthly deep dive (v12.0) ----------

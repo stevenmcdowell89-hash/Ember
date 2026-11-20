@@ -1,6 +1,6 @@
 // AI layer tests (v12.0) with a mocked Anthropic API: no real calls, no key, nothing sent anywhere.
 // Run: node scripts/test/ai.mjs
-import { enrich, runReports, nums, chat, pushLine, aiStatus, checkNumbers, checkInsight, sentences, costOf, worstCost, CAP_USD, MODELS, MEDICAL } from "../../src/ai.js";
+import { tropesIn, enrich, runReports, nums, chat, pushLine, aiStatus, checkNumbers, checkInsight, sentences, costOf, worstCost, CAP_USD, MODELS, MEDICAL } from "../../src/ai.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 
 const memStore = (spent = 0, on = true) => { const rows = [], cache = {}; let cfg = { on };
@@ -94,6 +94,20 @@ const code = "Readiness is 43% today (moderate; 30-day avg 61%). HRV 39 ms (avg 
   const f3 = mock(() => res(reply("Studies say 7–9 hours."))); ok((await pushLine(env, memStore(), { type: "bedtime", key: "k9", body: "Bed soon.", facts: "", fetch: f3 })) === "Bed soon.", "push lines stay strict: no research figures in a notification");
   const f4 = mock(() => res(reply("Your HRV is 39 ms against 57 usually. Studies of HRV-guided training suggest 24–48 hours of easier load."))); const r4 = await chat(env, memStore(), { messages: [{ role: "user", content: "Why is my HRV low?" }], facts: his, fetch: f4 });
   ok(r4.ai && !r4.unchecked, "chat: attributed research figures aren't flagged; his numbers check"); }
+
+// v12.4 (Steven 23:50): less setup, no AI tropes. The prompt bans them; a post-check retries once, then falls back.
+{ const his = "Readiness: 43% (30-day avg 61%)\nBe in bed by 23:10.";
+  const tropey = "It's not about last night's numbers, it's about the trend. Here's the thing: sleep debt adds up — so bed by 23:10.";
+  const clean = "Last night left you short. Sleep research puts most adults' need at 7–9 hours, and a regular bedtime repays debt faster than a lie-in.\n\nBe in bed by 23:10.";
+  ok(tropesIn(tropey).length === 3 && !tropesIn(clean).length, "trope check: catches \"it's not X, it's Y\", \"here's the thing\", em dash; passes plain text");
+  ok(tropesIn("How did that feel?").includes("closing question") && tropesIn("Let’s dive into last night.").length && tropesIn("This isn’t a failure, it is data.").length, "trope check: closing question, curly apostrophes");
+  const f = mock((n) => res(reply(n === 1 ? tropey : clean))), s = memStore();
+  const r = await enrich(env, s, { kind: "page-bedtime", key: "v4|a", text: "x", facts: his, mode: "insight", fetch: f });
+  ok(r.ai && r.text === clean && f.calls.length === 2 && /Rewrite that without/.test(f.calls[1].body.messages[2].content) && s.rows.some((x) => x.status === "retried"), "a tropey take is retried once with the problems named; the clean retry is used");
+  const f2 = mock(() => res(reply(tropey))), s2 = memStore(); const r2 = await enrich(env, s2, { kind: "page-bedtime", key: "v4|b", text: "Ember's own text.", facts: his, mode: "insight", fetch: f2 });
+  ok(!r2.ai && r2.why === "style" && r2.text === "Ember's own text." && f2.calls.length === 2, "still tropey after the retry → Ember's own text (2 calls at most)");
+  const sys = f.calls[0].body.system[0].text; ok(/At most ONE short sentence on his numbers/.test(sys) && /em dashes/.test(sys) && /It's not X, it's Y/.test(sys) && /about 90 words/.test(sys), "prompt: one line of setup at most, ~90 words, the banned patterns listed");
+  const f3 = mock(() => new Promise(() => {})); const t0 = Date.now(); const r3 = await enrich(env, memStore(), { kind: "page-x", key: "v4|c", text: "plain", facts: his, mode: "insight", timeout: 300, fetch: f3 }); ok(!r3.ai && r3.text === "plain" && Date.now() - t0 < 2000, "the wait is bounded: a hang falls back to Ember's text"); }
 
 // status, pricing, the number check
 { const st = await aiStatus({}, memStore()); ok(!st.active && st.why === "no key" && st.cap === 20, "status: dormant without a key, $20 cap");

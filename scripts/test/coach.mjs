@@ -3,7 +3,8 @@
 import { sampleData, buildModel, DEFAULT_CONFIG, dayNum, planner } from "../../public/model.js";
 import { runPatterns } from "../../public/patterns.js";
 import { sleepDebt } from "../../public/insights.js";
-import { outlook, brief, pageNote, pageBrief, pageKind, homePhase, homeBrief, dayBrief, chipFor, autoPrompt, KNOW, rotate, markSeen, weekExtras, monthly, prevMonth, monthOf, plainFinding, ROTATE_DAYS } from "../../public/coach.js";
+import { tropesIn } from "../../src/ai.js";
+import { bedPassed, outlook, brief, pageNote, pageBrief, pageKind, homePhase, homeBrief, dayBrief, chipFor, autoPrompt, KNOW, rotate, markSeen, weekExtras, monthly, prevMonth, monthOf, plainFinding, ROTATE_DAYS } from "../../public/coach.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const src = sampleData(dayNum(new Date("2026-11-19T12:00:00Z"))), J = {};
 src.days.slice(-120).forEach((d, i) => { const tags = i % 4 === 0 ? ["alcohol"] : []; J[d.date] = { tags, tracked: ["alcohol"] }; });
@@ -57,6 +58,19 @@ ok(pageNote("bedtime", C).line && pageNote("sleep", C) !== undefined, "page note
 ok(autoPrompt("act") && autoPrompt("log") && !autoPrompt("sleep") && !autoPrompt("training") && !autoPrompt("readiness") && !autoPrompt("bedtime") && !autoPrompt("m"), "auto-prompt on a workout; never on Sleep, Training, Readiness, Bedtime or a metric");
 ok(autoPrompt("hs", { hsRefresh: "2026-11-15", hsSeen: "2026-11-08" }) && !autoPrompt("hs", { hsRefresh: "2026-11-15", hsSeen: "2026-11-15" }) && autoPrompt("healthspan", { hsRefresh: "2026-11-15", hsSeen: null }), "Longevity prompts on its first open after the weekly refresh only");
 ok(autoPrompt("health", { health: "red" }) && autoPrompt("health", { health: "amber" }) && !autoPrompt("health", { health: "green" }) && !autoPrompt("week") && !autoPrompt("month"), "health monitor prompts only when a signal is off; the reports prompt through their own summary");
+
+// v12.4 (Steven 23:50): less setup, no AI tropes in Ember's own text, "bed as soon as you can" once the time has passed
+{ const all = [outlook(C), brief("morning", C), brief("bedtime", C), brief("workout", C), dayBrief(C), ...["sleep", "training", "longevity"].map((k) => pageBrief(k, C))];
+  const txt = (X) => [X.lead, ...(X.why || []), ...(X.later || []).map((l) => l.txt), ...(X.consider || []), X.move?.txt || ""];
+  const hits = all.flatMap((X) => txt(X).map((t) => [t, tropesIn(t)])).filter(([, h]) => h.length);
+  ok(!hits.length && Object.values(KNOW).flatMap(Object.values).every((t) => !tropesIn(t).length), "Ember's own coach text passes the AI-trope check" + (hits.length ? ": " + JSON.stringify(hits.slice(0, 2)) : ""));
+  const Bt = brief("bedtime", C); ok(Bt.why.length <= 2 && Bt.why.filter((w) => /^(Last night|Overnight):/.test(w)).length <= 1, "wind down: at most one short line on last night, two why lines in all");
+  const w0 = outlook(C).why[0]; ok(/^Overnight: /.test(w0) && w0.length < 130, `last night's signals fold into one short line: "${w0}"`);
+  ok(all.every((X) => (X.later || []).length <= 3) && Bt.later.length <= 2, "what it means next: at most 3 items (2 at wind down)");
+  ok(bedPassed(23 * 60 + 5, "23:00") && bedPassed(30, "23:00") && !bedPassed(22 * 60 + 50, "23:00") && !bedPassed(8 * 60, "23:00") && bedPassed(40, "00:30") && !bedPassed(20, "00:30"), "bedPassed: 23:05 and 00:30 are past a 23:00 bedtime; 22:50 and 08:00 aren't; 00:30 plans work");
+  const late = { ...C, plan: "23:00", nowMin: 23 * 60 + 20 };
+  ok(chipFor("winddown", late).sub === "bed as soon as you can" && chipFor("winddown", { ...C, plan: "23:00", nowMin: 22 * 60 }).sub === "bed by 23:00", "chip: \"bed by 23:00\" before, \"bed as soon as you can\" after");
+  ok(/as soon as you can/.test(brief("bedtime", late).move.txt) && !/by 23:00/.test(brief("bedtime", late).move.txt), "wind-down coach after 23:00: \"get to bed as soon as you can\""); }
 
 // rotation: new first; a finding shown in the last 7 days waits unless it moved; topics spread
 const F = [{ id: "a", beh: "strain", d: -1, score: 3 }, { id: "b", beh: "cat:padel", d: -0.9, score: 2.5 }, { id: "c", beh: "j:alcohol", d: -0.8, score: 1 }, { id: "e", beh: "latebed", d: -0.6, score: 0.5 }];

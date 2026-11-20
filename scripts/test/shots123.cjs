@@ -42,6 +42,11 @@ const B = process.env.U || "http://localhost:8791"; // U=<live url> checks the d
     await pg.goto(`${B}/#m/steps`); await pg.waitForTimeout(2000); await ov("steps");
     notes.push(`${vn} steps y-axis: ${await pg.$$eval('[data-chart] svg text.ax, svg text.ax', (t) => [...new Set(t.map((x) => x.textContent).filter((x) => /k$/.test(x)))].join(" "))}`);
     await pg.screenshot({ path: `${OUT}/${vn}-steps.png`, fullPage: vn === "phone" });
+    if (vn === "phone") { // v12.4: after the planned bedtime; and how the loading dots look (staged: sample mode has no AI)
+      await pg.goto(`${B}/?ph=winddown&at=23:40#`); await pg.waitForTimeout(1800); notes.push(`phone 23:40 chip: ${await pg.$eval("#hchip", (e) => e.innerText.replace(/\s+/g, " "))}`);
+      await pg.screenshot({ path: `${OUT}/phone-today-late.png` }); await pg.click("#hchip"); await pg.waitForTimeout(500); await sheet("coach-late");
+      await pg.evaluate(() => { const l = document.querySelector("#cLead"); l.innerHTML = '<span class="aidots" role="status"><i></i><i></i><i></i></span>'; document.querySelector("#cNotes").hidden = true; });
+      await pg.waitForTimeout(450); await sheet("coach-loading"); await pg.click("#cX"); }
     if (vn === "phone") { await pg.goto(`${B}/#about`); await pg.waitForTimeout(1200); await ov("about"); await pg.screenshot({ path: `${OUT}/${vn}-about.png`, fullPage: true }); }
     const stamp = await pg.evaluate(() => document.querySelector(".build")?.textContent); notes.push(`${vn} stamp: ${stamp}`);
     await ctx.close();

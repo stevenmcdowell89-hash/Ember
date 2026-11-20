@@ -16,6 +16,15 @@ const list = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.le
 export const GP = "Ember is coaching, not medical advice. If you feel unwell, or a signal stays off for several days, speak to your GP.";
 export const AVG_N = 30;
 
+// v12.4: once tonight's bedtime has passed (until 6 h after), the coach says "as soon as you can", not "bed by 23:00".
+// nowMin = minutes from local midnight (the app passes it as C.nowMin); bed = "HH:MM" (before noon = after midnight).
+export function bedPassed(nowMin, bed) {
+  const b = toM(bed); if (!ok(nowMin) || !ok(b)) return false;
+  let bn = ((b % 1440) + 1440) % 1440; if (bn < 720) bn += 1440; const nowN = nowMin < 300 ? nowMin + 1440 : nowMin;
+  return nowN >= bn && nowN < bn + 360;
+}
+const bedTo = (C, bed) => (bedPassed(C.nowMin, bed) ? "get to bed as soon as you can" : `be in bed by ${bed}`);
+
 // ---------- your numbers vs your normal ----------
 // d = the day the brief is for; the "normal" is the 30 days before it (illness/travel days left out, like every normal in Ember).
 export function vsNormal(M, P, DEBT) {
@@ -33,8 +42,8 @@ export function vsNormal(M, P, DEBT) {
 }
 const word = (s) => (s == null ? "no score yet" : s >= 67 ? "good" : s >= 34 ? "moderate" : "low");
 // v12.3: the prose says what the state means; the numbers are in the table below it, once
-const MEANING = { low: "Your body hasn't absorbed the last day or two yet, so today is for recovering rather than building.",
-  ok: "You're recovered enough to train, but without much in reserve: a normal session, not a test.",
+const MEANING = { low: "Your body hasn't absorbed the last day or two yet, so today is a recovery day.",
+  ok: "Recovered enough for a normal session. Save the hard efforts for a better morning.",
   good: "You've recovered well: this is the kind of day when hard training pays back most.",
   none: "Last night's data isn't in yet, so today's readiness isn't worked out." };
 export const tone = (V) => (V.ready.v == null ? "none" : V.ready.v < 34 ? "low" : V.ready.v >= 67 ? "good" : "ok");
@@ -130,28 +139,28 @@ export const markSeen = (seen, picked, today) => { for (const x of picked) seen[
 // A small hand-written set, so the code-only coach (no AI) also says what a state means later and what to consider.
 // General figures here are attributed to the research they come from; Steven's own numbers stay in the table.
 export const KNOW = {
-  hrvLow: { tomorrow: "A dipped HRV usually comes back within 24–48 hours of easier load and a full night. If it's still under your range in two mornings, that's the signal to back off for longer, not just for a day.",
+  hrvLow: { tomorrow: "A dipped HRV usually comes back within 24–48 hours of easier load and a full night. If it's still low in two mornings, back off for longer.",
     consider: "In HRV-guided training studies (Kiviniemi 2007 and later trials), people who went hard only on normal-HRV days improved fitness at least as much as those on a fixed plan, with fewer bad days." },
   rhrHigh: { tomorrow: "A resting HR a few beats above normal is one of the earliest signs of unfinished recovery, heat, alcohol or a bug coming on, often a day before you feel it.",
     consider: "If it stays raised for two or three mornings alongside a low HRV, keep training light and think about illness mode, so those days don't skew your normals." },
-  short: { tonight: "Sleep research puts most adults' need at 7–9 hours, and yours is set from your own data. After a short night, perceived effort, appetite and reaction time all get worse, so the same session feels harder today.",
-    consider: "Sleep-restriction studies show one long night doesn't fully repay several short ones; two or three regular nights do. An earlier bedtime beats a lie-in, which shifts your body clock and makes the next night harder." },
-  debt: { week: "Debt carried through the week tends to show up as flatter HRV and lower readiness by the weekend. Paying back 20–30 minutes a night clears it without upsetting your rhythm." },
-  low: { today: "Fitness comes from recovering from training, not from the session itself. A hard session on a low-recovery day adds load your body can't absorb yet, which is how one bad day becomes three.",
-    tomorrow: "An easy day today usually means a better score tomorrow: on most people's data recovery bounces within a night or two once load drops." },
+  short: { tonight: "After a short night the same effort feels harder and appetite runs higher. Sleep research puts most adults' need at 7–9 hours; yours is set from your own data.",
+    consider: "Sleep-restriction studies show one long night doesn't repay several short ones; two or three regular nights do. An earlier bedtime works better than a lie-in." },
+  debt: { week: "Debt carried through the week shows up as flatter HRV and lower readiness by the weekend. Going to bed 20–30 minutes earlier each night clears it." },
+  low: { today: "Fitness is built while you recover. A hard session today adds load your body can't absorb yet, and one bad day can turn into three.",
+    tomorrow: "An easy day today usually means a better score tomorrow. Recovery tends to bounce back within a night or two once load drops." },
   good: { today: "Good recovery is the window where hard training pays back most. It doesn't keep: an unused green day followed by a short night is back to amber.",
     tonight: "To bank today's session, protect tonight's sleep: most of the repair after hard training happens in deep sleep early in the night." },
-  steady: { today: "A middle day: enough in reserve for normal training, not for a test or a personal best. Ending inside the window keeps tomorrow open." },
-  strainHi: { tonight: "Big days raise sleep need. Going to bed 20–30 minutes earlier than usual is the simplest way to give the body the extra time it needs to repair.",
+  steady: { today: "Enough in reserve for normal training. Finishing inside the window keeps tomorrow open." },
+  strainHi: { tonight: "Big days raise sleep need. Going to bed 20–30 minutes earlier gives the body the extra repair time.",
     consider: "Refuel with protein and carbohydrate the same day: sports-nutrition guidance (ISSN, ACSM) puts recovery fuel ahead of exact timing, and a hard day without it shows up as a flatter next morning." },
   strainLo: { today: "A light day builds less sleep pressure. A 20–30 minute walk later in the day adds a little strain and helps you fall asleep, without costing tomorrow's recovery.",
     week: "One light day is recovery; four or five in a row is detraining, and fitness markers like VO₂ max start to slip after about two weeks of much lower load." },
   inWin: { tomorrow: "Finishing inside the window is what keeps tomorrow's readiness steady: on your data it's the days past the window that cost the next morning." },
-  evening: { tonight: "A 2019 meta-analysis (Stutz, Sports Medicine) found evening exercise doesn't harm sleep for most people if it ends at least an hour before bed; vigorous sessions closer to bed can delay sleep and cut deep sleep.",
-    consider: "After a late session, a cool shower and dim light help the core-temperature drop that starts sleep. Skip screens and work in the last half hour if you can." },
-  winddown: { tonight: "The last hour before bed is where sleep is won: dim light, a cool room (around 16–19 °C is the usual advice) and no hard thinking help the natural drop in core temperature and heart rate that starts sleep.",
-    consider: "Regular timing matters as much as length: in UK Biobank data (Windred 2024) sleep regularity predicted mortality risk better than sleep duration did." },
-  ramp: { week: "Load that rises faster than you're used to builds fitness, but team-sport studies (Gabbett 2016) link weeks well above your usual, around 1.5× and higher, with more injuries. Hold it here rather than adding more." },
+  evening: { tonight: "Evening exercise rarely hurts sleep if it ends an hour before bed (Stutz 2019 meta-analysis). Hard efforts closer to bed can delay sleep and cut deep sleep.",
+    consider: "A cool shower and dim light after a late session help you cool down for sleep." },
+  winddown: { tonight: "Dim the lights and keep the room cool for the last hour (16–19 °C is the usual advice). Both help the drop in core temperature that starts sleep.",
+    consider: "Regular timing matters as much as length. In UK Biobank data (Windred 2024), sleep regularity predicted mortality risk better than sleep duration." },
+  ramp: { week: "Load that rises faster than you're used to builds fitness, but team-sport studies (Gabbett 2016) link weeks well above your usual, around 1.5× and higher, with more injuries. Hold it here for now." },
   lightWk: { week: "A light week is a good reset; more than one or two in a row and the fitness built before it starts to fade." },
   z45: { week: "VO₂ max responds best to hard intervals: most training studies use one or two sessions a week of 3–5 minute efforts in zones 4–5." },
 };
@@ -187,36 +196,33 @@ export function ahead(C, V, phase) {
     if (ok(ry) && ry > 1.3) add("This week", KN("ramp", "week")); else if (sLo && ok(ry) && ry < 0.8) add("This week", KN("strainLo", "week"));
     consider.push(sHi ? KN("strainHi", "consider") : late ? KN("evening", "consider") : z45 < 10 ? KN("z45", "week") : KN("winddown", "consider"));
   } else { // winddown (bedtime)
-    add("Tonight", KN("winddown", "tonight"));
-    for (const x of patternAhead(C, n - 1, "Today")) add(x.when, x.txt);
-    if (late) add("Tonight", KN("evening", "tonight")); else if (sHi) add("Tonight", KN("strainHi", "tonight"));
+    add("Tonight", late ? KN("evening", "tonight") : sHi ? KN("strainHi", "tonight") : KN("winddown", "tonight")); // one Tonight line (v12.4)
+    for (const x of patternAhead(C, n - 1, "Today")) if (x.when !== "Tonight") add(x.when, x.txt);
     if (t === "low" || debt) add("Tomorrow", KN("low", "tomorrow"));
     if (debt) add("This week", KN("debt", "week"));
     consider.push(late ? KN("evening", "consider") : short || debt ? KN("short", "consider") : KN("winddown", "consider"));
   }
-  return { later: later.slice(0, 4), consider: consider.filter(Boolean).slice(0, 1) };
+  return { later: later.slice(0, phase === "winddown" ? 2 : 3), consider: consider.filter(Boolean).slice(0, 1) };
 }
 
 // ---------- why: the likely reasons, in plain words ----------
 // v12.3: the numbers are in the table once; these lines say what they mean instead of repeating them.
 function whyLines(C, V, { evening = false } = {}) {
   const { M, PAT } = C, n = M.days.length, out = [];
-  // last night's three readiness inputs against normal
-  if (V.hrv.band && ok(V.hrv.v) && V.hrv.v < V.hrv.band[0]) out.push(`HRV is under your normal range: your nervous system is still in recovery mode, with the rest-and-repair side not yet back in charge.`);
-  if (V.rhr.band && ok(V.rhr.v) && V.rhr.v > V.rhr.band[1]) out.push(`Resting HR is above your normal range: the heart is working harder at rest, usually after hard training, alcohol, stress, heat or the start of a bug.`);
-  if (ok(V.sleep.v) && ok(V.sleep.need) && V.sleep.v < V.sleep.need - 45) out.push(`Last night fell well short of your need, and short nights cut REM most, because REM builds towards the morning.`);
-  if (ok(V.debt.v) && V.debt.v >= 90) out.push(`Sleep debt has built up over the last few nights, and readiness counts it: debt lowers the ceiling even on a decent night.`);
-  // yesterday's behaviours that your own patterns say cost you (or help)
+  // v12.4 (Steven 23:50: "a lot of setup"): last night's signals in ONE short line, then what matters
+  const sig = [V.hrv.band && ok(V.hrv.v) && V.hrv.v < V.hrv.band[0] ? "HRV low" : null, V.rhr.band && ok(V.rhr.v) && V.rhr.v > V.rhr.band[1] ? "resting HR up" : null,
+    ok(V.sleep.v) && ok(V.sleep.need) && V.sleep.v < V.sleep.need - 45 ? "a short night" : null, ok(V.debt.v) && V.debt.v >= 90 ? "sleep debt building" : null, V.health && (V.health.level === "red" || V.health.level === "amber") ? `${V.health.off} health-monitor signal${V.health.off > 1 ? "s" : ""} off` : null].filter(Boolean);
+  if (sig.length) out.push(`${evening ? "Last night" : "Overnight"}: ${list(sig)}. ${sig.length >= 2 ? "Your body is still in recovery mode." : sig[0] === "HRV low" ? "Your nervous system hasn't settled yet." : sig[0] === "resting HR up" ? "Usually hard training, alcohol, stress, heat or a bug coming on." : sig[0] === "a short night" ? "Short nights cut REM most, since it builds towards morning." : "Readiness counts it, so the ceiling is lower even after a decent night."}`);
+  // the behaviours that your own patterns say cost you (or help)
   const yi = evening ? n - 1 : n - 2, did = didOn(M, yi, C.journal, C.custom), when = evening ? "Today" : "Yesterday";
-  for (const f of [...(PAT?.negative || []), ...(PAT?.positive || [])]) if (did.has(f.beh) && out.length < 5) out.push(`${daySentence(f, when, !evening)} On your data that goes with ${effectOf(f)}. ${researchFor(f.beh)}`);
-  // the week's strain against its targets (WHOOP's "four of the last seven days under your floor")
+  for (const f of [...(PAT?.negative || []), ...(PAT?.positive || [])]) if (did.has(f.beh) && out.length < 2) out.push(`${daySentence(f, when, !evening)} On your data that goes with ${effectOf(f)}.`);
+  // the week's strain against its targets
   const wk = M.days.slice(Math.max(0, n - 8), n - 1).filter((q) => q.target && !q.target.paused && ok(q.strain));
   const under = wk.filter((q) => q.strain < q.target.lo).length, over = wk.filter((q) => q.strain > q.target.hi).length;
-  if (wk.length >= 5 && under >= 4) out.push(`${under} of the last ${wk.length} days finished under their strain target. Light days build less sleep pressure, so sleep can be lighter even with time in bed.`);
-  else if (wk.length >= 5 && over >= 4) out.push(`${over} of the last ${wk.length} days went over their strain target: the load is stacking up faster than you're recovering from it.`);
-  if (V.health && (V.health.level === "red" || V.health.level === "amber")) out.push(`${V.health.off} health-monitor signal${V.health.off > 1 ? "s are" : " is"} outside your normal.`);
-  if (!out.length) out.push(V.ready.v != null && V.ready.v >= 67 ? "Nothing in last night's data or yesterday's behaviours stands out against your normal." : "Nothing clear stands out in the data: last night's HRV, resting HR and sleep were close to your normal.");
-  return out;
+  if (!evening && wk.length >= 5 && under >= 4) out.push(`${under} of the last ${wk.length} days finished under their strain target. Light days build less sleep pressure.`);
+  else if (!evening && wk.length >= 5 && over >= 4) out.push(`${over} of the last ${wk.length} days went over their strain target: load is stacking up faster than you recover.`);
+  if (!out.length) out.push(V.ready.v != null && V.ready.v >= 67 ? "Nothing in last night's data or yesterday stands out." : "Nothing clear stands out: last night was close to your normal.");
+  return out.slice(0, evening ? 2 : 3);
 }
 
 // ---------- the Daily Outlook (Today → coach) ----------
@@ -225,8 +231,8 @@ export function outlook(C) {
   const tgt = !T ? "" : T.paused ? `Today's target is paused (${T.paused === "ill" ? "illness" : "travel"} mode): move as you feel.` : "";
   const lead = [MEANING[t], tgt].filter(Boolean).join(" ");
   const bed = C.plan || clk(P.bedtime);
-  const move = !T || T.paused ? { txt: `Keep today easy and aim for bed by ${bed}.`, go: "bedtime" }
-    : t === "low" ? { txt: `Keep it light: stay under ${r1(T.hi)} strain and be in bed by ${bed}.`, go: "target" }
+  const move = !T || T.paused ? { txt: `Keep today easy and ${bedTo(C, bed)}.`, go: "bedtime" }
+    : t === "low" ? { txt: `Keep it light: stay under ${r1(T.hi)} strain and ${bedTo(C, bed)}.`, go: "target" }
     : t === "good" ? { txt: `A good day to train: aim for ${r1(T.lo)}–${r1(T.hi)} strain.`, go: "target" }
     : { txt: `Train to the middle of the window (about ${r1(T.point)}), not past ${r1(T.hi)}.`, go: "target" };
   const head = t === "low" ? "Recovery first today" : t === "good" ? "Ready to push today" : t === "ok" ? "A steady day" : "Waiting on last night's data";
@@ -262,13 +268,13 @@ export function brief(kind, C, arg) {
     for (const f of pk) if (did.has(f.beh) && why.length < 3) why.push(`${daySentence(f, "Today", false).replace(/ is /, " is now ")} On your data that goes with ${effectOf(f)}. ${researchFor(f.beh)}`);
     const late = a.start >= 19 * 60;
     if (late) why.push(RESEARCH.evening);
-    const move = late ? { txt: `Wind down now and be in bed by ${bed}: an evening session needs the sleep more than the screen time.`, go: "bedtime" }
+    const move = late ? { txt: `Wind down now and ${bedTo(C, bed)}: an evening session needs the sleep.`, go: "bedtime" }
       : Td && !Td.paused && ok(d.strain) && d.strain >= Td.lo ? { txt: d.strain > Td.hi ? `You're past today's window (${r1(Td.hi)}). Keep the rest of the day easy and refuel.` : `You're in today's window. Keep the rest of the day easy so it stays there.`, go: "target" }
       : Td && !Td.paused && ok(d.strain) ? { txt: `${r1(Td.lo - d.strain)} strain left to reach today's window: a walk would cover it.`, go: "target" } : { txt: "Refuel and keep the rest of today easy.", go: "act/" + a.id };
     const later = [], consider = [], dHi = Td && !Td.paused && ok(d.strain) && d.strain > Td.hi;
     if (late) later.push({ when: "Tonight", txt: KNOW.evening.tonight }); else if (bigger || dHi) later.push({ when: "Tonight", txt: KNOW.strainHi.tonight });
     for (const x of patternAhead(C, M.days.indexOf(d), "Today")) if (!later.some((y) => y.txt === x.txt)) later.push(x);
-    if (!later.some((x) => x.when === "Tomorrow")) later.push({ when: "Tomorrow", txt: bigger || dHi ? "A big day normally shows as a lower HRV and readiness the next morning; that's the cost being paid, not a sign anything is wrong. Make tomorrow the easier day." : KNOW.inWin.tomorrow });
+    if (!later.some((x) => x.when === "Tomorrow")) later.push({ when: "Tomorrow", txt: bigger || dHi ? "Expect a lower HRV and readiness tomorrow morning. That's the normal cost of a big day, so make tomorrow the easier one." : KNOW.inWin.tomorrow });
     consider.push(late ? KNOW.evening.consider : bigger || dHi ? KNOW.strainHi.consider : a.lift ? "For strength, the stimulus is in the hard sets close to failure; heart-rate strain under-reads lifting, so log your sets for a fair picture." : KNOW.z45.week);
     const lead = `${nm}, ${dur(a.dur)}: ${bigger ? "a harder session than your usual" : lighter ? "a lighter session than your usual" : same.length >= 3 ? "about your usual" : "logged"}${dHi ? ", and it takes your day past its window" : ""}.`;
     return { kind, title: "After your session", sub: nm, act: a, lead, rows: r, why, later: later.slice(0, 3), consider, move, card: late ? card : null, question: a.lift ? "How did the lifts feel: anything that felt heavier than usual?" : "How hard did that feel, 1 to 10?" };
@@ -277,7 +283,7 @@ export function brief(kind, C, arg) {
   if (kind === "bedtime") {
     const lead = V.ready.v == null ? `Bed by ${bed} tonight.` : t === "low" ? "Today was a low-recovery day: tonight's sleep is the most useful thing you can do for tomorrow." : t === "good" ? "You recovered well today: a regular night is what keeps it there." : ok(V.debt.v) && V.debt.v >= 90 ? "A middling day with sleep debt behind it: tonight is a chance to take some of it back." : "A steady day: a regular night keeps tomorrow open.";
     if (ok(M.today.strain) && T && !T.paused) rws.push({ k: "strain", l: "Strain today", v: r1(M.today.strain), ref: `target ${r1(T.lo)}–${r1(T.hi)}`, tone: M.today.strain > T.hi ? "poor" : M.today.strain >= T.lo ? "good" : "ok" });
-    return { kind, title: "Tonight", lead, rows: rws, why, ...ahead(C, V, "winddown"), move: { txt: `Be in bed by ${bed}.${C.plan ? " That's your plan." : ` That lines up with your card and gives you about ${dur(P.need)} of sleep before ${wake}.`}`, go: "bedtime" }, card, gp: V.health?.level === "red" ? GP : "",
+    return { kind, title: "Tonight", lead, rows: rws, why, ...ahead(C, V, "winddown"), move: { txt: bedPassed(C.nowMin, bed) ? `It's past ${bed}, so get to bed as soon as you can.` : `Be in bed by ${bed}.${C.plan ? " That's your plan." : ` That gives you about ${dur(P.need)} of sleep before ${wake}.`}`, go: "bedtime" }, card, gp: V.health?.level === "red" ? GP : "",
       question: why.some((w) => /under their strain target/.test(w)) ? "What kept your days light this week: travel, work, or a planned easy stretch?" : "Anything tonight that might get in the way of that bedtime?" };
   }
   // morning
@@ -327,7 +333,7 @@ export function pageBrief(kind, C, arg) {
     const lead = !ok(sl.total) ? "Last night's sleep isn't in yet." : shortN && lateN ? "A short night, cut from the start by a late bedtime: the REM-rich end of the night is what you lost." : shortN ? "A short night: enough to function, not enough to fully recover from a hard day." : lateN ? "Enough sleep, but later than your usual, which nudges your body clock and tonight's sleepiness later too." : "A normal night for you on length and timing: the base your recovery is built on.";
     const later = [{ when: "Tonight", txt: shortN || (ok(V.debt.v) && V.debt.v >= 60) ? KNOW.short.tonight : KNOW.winddown.tonight }]; if (ok(V.debt.v) && V.debt.v >= 90) later.push({ when: "This week", txt: KNOW.debt.week });
     return { kind, title: "Your sleep", line: ok(V.debt.v) && V.debt.v >= 60 ? `Sleep debt ${dur(V.debt.v)}: bed by ${bed} tonight` : `Last night ${dur(sl.total)}: what stood out`, lead, rows, why, later, consider: [shortN || (ok(V.debt.v) && V.debt.v >= 90) ? KNOW.short.consider : KNOW.winddown.consider],
-      move: { txt: `Be in bed by ${bed} tonight${C.plan ? " (your plan)" : ""}, and keep tomorrow's wake time steady: regular timing does as much for your sleep as length.`, go: "bedtime" },
+      move: { txt: bedPassed(C.nowMin, bed) ? "Get to bed as soon as you can, and keep tomorrow's wake time steady: regular timing helps as much as length." : `Be in bed by ${bed} tonight${C.plan ? " (your plan)" : ""}, and keep tomorrow's wake time steady: regular timing helps as much as length.`, go: "bedtime" },
       look: pick(C, (f) => SLEEP_OUT.includes(f.out) || f.beh === "latebed" || f.beh === "earlybed"), question: "How did last night feel compared with the numbers?" };
   }
   if (kind === "training") {
@@ -406,7 +412,7 @@ export function dayBrief(C) {
   const why = []; const did = didOn(M, n - 1, C.journal, C.custom);
   for (const f of [...(C.PAT?.negative || []), ...(C.PAT?.positive || [])]) if (did.has(f.beh) && why.length < 2) why.push(`${daySentence(f, "Today", false)} ${researchFor(f.beh)}`);
   if (!why.length) why.push(acts.length ? "Nothing in today's sessions stands out against your own patterns." : "No session yet today; steps and everyday movement make up the strain so far.");
-  const move = !T || T.paused ? { txt: `Move as you feel and aim for bed by ${bed}.`, go: "bedtime" } : sHi ? { txt: `Keep the rest of today easy and be in bed by ${bed}.`, go: "bedtime" } : sIn ? { txt: "Stay inside the window: keep the rest of the day easy.", go: "target" } : { txt: `${r1(T.lo - (d.strain || 0))} strain to reach today's window${t === "low" ? ", and fine to stay under it" : ""}.`, go: "target" };
+  const move = !T || T.paused ? { txt: `Move as you feel and ${bedTo(C, bed)}.`, go: "bedtime" } : sHi ? { txt: `Keep the rest of today easy and ${bedTo(C, bed)}.`, go: "bedtime" } : sIn ? { txt: "Stay inside the window: keep the rest of the day easy.", go: "target" } : { txt: `${r1(T.lo - (d.strain || 0))} strain to reach today's window${t === "low" ? ", and fine to stay under it" : ""}.`, go: "target" };
   return { kind: "day", title: "Your day so far", lead, rows: rws, why, ...ahead(C, V, "day"), move, look: [], question: "What's still planned for today?" };
 }
 export function homeBrief(phase, C) {
@@ -417,7 +423,7 @@ export function homeBrief(phase, C) {
 // The home chip's label: changes with the phase and what's available (no analysis is generated until it's tapped)
 export function chipFor(phase, C) {
   const { M, P, DEBT } = C, V = vsNormal(M, P, DEBT), t = tone(V), T = M.today.target, s = M.today.strain, bed = C.plan || clk(P.bedtime);
-  if (phase === "winddown") return { label: "Wind down", sub: `bed by ${bed}` };
+  if (phase === "winddown") return { label: "Wind down", sub: bedPassed(C.nowMin, bed) ? "bed as soon as you can" : `bed by ${bed}` };
   if (phase === "day") return { label: "Your day so far", sub: !T || T.paused || !ok(s) ? "how it's going" : s > T.hi ? "past today's window" : s >= T.lo ? "in today's window" : `${r1(T.lo - s)} strain to go` };
   return { label: "Your recovery", sub: V.ready.v == null ? "waiting on last night" : t === "low" ? "recovery first" : t === "good" ? "ready to push" : "a steady day" };
 }
