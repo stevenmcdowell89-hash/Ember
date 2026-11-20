@@ -25,6 +25,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   → v5.0 subtasks added: 6j3rCmPfqx4qVRVg form chart, 6j3rCmPWGVCQ4QV8 padel insights, 6j3rCmc6whWqr67g weigh-in reminder. **Fresh Opus worker session_01Rng7AHfHgVVoZnoCeevvak (r63) started 17:03: v4 round 1 plan engine + own pieces (3 sections), v14.0, no plans saved on his D1.** Reply 6j3rCrJq5WJVfPcg; v4 → In progress, labels cleared. Order A (plans r1–2, muscle map + KB fix r3–4); **1B = principle 1 change in CLAUDE.md/About/README in round 3.**
   **On hand-back: stamp, live.cjs, look at the plan pages on his data (empty plan, nothing saved), /api/push (no rows), then comment on v4.**
 - **Running workers:** session_01Rng7AHfHgVVoZnoCeevvak (r63). **Pending send_later:** `trig_01VAwLFccJPTH4M8vxwkfy4G` (17:18 UTC).
+- **17:12 "Just check, I updated the answer":** Steven EDITED 6j3r9w7h69wgggJ8 at 16:59:30 (I'd briefed from the pre-edit feed text). Point 3 now: "A - plans are basically habit trackers, you pick the habits you want to try to enforce. I'd ask the ai for a plan to increase my vo2max and it would suggest the habits" → **NO green-recovery-days piece; habits only; goals (VO2 max) → AI suggests habits in round 2.** Relayed (priority now) to r63; my reply 6j3rCrJq5WJVfPcg edited with a correction note. Lesson: always re-read his comments with find-comments (current text), not the feed's 'added' snapshot.
 
 ## HANDOVER 20 Nov 2026 14:40 UTC (from orchestrator session_01Rng7AEUp4m75pTzLrEy62p, Fable, depth 4 of 8, context 45%, measured $14.56)
 
