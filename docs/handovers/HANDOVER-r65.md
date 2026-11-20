@@ -65,3 +65,14 @@ that hit quads … you have 15 counted?".
 - **Body map redrawn:** anatomical front/back figure, Ember's own hand-drawn SVG paths (body outline + 14 muscles, drawn
   on the left half and mirrored). No third-party art.
 - Tests: muscle.mjs 23. Shots at 412/800/1280: clean, no writes.
+
+## 20:47 question: "Where are we getting our muscles worked per exercise?" (answered 20:55, comment 6j3vQP8hmp9Rgvcg)
+- Honest answer given: the mapping is Ember's own starter list (`EXERCISES` in lift.js), from no source.
+- Proposed source ExRx.net (target / synergists / stabilisers). **exrx.net blocks automated fetches (Cloudflare 403)** and a
+  Wayback fetch was refused by the permission classifier, so nothing was verified. The reply lists ExRx's roles from
+  memory, marked unverified. ExRx has no KB clean / clean & press / get-up page; McGill & Marshall 2012 (KB EMG) fits the
+  current mapping.
+- **No mapping change, no v15.3, no deploy.** Options put to him: A (rec) keep as Ember's starter, label it, and let him
+  edit main/supporting on any exercise including built-ins (an `exercise` input override with the same key); B switch to
+  ExRx roles once someone verifies the pages in a browser; C A plus the rows he names. Wait for the orchestrator's OK
+  before deploying anything (the nav worker is building v16.0).
