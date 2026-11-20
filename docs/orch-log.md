@@ -212,3 +212,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 19:34 UTC · quiet; next 20:04.
 - 20 Nov 20:05 UTC · Steven 19:43 'next round' → Opus worker session_01Rng7AGAmvA86MgrfEtnFjb (r65, muscle map + carried); 20:03 form-chart question answered. Next 20:20.
 - 20 Nov 20:21 UTC · Steven 20:10–20:15 nav points → r66 session_01Rng7AJEkqGpM7wEt4srwsc (review first, build after r65); padel question answered. Next 20:36.
+- 20 Nov 20:25 UTC · HANDOVER written (59%, $21.41); starting Opus successor.

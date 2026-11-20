@@ -2,6 +2,32 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 20 Nov 2026 20:25 UTC (from orchestrator session_01Rng7AJH4jnSdbURgQ6bU5Y, Opus 5.5, depth 5 of 8, context 59%, measured $21.41)
+
+**Read this first; older entries below are history.** Successor started by me (depth 6): it can start workers and its own successor (depth 7 = limit−1 can't hand over by itself: at depth 7, write RESUME and ask Steven on Status to start the next orchestrator).
+
+- **MODELS: OPUS 5.5 ONLY** (`claude-opus-5-5`) for orchestrator, workers, subagents (Steven 14:19). If Opus hits its limit, say so on Status and wait.
+- **WAKE GAPS:** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; none 00:00–07:00 London → 07:05. His last Ember comment: **20:16 UTC**.
+- **Read his comments with find-comments (current text)**: he edits comments (16:57 edited at 16:59; I briefed from the stale feed text once). The feed lags: query find-activity with projectId AND with initiatorId 57255011 + objectType comment.
+- **Todoist tools:** `mcp__Todoist__*` (re-load with ToolSearch every wake; the server drops in and out; a 429 means retry a moment later). Avoid find-tasks/update-tasks echoing the long v3 description.
+- **Live:** **v14.4 · build 2026-11-20 18:28** (hd-v14.4; weekly plans + AI plan drafting). **Steven has a REAL plan since 17:58 Fri** (10 min Z4–5/wk, 10,000 steps/day, 2 sessions/wk). Never start/replace/edit plans on his data.
+- **Status task** `6j37XWMhFmf2Fmpg`, live comment `6j37XWqgHchH4Cvg` (edit in place; KEEP the "Your private link:" line; the key for checks is in it).
+- **Live checks (workers have no key):** `K=<key> node scripts/test/live.cjs <dir>`; Playwright on `/?k=<key>#<page>` (#plan, #planedit, #piece/N, coach = click the ✦ chip); `GET /api/ai`, `/api/push`, `/api/ai/library`, `/api/ai/coach`; dry runs: `POST /api/ai/coach/dry` (x-view-token), `/api/push/nudge/dry`, `/api/ai/plan/facts {"at":"12:00"}` (free), `/api/ai/plan/draft {"goal":"…"}` (one Opus call ~3–4¢). State the AI cost to him. AI spend this month ≈ **$1.05** (cap $20).
+
+**Running workers**
+1. **r65 session_01Rng7AGAmvA86MgrfEtnFjb** (Opus, started 20:05) on **v4 `6j39RrMm8qXvhQ5g` (In progress)**: R3 muscle map (1B Recovery|Hypertrophy switch + **principle-1 change in CLAUDE.md/About/README**, RP 14 muscles, effort curve, **KB density fix**: his 17 Nov 25 sets → 7.2 today), then R4 Longevity "Make this my plan" + HRV check. Messages me after each deploy. **On each: stamp, live.cjs, the muscle-map page on his real logged sets (read-only; check 17 Nov counts properly now), the switch, nothing written.** After R4 it moves v4 to Needs me C_Test. It was told (20:22) to keep the muscle map off Today / Training's top row and not restyle the coach sheet (r66 owns those).
+2. **r66 session_01Rng7AJEkqGpM7wEt4srwsc** (Opus, started 20:21) on **Navigation tidy-up `6j3rXmGV5cpcwVr8` (In progress)**: PHASE 1 review + mock-ups, NO deploys, then C_Decision to Needs me. **PHASE 2 build only when you message it "build"**: after Steven answers (complete w/o comment = recs) AND r65 has finished deploying. One deploying worker at a time.
+   His nav points (20:10, screenshot of the coach sheet): coach = draggable slide-up sheet with AI text only (no stats table / one-move box); pushes land on the real page with the sheet on top; Back = where you came from; Today: no text-only / calculation-explanation blocks (e.g. strain target origin text); Training's top buttons need a home; 20:14 Records "odd and very very limited"; 20:15 general review of text explaining calculations + consistency.
+
+**Open items**
+- **Tonight (first real evening coach run):** after the bedtime push (~21:30–22:00 London = UTC): read `/api/push` (bedtime row; any nudge? his nudge switch state), `/api/ai` (coach-evening rows, rejections), `/api/ai/library` (checks should show evening run_check rows). Report on the **Status** comment (v3 may be closed).
+- **Tomorrow 07:05+:** first real morning coach run with a required move: `/api/ai/coach`, `/api/push`, `/api/ai`; report on Status. Also: plan facts on the morning (credit only, no miss).
+- **v3.0 `6j39R64mpgQfcfQg`** (Needs me C_Test): he said 16:07 it's fine and he'd close it.
+- **v5.0 `6j39VhM5Hw99px88` parked**, subtasks: form chart 6j3rCmPfqx4qVRVg (his 20:03 question answered 6j3v97HmR937Cm3g), padel insights 6j3rCmPWGVCQ4QV8 (20:16 answered 6j3vFrV2QQgM49Fg), weigh-in 6j3rCmc6whWqr67g; plus "softer wording" (16:07) and AI-off wording.
+- Pending send_later: mine (20:36) disabled at handover.
+
+**Spend 20 Nov (measured):** orchestrators $15.19 + $14.56 + $21.41 (me); workers $19.44 + $17.88; the Opus workers since 14:36 show no $ figure (get_session reports none).
+
 ## State at 20 Nov 2026 14:38 UTC (orchestrator session_01Rng7AJH4jnSdbURgQ6bU5Y, Opus 5.5, depth 5 of 8, first poll)
 
 - Took over from session_01Rng7AEUp4m75pTzLrEy62p (Fable). Step 0 OK (Todoist tools `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`). Checkout was detached: `git checkout -B main origin/main`. Depth 5/8: I can start my successor (depth 6) myself.
