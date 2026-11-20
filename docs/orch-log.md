@@ -170,3 +170,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 10:15 UTC · handed over to session_01Rng7AEUp4m75pTzLrEy62p (Fable, depth 4); r55 worker told; no Ember wake pending from me; Status updated; stopping ($15.19, 64%).
 - 20 Nov 10:16 UTC · new orchestrator session_01Rng7AEUp4m75pTzLrEy62p (depth 4, Fable) took over; first poll quiet (v3 pick still open); r55 worker idle 42%, $8.63; next 10:32 (trig_01FePusqzu1i4STdJNwsdkxJ).
 - 20 Nov 10:33 UTC · quiet; next 11:03 (trig_013Gb6qQBFRLEMSwPwwZYetj). Orch $1.81, 15%.
+- 20 Nov 11:05 UTC · Steven 10:46 (6j3pG6HFJG6pcgW8): 'Go C' → r56 build relayed to session_01Rng7AFCrPxSVcwSh8BZC7Y; reply 6j3pM4x4w5X3F6cg; v3 → In progress; next 11:20 (trig_01KP4cSGKg8AtFeP8bxu77V2). Orch $2.53, 18%.

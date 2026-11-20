@@ -10,6 +10,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - r55 worker session_01Rng7AFCrPxSVcwSh8BZC7Y idle, **42% context, $8.63 measured** → still fine to build his pick (below 55%).
 - **Running workers:** none. **Pending send_later:** `trig_01FePusqzu1i4STdJNwsdkxJ` (10:32 UTC). Orch: get_session shows no usage figure yet, context 0%.
 - 10:33 quiet (r55 worker checked in by message, nothing new). **Pending send_later:** `trig_013Gb6qQBFRLEMSwPwwZYetj` (11:03 UTC). Orch $1.81, 15%. Tip: skip find-tasks on quiet polls (huge output); the activity feed is enough.
+- **11:04 poll: Steven 10:46 on v3 (comment 6j3pG6HFJG6pcgW8, NOT completed): "Go C".** Read as straight to C per the 09:58 rec (server-side; Workers Paid accepted in principle, but the upgrade is his to do, never assumed).
+  → **r56 relayed 11:05** to session_01Rng7AFCrPxSVcwSh8BZC7Y (Opus 5.5, 42%, $8.63 before the build): build C in the rec's order; check the CF plan read-only, never change it; no test push; v13.0 (or v12.6, its call); HANDOVER-r56; hand back Needs me C_Test. Reply 6j3pM4x4w5X3F6cg; v3 → In progress, C_Decision removed.
+  **On hand-back: curl stamp + live.cjs with key at 412/800/1280 + #brief/morning + coach chip on real data + /api/ai (spend) + /api/push (log; no test rows).** If he replies "no Workers Paid": relay with priority now (phone-side, plain push).
+- **Running workers:** session_01Rng7AFCrPxSVcwSh8BZC7Y (r56). **Pending send_later:** `trig_01KP4cSGKg8AtFeP8bxu77V2` (11:20 UTC). Orch $2.53, 18%.
 
 ## HANDOVER 20 Nov 2026 10:15 UTC (from orchestrator session_01Rng7AG1kC9i1Mg5DqTR9rh, depth 3 of 8, context 64%, measured $15.19)
 
