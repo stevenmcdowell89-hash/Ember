@@ -3,7 +3,10 @@
 import { sampleData, buildModel, DEFAULT_CONFIG, dayNum, planner } from "../../public/model.js";
 import { runPatterns } from "../../public/patterns.js";
 import { sleepDebt } from "../../public/insights.js";
-import { tropesIn } from "../../src/ai.js";
+// v12.5: the AI's style rules live only in its prompt; this test-only list keeps Ember's own text free of the same tells
+const TROPES = [[/\u2014/, "em dash"], [/\b(it'?s|this is|that'?s) not (just |only )?[^.!?]{1,50}[,;:]\s*(it'?s|it is|but)\b/i, "it's not X, it's Y"], [/\bnot (just|only) [^.!?]{1,50},? but\b/i, "not just X but Y"],
+  [/\bhere'?s the (thing|kicker|deal)\b/i, "here's the thing"], [/\blet'?s (dive|unpack|look)\b/i, "let's"], [/\b(delve|journey|unlock|game[- ]changer|key takeaway|holistic|ultimately)\b/i, "AI vocabulary"], [/\?\s*$/, "closing question"]];
+const tropesIn = (t) => TROPES.filter(([re]) => re.test(String(t).replace(/[\u2018\u2019]/g, "'"))).map(([, n]) => n);
 import { bedPassed, outlook, brief, pageNote, pageBrief, pageKind, homePhase, homeBrief, dayBrief, chipFor, autoPrompt, KNOW, rotate, markSeen, weekExtras, monthly, prevMonth, monthOf, plainFinding, ROTATE_DAYS } from "../../public/coach.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const src = sampleData(dayNum(new Date("2026-11-19T12:00:00Z"))), J = {};

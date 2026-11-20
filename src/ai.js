@@ -51,21 +51,6 @@ export function checkInsight(text, allowedText) {
   return { ok: !bad.length, bad, general };
 }
 
-// v12.4 (Steven 23:50: "remove any ai tropes"): a cheap post-check. A hit means one retry with the hit named; a second
-// hit means Ember's own text. Kept to patterns that are rare in good plain writing, so it doesn't throw away decent text.
-export const TROPES = [
-  [/\u2014/, "em dash"],
-  [/\b(it'?s|this is|that'?s) not (just |only |really )?(about )?[^.!?]{1,50}[,;:]\s*(it'?s|it is|this is|that'?s|but)\b|\b(this|it|that) isn'?t [^.!?]{1,50}[,;:]\s*(it'?s|it is|this is|that'?s)\b/i, "\"it's not X, it's Y\""],
-  [/\bnot (just|only|merely) [^.!?]{1,50},? but\b/i, "\"not just X but Y\""],
-  [/\bhere'?s the (thing|kicker|deal|good news)\b/i, "\"here's the thing\""],
-  [/\b(the good news( is)?|the key (here|is)|key takeaway|bottom line)\b/i, "stock framing"],
-  [/\blet'?s (dive|unpack|break|look|talk|take)\b/i, "\"let's …\""],
-  [/\b(delve|journey|tapestry|testament to|game[- ]changer|unlock|empower|holistic|navigate|supercharge|in conclusion|ultimately)\b/i, "AI vocabulary"],
-  [/\b(listen to your body|remember,|great (work|job|question)|tough (night|day)|hope this helps|let me know|feel free)\b/i, "stock phrase"],
-  [/\?\s*$/, "closing question"],
-];
-export const tropesIn = (t) => { const x = String(t).replace(/[\u2018\u2019]/g, "'"); return TROPES.filter(([re]) => re.test(x)).map(([, n]) => n); };
-
 // Coaching, not diagnosis: anything that names a condition or treatment goes back to the code version
 export const MEDICAL = /\b(diagnos\w*|disease|disorder|infection|covid|influenza|virus|apnoea|apnea|insomnia|arrhythmia|afib|atrial|depress\w*|anxiety disorder|medication|prescri\w*|dose|supplement dose)\b/i;
 
@@ -193,16 +178,9 @@ async function generate(env, store, { kind, text, facts = "", words = 90, report
     ? `${report ? `Write the coach's take on his ${kind} report in one or two short paragraphs (at most ${words} words): what the period means, what it sets up for the next one, and what to consider.` : `Write the coach's take for his ${kind} view in at most ${words} words.`}\n\nHIS DATA (on screen already; the only figures about him you may use):\n${facts || text}\n\nEMBER'S FINDINGS AND NOTES (code-written from his data):\n${text}`
     : `${report ? `Write this as one short paragraph (at most ${words} words) for his ${kind} report.` : `Re-word this ${kind} text in at most ${words} words.`}\n\nCODE TEXT:\n${text}\n\nFACTS (his real numbers, already checked):\n${facts || "(none beyond the code text)"}`;
   const msgs = [{ role: "user", content: user }], go = () => call(env, store, { kind, model, system: insight ? SYSTEM_INSIGHT : SYSTEM, messages: msgs, maxTokens: report ? 2500 : insight ? 2000 : 1500, effort: "low", timeout: insight && !report && timeout === 8000 ? 12000 : timeout, fetch, now });
-  let r = await go();
+  const r = await go();
   if (r.fail) return plain(r.fail);
-  let tr = tropesIn(r.text);
-  if (tr.length) { // one retry with the problem named; still failing → Ember's own text
-    await store.log({ at: now || Date.now(), month: month(now), kind, status: "retried", detail: "style: " + tr.join(", ") });
-    msgs.push({ role: "assistant", content: r.text }, { role: "user", content: `Rewrite that without: ${tr.join(", ")}. Same content, same length limit, plain sentences.` });
-    r = await go(); if (r.fail) return plain(r.fail);
-    tr = tropesIn(r.text);
-    if (tr.length) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "style: " + tr.join(", ") }); return plain("style"); }
-  }
+  // v12.5 (Steven 08:21): the style rules live in the prompt only; no post-check, no retry, one call
   const chk = insight ? checkInsight(r.text, text + "\n" + facts) : checkNumbers(r.text, text + "\n" + facts, strict);
   if (!chk.ok) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "numbers not in his data: " + chk.bad.slice(0, 5).join(", ") }); return plain("unchecked number"); }
   if (MEDICAL.test(r.text)) { await store.log({ at: now || Date.now(), month: month(now), kind, status: "rejected", detail: "medical wording" }); return plain("medical wording"); }

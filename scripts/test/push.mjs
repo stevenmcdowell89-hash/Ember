@@ -82,4 +82,12 @@ if (ece) {
   ok(crypto.verify("sha256", Buffer.from(a + "." + b), { key: pub, dsaEncoding: "ieee-p1363" }, Buffer.from(s, "base64url")), "VAPID JWT signature verifies");
   const claims = JSON.parse(Buffer.from(b, "base64url")); ok(claims.aud === "https://fcm.googleapis.com" && claims.exp > Date.now() / 1000 && k === env.VAPID_PUBLIC, "VAPID claims: aud, exp, k");
 }
+// v12.5: real-shaped data. D1 holds sEnd as epoch ms of the local wall clock (Garmin's sleepEndTimestampLocal).
+{ const real = { sTotal: 428, sEnd: 1795159804000 }; // 20 Nov 07:30 London, from his D1
+  const m = duePushes({ now: T("2026-11-20T08:20:00Z"), cfg, today: real });
+  ok(m.length === 1 && m[0].type === "morning" && m[0].key === "2026-11-20", "morning push queues when sEnd is epoch ms (his real 20 Nov row) — the v12.4 miss");
+  ok(duePushes({ now: T("2026-11-20T13:05:00Z"), cfg, today: real }).length === 0, "…and not after 13:00");
+  ok(duePushes({ now: T("2026-11-21T08:20:00Z"), cfg, today: real }).length === 0, "…and yesterday's night (epoch) doesn't count for today");
+  const w = duePushes({ now: T("2026-11-19T14:30:00Z"), cfg, today: null, acts: [{ id: "9", name: "Strength", type: "strength_training", startLocal: "2026-11-19 13:23:00", dur: 29 }] });
+  ok(w.some((p) => p.type === "workout"), "workout push: Garmin's space-separated startTimeLocal parses too"); }
 console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);

@@ -86,6 +86,12 @@ const pad = (n) => String(n).padStart(2, "0");
 const togo = (ms) => { const m = Math.max(5, Math.round(ms / 3e5) * 5), h = Math.floor(m / 60); return h ? `${h} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`; };
 const clk = (m) => `${pad(Math.floor((m % 1440) / 60))}:${pad(m % 60)}`;
 
+// v12.5: the date a night ended on. D1 stores sEnd as Garmin's sleepEndTimestampLocal: epoch ms of the LOCAL wall clock
+// (07:30 London = "07:30Z"), so its ISO date is the London wake date. Before v12.5 the morning check did
+// String(sEnd).slice(0, 10) on that number ("1795159804"), which never equals a date, so no morning push ever queued.
+// Strings ("2026-11-20T07:30:04.0") still work.
+export const wakeDate = (v) => (v == null || v === "" ? null : typeof v === "number" || /^\d{11,}$/.test(String(v)) ? new Date(+v).toISOString().slice(0, 10) : String(v).slice(0, 10));
+
 // ---------- what is due now (pure: unit-tested in scripts/test/push.mjs) ----------
 // state: { now, cfg, today: day row JSON for London today, acts: [{id,name,type,startLocal,dur}], plans: {date: "HH:MM"},
 //   recs: {date: "HH:MM"} (Ember's recommended bedtime for that evening, recommendedBeds()), done: Set("type|key") }
@@ -97,7 +103,7 @@ const MORNING_BODY = { low: "Your body is still recovering this morning. Tap for
 export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set(), state = null }) {
   const L = london(now), out = [], want = (type, key) => cfg.on[type] && !done.has(type + "|" + key);
   // Morning: last night's sleep has landed (stored on the wake date) and it's still the morning
-  if (want("morning", L.date) && today && today.sTotal > 0 && String(today.sEnd || "").slice(0, 10) === L.date && L.min < MORNING_UNTIL)
+  if (want("morning", L.date) && today && today.sTotal > 0 && wakeDate(today.sEnd) === L.date && L.min < MORNING_UNTIL)
     out.push({ type: "morning", key: L.date, due: now, until: fromLondon(L.date, MORNING_UNTIL), msg: { title: "Your recovery is ready", body: MORNING_BODY[state] || MORNING_BODY.ok, url: "/#brief/morning", actions: [{ action: "a1", title: "Brief", url: "/#brief/morning" }, { action: "a2", title: "Sleep", url: "/#night/" + L.date }] } });
   // After a workout: a session that ended in the last few hours and hasn't had its push
   for (const a of acts) {
