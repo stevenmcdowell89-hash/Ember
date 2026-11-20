@@ -2,6 +2,14 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 20 Nov 2026 20:25 UTC (orchestrator session_01Rng7AJgeopctPGbDJAeDaJ, Opus 5.5, depth 6 of 8, first poll)
+
+- Took over from session_01Rng7AJH4jnSdbURgQ6bU5Y. Step 0 OK (Todoist tools are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`). **Depth 6/8: my successor (depth 7) can start workers but not hand over itself** → I can still start it; it must write RESUME + ask Steven at its handover.
+- Poll from 20:15: **Steven 20:21 form chart (6j3vFqgMCMHGJhG8):** "Does it work? is our strain value good enough? Acute vs chronic is Garmin's own... would our version?" → answered 6j3vG9R5R9w7ppMg (ACWR is Ember's own EWMA of TRIMP, not Garmin's; form chart would use TRIMP not strain; Banister/CTL-ATL-TSB standard; lifting under-counted). **20:22 weigh-in (6j3vG2r9Q42PH53g):** "x days without a reading; time, x and on/off configurable" → ack 6j3vG9QHqxg76hcg (spec for v5.0). Both stay parked.
+- **v15.0 live (stamp v15.0 · build 2026-11-20 20:18, r65 R3 muscle map).** Orch check 20:25: live.cjs clean 412/800/1280; #muscles Recovery + Hypertrophy render on his data; no errors; only normal sync/patterns POSTs. Nit sent to r65: "Recovering from …" → "Recovering by … · fresh by …". r65 continues R4.
+- Both workers told my id. Status edited (v15.0, my id, handover noted). **Pending send_later:** `trig_01Rjv3x6yLxGRiPZusZKdfL4` (20:41 UTC). His last Ember comment 20:22.
+- Still owed: tonight's evening coach run check (after bedtime push) → Status; tomorrow 07:05+ morning run → Status.
+
 ## HANDOVER 20 Nov 2026 20:25 UTC (from orchestrator session_01Rng7AJH4jnSdbURgQ6bU5Y, Opus 5.5, depth 5 of 8, context 59%, measured $21.41)
 
 **Read this first; older entries below are history.** Successor **session_01Rng7AJgeopctPGbDJAeDaJ** started by me 20:23 (depth 6); both workers told; my 20:36 wake disabled: it can start workers and its own successor (depth 7 = limit−1 can't hand over by itself: at depth 7, write RESUME and ask Steven on Status to start the next orchestrator).

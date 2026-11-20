@@ -214,3 +214,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 20:21 UTC · Steven 20:10–20:15 nav points → r66 session_01Rng7AJEkqGpM7wEt4srwsc (review first, build after r65); padel question answered. Next 20:36.
 - 20 Nov 20:25 UTC · HANDOVER written (59%, $21.41); starting Opus successor.
 - 20 Nov 20:24 UTC · handed over to session_01Rng7AJgeopctPGbDJAeDaJ (Opus, depth 6); r65 + r66 told; my 20:36 wake disabled; Status updated; stopping ($21.41, 59%).
+- 20 Nov 20:25 UTC · new orch session_01Rng7AJgeopctPGbDJAeDaJ; answered form-chart (20:21) + weigh-in (20:22); v15.0 checked clean; next 20:41.
