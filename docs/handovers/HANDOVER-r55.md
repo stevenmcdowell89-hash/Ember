@@ -46,3 +46,16 @@ Page (phone-friendly): https://claude.ai/artifact/UD84Dezxqqxcq2yLnMRWds
 ## Cost
 No AI calls on his key ($0). His month so far: $0.12, ~25 calls. Session: Opus 5.5 + one research subagent; get_session
 gives no $ figure.
+
+## Follow-up (09:25): Steven asked "What's the downside to C?" (09:20, waived AI-off quality and "finds nothing")
+Answered in comment 6j3mrVfrf9CfmFh8. C's remaining downsides:
+- false findings from ad-hoc checks, guarded by code returning n and the Patterns fluke test, BH-counted over the morning's checks;
+- inconsistency (fix: a 7-morning memory of what it said);
+- 20–40 s per tool loop, so the push lands up to ~1 min later;
+- free-plan 10 ms CPU, so Workers Paid $5/mo is very likely needed (asked him; alternative is running it on the phone, but then the push carries no insight);
+- ~$0.05 a brief, ~$7–11/mo AI;
+- ~2 rounds, with quality testable only on real mornings;
+- more data sent to Anthropic.
+
+Revised pick: **hybrid**. Round 1 = B (story checks, free plan, same cost). Round 2 = C on top, with B's checks as its first
+tools plus guarded run-a-check and memory. Needs Workers Paid if he agrees. Default on complete-without-comment: hybrid with Workers Paid.
