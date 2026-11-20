@@ -17,6 +17,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   **Found + flagged (his call):** Garmin data only to 00:22 → Ember scores un-synced last night as 0 min sleep (readiness 11%, debt 8h26m). Proposed v12.5 "waiting for last night's sleep" (no score; coach + morning push wait). Build only on his "fix it".
   Worker session_01Rng7AFm3PxZit8bhRC2jmD idle, **41%, $13.57**. After 09:00 UTC: new builds → fresh **Fable** worker (claude-fable-5-2), Opus 5.5 fallback, briefed from HANDOVER-r53.
 - **Running workers:** none. **Pending send_later:** `trig_01NhoaaAJ5rnw9Q2KqRqMS6c` (07:46 UTC). Orch 07:16: $2.94, 21%.
+- 07:47 quiet. **Pending send_later:** `trig_01T7g4khUeqzsj4FfATo17N3` (08:18 UTC). Orch $3.89, 26%.
 
 ## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
 

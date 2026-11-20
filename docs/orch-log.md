@@ -153,3 +153,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Nov 23:46 UTC · orch session_01Rng7AG1kC9i1Mg5DqTR9rh first poll: quiet; Status edited; next wake 07:05 London (trig_01SKHBZicff41QB4dPsGvYYS).
 - 20 Nov 07:07 UTC · Steven 23:50 v3 feedback (loading anim, less setup, no AI tropes) → r53 v12.4 relayed to session_01Rng7AFm3PxZit8bhRC2jmD; next 07:23. Orch $1.19, 13%.
 - 20 Nov 07:16 UTC · v12.4 (07:10) handed back; real-data check clean (dots, ~90-word take, no tropes, AI $0.10); flagged un-synced-night = 0 sleep (his call); next 07:46. Orch $2.94, 21%.
+- 20 Nov 07:47 UTC · quiet; next 08:18. Orch $3.89, 26%.
