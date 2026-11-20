@@ -104,3 +104,23 @@ C_Review), so the revised proposal of 19 Nov 20:06 is accepted.
   - No Cloudflare change (`input` rows; Workers Paid already on).
 - **This round:** one Opus session of ~15 min, no subagents, no API calls. `get_session` doesn't expose a usage dollar
   figure for this session, so none is quoted.
+
+## Follow-up (16:44 → ~16:50): choices explained
+- **Steven 16:44 (comment 6j3r7g9JQ8JHCJ48, not completed):** "Every choice here needs explained better, there's not
+  enough context". The orchestrator relayed it as fix work on the explanation.
+- **Recommendations unchanged** (A on all five). Writing them out didn't change my mind.
+- **Page rebuilt (same URL):** the five choices now come first, each with its own section:
+  - what it is in plain words;
+  - phone mock-ups of A / B / C;
+  - a gives / costs table;
+  - why A, and when to pick B or C.
+- **Spec, defaults and costs** follow as sections 6–8.
+- **The muscle examples use his only logged session** (17 Nov 13:23: bench 4×10 @ 42.5, double 24 kg KB clean 7×2,
+  press 7×1, front squat 7×3). The `input` kind `sets` was read-only from D1; nothing was written.
+  - **Today's rules** (`sessionLift`, no maxes): 25 sets → 7.2 hard sets (KB press 7 sets ≈ 0.9). This is the concrete
+    undercount.
+  - **Proposed 14-muscle counting:** front delts 9, triceps 9, glutes 10 (capped), hams 7, quads 7, traps 7, chest 4,
+    back/side delts/forearms/abs 3.5, rear delts/biceps/calves 0. The mapping is my proposal; it's reviewed in round 3.
+  - **Recovery mock** at 09:00 on 20 Nov (≈ 68 h after the session).
+- **Reply comment 6j3r8W248wxGChmg:** each choice in 3–5 lines plus the link, "complete with no comment = A on all five".
+  Task kept in Needs me with C_Decision.

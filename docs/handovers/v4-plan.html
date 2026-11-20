@@ -2,159 +2,349 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: one phone-width reading column; each feature is a block of Agreed / Already there / New; tables scroll in their own box */
+/* Layout: one phone-width reading column. The five choices come first, each with phone mock-ups of the options; the spec follows. */
 :root {
   --bg:#f3f4f6; --fg:#16191f; --muted:#5a616c; --card:#ffffff; --line:#d9dce2; --accent:#d9541e; --accent-soft:#fdebe2;
-  --ok:#2f7d4f; --ok-soft:#e3f2e8; --warn:#9a6a00; --warn-soft:#fbf1d6;
+  --ok:#2f7d4f; --ok-soft:#e3f2e8; --warn:#9a6a00; --warn-soft:#fbf1d6; --bad:#c0392b; --bad-soft:#fae3e0; --neutral:#c9cdd4;
   --display:"Space Grotesk", system-ui, sans-serif; --body:"Inter", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg:#101318; --fg:#e6e8ec; --muted:#9aa1ab; --card:#181c22; --line:#2b313a; --accent:#f07a43; --accent-soft:#2c1b12;
-  --ok:#6fcf97; --ok-soft:#14261b; --warn:#e2b84b; --warn-soft:#2a2310; color-scheme:dark } }
+  --ok:#6fcf97; --ok-soft:#14261b; --warn:#e2b84b; --warn-soft:#2a2310; --bad:#ef7a6c; --bad-soft:#2e1714; --neutral:#3a414b; color-scheme:dark } }
 :root[data-theme="dark"] {
   --bg:#101318; --fg:#e6e8ec; --muted:#9aa1ab; --card:#181c22; --line:#2b313a; --accent:#f07a43; --accent-soft:#2c1b12;
-  --ok:#6fcf97; --ok-soft:#14261b; --warn:#e2b84b; --warn-soft:#2a2310; color-scheme:dark }
+  --ok:#6fcf97; --ok-soft:#14261b; --warn:#e2b84b; --warn-soft:#2a2310; --bad:#ef7a6c; --bad-soft:#2e1714; --neutral:#3a414b; color-scheme:dark }
 body { background:var(--bg); color:var(--fg); font-family:var(--body); font-size:15px; line-height:1.6; }
 main { max-width:760px; margin:0 auto; padding-block:24px 64px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
 h1 { font-family:var(--display); font-size:28px; line-height:1.2; margin:0 0 6px; text-wrap:balance; }
-h2 { font-family:var(--display); font-size:21px; margin:40px 0 10px; padding-top:14px; border-top:2px solid var(--accent); text-wrap:balance; }
+h2 { font-family:var(--display); font-size:22px; margin:44px 0 10px; padding-top:14px; border-top:2px solid var(--accent); text-wrap:balance; }
 h3 { font-family:var(--display); font-size:17px; margin:24px 0 6px; text-wrap:balance; }
-h4 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:14px 0 2px; }
+h4 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 4px; }
 p, li { max-width:68ch; } ul, ol { padding-left:20px; margin:4px 0; } li { margin:3px 0; }
 a { color:var(--accent); }
 code { font-size:13px; background:var(--card); border:1px solid var(--line); padding:0 4px; border-radius:3px; overflow-wrap:anywhere; }
 .lede { color:var(--muted); }
 .answer { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:16px 0; }
 .answer p { margin:6px 0; }
+.toc { display:grid; gap:6px; margin:12px 0; padding:0; list-style:none; }
+.toc li { margin:0; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+.toc a { text-decoration:none; color:var(--fg); font-weight:600; } .toc span { display:block; font-size:13px; color:var(--muted); }
 .feat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:4px 16px 14px; margin:14px 0; }
 .tag { display:inline-block; font-size:11.5px; font-weight:600; letter-spacing:.04em; padding:1px 8px; border-radius:999px; vertical-align:2px; }
 .t-new { background:var(--accent-soft); color:var(--accent); }
 .t-have { background:var(--ok-soft); color:var(--ok); }
-.t-call { background:var(--warn-soft); color:var(--warn); }
+.t-rec { background:var(--ok-soft); color:var(--ok); }
 .tw { overflow-x:auto; margin:12px 0; border:1px solid var(--line); border-radius:8px; background:var(--card); }
-table { border-collapse:collapse; width:100%; min-width:540px; font-size:13.5px; font-variant-numeric:tabular-nums; }
+table { border-collapse:collapse; width:100%; min-width:520px; font-size:13.5px; font-variant-numeric:tabular-nums; }
 th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
 th { font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
 tr:last-child td { border-bottom:0; }
-.dec { border-left:3px solid var(--warn); background:var(--card); padding:10px 14px; margin:14px 0; border-radius:0 8px 8px 0; }
-.dec p { margin:4px 0; }
-.rec { font-weight:600; }
 .small { font-size:13px; color:var(--muted); }
+.why { background:var(--card); border-left:3px solid var(--ok); padding:10px 14px; border-radius:0 8px 8px 0; margin:14px 0; }
+.why p { margin:4px 0; }
+
+/* phone mock-ups */
+.mocks { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin:14px 0; }
+.mock { min-width:0; }
+.mock > .cap { font-size:13px; font-weight:600; margin:0 0 6px; }
+.mock > .cap small { font-weight:400; color:var(--muted); }
+.phone { background:var(--bg); border:1px solid var(--line); border-radius:18px; padding:12px; font-size:12.5px; line-height:1.45; }
+.phone .bar { display:flex; justify-content:space-between; align-items:center; font-weight:600; margin-bottom:8px; }
+.phone .bar .back { color:var(--accent); font-weight:400; }
+.phone .blk { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:6px 0; }
+.phone .blk h5 { margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.phone svg { display:block; width:100%; height:auto; }
+.seg { display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; margin:4px 0 6px; }
+.seg span { flex:1; text-align:center; padding:3px 0; font-size:12px; }
+.seg .on { background:var(--accent); color:var(--card); font-weight:600; }
+.row { display:grid; grid-template-columns:82px 1fr 34px; align-items:center; gap:6px; margin:3px 0; font-variant-numeric:tabular-nums; }
+.scale { position:relative; height:8px; border-radius:4px; background:var(--neutral); overflow:hidden; display:flex; }
+.scale i { display:block; height:100%; }
+.scale b { position:absolute; top:-2px; width:3px; height:12px; background:var(--fg); border-radius:1px; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:11.5px; color:var(--muted); margin-top:4px; }
+.dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+.piece { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px solid var(--line); }
+.piece:last-child { border-bottom:0; }
+.pill { font-size:11px; font-weight:600; padding:0 7px; border-radius:999px; white-space:nowrap; align-self:center; }
+.p-ok { background:var(--ok-soft); color:var(--ok); } .p-bad { background:var(--bad-soft); color:var(--bad); } .p-aim { background:var(--accent-soft); color:var(--accent); }
+.tile { display:flex; justify-content:space-between; align-items:center; }
+.tline { display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin:6px 0; }
+.tline div { border-radius:6px; padding:6px 4px; font-size:11.5px; text-align:center; line-height:1.3; }
+.r-plan { background:var(--accent-soft); color:var(--accent); } .r-mus { background:var(--ok-soft); color:var(--ok); } .r-fix { background:var(--warn-soft); color:var(--warn); }
 </style>
 <main>
 <h1>Ember v4.0: what we're building</h1>
-<p class="lede">The plan for v4.0, put together from everything you've said and agreed on the v4.0 task, its muscle-map subtask and the v3.0 notes, checked against what v3 actually built. Planning only: nothing built, deployed or written to your data. 20 Nov 2026.</p>
+<p class="lede">Planning only: nothing built, deployed or written to your data. Updated 20 Nov after your 16:44 comment. Each of the five choices now has its own section: what it is, what you'd see under A, B and C, what each costs, and why I recommend A.</p>
 
 <div class="answer">
-<p><b>Is it planned and ready?</b> Mostly. Plans and the muscle map are agreed in shape. <b>5 choices need you</b> (they're marked <span class="tag t-call">Your call</span>, with a recommendation each). Everything else has a sensible default written below. Completing the task with no comment means go with the recommendations.</p>
-<p><b>One thing to know:</b> the v3 research said v3 would build "plan hooks" for the coach. They weren't built. The coach only knows about tonight's bedtime plan. So plan awareness in the coach and pushes is new work in v4 (round 2), not a switch-on.</p>
-<p><b>Size:</b> 4 build rounds. <b>Running cost:</b> about $1–1.50 a month more AI, inside your existing $20 cap. No Cloudflare change.</p>
+<p><b>Short version.</b> Plans and the muscle map are agreed in shape. Five choices are yours. Everything else has a default (section 7). Completing the task with no comment means going with A on all five.</p>
+<p><b>Size:</b> 4 build rounds. <b>Running cost:</b> about $1–1.50 a month more AI, inside your $20 cap. No Cloudflare change.</p>
 </div>
 
-<h2>1. The five pieces of v4.0</h2>
+<ul class="toc">
+<li><a href="#c1">1. Muscle map: one page, a toggle, or two pages</a><span>A: one page, with the map coloured by recovery and the weekly sets listed underneath</span></li>
+<li><a href="#c2">2. Which muscles the map covers</a><span>A: 14 muscles, each with a research guideline range</span></li>
+<li><a href="#c3">3. Can a plan include results like HRV, or only things you do?</a><span>A: only things you do; results are shown as what the plan is aiming for</span></li>
+<li><a href="#c4">4. Extra features in v4.0</a><span>A: nothing extra; the rest goes to v5</span></li>
+<li><a href="#c5">5. Build order</a><span>A: plans first, then the muscle map</span></li>
+</ul>
+
+<!-- ============ CHOICE 1 ============ -->
+<h2 id="c1">Choice 1. Muscle map: one page, a toggle, or two pages</h2>
+<h4>What this is</h4>
+<p>You asked for two views of your muscles, "toggleable, or combine them somehow":</p>
+<ul>
+<li><b>Recovery:</b> which muscles are fresh, recovering or still loaded from recent training.</li>
+<li><b>Hypertrophy:</b> each muscle's sets this week against the research ranges for maintaining or growing it.</li>
+</ul>
+<p>The catch is Ember's first app rule, "one navigation rule". Every tap opens a new page with Back, nothing changes in place, and the only in-place control is the date arrows. A Hypertrophy | Recovery switch changes what's on the page without opening a new one. So option B means changing that rule in all three places it's written down (the project rules, the "How to read Ember" page and the README), and the rule would then allow toggles anywhere.</p>
+<p class="small">The examples below use your one logged session, 17 Nov 13:23: bench 4 × 10 @ 42.5 kg, then double 24 kg KB cleans 7 × 2, presses 7 × 1 and front squats 7 × 3. The recovery colours show how it would look at 09:00 this morning, with the new counting from choice 2.</p>
+
+<div class="mocks">
+<div class="mock"><p class="cap">A · One combined page <span class="tag t-rec">Recommended</span></p>
+<div class="phone"><div class="bar"><span class="back">‹ Training</span><span>Muscles</span><span>ⓘ</span></div>
+<div class="blk"><h5>Recovery now</h5><div class="body" data-mode="rec"></div>
+<div class="legend"><span><i class="dot" style="background:var(--ok)"></i>fresh</span><span><i class="dot" style="background:var(--warn)"></i>recovering</span><span><i class="dot" style="background:var(--bad)"></i>still loaded</span></div></div>
+<div class="blk"><h5>Sets this week vs guideline</h5><div class="sets" data-n="6"></div><div class="small" style="font-size:11.5px">+ 8 more muscles · tap any for its own page</div></div>
+</div></div>
+
+<div class="mock"><p class="cap">B · A switch at the top <small>(changes app rule 1)</small></p>
+<div class="phone"><div class="bar"><span class="back">‹ Training</span><span>Muscles</span><span>ⓘ</span></div>
+<div class="seg"><span>Recovery</span><span class="on">Hypertrophy</span></div>
+<div class="blk"><h5>Sets this week vs guideline</h5><div class="body" data-mode="hyp"></div>
+<div class="legend"><span><i class="dot" style="background:var(--bad)"></i>under maintenance</span><span><i class="dot" style="background:var(--warn)"></i>maintaining</span><span><i class="dot" style="background:var(--ok)"></i>growth range</span></div></div>
+<div class="small" style="font-size:11.5px">Tap "Recovery" and the same map recolours to fresh / recovering / still loaded.</div>
+</div></div>
+
+<div class="mock"><p class="cap">C · Two separate pages</p>
+<div class="phone"><div class="bar"><span>Training</span><span></span></div>
+<div class="blk tile"><span><b>Muscle recovery</b><br><span class="small" style="font-size:11.5px">7 fresh · 7 recovering</span></span><span>›</span></div>
+<div class="blk tile"><span><b>Weekly sets</b><br><span class="small" style="font-size:11.5px">2 of 14 in growth range</span></span><span>›</span></div>
+<div class="small" style="font-size:11.5px">Each tile opens its own page with its own map: one coloured by recovery, one by sets.</div>
+</div></div>
+</div>
+
+<div class="tw"><table>
+<thead><tr><th></th><th>What you get</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><td><b>A</b></td><td>Both answers in one scroll: "what's ready today" (map) and "what's getting enough work this week" (list). No rule change.</td><td>The map only shows recovery colours. Weekly sets are a list with bars, not a second map.</td></tr>
+<tr><td><b>B</b></td><td>The closest to what you first described: one map that flips between views.</td><td>Rule 1 changes in three places and toggles become allowed elsewhere. One view is always hidden. Same build effort as A.</td></tr>
+<tr><td><b>C</b></td><td>Two full maps, no rule change.</td><td>Two taps to compare. Two tiles on Training. About the same effort.</td></tr>
+</tbody></table></div>
+<div class="why"><p><b>Why A:</b> it answers both questions at a glance, and it keeps the rule that makes Ember predictable. Recovery suits the picture (a coloured body). Weekly sets suit a list, because each muscle needs its number placed on its own range.</p>
+<p><b>Pick B</b> if seeing sets as a coloured body matters more to you than keeping the rule. <b>Pick C</b> if you'd rather have two full-size maps and don't mind the extra tap.</p></div>
+
+<!-- ============ CHOICE 2 ============ -->
+<h2 id="c2">Choice 2. Which muscles the map covers</h2>
+<h4>What this is</h4>
+<p>Today Ember counts sets for <b>9 groups</b>: chest, back, shoulders, biceps, triceps, quads, hamstrings, glutes and core. You asked for "all the muscles you can target", with targets from the MEV / MAV / MRV research.</p>
+<ul>
+<li><b>MEV / MAV / MRV:</b> minimum effective / maximum adaptive / maximum recoverable weekly sets, from Renaissance Periodization (RP).</li>
+<li><b>RP publishes ranges for 14 muscles.</b> Moving to their list:</li>
+<li><b>Shoulders becomes three:</b> front delts, side delts and rear delts. They get worked very differently: pressing hits the front, raises the side, rows and face-pulls the rear.</li>
+<li><b>Back becomes two:</b> back (lats and upper back) and traps.</li>
+<li><b>Core becomes abs.</b></li>
+<li><b>Two are new:</b> forearms and calves.</li>
+<li><b>Unchanged:</b> chest, biceps, triceps, quads, hamstrings and glutes.</li>
+</ul>
+
+<div class="mocks">
+<div class="mock"><p class="cap">Today's count of your 17 Nov session <small>(9 groups, current rules)</small></p>
+<div class="phone"><div class="blk"><h5>Hard sets</h5>
+<div class="piece"><span>Shoulders</span><span>3.9</span></div><div class="piece"><span>Triceps</span><span>3.9</span></div><div class="piece"><span>Glutes</span><span>3.3</span></div><div class="piece"><span>Chest</span><span>3.0</span></div><div class="piece"><span>Quads</span><span>2.0</span></div><div class="piece"><span>Back · Hamstrings</span><span>1.3 each</span></div>
+<div class="small" style="font-size:11.5px;margin-top:4px">You logged 25 sets; today Ember credits 7.2. That's the kettlebell undercount: 7 presses at 0–1 reps left count as under 1 set.</div></div></div></div>
+
+<div class="mock"><p class="cap">A · RP's 14 with the new counting <span class="tag t-rec">Recommended</span></p>
+<div class="phone"><div class="blk"><h5>Sets this week vs guideline</h5><div class="sets" data-n="14"></div>
+<div class="small" style="font-size:11.5px;margin-top:4px">Front delts and triceps 9 (presses + bench) · rear delts and biceps 0: nothing you logged trains them. Glutes is capped at 10 for one session.</div></div></div></div>
+</div>
+<ul>
+<li><b>B: 16 muscles.</b> As A, plus <b>lower back</b> (deadlifts, swings and cleans load it) and <b>adductors</b> (squats). RP has no ranges for those two, so they show sets and recovery colour, but no target.</li>
+<li><b>C: keep the 9.</b> "Shoulders" stays one muscle with one blended range, and calves and forearms aren't tracked. In your example, rear delts getting nothing would be hidden inside a "shoulders" total of about 9.</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th></th><th>What you get</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><td><b>A</b></td><td>Every muscle has a guideline range. Gaps like rear delts show up.</td><td>Every starter exercise is re-mapped (you scan the list once, round 3). Your 9-group history is re-counted automatically.</td></tr>
+<tr><td><b>B</b></td><td>As A, plus two muscles your KB work loads heavily.</td><td>Two muscles with no target, so they can't be placed on a good / ok / poor scale. A little more mapping.</td></tr>
+<tr><td><b>C</b></td><td>No re-mapping, a smaller round 3.</td><td>Doesn't meet "all the muscles you can target". Shoulder ranges are approximated.</td></tr>
+</tbody></table></div>
+<div class="why"><p><b>Why A:</b> it's the smallest list where every muscle has a researched range, which was your ask.</p>
+<p><b>Pick B</b> if lower-back load from swings and cleans matters to you for recovery, even without a target. <b>Pick C</b> only if you want the map sooner and simpler.</p></div>
+
+<!-- ============ CHOICE 3 ============ -->
+<h2 id="c3">Choice 3. Can a plan include results like HRV, or only things you do?</h2>
+<h4>What this is</h4>
+<p>A plan is a list of pieces, each with a value, and it's met when every piece is met (your rule). Pieces can be two kinds:</p>
+<ul>
+<li><b>Things you do</b> (behaviour pieces): "3 sessions a week", "in bed by 23:00 on 5 nights", "10 min in zone 4–5". If you do them, they're met.</li>
+<li><b>Results</b> (outcome pieces): "HRV in my normal band on 5 mornings", "readiness green on Saturday", "VO₂ max 43". They're what the behaviour is meant to change, but a bad night, a cold or a stressful day can move them however well you stuck to the plan.</li>
+</ul>
+<p>The question is whether results can be pieces that pass or fail.</p>
+<p class="small">The example is an "Improve fitness" plan built from your 12-week medians (2 sessions, 6.2 min zone 4–5 and 3 strain-window days a week). One week, you hit every behaviour but HRV is in band on only 4 mornings because of one poor night.</p>
+
+<div class="mocks">
+<div class="mock"><p class="cap">A · Results shown as the aim <span class="tag t-rec">Recommended</span></p>
+<div class="phone"><div class="bar"><span>This week's plan</span><span class="pill p-ok">Met</span></div>
+<div class="blk"><div class="piece"><span>Sessions · 3</span><span class="pill p-ok">3 ✓</span></div><div class="piece"><span>Zone 4–5 · 10 min</span><span class="pill p-ok">12 ✓</span></div><div class="piece"><span>Strain-window days · 4</span><span class="pill p-ok">4 ✓</span></div></div>
+<div class="blk"><h5>What it's aiming at</h5><div class="piece"><span>HRV in band</span><span class="pill p-aim">4 of 7 mornings</span></div><div class="piece"><span>VO₂ max</span><span class="pill p-aim">40.8, steady</span></div></div></div></div>
+
+<div class="mock"><p class="cap">B · Results as pieces</p>
+<div class="phone"><div class="bar"><span>This week's plan</span><span class="pill p-bad">Missed</span></div>
+<div class="blk"><div class="piece"><span>Sessions · 3</span><span class="pill p-ok">3 ✓</span></div><div class="piece"><span>Zone 4–5 · 10 min</span><span class="pill p-ok">12 ✓</span></div><div class="piece"><span>Strain-window days · 4</span><span class="pill p-ok">4 ✓</span></div><div class="piece"><span>HRV in band · 5 mornings</span><span class="pill p-bad">4 ✗</span></div></div>
+<div class="small" style="font-size:11.5px">You did everything; the week still shows missed.</div></div></div>
+
+<div class="mock"><p class="cap">C · Slow results as end goals</p>
+<div class="phone"><div class="bar"><span>This week's plan</span><span class="pill p-ok">Met</span></div>
+<div class="blk"><div class="piece"><span>Sessions · 3</span><span class="pill p-ok">3 ✓</span></div><div class="piece"><span>Zone 4–5 · 10 min</span><span class="pill p-ok">12 ✓</span></div><div class="piece"><span>Strain-window days · 4</span><span class="pill p-ok">4 ✓</span></div></div>
+<div class="blk"><h5>End goal (by 31 Jan)</h5><div class="piece"><span>VO₂ max 43</span><span class="pill p-aim">40.8 now</span></div></div>
+<div class="small" style="font-size:11.5px">Weekly result pieces aren't allowed; a slow one can be a dated goal, judged once.</div></div></div>
+</div>
+<div class="tw"><table>
+<thead><tr><th></th><th>What you get</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><td><b>A</b></td><td>A plan you can always meet by doing it. Results are still on the plan page, with their trend.</td><td>No "pass/fail" on results.</td></tr>
+<tr><td><b>B</b></td><td>The plan holds you to the result itself.</td><td>Weeks show "missed" for things you couldn't control. The coach would have to explain misses rather than credit progress, which cuts against "never tell me I didn't" and "don't over-serve it".</td></tr>
+<tr><td><b>C</b></td><td>A deadline on the slow results that do follow training (VO₂ max, resting HR).</td><td>VO₂ max only updates from outdoor GPS runs, walks or rides, so a padel-and-lifting plan can hit its pieces and never move it. A slightly bigger round 1.</td></tr>
+</tbody></table></div>
+<div class="why"><p><b>Why A:</b> the plan is about what you can control, and the results sit next to it so you can see whether it's working. Your "green recovery before Saturday" example still works: the pieces are the days before (easy Thursday, early bed), and Saturday's readiness is the aim, with your own odds from past days like it.</p>
+<p><b>Pick B</b> if you want to be held to results even when that's harsh. <b>Pick C</b> if a dated VO₂ max or resting-HR goal would motivate you.</p></div>
+
+<!-- ============ CHOICE 4 ============ -->
+<h2 id="c4">Choice 4. Extra features in v4.0</h2>
+<h4>What this is</h4>
+<p>The 17 Nov research ranked 12 extra features. Where they stand:</p>
+<ul>
+<li><b>Out (your 18 Nov no):</b> progressive-overload hints and the heavy-lift readiness gate.</li>
+<li><b>Already built in v3:</b> the journal and the monthly report.</li>
+<li><b>Became the muscle map:</b> the muscle readiness map.</li>
+<li><b>Mostly covered by the HRV check:</b> the week planner by readiness.</li>
+</ul>
+<p>Three small ones were never picked or ruled out. The choice is whether any of them go into v4.0.</p>
+
+<div class="mocks">
+<div class="mock"><p class="cap">Fitness / fatigue / form chart <small>(in B and C)</small></p>
+<div class="phone"><div class="blk"><h5>Form · last 12 weeks</h5>
+<svg viewBox="0 0 240 90" role="img" aria-label="Example form chart: a fitness line rising slowly, a fatigue line spiking after hard weeks"><g stroke="var(--line)" stroke-width="1"><line x1="20" y1="10" x2="236" y2="10"/><line x1="20" y1="40" x2="236" y2="40"/><line x1="20" y1="70" x2="236" y2="70"/></g>
+<g font-size="8" fill="var(--muted)"><text x="0" y="13">60</text><text x="0" y="43">40</text><text x="0" y="73">20</text></g>
+<polyline fill="none" stroke="var(--ok)" stroke-width="2" points="20,52 50,50 80,48 110,47 140,44 170,43 200,41 236,40"/>
+<polyline fill="none" stroke="var(--warn)" stroke-width="2" points="20,58 50,40 80,55 110,30 140,50 170,35 200,48 236,28"/>
+<circle cx="236" cy="28" r="4" fill="none" stroke="var(--fg)" stroke-width="1.5"/></svg>
+<div class="small" style="font-size:11.5px">Green = fitness (6-week load), amber = fatigue (7-day load). Fatigue above fitness = a tired week. Illustration, not your data.</div></div></div></div>
+
+<div class="mock"><p class="cap">Padel insights · weigh-in reminder <small>(in C)</small></p>
+<div class="phone"><div class="blk"><h5>Padel</h5><div class="small" style="font-size:11.5px">Each match's intensity against your other matches, your hardest matches, and how you recover after them. You play about 1 a week, so it builds slowly. Uses heart rate and duration only (no shot data).</div></div>
+<div class="blk"><h5>Weigh-in</h5><div class="small" style="font-size:11.5px">Your last scale reading is from June. A monthly push: "time for a weigh-in", so lean mass in Longevity stays current.</div></div></div></div>
+</div>
+<div class="tw"><table>
+<thead><tr><th></th><th>What's added</th><th>Effort</th><th>AI cost</th></tr></thead>
+<tbody>
+<tr><td><b>A</b></td><td>Nothing extra. "Weeks met: 3 of the last 4" on the plan page (no streaks or badges).</td><td>4 rounds</td><td>$0 extra</td></tr>
+<tr><td><b>B</b></td><td>A + the form chart: a page off Training using the load Ember already works out.</td><td>+½ round</td><td>$0</td></tr>
+<tr><td><b>C</b></td><td>B + padel insights + the weigh-in reminder (a new push type, off by default).</td><td>+1 round</td><td>$0</td></tr>
+</tbody></table></div>
+<div class="why"><p><b>Why A:</b> v4.0 is already 4 rounds, and plans and the muscle map are what you asked for. All three extras are small, use data Ember already has, cost nothing to run, and fit v5 just as well.</p>
+<p><b>Pick B</b> if knowing when a hard week is safe matters to you now. <b>Pick C</b> if you want all three now and don't mind v4 taking a round longer.</p></div>
+
+<!-- ============ CHOICE 5 ============ -->
+<h2 id="c5">Choice 5. Build order</h2>
+<h4>What this is</h4>
+<p>v4.0 is 4 build rounds. The choice is which comes first: plans or the muscle map. It matters because of the <b>kettlebell undercount</b> in the live app. Your 25 logged sets on 17 Nov count as 7.2 hard sets, which also lowers the lifting part of that day's strain. The fix comes with the muscle-map counting.</p>
+
+<div class="mocks">
+<div class="mock"><p class="cap">A · Plans first <span class="tag t-rec">Recommended</span></p>
+<div class="phone"><div class="tline"><div class="r-plan">R1<br>plans</div><div class="r-plan">R2<br>AI + HRV</div><div class="r-mus">R3<br>muscle data + KB fix</div><div class="r-mus">R4<br>map</div></div>
+<div class="small" style="font-size:11.5px">Plans usable after round 1. The KB fix lands in round 3.</div></div></div>
+<div class="mock"><p class="cap">B · Muscle map first</p>
+<div class="phone"><div class="tline"><div class="r-mus">R1<br>muscle data + KB fix</div><div class="r-mus">R2<br>map</div><div class="r-plan">R3<br>plans</div><div class="r-plan">R4<br>AI + HRV</div></div>
+<div class="small" style="font-size:11.5px">KB fix in round 1. Plans wait until round 3.</div></div></div>
+<div class="mock"><p class="cap">C · Small KB fix first</p>
+<div class="phone"><div class="tline" style="grid-template-columns:.6fr 1fr 1fr 1fr 1fr"><div class="r-fix">R0<br>KB fix</div><div class="r-plan">R1<br>plans</div><div class="r-plan">R2<br>AI + HRV</div><div class="r-mus">R3<br>muscle data</div><div class="r-mus">R4<br>map</div></div>
+<div class="small" style="font-size:11.5px">The KB fix plus the effort picker first, as a short round. Then as A.</div></div></div>
+</div>
+<div class="tw"><table>
+<thead><tr><th></th><th>What you get</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><td><b>A</b></td><td>Plans, your main v4 idea, soonest. Lifting plan pieces arrive with the map.</td><td>Kettlebell days keep reading low for 2 more rounds.</td></tr>
+<tr><td><b>B</b></td><td>Correct kettlebell counts and the map soonest.</td><td>Plans wait 2 rounds.</td></tr>
+<tr><td><b>C</b></td><td>The undercount fixed straight away, plans next.</td><td>One extra short round (5 in all). The effort picker gets built before the muscle list changes, so round 3 touches it again.</td></tr>
+</tbody></table></div>
+<div class="why"><p><b>Why A:</b> you've logged one lifting session so far, so the undercount touches one day of your data. Fixing it 2 rounds later costs little, and plans are what v4.0 is for.</p>
+<p><b>Pick B or C</b> if you're about to log a lot of kettlebell sessions and want them counted right from the start. C if you also want plans soon.</p></div>
+
+<!-- ============ SPEC ============ -->
+<h2 id="spec">6. What we're building</h2>
 
 <div class="feat">
 <h3>A. Plans <span class="tag t-new">Mostly new</span></h3>
 <h4>Agreed (your words, 17–19 Nov)</h4>
 <ul>
-<li>A plan is a <b>list of specific pieces</b>. Each piece is picked from a <b>grouped dropdown</b> (e.g. Sleep → average sleep; Training → strength minutes) and given a value.</li>
-<li><b>Each piece is measured on its own</b>. The plan is met when all of them are.</li>
-<li>The <b>AI drafts plans through the same setup</b>: the same pieces and values, stored as that structure. Never a memory, a prompt or free text.</li>
-<li><b>One plan at a time.</b> A new one replaces the old one only after a clear confirm step.</li>
-<li><b>Guidance only.</b> No alarms; changing the behaviour is up to you.</li>
-<li><b>Measured automatically</b> from what Ember records. The journal is the only thing you'd enter.</li>
-<li><b>Each plan adds the journal behaviours it relies on</b> to your journal, if they aren't there already.</li>
-<li>Weekly, and <b>flagged in the Sunday review</b>.</li>
-<li>The coach and pushes mention the plan <b>only when it's relevant</b>: credit progress, never "you didn't do any" at bedtime, "don't over serve it".</li>
-<li>Your examples (flight at 4 am, wake at 6 am, VO₂ max, strength minutes, general fitness, green recovery before padel) are <b>shapes, not the list</b>.</li>
+<li>A plan is a list of specific pieces from a grouped dropdown, each with a value. Each is measured on its own, and the plan is met when all are met.</li>
+<li>The AI drafts plans through the same setup, stored as that structure, never as a memory or prompt.</li>
+<li>One plan at a time. Replacing it is a clear confirm.</li>
+<li>Guidance only.</li>
+<li>Measured from what Ember records. The journal is the only entry.</li>
+<li>A plan adds the journal behaviours it needs.</li>
+<li>Weekly, and flagged in the Sunday review.</li>
+<li>Mentioned by the coach and pushes only when relevant. Never a miss at bedtime; "don't over serve it".</li>
 </ul>
 <h4>Already there from v3</h4>
 <ul>
-<li>The coach engine: one tool loop for the morning, the day so far, the evening, after a workout, and the chat. It has <code>run_check</code> and the pattern library.</li>
-<li>Pushes decided and worded by Ember's code, with the AI only rewording, plus the $20 cap and the off switch.</li>
-<li>The Sunday weekly review (Sun–Sat), bedtime planner B and tonight's bedtime plan, the journal and My journal, illness/travel mode (it already pauses targets), and the Longevity levers.</li>
+<li>The coach engine (morning, day, evening, after a workout, chat) with <code>run_check</code> and the pattern library.</li>
+<li>Pushes written by Ember's code, the $20 cap, and the off switch.</li>
+<li>The Sunday review (Sun–Sat), bedtime planner B, the journal, illness/travel mode and the Longevity levers.</li>
 </ul>
 <h4>New</h4>
 <ul>
-<li>The <b>piece catalogue</b> (below) and a plan store in D1. It's an <code>input</code> row, so no database change. Old plans are kept and marked replaced, never deleted.</li>
-<li>The <b>measuring code</b>, shared by the phone and the Worker so they always agree.</li>
-<li>A <b>plan page</b> (each piece with progress against the week's pace; tapping a piece opens its own chart page), a <b>"This week's plan" card on Today</b> and a <b>Plan section in the Sunday review</b>.</li>
-<li>The <b>build screen</b>: grouped dropdown → value → add, then Start. Replacing a plan shows what ends and what starts, and asks you to confirm.</li>
-<li>The AI drafting: in the coach chat, a <code>draft_plan</code> tool that can only return catalogue pieces and values. Ember's code checks the draft and opens it in the same build screen for you to edit or start.</li>
-<li><b>Plan facts in the coach</b>, with a relevance flag set by Ember's code (section 2, item 8).</li>
+<li><b>The plan engine:</b> the piece catalogue, the plan store (a D1 <code>input</code> row; no database change; old plans kept) and the measuring code, shared by phone and Worker.</li>
+<li><b>Where it shows:</b> the plan page and piece pages, a Today card, and a Sunday review section.</li>
+<li><b>Making and changing a plan:</b> the build screen with replace-and-confirm, and AI drafting in the chat through the same screen.</li>
+<li><b>Plan facts in the coach</b> with a relevance flag. <b>Gap:</b> the "plan hooks" the v3 research promised were never built; today the coach only knows tonight's bedtime plan.</li>
 </ul>
 </div>
 
 <h3>The piece catalogue (proposal)</h3>
-<p class="small">Every piece reads data Ember already has. The values are what the dropdown offers. The pre-filled suggestion is your median of the last 8 complete weeks plus one step. The only piece you'd enter yourself is a journal piece.</p>
 <div class="tw"><table>
 <thead><tr><th>Group</th><th>Piece</th><th>Values</th><th>Measured from</th></tr></thead>
 <tbody>
-<tr><td rowspan="3"><b>Sleep</b></td><td>Average sleep a night</td><td>6 h – 9 h, 5 min steps</td><td>Garmin sleep</td></tr>
-<tr><td>In bed by HH:MM on N nights · Up by HH:MM on N mornings</td><td>any time, 5 min steps; 1–7</td><td>Garmin sleep start / end</td></tr>
-<tr><td>Sleep regularity at least X · Bedtime within ±20 min of Ember's suggestion on N nights</td><td>SRI 60–95; 1–7</td><td>Ember's SRI, planner B</td></tr>
-<tr><td><b>Sleep shift</b></td><td>Move bedtime / wake to HH:MM by a date</td><td>shift ≤ 30 min a day (warned above)</td><td>Ember works out each night's time; judged per night</td></tr>
-<tr><td rowspan="4"><b>Training</b></td><td>Exercise minutes a week</td><td>30–600, 10 min steps</td><td>Garmin sessions</td></tr>
-<tr><td>Sessions a week (any, or one type: padel, strength, run, ride, walk)</td><td>1–14</td><td>Garmin sessions</td></tr>
-<tr><td>Zone 4–5 minutes a week · Zone 2 minutes a week · Strength minutes a week</td><td>0–60 (5) · 0–300 (10) · 0–300 (10)</td><td>Session heart-rate zones; Garmin strength sessions</td></tr>
+<tr><td rowspan="3"><b>Sleep</b></td><td>Average sleep a night</td><td>6–9 h, 5 min steps</td><td>Garmin sleep</td></tr>
+<tr><td>In bed by HH:MM on N nights · Up by HH:MM on N mornings</td><td>5 min steps; 1–7</td><td>Garmin sleep start / end</td></tr>
+<tr><td>Sleep regularity ≥ X · Bedtime within ±20 min of Ember's suggestion on N nights</td><td>SRI 60–95; 1–7</td><td>Ember SRI, planner B</td></tr>
+<tr><td><b>Sleep shift</b></td><td>Move bedtime / wake to HH:MM by a date</td><td>≤ 30 min a day (warned above)</td><td>Each night's time worked out by Ember</td></tr>
+<tr><td rowspan="3"><b>Training</b></td><td>Exercise minutes a week · Sessions a week (any, or one type)</td><td>30–600 · 1–14</td><td>Garmin sessions</td></tr>
+<tr><td>Zone 4–5 min · Zone 2 min · Strength min a week</td><td>0–60 · 0–300 · 0–300</td><td>Session HR zones, strength sessions</td></tr>
 <tr><td>Days in the strain window · Rest days</td><td>1–7</td><td>Ember strain</td></tr>
-<tr><td><b>Lifting</b></td><td>Weekly sets for a muscle · Total weekly sets</td><td>0–30 · 0–150</td><td>Your Ember set logs (muscle-map counting, round 4)</td></tr>
-<tr><td><b>Movement</b></td><td>Average steps a day · Days over X steps</td><td>3,000–20,000 (500); 1–7</td><td>Garmin steps</td></tr>
-<tr><td><b>Journal</b></td><td>A behaviour on no more than N evenings, or on at least N</td><td>0–7</td><td>Your journal (added to My journal automatically)</td></tr>
-<tr><td><b>Event</b></td><td>A target day: "go into Saturday fresh"</td><td>a date</td><td>Fills the days before with rest, bedtime and easy-day pieces from your own history; shows your odds of a good readiness from past days like it</td></tr>
+<tr><td><b>Lifting</b></td><td>Weekly sets for a muscle · Total weekly sets</td><td>0–30 · 0–150</td><td>Your Ember set logs</td></tr>
+<tr><td><b>Movement</b></td><td>Average steps a day · Days over X steps</td><td>3,000–20,000; 1–7</td><td>Garmin steps</td></tr>
+<tr><td><b>Journal</b></td><td>A behaviour on at most / at least N evenings</td><td>0–7</td><td>Your journal</td></tr>
+<tr><td><b>Event</b></td><td>"Go into Saturday fresh"</td><td>a date</td><td>Fills the days before with rest, bedtime and easy-day pieces; shows your odds from past days like it</td></tr>
 </tbody></table></div>
 
 <div class="feat">
 <h3>B. Longevity-led plans <span class="tag t-new">New, small</span></h3>
-<ul>
-<li><b>Already there:</b> the Longevity page ranks your levers (e.g. +10 min zone 4–5 a week ≈ −1.4 years in Ember's model).</li>
-<li><b>New:</b> a "Make this my plan" link under the biggest lever. It opens the build screen pre-filled with that lever's piece (and the next lever if you want). If you already have a plan, you choose between adding the piece to it and replacing the plan, with the confirm step.</li>
-<li>The lever line then shows plan progress, e.g. "on plan: 3 of 4 weeks at 16 min".</li>
-<li>VO₂ max, resting HR and Longevity age are shown as <b>what the plan is aiming at</b>, not as pieces to tick (see the call on outcome pieces).</li>
-</ul>
+<p>"Make this my plan" under the biggest lever (now +10 min zone 4–5 a week ≈ −1.4 years) opens the build screen pre-filled. If you already have a plan, you choose add or replace (with the confirm step). The lever line then shows plan progress.</p>
 </div>
-
 <div class="feat">
 <h3>C. The HRV-guided check <span class="tag t-new">New, small</span></h3>
-<ul>
-<li>Each morning, only when the plan has a hard piece (zone 4–5 minutes, hard sessions, strength), Ember compares this morning's HRV (7-day average) with your normal band.</li>
-<li><b>In or above the band:</b> nothing is said; the plan goes ahead.</li>
-<li><b>Below it, and the week can still be met:</b> one line in the morning brief: "keep today easy; Thursday or Friday still gets the plan done". For lifting it only ever says "as planned" or "lighter today". It never rewrites your routine.</li>
-<li><b>Below on 2+ mornings:</b> it suggests easing the week's hard pieces (a suggestion that goes through the confirm step, never automatic).</li>
-<li>The decision is Ember's code (no AI needed); the AI may word it. It counts as the day's one plan mention. Evidence: a handful of small trials (Kiviniemi 2007 onwards). That's said in the ⓘ.</li>
-<li><b>Already there:</b> the HRV normal band and the morning coach. <b>New:</b> the rule and the line.</li>
-</ul>
+<p>This only applies when the plan has a hard piece. On a morning when HRV (7-day average) is below your normal band and the week can still be met, the morning brief gets one line: "keep today easy; Thursday or Friday still gets it done". For lifting it only says "as planned" or "lighter today". After 2+ low mornings, it suggests easing the week, through the confirm step. Ember's code decides; no AI is needed.</p>
 </div>
-
 <div class="feat">
 <h3>D. The muscle map <span class="tag t-have">Agreed 19 Nov</span> <span class="tag t-new">New build</span></h3>
-<h4>Agreed (you completed the subtask on the revised proposal)</h4>
 <ul>
-<li><b>Hypertrophy:</b> weekly sets per muscle. Main muscles count 1, supporting muscles ½. Each set is credited by <b>muscle effort</b>: 8–10 = 1.0, 7 = 0.9, 5–6 = 0.7, ≤ 4 = 0.5. Shown against <b>guideline ranges</b> (MEV / MAV / MRV, labelled as guidelines).</li>
-<li><b>Kettlebell density blocks</b> count the sets done, rated once by the block's muscle effort (how the working muscles felt in its last 5 minutes), capped at about 10 counted sets per muscle per session.</li>
-<li><b>Recovery:</b> 3 states (fresh / recovering / still loaded) over fixed windows (about 48 h small muscles, 72 h large, longer after sets near failure). Your soreness can override it. No percentages.</li>
-<li><b>Only sets logged in Ember count</b>, never Garmin's. The exercise → muscle mapping is part of each exercise.</li>
-<li><b>Muscle effort</b> (1–10, "how hard did the working muscles get, ignoring breathing and heart rate?") is rated per exercise or per block and replaces the reps-left picker.</li>
-<li>It doesn't feed strain. The <b>live kettlebell undercount</b> (weekly hard sets and the lifting part of strain) gets fixed with the same set rule, in v4.0.</li>
-</ul>
-<h4>Already there</h4>
-<ul>
-<li>Set logging per session with routines, 30 starter exercises plus your own, training maxes and rep tests, the reps-left picker, weekly hard sets on 9 groups (main muscles only), and the lifting part of strain.</li>
-</ul>
-<h4>New</h4>
-<ul>
-<li>A longer muscle list, main and supporting muscles on every exercise, the muscle-effort picker, a <b>timed block</b> log for kettlebell work, the new counting, the map page and a page for each muscle.</li>
-<li>Your <b>strain history changes</b> on kettlebell days once the undercount is fixed (it goes up). That's the fix doing its job, but past numbers you've seen will move.</li>
+<li><b>Counting:</b> weekly sets per muscle. Main muscles count 1 and supporting ½. Each set is credited by muscle effort: 8–10 = 1.0, 7 = 0.9, 5–6 = 0.7, ≤ 4 = 0.5. Shown against guideline ranges.</li>
+<li><b>Kettlebell blocks:</b> count the sets done, with one effort per block, capped at about 10 per muscle per session.</li>
+<li><b>Recovery:</b> fresh / recovering / still loaded over about 48 h (small muscles) or 72 h (large), longer near failure. Soreness overrides it, and there are no percentages.</li>
+<li><b>Logging:</b> only Ember-logged sets count. The muscle-effort 1–10 rating replaces the reps-left picker. Nothing feeds strain, except the kettlebell undercount fix.</li>
 </ul>
 </div>
 
-<h3>Guideline ranges (proposal: RP's 14 muscles)</h3>
-<p class="small">Weekly sets, from Renaissance Periodization's published guidelines as I remember them. They're coaching guidelines, not tested muscle by muscle, and the build round checks every figure against RP's current guides before anything shows. Maintenance = MV. Ember's half credit for supporting muscles stands in for RP's "indirect" volume, so muscles like front delts will read high from pressing alone. That's expected.</p>
+<h3>Guideline ranges (RP, weekly sets)</h3>
+<p class="small">These are RP's coaching guidelines as I remember them. The build round checks every figure against RP's current guides before anything shows.</p>
 <div class="tw"><table>
-<thead><tr><th>Muscle</th><th>Maintenance (MV)</th><th>Minimum for growth (MEV)</th><th>Most growth (MAV)</th><th>Upper limit (MRV)</th></tr></thead>
+<thead><tr><th>Muscle</th><th>Maintain (MV)</th><th>Min growth (MEV)</th><th>Most growth (MAV)</th><th>Upper limit (MRV)</th></tr></thead>
 <tbody>
 <tr><td>Chest</td><td>8</td><td>10</td><td>12–20</td><td>22</td></tr>
-<tr><td>Back (lats and upper back)</td><td>8</td><td>10</td><td>14–22</td><td>25</td></tr>
+<tr><td>Back</td><td>8</td><td>10</td><td>14–22</td><td>25</td></tr>
 <tr><td>Traps</td><td>0</td><td>0</td><td>12–20</td><td>26</td></tr>
 <tr><td>Front delts</td><td>0</td><td>0</td><td>6–8</td><td>12</td></tr>
 <tr><td>Side delts</td><td>0</td><td>8</td><td>16–22</td><td>26</td></tr>
@@ -168,102 +358,85 @@ tr:last-child td { border-bottom:0; }
 <tr><td>Hamstrings</td><td>3</td><td>6</td><td>10–16</td><td>20</td></tr>
 <tr><td>Calves</td><td>6</td><td>8</td><td>12–16</td><td>20</td></tr>
 </tbody></table></div>
-<p class="small">On the page, each muscle's weekly sets sit on the scale as poor (under maintenance), ok (maintenance to the minimum for growth), good (growth range), and amber above the upper limit.</p>
 
-<div class="feat">
-<h3>E. The other features from the ranked list <span class="tag t-call">Your call</span></h3>
-<div class="tw"><table>
-<thead><tr><th>Feature</th><th>Where it stands</th></tr></thead>
-<tbody>
-<tr><td>Progressive-overload hints, lift PRs; heavy-lift readiness gate</td><td><b>Out:</b> you said no on 18 Nov (you're running a routine)</td></tr>
-<tr><td>Muscle readiness map</td><td><b>In:</b> it became the muscle map</td></tr>
-<tr><td>Behaviour tags / journal · Monthly report</td><td><b>Built in v3</b></td></tr>
-<tr><td>Week planner by readiness</td><td>Mostly covered by the HRV check. Recommend leaving it out</td></tr>
-<tr><td>Streaks</td><td>Recommend only "weeks met: 3 of the last 4" on the plan page. No gamified streaks</td></tr>
-<tr><td>Fitness / fatigue / form chart</td><td>Not picked, not ruled out. Small, and the data is there</td></tr>
-<tr><td>Interval / VO₂ session builder · Padel insights · Weigh-in reminder</td><td>Not picked, not ruled out. Recommend v5</td></tr>
-<tr><td>Protein and calories · Daytime stress</td><td>Recommend out: they need daily logging or data Garmin doesn't give</td></tr>
-</tbody></table></div>
-</div>
-
-<h2>2. Gaps, and what I recommend</h2>
-<p class="lede">The first five need your call. The rest are defaults: they go ahead as written unless you say otherwise.</p>
-
-<div class="dec"><p><span class="tag t-call">Your call 1</span> <b>Muscle map: two views, or one combined?</b> Ember's first principle allows only one in-place control (the date), so a toggle would change the principle in all three places.</p>
-<p><span class="rec">A (recommended):</span> one combined page. The body map is coloured by recovery (fresh / recovering / still loaded), with each muscle's weekly sets on its guideline scale underneath. Tapping a muscle opens its own page. No principle change.</p>
-<p><b>B:</b> a Hypertrophy | Recovery toggle on one map. This changes principle 1.</p>
-<p><b>C:</b> two separate pages (Recovery map, Weekly sets), both linked from Training.</p></div>
-
-<div class="dec"><p><span class="tag t-call">Your call 2</span> <b>Which muscles?</b> You said "all the muscles you can target". Today Ember has 9.</p>
-<p><span class="rec">A (recommended):</span> RP's 14 (the table above), so every muscle has a guideline range.</p>
-<p><b>B:</b> 16, adding lower back and adductors, which would show without a range.</p>
-<p><b>C:</b> keep the 9.</p></div>
-
-<div class="dec"><p><span class="tag t-call">Your call 3</span> <b>Can a plan piece be an outcome</b> (e.g. "HRV in my band on 5 mornings", "VO₂ max 43")?</p>
-<p><span class="rec">A (recommended):</span> no. Pieces are things you do: sleep, training, steps, journal. Outcomes are shown as what the plan is aiming at, with your progress, but never ticked or missed. You can't make HRV rise on a given morning, and a plan you can fail by doing everything right feels bad.</p>
-<p><b>B:</b> allow outcome pieces as well.</p>
-<p><b>C:</b> allow only slow outcomes (VO₂ max, resting HR) as end-of-plan goals.</p></div>
-
-<div class="dec"><p><span class="tag t-call">Your call 4</span> <b>Extra features in v4.0</b></p>
-<p><span class="rec">A (recommended):</span> none beyond the agreed four (plans, Longevity plans, the HRV check, the muscle map), plus "weeks met" on the plan page. The rest goes to v5.</p>
-<p><b>B:</b> A plus the fitness / fatigue / form chart (one small extra round).</p>
-<p><b>C:</b> B plus padel insights and a weigh-in reminder.</p></div>
-
-<div class="dec"><p><span class="tag t-call">Your call 5</span> <b>Build order</b></p>
-<p><span class="rec">A (recommended):</span> plans first (rounds 1–2), then the muscle map (rounds 3–4). Plans are the main idea and tie the rest together. The kettlebell undercount stays as it is until round 3.</p>
-<p><b>B:</b> the muscle map first, so the kettlebell undercount is fixed sooner, then plans.</p>
-<p><b>C:</b> the kettlebell counting fix and the effort picker as a small first round, then plans, then the map.</p></div>
-
-<h3>Defaults (go ahead unless you say)</h3>
+<h2 id="defaults">7. Defaults (go ahead unless you say)</h2>
 <ol>
-<li><b>How a week counts:</b> Sunday–Saturday, like the review and Longevity. Daily pieces (bed by 22:30) are judged each night, from the next morning's Garmin sleep. Weekly pieces are judged at the end of Saturday. The Sunday review says hit / missed for each piece and whether the plan was met.</li>
-<li><b>Starting mid-week:</b> the first week is a part week. Weekly targets scale to the days left (rounded up) and say "part week".</li>
-<li><b>Replacing mid-week:</b> the confirm screen shows both plans side by side. The old plan's week closes as "replaced on Wed" with its progress so far. It's never counted as missed. The new one starts as a part week. Old plans stay in a plan history.</li>
-<li><b>Plan length:</b> weekly plans run until you change or stop them. Shift and event plans end on their date, then Ember offers "keep the new time" or "back to weekly".</li>
-<li><b>Number of pieces:</b> up to 6. With more than one piece above your usual by more than a step, Ember says it's "more than one new habit at once", but you can start it anyway.</li>
-<li><b>Safety rules warn, never block</b> (it's guidance): sleep shifts over 30 min a day, a training step-up over about 15% a week, a step-up while your load ratio is over 1.3 or the health monitor is red.</li>
-<li><b>Quick starts without AI:</b> Improve sleep, Improve fitness, Get stronger, Longevity and Recover week fill the same build screen with suggested pieces worked out by Ember's code, so plans work with AI off. The AI drafts from a sentence in the chat. Its draft goes through the same screen.</li>
-<li><b>When plans get mentioned</b> (Ember's code sets the flag; the AI only words it): (a) credit when a session or night moves a piece forward; (b) a decision now affects it (tonight's bedtime on a sleep piece; easy day before an event); (c) at risk but still fixable today, and only before 18:00. Never a miss at bedtime, never when the week can still be made up, nothing in illness/travel mode, at most one plan mention a day outside the Sunday review. No new push type.</li>
-<li><b>Illness/travel mode</b> pauses the plan. Those days drop out, and the week's targets scale down as for a part week.</li>
-<li><b>Journal behaviours:</b> a journal piece adds that behaviour to My journal when the plan starts. It stays tracked after the plan ends (you can remove it).</li>
-<li><b>Where it shows:</b> a Today card ("This week's plan · 2 of 4 on track") → the plan page → each piece's own page. The chart there has your target as its one shaded band, no average line, and a ring on today (principle 3). The Sunday review gets a Plan section with "next week: keep, adjust or new". Changing the plan from there uses the same confirm step.</li>
-<li><b>Exercise library:</b> I'll propose main and supporting muscles for all 30 starter exercises in round 3, for you to scan (C_Review). Your own exercises get two pickers (main, supporting) when you add or edit them. Existing custom exercises get a one-time "check these muscles" prompt.</li>
-<li><b>Effort on your old logs:</b> 0–1 reps left reads as effort 9–10, 2–3 as 7–8, 4–5 as 5–6, and 6+ as 4 or under. So your history carries over, with no re-entry.</li>
-<li><b>Kettlebell timed block:</b> pick the exercises, bell weight and count, minutes, and <b>sets done</b> (pre-filled from last time), plus one muscle effort for the block. Total reps are optional.</li>
-<li><b>Logging without a watch session:</b> allowed, as a manual entry with a date. It counts for the muscle map and lifting pieces, but not for strain, because there's no heart-rate data.</li>
-<li><b>Soreness override:</b> on the map, "Sore today" lets you tap muscles, which marks them still loaded for that day. Today's single soreness check-in stays as it is.</li>
-<li><b>Recovery windows:</b> about 48 h for small muscles (arms, delts, calves, forearms, abs) and 72 h for large ones, plus 24 h if any set that session was effort 9–10 or the session's counted sets for that muscle were over 8. "Still loaded" covers the first half of the window, "recovering" the second half.</li>
+<li><b>Weeks</b> are Sunday–Saturday. Daily pieces are judged each night from the next morning's sleep, weekly pieces at the end of Saturday.</li>
+<li><b>Starting mid-week:</b> a part week, with targets scaled to the days left.</li>
+<li><b>Replacing mid-week:</b> the confirm screen shows both plans. The old week closes as "replaced", never "missed". Old plans are kept.</li>
+<li><b>How long a plan lasts:</b> weekly plans run until changed. Shift and event plans end on their date.</li>
+<li><b>Up to 6 pieces.</b> More than one new habit at once gets a note, but you can still start it.</li>
+<li><b>Safety rules warn and never block:</b> sleep shifts over 30 min a day, training step-ups over about 15% a week, stepping up while load is high or the health monitor is red.</li>
+<li><b>Quick starts</b> (Improve sleep, Improve fitness, Get stronger, Longevity, Recover week) are worked out by Ember's code, so plans work with AI off.</li>
+<li><b>Plan mentions:</b> credit for progress, a decision you can make now, or a risk you can still fix today (before 18:00). Never a miss at bedtime, at most once a day, none in illness/travel mode. No new push type.</li>
+<li><b>Illness/travel mode</b> pauses the plan and scales that week down.</li>
+<li><b>Journal pieces:</b> the behaviour joins My journal and stays tracked after the plan ends.</li>
+<li><b>Piece pages:</b> each piece's chart shows your target as its one shaded band, with a ring on today.</li>
+<li><b>Exercise mapping:</b> the starter exercises' main and supporting muscles come to you as a review in round 3. Your own exercises get two muscle pickers.</li>
+<li><b>Your old logs:</b> reps-left converts to effort (0–1 → 9–10, 2–3 → 7–8, 4–5 → 5–6, 6+ → ≤ 4), with no re-entry.</li>
+<li><b>Kettlebell timed block:</b> exercises, bell weight, minutes, sets done (pre-filled), and one muscle effort.</li>
+<li><b>Logging without a watch session</b> is allowed. It counts for the map, not for strain.</li>
+<li><b>"Sore today":</b> tapping muscles on the map marks them still loaded for the day.</li>
+<li><b>Recovery windows:</b> 48 h small, 72 h large, +24 h after effort 9–10 or more than 8 sets. "Still loaded" is the first half of the window.</li>
 </ol>
 
-<h2>3. Build order, effort and cost</h2>
+<h2 id="cost">8. Build rounds and running cost</h2>
 <div class="tw"><table>
-<thead><tr><th>Round</th><th>What</th><th>Effort</th><th>AI running cost</th></tr></thead>
+<thead><tr><th>Round (if 5 = A)</th><th>What</th><th>Effort</th><th>AI running cost</th></tr></thead>
 <tbody>
-<tr><td><b>1 · v14.0</b></td><td>Plan engine with no AI: the catalogue, the build screen, replace-and-confirm, measuring, the plan page, piece pages, the Today card, the Sunday review section, illness/travel pause, journal auto-add, quick starts</td><td>Large (one long worker session)</td><td>$0</td></tr>
-<tr><td><b>2 · v14.1</b></td><td>AI drafting in the chat (<code>draft_plan</code>, Opus), plan facts and relevance flags in every coach surface and push, "Make this my plan" on Longevity, the HRV-guided check</td><td>Medium</td><td>≈ $1–1.50 a month (below)</td></tr>
-<tr><td><b>3 · v14.2</b></td><td>Muscle data: 14 muscles, main and supporting muscles on every exercise, the effort picker, kettlebell timed blocks, the new counting, the live kettlebell undercount fix in strain and weekly sets, old logs carried over</td><td>Medium</td><td>$0</td></tr>
-<tr><td><b>4 · v14.3</b></td><td>The muscle map page, recovery states, the soreness tap, a page per muscle with guideline ranges, lifting plan pieces</td><td>Medium</td><td>$0</td></tr>
+<tr><td><b>1 · v14.0</b></td><td>The plan engine with no AI: catalogue, build screen, confirm, measuring, pages, Today card, Sunday section, quick starts</td><td>Large</td><td>$0</td></tr>
+<tr><td><b>2 · v14.1</b></td><td>AI drafting, plan facts in the coach and pushes, Longevity "Make this my plan", the HRV check</td><td>Medium</td><td>≈ $1–1.50 a month</td></tr>
+<tr><td><b>3 · v14.2</b></td><td>Muscle data: the muscle list, exercise mapping, effort picker, KB blocks, KB fix</td><td>Medium</td><td>$0</td></tr>
+<tr><td><b>4 · v14.3</b></td><td>The map page, recovery states, soreness tap, muscle pages, lifting pieces</td><td>Medium</td><td>$0</td></tr>
 </tbody></table></div>
-
-<h3>Running cost, plainly</h3>
 <ul>
-<li><b>Plan drafting (Opus 5.5):</b> about 30k tokens in and 4k out, so 30,000 × $4/1M + 4,000 × $20/1M = <b>$0.20 a draft</b>. At 3–5 drafts a month that's <b>$0.60–1.00</b>.</li>
-<li><b>Plan facts in the coach (Sonnet 5.5):</b> about 800 extra tokens per call × $2/1M = $0.0016. At about 5 calls a day, that's <b>≈ $0.25 a month</b>.</li>
-<li><b>Sunday review:</b> the plan section is code-written. The existing Opus paragraph sees it for about +$0.05 a month.</li>
-<li><b>Muscle map, the HRV check, quick starts and measuring:</b> Ember's code, <b>$0</b>.</li>
-<li><b>Total: ≈ $1–1.50 a month extra</b> on your Anthropic key, inside the $20 hard cap. With AI off, everything except chat drafting still works.</li>
-<li><b>Cloudflare:</b> no change. Plans and sets are <code>input</code> rows in the D1 you have, with no migration. Workers Paid ($5 a month) is already on the account, so the extra CPU of measuring plans on the Worker costs nothing more.</li>
-<li><b>Building it:</b> 4 Opus 5.5 worker sessions plus orchestrator checks, on your Claude plan's usage, not your API key.</li>
+<li><b>Plan drafts (Opus 5.5):</b> 30,000 × $4/1M + 4,000 × $20/1M = $0.20 a draft, × 3–5 a month = <b>$0.60–1.00</b>.</li>
+<li><b>Plan facts in the coach (Sonnet 5.5):</b> about 800 tokens × $2/1M per call, × about 150 calls a month = <b>≈ $0.25</b>.</li>
+<li><b>Sunday paragraph:</b> +$0.05.</li>
+<li><b>Total ≈ $1–1.50 a month</b>, inside the $20 cap. Everything except chat drafting works with AI off.</li>
+<li><b>Cloudflare:</b> no change (<code>input</code> rows; Workers Paid is already on).</li>
+<li><b>Building it:</b> Opus worker sessions on your Claude plan, not your API key.</li>
 </ul>
-
 <h3>Where Garmin's data is the limit</h3>
 <ul>
-<li><b>Only sessions recorded on the watch</b> count for training pieces (minutes, zones, sessions). A lift you forget to start doesn't count, though its sets still count for the muscle map.</li>
-<li><b>Bed and wake pieces use Garmin's sleep detection</b>, which can differ from when you actually got into or out of bed by several minutes. They're judged the next morning, once the sleep lands.</li>
-<li><b>VO₂ max only moves</b> after outdoor runs, walks or rides with GPS. That's why it's an aim rather than a piece.</li>
-<li><b>Suggested values need history.</b> 8-week medians are fine for sleep, steps and sessions. All-day heart rate only goes back about 4–5 months, which is enough here.</li>
-<li><b>Lifting:</b> by your choice, only Ember's logs count, so the muscle map is only as complete as your logging.</li>
+<li><b>Training pieces:</b> only sessions recorded on the watch count.</li>
+<li><b>Bed and wake pieces:</b> they use Garmin's sleep detection, which can be a few minutes off, and are judged the next morning.</li>
+<li><b>VO₂ max:</b> it only moves after outdoor GPS runs, walks or rides.</li>
+<li><b>All-day heart rate:</b> it goes back about 4–5 months, which is enough for the suggested values.</li>
+<li><b>The muscle map:</b> it's only as complete as your logging (your choice: Ember logs only).</li>
 </ul>
-
-<p class="small">Sources: the v4.0 task and its comments (17–20 Nov), the muscle-map subtask (19 Nov, completed 20 Nov 16:08), the v3.0 task's "Moved to v4.0" notes, the two research pages, and Ember's code at v13.6.</p>
+<p class="small">Sources: the v4.0 task and its comments (17–20 Nov), the muscle-map subtask, the v3.0 "Moved to v4.0" notes, the two research pages, Ember's code at v13.6, and your 17 Nov logged session (read only).</p>
 </main>
+
+<script>
+// Muscle data for the 17 Nov session under the proposed 14-muscle counting (main 1, supporting ½, effort credit, cap 10),
+// RP ranges [MV, MEV, MAVlo, MAVhi, MRV], and recovery at 09:00 on 20 Nov (≈ 68 h after the 13:23 session).
+const M = {
+  chest:{n:"Chest",s:4,r:[8,10,12,20,22],st:"rec"}, back:{n:"Back",s:3.5,r:[8,10,14,22,25],st:"rec"}, traps:{n:"Traps",s:7,r:[0,0,12,20,26],st:"fresh"},
+  fdelt:{n:"Front delts",s:9,r:[0,0,6,8,12],st:"rec"}, sdelt:{n:"Side delts",s:3.5,r:[0,8,16,22,26],st:"fresh"}, rdelt:{n:"Rear delts",s:0,r:[0,6,12,18,26],st:"fresh"},
+  biceps:{n:"Biceps",s:0,r:[5,8,14,20,26],st:"fresh"}, triceps:{n:"Triceps",s:9,r:[4,6,10,14,18],st:"rec"}, fore:{n:"Forearms",s:3.5,r:[0,2,10,20,25],st:"fresh"},
+  abs:{n:"Abs",s:3.5,r:[0,0,16,20,25],st:"fresh"}, glutes:{n:"Glutes",s:10,r:[0,0,4,12,16],st:"rec"}, quads:{n:"Quads",s:7,r:[6,8,12,18,20],st:"rec"},
+  hams:{n:"Hamstrings",s:7,r:[3,6,10,16,20],st:"rec"}, calves:{n:"Calves",s:0,r:[6,8,12,16,20],st:"fresh"} };
+const REC = { fresh:"var(--ok)", rec:"var(--warn)", loaded:"var(--bad)" };
+function zone(m) { const [mv, mev, , , mrv] = m.r, s = m.s;
+  if (s === 0 || s < mv || s > mrv) return "var(--bad)"; return s < mev ? "var(--warn)" : "var(--ok)"; }
+function fill(k, mode) { return mode === "rec" ? REC[M[k].st] : zone(M[k]); }
+function body(mode) {
+  const f = (k) => fill(k, mode), r = (x, y, w, h, k) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${k ? f(k) : "var(--neutral)"}"/>`,
+    e = (cx, cy, rx, ry, k) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f(k)}"/>`;
+  const front = [`<circle cx="50" cy="16" r="10" fill="var(--neutral)"/>`, r(44,26,12,6), e(33,42,7,6,"fdelt"), e(67,42,7,6,"fdelt"), e(24,48,5,6,"sdelt"), e(76,48,5,6,"sdelt"),
+    r(37,38,12,16,"chest"), r(51,38,12,16,"chest"), r(19,55,8,22,"biceps"), r(73,55,8,22,"biceps"), r(15,79,8,24,"fore"), r(77,79,8,24,"fore"),
+    r(41,57,18,28,"abs"), r(37,89,12,40,"quads"), r(51,89,12,40,"quads"), r(38,132,10,34), r(52,132,10,34)].join("");
+  const back = [`<circle cx="150" cy="16" r="10" fill="var(--neutral)"/>`, r(139,27,22,10,"traps"), e(133,43,7,6,"rdelt"), e(167,43,7,6,"rdelt"), e(124,48,5,6,"sdelt"), e(176,48,5,6,"sdelt"),
+    r(138,39,24,38,"back"), r(119,55,8,22,"triceps"), r(173,55,8,22,"triceps"), r(115,79,8,24,"fore"), r(177,79,8,24,"fore"),
+    r(138,80,11,16,"glutes"), r(151,80,11,16,"glutes"), r(138,98,11,32,"hams"), r(151,98,11,32,"hams"), r(138,132,11,34,"calves"), r(151,132,11,34,"calves")].join("");
+  return `<svg viewBox="0 0 200 182" role="img" aria-label="Body map, front and back, coloured by ${mode === "rec" ? "recovery" : "weekly sets against the guideline"}">${front}${back}<g font-size="9" fill="var(--muted)" text-anchor="middle"><text x="50" y="179">Front</text><text x="150" y="179">Back</text></g></svg>`;
+}
+function setRow(k) { const m = M[k], [mv, mev, lo, hi, mrv] = m.r, max = Math.max(mrv, m.s) * 1.05, p = (v) => (v / max * 100).toFixed(1) + "%";
+  const seg = [[mv, "var(--bad-soft)"], [mev - mv, "var(--warn-soft)"], [hi - mev, "var(--ok-soft)"], [mrv - hi, "var(--warn-soft)"], [max - mrv, "var(--bad-soft)"]];
+  return `<div class="row"><span>${m.n}</span><span class="scale">${seg.map(([w, c]) => `<i style="width:${p(Math.max(w, 0))};background:${c}"></i>`).join("")}<b style="left:calc(${p(m.s)} - 1px)"></b></span><span style="text-align:right">${m.s}</span></div>`; }
+const order = ["fdelt","triceps","glutes","hams","quads","traps","chest","back","sdelt","fore","abs","rdelt","biceps","calves"];
+document.querySelectorAll(".body").forEach((el) => (el.innerHTML = body(el.dataset.mode)));
+document.querySelectorAll(".sets").forEach((el) => (el.innerHTML = order.slice(0, +el.dataset.n).map(setRow).join("") +
+  `<div class="legend"><span><i class="dot" style="background:var(--bad-soft)"></i>under maintenance / over the limit</span><span><i class="dot" style="background:var(--warn-soft)"></i>maintaining / high</span><span><i class="dot" style="background:var(--ok-soft)"></i>growth range</span></div>`));
+</script>
