@@ -103,3 +103,20 @@ the stamp must not go backwards. Built on top of r66's main.
   8.5, traps 8.5, forearms 8.5, abs 8.5, side delts 8.5, quads 7, chest 3.6, calves 3.5; back, rear delts, biceps 0.
 - Strain unchanged (170 / 63 units): strain doesn't use the muscle mapping (novelty needs 3 earlier sessions).
 - Tests: muscle.mjs 25; all suites pass. shots163.cjs at 412/800/1280: clean, no writes.
+
+## v16.4 (deployed 22:08, version 6a6166ff): footer `v16.4 · build 2026-11-20 22:08`, sw `hd-v16.4`. Task "Ai bug" 6j3vjHr8cJX9Cvp8
+Steven 21:47: evening take said "…it came after a rough night"; asked in chat "What do you mean rough night"; the chat
+replied "I didn't say it was a rough night".
+- **Cause 1 (the take):** non-morning facts (`hisData`) had `yesterday: dayFacts(y)`, which carries the night that ended
+  on yesterday's morning (19 Nov: readiness 14, HRV 41, awake 43 min, Garmin "NEGATIVE_DISCONTINUOUS"). The model read it
+  as last night. Last night was 7h 08m, awake 10 min, score 92, readiness 68. The 21:35 day take had the same slip
+  ("last night's broken sleep").
+- **Fix 1:** `yDay()` strips sleep fields from `yesterday` on day/evening/workout (note: "yesterday's daytime only");
+  morning keeps them as `yesterday.nightBeforeLast` with "NOT last night". New `nightWord()` gives last night a code
+  verdict (rough / good / ordinary) with its numbers (sleep vs his 30-day usual −45 min, awake ≥ max(30, 1.8× usual),
+  Garmin score < 60 / ≥ 85) as `thisMorning.lastNight` / `today.lastNight`. COMMON prompt: describe a night only as that
+  verdict says, with its number; never use "yesterday" numbers for last night.
+- **Cause 2 (the chat):** `chatCoach` never saw the takes, so it denied them. **Fix 2:** `takesToday(env, date)` (latest
+  take per surface today: morning from meta coach_am, day/evening/workout from ai_cache: brief, push, move) goes into the
+  chat system prompt as TOLD TODAY, with the rule: never deny it; quote it; if it was wrong, say so and correct it.
+- Tests: new `aibug.mjs` (5); all suites pass. No AI calls by me (no key); nothing written to his D1.

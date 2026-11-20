@@ -53,10 +53,32 @@ Variety: the memory lists what recent takes led with. Don't lead with the same a
 Strain or the activity: where a library pattern's note says whether an effect holds on high-strain days without an activity, or is specific to the activity, that is the answer; give it as the note says. To test "without padel" yourself, use run_check with when.without (a check over all high-strain days includes padel days and can't answer it).
 Numbers: any number about him must appear in a tool result or in HIS DATA exactly as given. Push text carries no numbers at all.
 Clock times: only state a time that appears in HIS DATA or a tool result.
+Nights: "last night" is the night that ended this morning (thisMorning / today). Describe it (rough, broken, poor, good) only as thisMorning.lastNight.verdict says, with the number it gives; an ordinary night isn't worth a word. A "yesterday" block is the day before: never use its numbers for last night.
 Plain words: no general filler (e.g. how much sleep most adults need). Don't pad with "research suggests" or "studies show": a research point earns its place only if it is specific and changes what he does next; otherwise leave it out. No Ember labels such as "Build", "Maintain" or "Recover" targets: say "a harder day", "an easy day" or give the strain window.
 Weekly plan: PLAN appears in HIS DATA only when Ember's code judged it worth a mention today (credit for progress, a decision he can still make today, or on a low-HRV morning the HRV check: an easy day now, and the named later days still get the hard piece done). If it fits your take, give it one short sentence: credit what he did, name the decision, or for the HRV check say today can be easy and which days still get it done (use PLAN.line's days). Never point out a miss or what he hasn't done, and never nag. If it doesn't fit, leave it out. If there is no PLAN, don't mention his plan.
 Finish by calling publish exactly once.`;
 
+// v16.4 (Steven 20 Nov 21:47 "Ai bug"): the evening take called last night "rough" because the facts' "yesterday" block
+// carried the night BEFORE last (readiness 14, 43 min awake, Garmin "NEGATIVE_DISCONTINUOUS") under the word "yesterday".
+// Now: yesterday's daytime only, and (morning only) the night before last labelled as such. Last night gets a code verdict
+// with its numbers, so the model can only call a night rough or good when the data says so.
+const SLEEP_KEYS = ["readiness", "hrv", "restingHR", "sleep", "asleep", "awakeMin", "remMin", "deepMin", "garminSleepScore", "garminSleepFeedback"];
+function yDay(y, withNight) {
+  const f = dayFacts(y); if (!f) return null;
+  const day = Object.fromEntries(Object.entries(f).filter(([k]) => !SLEEP_KEYS.includes(k)));
+  if (!withNight) return { ...day, note: "yesterday's daytime only; last night is in thisMorning" };
+  return { ...day, nightBeforeLast: { note: "the night that ended on yesterday's morning, NOT last night", ...Object.fromEntries(SLEEP_KEYS.map((k) => [k, f[k]])) } };
+}
+const hmD = (m) => `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, "0")}m`;
+export function nightWord(d, M, i) {
+  const prior = M.days.slice(Math.max(0, i - 30), i).filter((q) => q.total != null), avg = (f) => { const v = prior.map(f).filter((n) => n != null && Number.isFinite(n)); return v.length >= 10 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const tot = d.total, aT = avg((q) => q.total), aw = d.awake, aA = avg((q) => q.awake), sc = d.garminScore, bad = [], good = [];
+  if (tot != null && aT != null) { if (tot < aT - 45) bad.push(`only ${hmD(tot)} asleep (his usual ${hmD(aT)})`); else if (tot > aT + 30) good.push(`${hmD(tot)} asleep, more than his usual ${hmD(aT)}`); }
+  if (aw != null && aA != null && aw >= Math.max(30, aA * 1.8)) bad.push(`awake ${Math.round(aw)} min in the night (usual ${Math.round(aA)})`);
+  if (sc != null) { if (sc < 60) bad.push(`Garmin sleep score ${sc}`); else if (sc >= 85) good.push(`Garmin sleep score ${sc}`); }
+  const verdict = bad.length ? "a rough night" : good.length ? "a good night" : "an ordinary night";
+  return { verdict, because: (bad.length ? bad : good).join("; ") || "nothing stands out against his usual", rule: "Call last night rough, poor, broken or good only if this verdict says so, and give the number from 'because'." };
+}
 // Each surface: its own question, the same loop. words = the brief's limit; push = which push fields the AI words.
 export const SURFACES = {
   morning: { kind: "coach-morning", tools: [T_RECENT, T_SESSIONS, T_CHECK, T_STORIES, PUB({ push_title: { type: "string", description: "At most 45 characters, no numbers" }, push_body: P_BODY, move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 110 words: the insight (why this morning looks like this, what's different, a pattern only if the data backs it), then what to do today and what it sets up." } }, ["push_title", "push_body", "brief", "move"])],
@@ -97,11 +119,12 @@ const bedOf = (M, i) => { try { return hm(planner({ ...M, days: M.days.slice(0, 
 export function hisData(surface, { M, PAT, i, x = {} }) {
   const d = M.days[i], y = M.days[i - 1], bed = x.bed || bedOf(M, i), base = { date: d.date, weekday: weekday(d.date) };
   const plan = x.plan ? { PLAN: { why: x.plan.kind === "credit" ? "credit: met today" : x.plan.kind === "progress" ? "credit: today counts towards it" : x.plan.kind === "hrv" ? "HRV check: HRV is low and the week can still carry the hard piece later, so today can be easy" : "a decision he can still make today", line: x.plan.line, pieces: x.plan.facts, week: x.plan.plan } } : {};
-  if (surface === "morning") return { morning: d.date, weekday: base.weekday, tonightsSuggestedBedtime: bed, today: dayFacts(d), yesterday: dayFacts(y), patterns: patternsOf(PAT), ...plan };
+  if (surface === "morning") return { morning: d.date, weekday: base.weekday, tonightsSuggestedBedtime: bed, today: { ...dayFacts(d), lastNight: nightWord(d, M, i) }, yesterday: yDay(y, true), patterns: patternsOf(PAT), ...plan };
   const morning = (({ readiness, hrv, restingHR, sleep, asleep, awakeMin, garminSleepScore }) => ({ readiness, hrv, restingHR, sleep, asleep, awakeMin, garminSleepScore }))(dayFacts(d));
+  morning.lastNight = nightWord(d, M, i);
   const prior = M.days.slice(Math.max(0, i - 30), i).filter((q) => !q.away), avg = (f) => { const v = prior.map(f).filter((n) => n != null && Number.isFinite(n)); return v.length >= 10 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
   const out = { ...base, thisMorning: { ...morning, his30DayAverages: { readiness: avg((q) => q.ready?.score), hrv: avg((q) => q.hrv), restingHR: avg((q) => q.rhr) } }, todaySoFar: soFar(M, i, x.nowMin ?? 1439),
-    tonightsBedtime: bed ? { time: bed, whose: x.mine ? "his own plan for tonight" : "Ember's suggestion" } : null, yesterday: dayFacts(y), patterns: patternsOf(PAT) };
+    tonightsBedtime: bed ? { time: bed, whose: x.mine ? "his own plan for tonight" : "Ember's suggestion" } : null, yesterday: yDay(y, false), patterns: patternsOf(PAT) };
   Object.assign(out, plan);
   if (surface === "workout" && x.act) { const a = x.act; out.theSession = { name: a.name || a.cat, type: a.cat, start: hm(a.start), minutes: Math.round(a.dur), zone45Min: Math.round(a.z45 || 0), strain: Math.round((a.wStrain || 0) * 10) / 10, averageHR: a.avgHR != null ? Math.round(a.avgHR) : null, addedToTheDay: a.added ?? null, hardSetsLogged: a.lift ? Math.round(a.lift.hard * 10) / 10 : null }; }
   return out;
@@ -203,6 +226,20 @@ async function earlierToday(env, store, date, surface) {
 }
 async function logToday(store, date, surface, angle) { const k = `coachlog|${date}`, cur = (await jget(store, k)) || []; await store.putCache(k, JSON.stringify([...cur, { surface, angle }].slice(-8))); }
 
+// v16.4: what the coach has already told him today (its own words), for the chat. Latest take per surface, from ai_cache
+// (day / evening / workout) and meta coach_am (morning). The chat must never deny these; if one was wrong it says so.
+export async function takesToday(env, date) {
+  const out = [], hhmm = (ts) => LDN(ts).date === date ? `${String(Math.floor(LDN(ts).min / 60)).padStart(2, "0")}:${String(LDN(ts).min % 60).padStart(2, "0")}` : null;
+  const pick = (t) => t ? { brief: t.brief || t.lead || null, push: [t.push_title, t.push_body].filter(Boolean).join(": ") || null, move: typeof t.move === "string" ? t.move : t.move?.txt || null } : null;
+  try { const r = await env.DB.prepare("SELECT value FROM meta WHERE key='coach_am'").first(), am = r ? JSON.parse(r.value) : null; if (am?.date === date && am.take) out.push({ surface: "morning", at: hhmm(am.at), ...pick(am.take) }); } catch {}
+  try {
+    const { results = [] } = await env.DB.prepare("SELECT key, text, at FROM ai_cache WHERE key LIKE 'coach|%' AND at >= ? ORDER BY at").bind(Date.parse(date + "T00:00:00Z") - 2 * 36e5).all();
+    const last = {};
+    for (const row of results) { let v; try { v = JSON.parse(row.text); } catch { continue; } if (!v?.take || v.status !== "done") continue; const sf = v.surface || row.key.split("|")[1]; if (sf === "workout" ? !hhmm(row.at) : v.date !== date) continue; last[sf] = { surface: sf, at: hhmm(row.at), ...pick(v.take) }; }
+    out.push(...Object.values(last).sort((a, b) => String(a.at).localeCompare(String(b.at))));
+  } catch {}
+  return out.slice(-4);
+}
 // ---------- the chat, with the run-a-check tool (v13.2; requirements: "code computes, the AI explains") ----------
 const T_DRAFT = { name: "draft_plan", description: "When he asks for a plan, or for help working towards a goal over the coming weeks (e.g. 'a plan to raise my VO2 max', 'help me sleep more', 'get me lifting twice a week'), call this with the goal in his words. Ember drafts habit pieces from its plan catalogue and shows them to him as a card he can start, edit or set aside. Nothing is saved unless he starts it. Call it at most once.", input_schema: { type: "object", properties: { goal: { type: "string" } }, required: ["goal"] } };
 const CHAT_TOOLS = [T_RECENT, T_SESSIONS, T_CHECK, T_LIKE, T_DRAFT];
@@ -213,6 +250,7 @@ export async function chatCoach(env, store, { messages = [], facts = "", context
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { off: "bad", text: "Ask a question first." };
   let mdl; try { mdl = model || (await modelFor(env)); } catch { return chat(env, store, { messages, facts, context, fetch, now }); }
   const { M, PAT, journal = {}, inputs = {} } = mdl, i = M.days.length - 1, ctx = { M, i, nowMin: LDN(now).min, checks: [], libTests: PAT?.tests || 0 }, seen = [], start = Date.now();
+  const told = await takesToday(env, M.days[i].date).catch(() => []);
   const sys = `${SYSTEM_INSIGHT}\nIn this chat you answer his questions about his data, in plain prose, in at most 130 words. Add wider knowledge and what it means later, not a read-back of FACTS.
 Tools: you can look at his history (recent_days, session_history, days_like_today) and ask Ember's code for a comparison it doesn't have (run_check, e.g. padel after 20:00 against that night's sleep). Use them when the question is about his history or asks "does X affect Y for me"; answer directly when it doesn't need them. At most four tool calls.
 Evidence: say "on your data" only for a pattern in PATTERNS or a run_check whose verdict starts with "finding"; a "not clear" result is "no clear effect on your data so far", and "too few days" means say so. Give the count of days behind any comparison. Never present a days_like_today description as a cause.
@@ -220,8 +258,9 @@ Numbers about him only from FACTS, PATTERNS or a tool result, exactly as given; 
 Strain or the activity: where a PATTERNS line's note says whether an effect holds on high-strain days without an activity, or is specific to the activity, that is the answer; give it as the note says. To test "without padel" yourself, use run_check with when.without; a check over all high-strain days includes padel days and can't answer it.
 Plain words: no padding with "research suggests", "exercise physiology research suggests" or "studies show". A research point earns its place only if it is specific (what was found, in whom) and changes what he does next; otherwise leave it out.
 Weekly plan: PLAN below is his current plan (habits he picked, measured from his data). Talk about it when he asks. If he asks for a plan or a goal to work towards, call draft_plan; never invent plan pieces in prose.
+What the coach told him today: TOLD TODAY below is what Ember's coach (that is you) already wrote today, word for word. Never deny saying it or say "I didn't say that". If he asks about something in it, quote it, then check it against FACTS and the tools: if it holds, explain it with the numbers; if it doesn't, say plainly that it was wrong, give the right numbers, and correct it.
 
-PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}\nPATTERNS (Ember's library, through the fluke guard):\n${JSON.stringify(patternsOf(PAT)).slice(0, 8000)}\nPLAN:\n${(() => { try { return JSON.stringify(planSummary(inputs.plan || {}, planCtx(M, journal, inputs.jconf?.me?.custom || [])) || "no plan running"); } catch { return "no plan running"; } })()}`;
+PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}\nPATTERNS (Ember's library, through the fluke guard):\n${JSON.stringify(patternsOf(PAT)).slice(0, 8000)}\nTOLD TODAY:\n${JSON.stringify(told.length ? told : "nothing yet today").slice(0, 4000)}\nPLAN:\n${(() => { try { return JSON.stringify(planSummary(inputs.plan || {}, planCtx(M, journal, inputs.jconf?.me?.custom || [])) || "no plan running"); } catch { return "no plan running"; } })()}`;
   let calls = 0;
   for (let turn = 0; turn < 5; turn++) {
     const left = deadline - (Date.now() - start); if (left < 3000) break;
