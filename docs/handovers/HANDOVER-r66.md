@@ -61,3 +61,11 @@ limited". 20:15: review text-explaining-calculations on main pages and general c
 - Task comment posted, task moved to Needs me with C_Decision, orchestrator messaged.
 - Phase 2 build target: next version after the muscle-map worker's last (v15.x → v16.0), BUILD + sw cache, deploy, curl stamp,
   live.cjs 412/800/1280 in sample mode, artifact of shots, handover update, comment, Needs me + C_Test.
+
+## Phase 2 (build v16.0), from "build" at ~20:50 UTC
+Steven 20:46 (comment 6j3vMxrqqH53XMC8): "1. Where would it go if off today? I think A, but what is check in, week etc? It doesn't
+really make sense. 2. Tile on training. 3. Settings yes". So: 2A and 3A decided; point 1 OPEN (reply 6j3vQ44MWj9Qm9C8 offers a
+revised A: tiles only when there's something to do: "Tonight's journal · N to tick" (18:00+), "How you feel · 2 taps"
+(mornings), "Rate your lift · N session"; plan card stays, weekly review = Sunday card + Longevity). **Keep Today's text rows as
+they are until he picks**, but build a `todoTiles()` ready to drop in. The review page source is `docs/handovers/r66-nav-review.html`.
+Deploys: message the orchestrator (session_01Rng7AJgeopctPGbDJAeDaJ) and wait for OK before the first deploy.

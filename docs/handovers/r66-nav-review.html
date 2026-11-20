@@ -1,0 +1,451 @@
+<title>Ember navigation tidy-up</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column; each item = what he said, then before (real screenshot) beside after (mock-up at phone width). */
+:root {
+  --bg: #f6f2ee; --fg: #221c18; --muted: #6d625a; --line: #ddd3cb; --card: #fffdfb; --accent: #d9581f; --ok: #2f8f68; --warn: #a86b00;
+  --disp: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Ember's own palette, used only inside the phone mock-ups (the app is dark in both themes) */
+  --e-bg: #110f0e; --e-panel: #1a1715; --e-panel2: #231f1c; --e-line: #2c2622; --e-line2: #3a322c; --e-ink: #f4eee8; --e-muted: #b5aba2; --e-dim: #9c928a;
+  --e-green: #5fc9a0; --e-amber: #f5b83d; --e-red: #ff8a6b; --e-blue: #8fb0ff; --e-violet: #a99bff; --e-teal: #4fc4c4; --e-orange: #ff7a45; --e-sleep: #17162a;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #151210; --fg: #efe8e2; --muted: #a99e95; --line: #322b26; --card: #1d1916; --accent: #ff8a55; --ok: #5fc9a0; --warn: #f5b83d; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #151210; --fg: #efe8e2; --muted: #a99e95; --line: #322b26; --card: #1d1916; --accent: #ff8a55; --ok: #5fc9a0; --warn: #f5b83d; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; }
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--disp); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.08; }
+h2 { font-size: 24px; line-height: 1.2; }
+h3 { font-size: 17px; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.lede { color: var(--muted); }
+section.item { display: grid; gap: 14px; padding-top: 22px; border-top: 1px solid var(--line); }
+.said { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; color: var(--muted); font-style: italic; max-width: 68ch; }
+.tag { display: inline-block; font: 600 11px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 6px; border: 1px solid currentColor; }
+.tag.do { color: var(--ok) } .tag.dec { color: var(--accent) } .tag.rev { color: var(--warn) }
+.hrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: start; }
+.ba > figure { margin: 0; display: grid; gap: 8px; justify-items: center; min-width: 0; }
+figcaption { font-size: 13px; color: var(--muted); text-align: center; max-width: 340px; }
+figcaption b { color: var(--fg) }
+.shot { width: 100%; max-width: 330px; border-radius: 18px; border: 1px solid var(--line); display: block; }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.dec-opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+.opt .k { font: 700 15px/1 var(--disp); width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; border: 1px solid var(--line); }
+.opt.rec .k { background: var(--accent); color: #fff; border-color: var(--accent); }
+.rec-l { color: var(--accent); font-weight: 600; font-size: 13px; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.summary ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+code { font-size: 13px; background: color-mix(in srgb, var(--muted) 14%, transparent); padding: 1px 5px; border-radius: 4px; }
+.pq { font-size: 14px; line-height: 1.5; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; max-width: 72ch; }
+.pq del { color: var(--muted) } .pq ins { color: var(--ok); text-decoration: none; font-weight: 500 }
+
+/* ---------- phone mock-ups (Ember's look) ---------- */
+.ph { width: 100%; max-width: 330px; background: var(--e-bg); color: var(--e-ink); border-radius: 26px; border: 1px solid #00000033; overflow: hidden; position: relative; font: 400 12.5px/1.45 var(--body); box-shadow: 0 10px 30px #0000002a; }
+.ph .top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--e-line); }
+.ph .brand { font: 600 14px/1 var(--disp); flex: 1; } .ph .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--e-orange); }
+.ph .src { font-size: 10.5px; color: var(--e-muted); }
+.ph .gear { width: 26px; height: 26px; border-radius: 50%; background: var(--e-panel); display: grid; place-items: center; color: var(--e-muted); font-size: 12px; }
+.ph main { padding: 10px 10px 12px; display: grid; gap: 8px; }
+.ph .ptitle { font: 600 21px/1.1 var(--disp); margin: 2px 0 2px; }
+.ph .pnl { background: var(--e-panel); border-radius: 16px; padding: 11px 12px; display: grid; gap: 6px; position: relative; }
+.ph .lbl { font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--e-muted); font-weight: 600; }
+.ph .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ph .ks { color: var(--e-muted); font-size: 11px; }
+.ph .big { font: 700 34px/1 var(--disp); }
+.ph .mid { font: 700 22px/1 var(--disp); }
+.ph .chev { color: var(--e-dim); font-size: 15px; line-height: 1; }
+.ph .i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--e-line2); color: var(--e-muted); font: italic 600 10px/14px Georgia, serif; text-align: center; display: inline-block; }
+.ph .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ph .quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ph .mini { background: var(--e-panel); border-radius: 12px; padding: 8px 8px; display: grid; gap: 3px; }
+.ph .mini b { font: 700 14px/1.1 var(--disp); }
+.ph .bar { height: 7px; background: var(--e-line); border-radius: 4px; position: relative; overflow: hidden; }
+.ph .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.ph .bar s { position: absolute; top: 0; bottom: 0; background: #8fb0ff55; border: 1px solid var(--e-blue); border-radius: 3px; }
+.ph .tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--e-line); background: var(--e-bg); font-size: 11px; color: var(--e-muted); text-align: center; }
+.ph .tabs span { padding: 9px 0 10px; } .ph .tabs .on { color: var(--e-ink); box-shadow: inset 0 2px 0 var(--e-orange); }
+.ph .back { display: inline-block; background: var(--e-panel); border-radius: 10px; padding: 5px 10px; font-size: 11.5px; width: max-content; }
+.ph .chip { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--e-line2); border-radius: 12px; padding: 5px 9px; font-size: 11px; }
+.ph .pill { font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; border-radius: 6px; border: 1px solid currentColor; }
+.ph .tr { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--e-line); align-items: baseline; }
+.ph .tr:last-child { border-bottom: 0 }
+.ph .tr b { color: var(--e-orange); font-weight: 600; }
+.ph .cat { font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 5px; background: #ffffff10; }
+.ph .new { font-size: 9px; font-weight: 700; color: var(--e-bg); background: var(--e-amber); border-radius: 5px; padding: 2px 5px; }
+.ph .muscles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.ph .muscles i { height: 14px; border-radius: 3px; }
+.ph .hl { outline: 2px dashed var(--e-amber); outline-offset: 2px; }
+.ph .gone { opacity: .35; text-decoration: line-through; }
+
+/* the draggable coach sheet */
+.stage { position: relative; height: 600px; max-width: 330px; width: 100%; }
+.stage .ph { height: 100%; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 37px; background: #1f1b18; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px #0009; display: flex; flex-direction: column; transition: height .25s ease; touch-action: none; }
+.sheet.drag { transition: none; }
+.sheet .grab { padding: 8px 0 4px; display: grid; place-items: center; cursor: grab; }
+.sheet .grab i { width: 40px; height: 4px; border-radius: 2px; background: #6a5f57; }
+.sheet .sh { display: flex; align-items: center; gap: 8px; padding: 0 14px 6px; cursor: grab; }
+.sheet .sh b { font: 600 15px/1 var(--disp); flex: 1; } .sheet .sh .sp { color: var(--e-amber); }
+.sheet .peekline { color: var(--e-muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.sheet .body { overflow: auto; padding: 0 14px 12px; display: grid; gap: 10px; align-content: start; flex: 1; }
+.sheet .ai p { margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
+.sheet .msg { background: #2b2521; border-radius: 12px; padding: 7px 10px; font-size: 12px; justify-self: end; max-width: 85%; }
+.sheet .msg.a { justify-self: start; background: transparent; border: 1px solid var(--e-line2); }
+.sheet .ask { display: flex; gap: 6px; } .sheet .ask span { flex: 1; border: 1px solid var(--e-line2); border-radius: 10px; padding: 7px 9px; color: var(--e-dim); font-size: 12px; } .sheet .ask em { font-style: normal; background: var(--e-ink); color: var(--e-bg); border-radius: 10px; padding: 7px 10px; font-weight: 600; font-size: 12px; }
+.sheet:focus-visible, .snapbtns button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.snapbtns { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.snapbtns button { font: 600 12.5px/1 var(--body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+.snapbtns button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .sheet { transition: none } }
+</style>
+
+<div class="wrap">
+<header style="display:grid;gap:10px">
+  <div class="eyebrow">Ember · navigation tidy-up · review for the next build</div>
+  <h1>Navigation tidy-up</h1>
+  <p class="lede">Your six specific points, each done the way you said it, plus a review of the rest of the app. Left of each pair: the app as it is now (v15.0, sample data). Right: the design. Nothing is built yet. Building starts when you've answered and the muscle-map worker has handed back.</p>
+</header>
+
+<div class="summary">
+  <div class="card"><div class="hrow"><span class="tag do">Will do</span><h3>As you said them</h3></div>
+    <ol>
+      <li>The coach becomes a slide-up sheet you drag smaller or bigger. It holds only the AI's text and the chat.</li>
+      <li>Pushes open the real page (the activity, Today, tonight) with the coach on top, which you can drag down.</li>
+      <li>Back goes to where you came from. It never sends you home by surprise.</li>
+      <li>Today loses its text-only blocks and calculation notes.</li>
+      <li>Training's row of buttons moves into a Strength page.</li>
+      <li>Records gets its own page: every sport, top 3 for each, clearly titled.</li>
+    </ol></div>
+  <div class="card"><div class="hrow"><span class="tag dec">Your call</span><h3>Three real choices</h3></div>
+    <ol>
+      <li>Where the journal, check-in, plan and weekly-review links go (<b>rec A</b>: one row of four small status tiles).</li>
+      <li>The Strength home (<b>rec A</b>: one Strength tile on Training that opens a Strength page).</li>
+      <li>Guides like "How to use this" and "Formulas" (<b>rec A</b>: all under ⚙︎ Settings, Guides).</li>
+    </ol>
+    <p class="rec-l">Complete the task with no comment = go with all the recommendations.</p></div>
+</div>
+
+<!-- 1. COACH -->
+<section class="item">
+  <div class="hrow"><span class="tag do">Will do</span><h2>1 · The coach as a slide-up sheet</h2></div>
+  <p class="said">"Our ai pieces needs to be a proper slide up/slide down window over the main content, it should be possible for me to drag it smaller to see what is behind. The stats don't then need on the ai window other than what the ai tells me." … "In the screenshot, none of that information needs shown. Only the ai text."</p>
+  <div class="ba">
+    <figure><img class="shot" src="IMG_coach" alt="The coach today: a stats table, notes and a one-move box above the chat"><figcaption><b>Now.</b> A fixed sheet with a stats table, three blocks of notes, a "one move" box, then the chat and two footnotes. Minimise hides it completely behind a floating pill.</figcaption></figure>
+    <figure>
+      <div class="stage" id="stage">
+        <div class="ph">
+          <div class="top"><i class="dot"></i><span class="brand">Ember</span><span class="src">data to 17:44</span><span class="gear">⚙</span></div>
+          <main>
+            <div class="row"><span class="chip">‹</span><span class="chip">Today · 20 Nov</span><span class="chip" style="flex:1"><span style="color:var(--e-amber)">✦</span> Your day so far</span></div>
+            <div class="pnl"><span class="lbl">Readiness</span><div class="row"><span class="big" style="color:var(--e-green)">68<small style="font-size:16px">%</small></span><span class="ks">HRV 56 · RHR 48 · Sleep 7:08</span></div><div class="bar"><i style="width:68%;background:var(--e-green)"></i></div></div>
+            <div class="pnl"><div class="row"><span class="lbl">Today's strain target</span><span class="pill" style="color:var(--e-green)">Build</span></div><div class="row"><span class="mid">13.1</span><span class="ks">so far <b style="color:var(--e-orange)">10.3</b></span></div><div class="bar"><i style="width:49%;background:var(--e-orange)"></i><s style="left:57.6%;width:9.5%"></s></div></div>
+            <div class="pair"><div class="pnl" style="background:var(--e-sleep)"><span class="lbl">Last night</span><span class="mid">7h 08m</span></div><div class="pnl"><span class="lbl">Health monitor</span><span class="ks">All normal</span></div></div>
+          </main>
+          <div class="sheet" id="sheet" tabindex="0" role="dialog" aria-label="Coach sheet: drag the handle, or press up and down arrows">
+            <div class="grab"><i></i></div>
+            <div class="sh"><span class="sp">✦</span><b>Coach</b><span class="i">i</span><span style="color:var(--e-muted)">✕</span></div>
+            <div class="body">
+              <div class="ai"><p>You're 1.8 short of today's window with the evening still ahead. A 25-minute easy spin or a brisk walk gets you there without touching tomorrow's readiness.</p><p>Your HRV and resting HR both sat inside your normal this morning, so there's no reason to hold back further than that.</p></div>
+              <div class="msg">Is padel tomorrow OK?</div>
+              <div class="msg a">Yes. Tomorrow's target will likely be Build again if you sleep 7 hours or more.</div>
+              <div class="ask"><span>Ask a question…</span><em>Ask</em></div>
+            </div>
+          </div>
+          <div class="tabs" style="position:absolute;left:0;right:0;bottom:0"><span class="on">Today</span><span>Sleep</span><span>Training</span><span>Longevity</span></div>
+        </div>
+      </div>
+      <div class="snapbtns" role="group" aria-label="Snap the sheet"><button data-s="peek">Peek</button><button data-s="half" class="on">Half</button><button data-s="full">Full</button></div>
+      <figcaption><b>After. Drag the handle</b> (or tap Peek / Half / Full). Three resting heights: <b>peek</b> (one line of the coach, page fully usable), <b>half</b> (default) and <b>full</b>. Flick down from peek to close.</figcaption>
+    </figure>
+  </div>
+  <ul class="plain">
+    <li><b>In the sheet:</b> the coach's text (the AI's words; with AI off, Ember's own words in the same place), then the chat and the ask box. That's all.</li>
+    <li><b>Gone from the sheet:</b> the stats table, the "one move" box, the "likely why / what it means next / worth considering" blocks as separate sections, "Today's coach ›", and both footnotes. The footnotes (which models, how the coach works) move behind the ⓘ next to "Coach".</li>
+    <li><b>The page behind stays live</b> at peek and half: you can scroll it and tap things. Tapping a link the coach gives opens that page and drops the sheet to peek, so it's one drag to bring it back.</li>
+    <li><b>One coach button.</b> The floating "✦ Coach · tap to bring back" pill and the separate ✦ button become one thing: the peek bar sits just above the tabs while a chat is open, and ✦ shows only when the sheet is closed.</li>
+  </ul>
+</section>
+
+<!-- 2. PUSHES -->
+<section class="item">
+  <div class="hrow"><span class="tag do">Will do</span><h2>2 · Pushes open the real page</h2></div>
+  <p class="said">"Push notifications currently take me to an entire page for just the ai, so post activity I can't even minimise that to get to the activity."</p>
+  <div class="ba">
+    <figure><img class="shot" src="IMG_brief" alt="The after-session brief page"><figcaption><b>Now.</b> The "After your session" push opens a page of its own. The session itself is a link at the very bottom.</figcaption></figure>
+    <figure>
+      <div class="ph" style="height:560px">
+        <div class="top"><i class="dot"></i><span class="brand">Ember</span><span class="src">data to 19:02</span><span class="gear">⚙</span></div>
+        <main>
+          <span class="back">‹ Back</span>
+          <div class="ptitle">Padel</div><div class="ks">Fri 20 Nov · 18:05 · 1h 53m</div>
+          <div class="pair"><div class="mini"><span class="ks">Strain</span><b style="color:var(--e-orange)">16.6</b></div><div class="mini"><span class="ks">Avg HR</span><b>143</b></div></div>
+          <div class="pnl"><span class="lbl">Heart rate</span><svg viewBox="0 0 300 60" width="100%" height="60" aria-hidden="true"><path d="M0 50 L20 40 L40 22 L60 30 L80 14 L100 26 L120 12 L140 24 L160 10 L180 28 L200 16 L220 30 L240 18 L260 34 L280 26 L300 40" fill="none" stroke="#4fc4c4" stroke-width="2"/></svg></div>
+        </main>
+        <div class="sheet" style="height:250px;bottom:37px">
+          <div class="grab"><i></i></div>
+          <div class="sh"><span class="sp">✦</span><b>Coach</b><span class="i">i</span><span style="color:var(--e-muted)">✕</span></div>
+          <div class="body"><div class="ai"><p>Your longest padel this month and 2 more minutes in zones 4–5 than usual. That puts today at 11.2, inside the window.</p><p>It finished late, so wind down from 21:30 and aim for bed by 22:05.</p></div><div class="ask"><span>Ask a question…</span><em>Ask</em></div></div>
+        </div>
+        <div class="tabs" style="position:absolute;left:0;right:0;bottom:0"><span>Today</span><span>Sleep</span><span class="on">Training</span><span>Longevity</span></div>
+      </div>
+      <figcaption><b>After.</b> The session push opens the session, with the coach at half height on top. Drag it down and the session is right there.</figcaption>
+    </figure>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Push</th><th>Now opens</th><th>After: page underneath</th><th>Coach on top?</th></tr></thead>
+    <tbody>
+      <tr><td>Recovery ready (morning)</td><td>Morning brief page</td><td>Today</td><td>Yes, half</td></tr>
+      <tr><td>Session review ready</td><td>"After your session" page</td><td>That session</td><td>Yes, half</td></tr>
+      <tr><td>Bed at 22:05 tonight</td><td>Bedtime brief page</td><td>Tonight (bedtime page, where Commit lives)</td><td>Yes, half</td></tr>
+      <tr><td>Live strain nudge</td><td>Strain target page</td><td>Today</td><td>Yes, half</td></tr>
+      <tr><td>Weekly review, monthly report, Longevity, journal, log sets</td><td>Their page</td><td>Same page (no change)</td><td>No</td></tr>
+    </tbody></table></div>
+  <ul class="plain">
+    <li>The push buttons that say "Brief" will say "Coach". Old links already sitting in your notifications keep working: they open the new way.</li>
+    <li>The bedtime card's "+ Commit to 22:05" button stays on the bedtime page underneath. The coach sheet doesn't carry buttons.</li>
+    <li>The coach's "question back" (e.g. "How hard did that feel?") becomes the last line of its text, and you answer it in the ask box.</li>
+  </ul>
+</section>
+
+<!-- 3. BACK -->
+<section class="item">
+  <div class="hrow"><span class="tag do">Will do</span><h2>3 · Back goes where you came from</h2></div>
+  <p class="said">"Back sometimes takes me home, sometimes takes me to a different page."</p>
+  <p><b>Why it happens.</b> Back just replays the browser's history, and five things put the wrong entries in it:</p>
+  <ul class="plain">
+    <li><b>A push opens a fresh window</b> when Ember isn't already open. That window has no history, so Back falls through to Today. <i>This is the "takes me home".</i></li>
+    <li><b>A push into an open Ember window</b> loads the page over whatever you were last looking at, maybe hours ago. Back returns there. <i>This is the "different page".</i></li>
+    <li><b>Save, End and Done</b> (log sets, routines, plan edits) add a new history entry, so Back takes you into the form you just saved.</li>
+    <li><b>Every tap of the date arrows and every tab tap</b> adds an entry, so Back steps back through dates and tabs.</li>
+    <li>A page that can't find its item (an old session link) quietly sends you to Today.</li>
+  </ul>
+  <div class="card"><h3>The rule after the fix</h3>
+    <p><b>Back always returns to the Ember page you were on before.</b> If you arrived from outside the app (a push or a link), Back goes up to that page's own tab instead: a session goes back to Training, a night to Sleep, a plan piece to the plan. It never leaves Ember and never jumps to Today unless Today is where you came from.</p>
+    <p>Saving a form replaces it in the trail. Date arrows and tab taps don't add steps (a tab is a place, not a step). The phone's own back gesture follows the same trail.</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>You did</th><th>Back now goes to</th><th>Back after the fix</th></tr></thead>
+    <tbody>
+      <tr><td>Tapped the session push (Ember closed)</td><td>Today</td><td>Training</td></tr>
+      <tr><td>Tapped the session push (Ember open on Sleep since lunch)</td><td>Sleep</td><td>Training</td></tr>
+      <tr><td>Today → session → Log sets → Save</td><td>The log form again</td><td>Today (the session page was replaced by the save; next Back from the session goes to Today)</td></tr>
+      <tr><td>Today, stepped back 3 days with ‹, opened a night</td><td>Each of the 3 days in turn</td><td>The day you were on</td></tr>
+      <tr><td>Training → Strength → Maxes</td><td>Strength</td><td>Strength (unchanged: this already worked)</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- 4. TODAY -->
+<section class="item">
+  <div class="hrow"><span class="tag do">Will do</span><span class="tag dec">Choice 1</span><h2>4 · Today: no text-only blocks, no calculation notes</h2></div>
+  <p class="said">"We've squeezed more and more onto the home page. Anything that is just text doesn't live there. Explanations of how things are calculated don't need to be shown. Like strain target has had extra text added explaining where the strain came from."</p>
+  <div class="ba">
+    <figure><img class="shot" src="IMG_today1" alt="Today now, top half"><img class="shot" src="IMG_today2" alt="Today now, link rows"><figcaption><b>Now.</b> Five text-only link rows, a check-in row, an RPE box with an explanation, and notes under the strain target.</figcaption></figure>
+    <figure>
+      <div class="ph">
+        <div class="top"><i class="dot"></i><span class="brand">Ember</span><span class="src">data to 17:44</span><span class="gear">⚙</span></div>
+        <main>
+          <div class="row"><span class="chip">‹</span><span class="chip">Today · 20 Nov</span><span class="chip" style="flex:1"><span style="color:var(--e-amber)">✦</span> 1.8 strain to go ›</span></div>
+          <div class="pnl"><span class="lbl">Readiness</span><div class="row"><span class="big" style="color:var(--e-green)">68<small style="font-size:16px">%</small></span><span class="ks">HRV 56 · RHR 48 · Sleep 7:08</span></div><div class="bar"><i style="width:68%;background:var(--e-green)"></i></div></div>
+          <div class="pnl hl"><div class="row"><span class="lbl">Today's strain target <span class="i">i</span></span><span class="pill" style="color:var(--e-green)">Build</span></div><div class="row"><span class="mid">13.1 <span class="ks">aim 12.1–14.1</span></span><span class="ks">so far <b style="color:var(--e-orange);font-size:18px">10.3</b></span></div><div class="bar"><i style="width:49%;background:var(--e-orange)"></i><s style="left:57.6%;width:9.5%"></s></div>
+            <div class="row ks"><span><b style="color:var(--e-ink)">1.8</b> to reach window</span><span><b style="color:var(--e-ink)">9.4</b> normal by now</span><span><b style="color:var(--e-green)">1.02×</b> load</span></div></div>
+          <div class="pair"><div class="pnl" style="background:var(--e-sleep)"><span class="lbl">Last night</span><span class="mid">7h 08m</span><span class="ks">95% of need</span></div><div class="pnl"><span class="lbl">Health monitor</span><span class="ks" style="color:var(--e-green)">All normal</span></div></div>
+          <div class="pnl"><div class="row"><span class="lbl">This week's plan</span><span class="chev">›</span></div><span class="mid" style="font-size:17px">3 of 4 on track</span></div>
+          <div class="quad hl">
+            <div class="mini"><span class="ks">Journal</span><b style="color:var(--e-amber)">To do</b></div>
+            <div class="mini"><span class="ks">Check-in</span><b style="color:var(--e-green)">Done</b></div>
+            <div class="mini"><span class="ks">Rate</span><b style="color:var(--e-amber)">1 session</b></div>
+            <div class="mini"><span class="ks">Week</span><b>Sun</b></div>
+          </div>
+          <div class="pair"><div class="pnl"><span class="lbl">HRV</span><span class="mid">56<small class="ks"> ms</small></span></div><div class="pnl"><span class="lbl">Resting HR</span><span class="mid">48<small class="ks"> bpm</small></span></div></div>
+          <div class="ks" style="text-align:center">… then the same charts, Longevity, Tonight and recent sessions</div>
+        </main>
+        <div class="tabs"><span class="on">Today</span><span>Sleep</span><span>Training</span><span>Longevity</span></div>
+      </div>
+      <figcaption><b>After.</b> Dashed outlines show what changed: the strain target keeps only numbers, and one row of four status tiles replaces the six text rows.</figcaption>
+    </figure>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>On Today now</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td>Strain target: "Includes 2.1 from your session to 18:40, estimated from its zones until Garmin's all-day HR catches up"</td><td>Behind the target's ⓘ, and on the target page</td></tr>
+      <tr><td>Strain target: "Includes +1.2 from your logged sets (heart rate alone: 9.1)"</td><td>Behind the ⓘ, and on the target page</td></tr>
+      <tr><td>Strain target: "Keep the rest of the day easy" and "Held at Recover: possible-illness flag"</td><td>Gone from Today. The coach says the first; the Recover pill plus ⓘ covers the second</td></tr>
+      <tr><td>"Weekly plan: pick a few habits for the week"</td><td>The plan card, or a Plan tile when there's no plan (choice 1)</td></tr>
+      <tr><td>"Evening journal: 10 seconds, feeds your patterns"</td><td>Journal tile: To do / Done (choice 1)</td></tr>
+      <tr><td>"Morning check-in (optional)"</td><td>Check-in tile (choice 1)</td></tr>
+      <tr><td>Inputs: "Wrist HR under-reads lifting. How hard was it?" and the 1–10 row</td><td>"Rate: 1 session" tile. The 1–10 row lives on the session page</td></tr>
+      <tr><td>"Weekly review (Sundays): last week against the week before"</td><td>Week tile (the full weekly card still shows on Sundays)</td></tr>
+      <tr><td>"How to use this: morning, before and after training"</td><td>⚙︎ Settings, Guides (choice 3)</td></tr>
+      <tr><td>Sleep regularity tile: "SRI, last 7 days · 87+ is top fifth"</td><td>Behind the tile's page ⓘ</td></tr>
+      <tr><td>"Data up to / sample / the day ›" tile</td><td>Gone. The header already says "data to 17:44"</td></tr>
+      <tr><td>Chart captions ("Running total since midnight. Dashed: your median day over the last 28 days…")</td><td>One line saying how to read it ("Dashed: your typical day. Band: today's target."). The "how it's worked out" part goes behind the ⓘ</td></tr>
+    </tbody></table></div>
+  <div class="card"><div class="hrow"><span class="tag dec">Choice 1</span><h3>Where the journal, check-in, rating, plan and weekly-review links go</h3></div>
+    <div class="dec-opts">
+      <div class="opt rec"><span class="k">A</span><div><b>One row of four small tiles on Today</b>, each showing its state (Journal: To do / Done, Check-in, Rate: 1 session, Week). A tile opens its page. Tiles appear only when they have something to show (Rate only with a session to rate). <span class="rec-l">Recommended:</span> they're things you do daily, so they stay one tap away, but as values, not sentences.</div></div>
+      <div class="opt"><span class="k">B</span><div><b>Off Today completely.</b> Journal and check-in move to Sleep, rating to each session, plan and week to Longevity. Today is calmer, but you'd go looking for the evening journal.</div></div>
+      <div class="opt"><span class="k">C</span><div><b>Keep the rows, cut each to two words</b> ("Evening journal ›"). Least change, but they're still text rows.</div></div>
+    </div></div>
+</section>
+
+<!-- 5. TRAINING / STRENGTH -->
+<section class="item">
+  <div class="hrow"><span class="tag do">Will do</span><span class="tag dec">Choice 2</span><h2>5 · Training's buttons get a proper home</h2></div>
+  <p class="said">"Training just seems to have a growing list of buttons at the top, give them a proper place."</p>
+  <div class="ba">
+    <figure><img class="shot" src="IMG_train" alt="Training now with four buttons on top"><figcaption><b>Now.</b> Routines, Exercise list, Maxes and Muscle map as plain buttons above the charts. Each round has added one.</figcaption></figure>
+    <figure>
+      <div class="ph">
+        <div class="top"><i class="dot"></i><span class="brand">Ember</span><span class="src">data to 17:44</span><span class="gear">⚙</span></div>
+        <main>
+          <div class="ptitle">Training</div>
+          <div class="pnl"><div class="row"><span class="lbl">Load ratio</span><span class="chev">›</span></div><span class="mid" style="color:var(--e-green)">1.08×</span><span class="ks">Green band: your normal</span></div>
+          <div class="pair">
+            <div class="pnl hl"><div class="row"><span class="lbl">Strength</span><span class="chev">›</span></div><div class="muscles"><i style="background:#5fc9a0"></i><i style="background:#5fc9a0"></i><i style="background:#f5b83d"></i><i style="background:#3a322c"></i><i style="background:#5fc9a0"></i><i style="background:#8fb0ff"></i><i style="background:#5fc9a0"></i><i style="background:#3a322c"></i><i style="background:#f5b83d"></i><i style="background:#5fc9a0"></i><i style="background:#5fc9a0"></i><i style="background:#8fb0ff"></i><i style="background:#3a322c"></i><i style="background:#5fc9a0"></i></div><span class="ks"><b style="color:var(--e-ink)">42</b> hard sets this week</span></div>
+            <div class="pnl hl"><div class="row"><span class="lbl">Records</span><span class="chev">›</span></div><span class="mid">2 new</span><span class="ks">in the last 30 days</span></div>
+          </div>
+          <div class="pnl"><div class="row"><span class="lbl">Weekly load by sport</span><span class="chev">›</span></div><svg viewBox="0 0 300 50" width="100%" height="50" aria-hidden="true"><g fill="#4fc4c4"><rect x="4" y="22" width="18" height="28"/><rect x="28" y="14" width="18" height="36"/><rect x="52" y="20" width="18" height="30"/><rect x="76" y="18" width="18" height="32"/><rect x="100" y="10" width="18" height="40"/><rect x="124" y="16" width="18" height="34"/><rect x="148" y="24" width="18" height="26"/><rect x="172" y="12" width="18" height="38"/><rect x="196" y="20" width="18" height="30"/><rect x="220" y="8" width="18" height="42"/><rect x="244" y="18" width="18" height="32"/><rect x="268" y="6" width="18" height="44"/></g></svg></div>
+          <div class="ks" style="text-align:center">… time in zones, then sessions</div>
+        </main>
+        <div class="tabs"><span>Today</span><span>Sleep</span><span class="on">Training</span><span>Longevity</span></div>
+      </div>
+      <figcaption><b>After: Training.</b> No button row. A Strength tile (the muscle map in miniature, hard sets this week) and a Records tile.</figcaption>
+    </figure>
+    <figure>
+      <div class="ph">
+        <div class="top"><i class="dot"></i><span class="brand">Ember</span><span class="src">data to 17:44</span><span class="gear">⚙</span></div>
+        <main>
+          <span class="back">‹ Back</span>
+          <div class="ptitle">Strength</div>
+          <div class="pnl"><div class="row"><span class="lbl">Muscle map · this week</span><span class="chev">›</span></div><div class="muscles"><i style="background:#5fc9a0"></i><i style="background:#5fc9a0"></i><i style="background:#f5b83d"></i><i style="background:#3a322c"></i><i style="background:#5fc9a0"></i><i style="background:#8fb0ff"></i><i style="background:#5fc9a0"></i><i style="background:#3a322c"></i><i style="background:#f5b83d"></i><i style="background:#5fc9a0"></i><i style="background:#5fc9a0"></i><i style="background:#8fb0ff"></i><i style="background:#3a322c"></i><i style="background:#5fc9a0"></i></div><span class="ks">9 of 14 muscles in range · 42 hard sets</span></div>
+          <div class="pair">
+            <div class="pnl"><div class="row"><span class="lbl">Maxes</span><span class="chev">›</span></div><span class="mid" style="font-size:18px">24 kg</span><span class="ks">KB press, est. 1-rep</span></div>
+            <div class="pnl"><div class="row"><span class="lbl">Routines</span><span class="chev">›</span></div><span class="mid" style="font-size:18px">3</span><span class="ks">last: Full body A</span></div>
+          </div>
+          <div class="pair">
+            <div class="pnl"><div class="row"><span class="lbl">Exercises</span><span class="chev">›</span></div><span class="mid" style="font-size:18px">48</span><span class="ks">in your list</span></div>
+            <div class="pnl"><div class="row"><span class="lbl">Lifting records</span><span class="chev">›</span></div><span class="mid" style="font-size:18px">1 new</span><span class="ks">last 30 days</span></div>
+          </div>
+          <div class="pnl"><span class="lbl">Recent strength sessions</span><div class="tr"><span>Strength · Wed 18 Nov</span><span class="ks">42 min</span><span class="chev">›</span></div><div class="tr"><span>Strength · Mon 16 Nov</span><span class="ks">38 min</span><span class="chev">›</span></div></div>
+        </main>
+        <div class="tabs"><span>Today</span><span>Sleep</span><span class="on">Training</span><span>Longevity</span></div>
+      </div>
+      <figcaption><b>After: the Strength page.</b> Every lifting thing in one place, each as a tile with a value. Whatever later rounds add goes here too. (Example values.)</figcaption>
+    </figure>
+  </div>
+  <div class="card"><div class="hrow"><span class="tag dec">Choice 2</span><h3>Where Strength lives</h3></div>
+    <div class="dec-opts">
+      <div class="opt rec"><span class="k">A</span><div><b>A Strength tile on Training that opens a Strength page</b> (shown above). <span class="rec-l">Recommended:</span> one tidy tile on Training, room to grow, and it follows the tap-a-tile-to-open-its-page rule.</div></div>
+      <div class="opt"><span class="k">B</span><div><b>Strength as a fifth tab.</b> One tap less to get to it, but the tab bar gets cramped on the phone and lifting is one of several sports you do.</div></div>
+      <div class="opt"><span class="k">C</span><div><b>A Strength section on Training</b> with the four tiles inline. No extra page, but Training gets longer each time something is added.</div></div>
+    </div></div>
+</section>
+
+<!-- 6. RECORDS -->
+<section class="item">
+  <div class="hrow"><span class="tag do">Will do</span><h2>6 · Records, done properly</h2></div>
+  <p class="said">"The 'records' section is odd and very very limited."</p>
+  <p><b>What it is now:</b> one small table on Training with five measures (longest, longest distance, highest load, highest avg HR, most zone 4–5), the single best of each, for <i>one</i> sport. On "All" it shows padel only. It silently changes sport when you filter the sessions list. Nothing for lifting, no runner-up, nothing saying a record is new.</p>
+  <div class="ba">
+    <figure><img class="shot" src="IMG_rec" alt="Records now"><figcaption><b>Now.</b> Five rows, padel only, no title for the sport except a footnote.</figcaption></figure>
+    <figure>
+      <div class="ph">
+        <div class="top"><i class="dot"></i><span class="brand">Ember</span><span class="src">data to 17:44</span><span class="gear">⚙</span></div>
+        <main>
+          <span class="back">‹ Back</span>
+          <div class="ptitle">Records</div><div class="ks">Your best sessions since Jan 2025, from Garmin and your logged sets. Tap any to open it.</div>
+          <div class="pnl"><span class="lbl">New in the last 30 days</span><div class="tr"><span><span class="cat" style="color:var(--e-teal)">PDL</span> Longest padel</span><b>113 min</b><span class="new">New</span></div><div class="tr"><span><span class="cat" style="color:var(--e-green)">RUN</span> Longest run</span><b>12.4 km</b><span class="new">New</span></div></div>
+          <div class="pnl"><div class="row"><span class="lbl" style="color:var(--e-teal)">Padel</span><span class="ks">74 sessions</span></div>
+            <div class="tr"><span>Longest</span><b>113 min</b><span class="ks">28 Nov · 98 · 95</span></div>
+            <div class="tr"><span>Highest strain</span><b>17.2</b><span class="ks">28 Nov · 16.9 · 16.6</span></div>
+            <div class="tr"><span>Most zone 4–5</span><b>17.8 min</b><span class="ks">28 Nov · 15.1 · 14.0</span></div>
+            <div class="tr"><span>Highest avg HR</span><b>147 bpm</b><span class="ks">3 Apr · 146 · 145</span></div></div>
+          <div class="pnl"><div class="row"><span class="lbl" style="color:var(--e-green)">Run</span><span class="ks">31 sessions</span></div>
+            <div class="tr"><span>Longest distance</span><b>12.4 km</b><span class="ks">19 Nov · 10.1 · 9.5</span></div>
+            <div class="tr"><span>Fastest pace, 5 km+</span><b>5:12 /km</b><span class="ks">2 Oct · 5:18 · 5:21</span></div>
+            <div class="tr"><span>Highest strain</span><b>15.9</b><span class="ks">19 Nov · 15.0 · 14.7</span></div></div>
+          <div class="pnl"><div class="row"><span class="lbl" style="color:var(--e-violet)">Strength</span><span class="ks">6 logged</span></div>
+            <div class="tr"><span>Best est. 1-rep, per lift</span><b>4 lifts</b><span class="chev">›</span></div>
+            <div class="tr"><span>Most hard sets in a session</span><b>14</b><span class="ks">18 Nov</span></div></div>
+          <div class="ks" style="text-align:center">… walking, cycling and any other sport you've done</div>
+        </main>
+        <div class="tabs"><span>Today</span><span>Sleep</span><span class="on">Training</span><span>Longevity</span></div>
+      </div>
+      <figcaption><b>After.</b> Its own page: a "new" strip on top, then one titled section per sport with the measures that suit it, best plus 2nd and 3rd. (Example values.)</figcaption>
+    </figure>
+  </div>
+  <ul class="plain">
+    <li>Each sport gets measures that make sense for it: distance and pace for runs, rides and walks; length, strain and hard minutes for padel; estimated 1-rep max per lift and hard sets for strength.</li>
+    <li>A session that sets a record says so on its own page ("Longest run" pill), so you see it right after the session too.</li>
+    <li>The sessions filter on Training only filters the list. It no longer changes anything else on the page.</li>
+    <li>Garmin's limit: records only cover what's in Ember's history (from Jan 2025; the watch was worn sparsely before Sep 2025). Pace bests use the whole-session average, as the API gives no per-km splits.</li>
+  </ul>
+</section>
+
+<!-- 7. GENERAL REVIEW -->
+<section class="item">
+  <div class="hrow"><span class="tag rev">Wider review</span><h2>7 · Other places to tidy</h2></div>
+  <p class="said">"A review of navigation, where we have text showing on a main page that is explaining a calculation, and just general places we can tidy up or make things consistent would be good."</p>
+  <div class="ba">
+    <figure><img class="shot" src="IMG_sleep" alt="Sleep tab consistency card"><figcaption>Sleep: "Regularity (SRI, 7 days): 95" as a line of text, repeated in a tile below.</figcaption></figure>
+    <figure><img class="shot" src="IMG_hs" alt="Longevity biggest lever"><figcaption>Longevity: the biggest lever carries two sentences on how it's worked out.</figcaption></figure>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>What</th><th>Where</th><th>Recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>Calculation text on the tab pages</td><td>Sleep ("Regularity (SRI, 7 days)" line), Training ("This week against your last month…"), Longevity (biggest lever: "from your last 30 days' 45 min/wk to 55…", "Long-term: about half of it shows after 3 months")</td><td>Keep the number and its good / ok / poor place. The sentence goes behind the ⓘ or onto the thing's own page.</td></tr>
+      <tr><td>Chart captions that explain the maths</td><td>Every tab</td><td>One line on how to read the chart, as principle 3 asks. Anything on how it's worked out goes behind the ⓘ.</td></tr>
+      <tr><td>Link words differ card to card</td><td>"details ›", "full view ›", "what it means ›", "how it's worked out ›", "12 weeks ›", "plan ›", "review ›", "day detail ›", "strain vs target ›"</td><td>Every tappable card ends in the same plain ›. The whole card is the button already.</td></tr>
+      <tr><td>Two floating coach buttons</td><td>The ✦ button and the "Coach · tap to bring back" pill both float over content</td><td>One: the sheet's peek bar (item 1).</td></tr>
+      <tr><td>Guides spread around</td><td>"How to use this" on Today, "how to read this · formulas" in the footer, "How the coach works" in the coach</td><td>Choice 3 below.</td></tr>
+      <tr><td>Duplicates</td><td>"Target hit" tile and "Last 7 days" chart on Today both open the target page with the same days; the "Data up to" tile repeats the header</td><td>Merge Target hit into the 7-day card; drop the Data tile.</td></tr>
+      <tr><td>"Not found" goes home</td><td>An old session or piece link sends you to Today without saying why</td><td>Show "That session isn't in Ember's history" with Back.</td></tr>
+    </tbody></table></div>
+  <div class="card"><div class="hrow"><span class="tag dec">Choice 3</span><h3>Where the guides live</h3></div>
+    <div class="dec-opts">
+      <div class="opt rec"><span class="k">A</span><div><b>⚙︎ Settings, under "Guides"</b>: How to use Ember, How to read Ember (the three principles), Formulas, How the coach works. <span class="rec-l">Recommended:</span> one place, off the main pages, still one tap from anywhere.</div></div>
+      <div class="opt"><span class="k">B</span><div><b>Footer links only</b>, at the bottom of every page. Always there, but small and easy to miss.</div></div>
+      <div class="opt"><span class="k">C</span><div><b>A Guides tile at the bottom of Today.</b> Easy to find, but it's another text tile on Today.</div></div>
+    </div></div>
+</section>
+
+<!-- 8. PRINCIPLE -->
+<section class="item">
+  <div class="hrow"><span class="tag rev">Principle 1 wording</span><h2>8 · How the rules change</h2></div>
+  <p>The coach sheet changes principle 1's sentence on sheets. When I build, I'll change it in all three places (CLAUDE.md, the in-app "How to read Ember" page and the README), keeping the muscle-map switch wording that went in with v15.0:</p>
+  <p class="pq">Pop-up sheets only for Settings, the ⓘ explainers and the coach <del>(v12.0: a sheet you can minimise to check the page underneath and bring back; links inside it open pages as usual)</del><ins>: a sheet you drag between peek, half and full height to see and use the page underneath. It holds only the coach's words and the chat. A push opens its own page with the coach on top. Links inside it open pages as usual. Back returns to the page you came from; from a push or a link, to that page's tab.</ins></p>
+  <p>Principles 2 and 3 don't change. This round applies them more strictly: no "how it's calculated" text on Today or the tab pages, and chart captions that only say how to read the chart.</p>
+</section>
+
+<footer class="lede" style="font-size:13px;border-top:1px solid var(--line);padding-top:16px">Before screenshots: the live app at v15.0 in sample mode, 412 px wide, 20 Nov 2026. After: mock-ups in Ember's palette, with example values. Nothing here touched your data.</footer>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById("stage"), sh = document.getElementById("sheet"); if (!stage || !sh) return;
+  const btns = [...document.querySelectorAll(".snapbtns button")];
+  const avail = () => stage.clientHeight - 37 - 46; // minus tabs and top bar
+  const snaps = () => ({ peek: 74, half: Math.round(avail() * 0.55), full: avail() });
+  let cur = "half";
+  const set = (k) => { cur = k; sh.style.height = snaps()[k] + "px"; btns.forEach((b) => b.classList.toggle("on", b.dataset.s === k)); };
+  set("half");
+  btns.forEach((b) => b.addEventListener("click", () => set(b.dataset.s)));
+  let y0 = null, h0 = 0;
+  const start = (e) => { if (!e.target.closest(".grab,.sh")) return; y0 = e.clientY; h0 = sh.offsetHeight; sh.classList.add("drag"); try { sh.setPointerCapture(e.pointerId); } catch {} };
+  const move = (e) => { if (y0 == null) return; const s = snaps(); sh.style.height = Math.max(40, Math.min(s.full, h0 + (y0 - e.clientY))) + "px"; };
+  const end = () => { if (y0 == null) return; y0 = null; sh.classList.remove("drag"); const h = sh.offsetHeight, s = snaps(); const k = Object.keys(s).reduce((a, b) => (Math.abs(s[b] - h) < Math.abs(s[a] - h) ? b : a)); set(k); };
+  sh.addEventListener("pointerdown", start); sh.addEventListener("pointermove", move); sh.addEventListener("pointerup", end); sh.addEventListener("pointercancel", end);
+  sh.addEventListener("keydown", (e) => { const o = ["peek", "half", "full"], i = o.indexOf(cur); if (e.key === "ArrowUp" && i < 2) { set(o[i + 1]); e.preventDefault(); } if (e.key === "ArrowDown" && i > 0) { set(o[i - 1]); e.preventDefault(); } });
+  addEventListener("resize", () => set(cur));
+})();
+</script>
