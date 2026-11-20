@@ -189,3 +189,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 15:00 UTC · v13.5 (pattern library growing) checked clean; comment 6j3qc82q9J5vWcGg; nudge results resent to worker; next 15:12.
 - 20 Nov 15:03 UTC · v13.6 nudge re-tune checked: 2/2/5 sends of 30 at 14:00/16:30/18:00 → OK; worker to hand back C_Test. Next 15:12.
 - 20 Nov 15:05 UTC · v3 handed back (Needs me C_Test, 6j3qcgwx7f3hCcX8); worker retired; Status: test v3.0. Next 15:12, then 30-min gaps.
+- 20 Nov 15:15 UTC · quiet; v3 Needs me C_Test (move verified in feed); next 15:46 (trig_011gxaan6ofUtbGtwck8JRju). Orch $3.97, 22%.
