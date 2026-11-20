@@ -222,3 +222,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 21:15 UTC · Steven 21:09 'try tavily' → r65. r66 building v16.0. Next 21:30 (bedtime push check).
 - 20 Nov 21:32 UTC · r66 v16.0 deploy OK'd; bedtime push not yet sent; next 21:47.
 - 20 Nov 21:36 UTC · v16.0 checked; Strength tile count bug → v16.1; bedtime push due ~21:45.
+- 20 Nov 21:49 UTC · v16.2 ok; evening coach run ok (push 21:45) → Status; Steven 'B' → r65 v15.3. Next 22:04.
