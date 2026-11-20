@@ -19,6 +19,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Running workers:** none. **Pending send_later:** `trig_01NhoaaAJ5rnw9Q2KqRqMS6c` (07:46 UTC). Orch 07:16: $2.94, 21%.
 - 07:47 quiet. **Pending send_later:** `trig_01T7g4khUeqzsj4FfATo17N3` (08:18 UTC). Orch $3.89, 26%.
 - 08:19: Steven **completed AI coach subtask 6j3XvWFjmRWwwpP8 at 08:16, no comment** (C_Review accepted; open item 2 closed). Nothing else. **Pending send_later:** `trig_013gMqrAwKuuhydVbSNZ1nzM` (08:35 UTC). Orch $4.73, 32%.
+- **08:22 live "Check now":** feed lagged again. **Steven 08:21 (v3, comment 6j3mVqm6PX8V7hG8, not completed):** (1) style rules in the prompt only, drop the post-check/retry; (2) up 07:45, Garmin synced ~08:00, no push received.
+  Found: D1 has 20 Nov sleep (sEnd 07:30 UTC, 428 min; cron 08:15). push_log has only the 19 Nov test and bedtime rows. **Bug: src/push.js ~L100 `String(today.sEnd).slice(0,10) === L.date`, but sEnd is epoch ms → morning push never fires.**
+  → **r54 v12.5 relayed 08:22** to session_01Rng7AFm3PxZit8bhRC2jmD (41%): prompt-only style; fix the morning trigger and audit workout/sunday/monthly; no test push to his phone. Reply 6j3mW5JcR6HFP7G8 (also corrected my 07:16 flag: he was still asleep). v3 → In progress.
+  **On hand-back: stamp, live.cjs, GET /api/push log (did morning fire after deploy?), /api/ai.**
 
 ## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
 
