@@ -48,8 +48,16 @@ const good = { push_title: "Yesterday's big day is still showing", push_body: "Y
   ok(/RECENT MORNINGS[\s\S]*rebound/.test(f.calls[0].messages[0].content) && !/Green days don't bank|Windred/.test(JSON.stringify(f.calls[0])), "first message: memory of recent mornings; no canned research lines");
   ok(r.checks.length === 1 && r.checks[0].q != null, "the run_check went through the guard");
   ok(s.rows.filter((x) => x.kind === "coach-morning" && x.status === "ok").length === 2, "each turn logged with its cost"); }
-{ const f = mock((n) => res(n === 1 ? look : pub({ ...good, brief: "Your readiness will be 93 tomorrow if you rest." }))); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });
-  ok(!r.take && r.fail === "unchecked number", "a number about him that no tool returned → rejected (code take goes out)"); }
+{ const f = mock((n) => res(n === 1 ? look : pub({ ...good, brief: "Your readiness will be 93 tomorrow if you rest." }))), s2 = memStore(); const r = await morningCoach(env, s2, { M, PAT, fetch: f });
+  ok(!r.take && r.fail === "unchecked number" && f.calls.length === 3 && s2.rows.filter((x) => x.status === "rejected").length === 2, "a number no tool returned → one retry with the reason, then rejected (code take goes out)");
+  ok(f.calls[2].messages.at(-1).content.some((c) => c.is_error && /93/.test(c.content)), "the retry tells the model which number failed"); }
+{ const f = mock((n) => res(n === 1 ? look : n === 2 ? pub({ ...good, brief: "Be in bed by 21:47 tonight." }) : pub(good))); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });
+  ok(r.take && r.take.brief === good.brief && f.calls.length === 3, "a failed check, then a clean retry → the retry is used"); }
+{ const onlyStories = msg([{ type: "tool_use", id: "s", name: "ember_stories", input: {} }]);
+  const f = mock((n) => res(n === 1 ? onlyStories : n === 2 ? pub(good) : n === 3 ? look : pub(good))); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });
+  ok(r.take && f.calls.length === 4 && f.calls[2].messages.at(-1).content.some((c) => c.is_error && /look first/.test(c.content)), "stories → publish straight away is refused until it looks at his data itself");
+  ok(/tonightsSuggestedBedtime":"\d\d:\d\d"/.test(f.calls[0].messages[0].content), "tonight's suggested bedtime is in HIS DATA, so it can be checked");
+  ok(/no Ember labels/.test(SYSTEM_COACH) && /Clock times/.test(SYSTEM_COACH) && /publish is refused until/.test(SYSTEM_COACH), "prompt: look first, clock times, no filler or internal labels"); }
 { const f = mock((n) => res(n === 1 ? look : pub({ ...good, push_body: "Readiness 31 again. Tap." }))); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });
   ok(r.take && !r.take.push_ai && r.take.push_title === codeTake(stories(M, PAT)).push_title && r.take.brief === good.brief, "figures in the push → code push line, AI brief kept"); }
 { const f = mock(() => res(look)); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });

@@ -101,7 +101,7 @@ async function aiApi(req, env, path, ctx) {
   // v13.0: this morning's coach take (written by the cron when the sleep lands), and a dry-run replay of any morning that
   // stores nothing but the spend log (the orchestrator's real-data check; it never sends a push)
   if (path === "/api/ai/coach" && req.method === "GET") { const r = await env.DB.prepare("SELECT value FROM meta WHERE key='coach_am'").first(); return json(r ? JSON.parse(r.value) : {}); }
-  if (path === "/api/ai/coach/dry" && req.method === "POST") { const b = await req.json().catch(() => ({})), date = str(b.date, 10); if (!/^\d{4}-\d\d-\d\d$/.test(date)) return json({ error: "bad date" }, 400); return json(await dryRun(env, store, date)); }
+  if (path === "/api/ai/coach/dry" && req.method === "POST") { const b = await req.json().catch(() => ({})); const dates = Array.isArray(b.dates) ? b.dates.map((x) => str(x, 10)) : str(b.date, 10); if (!(Array.isArray(dates) ? dates.length : /^\d{4}-\d\d-\d\d$/.test(dates))) return json({ error: "bad date(s)" }, 400); return json(await dryRun(env, store, dates)); }
   if (req.method !== "POST") return json({ error: "not found" }, 404);
   const b = await req.json().catch(() => ({}));
   if (path === "/api/ai/cfg") { await store.setCfg({ on: !!b.on }); return json(await aiStatus(env, store)); }
