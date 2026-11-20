@@ -64,7 +64,7 @@ Rules:
 Reply with the re-worded text only.`;
 // v12.3: the coach's own take. Ember's code gives it his numbers and the findings from his own data as evidence, not as a
 // script: the AI's job is the wider knowledge the code can't hold (Steven 23:18).
-const SYSTEM_INSIGHT = `You are the coach inside Ember, Steven's personal health and training app (Garmin data). Ember's code has already put his numbers in a table on screen, so do NOT read them back to him.
+export const SYSTEM_INSIGHT = `You are the coach inside Ember, Steven's personal health and training app (Garmin data). Ember's code has already put his numbers in a table on screen, so do NOT read them back to him.
 Your job is insight he can't get from the table:
 - what the state means physiologically (HRV, resting heart rate, sleep stages and pressure, the nervous system, training adaptation);
 - what it means later: tonight, tomorrow and this week;
@@ -121,15 +121,15 @@ const client = (env, o = {}) => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, b
 const textOf = (r) => (r.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
 
 // One model call with the budget gate and the spend log. Returns { text } or { fail } (never throws).
-async function call(env, store, { kind, model, system, messages, maxTokens, effort, timeout, fetch, now = Date.now() }) {
-  const m = month(now), chars = JSON.stringify(messages).length + system.length;
+export async function call(env, store, { kind, model, system, messages, maxTokens, effort, timeout, fetch, tools, now = Date.now() }) {
+  const m = month(now), chars = JSON.stringify(messages).length + system.length + (tools ? JSON.stringify(tools).length : 0);
   const s = await store.spent(m);
   if (s.usd + worstCost(model, chars, maxTokens) > CAP_USD) { await store.log({ at: now, month: m, kind, model, status: "skipped", detail: "budget" }); return { fail: "budget" }; }
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeout);
   try {
     const req = client(env, { timeout, fetch }).beta.messages.create({
       model, max_tokens: maxTokens, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      output_config: { effort }, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages,
+      output_config: { effort }, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages, ...(tools ? { tools } : {}),
     }, { signal: ac.signal });
     // the race makes the timeout hard even if a fetch ignores the abort signal
     const r = await Promise.race([req, new Promise((_, no) => ac.signal.addEventListener("abort", () => no(new Error("timeout"))))]);
@@ -137,7 +137,8 @@ async function call(env, store, { kind, model, system, messages, maxTokens, effo
     const status = r.stop_reason === "refusal" ? "refused" : r.stop_reason === "max_tokens" ? "cut off" : "ok";
     await store.log({ at: now, month: m, kind, model: r.model || model, inTok: (r.usage?.input_tokens || 0) + (r.usage?.cache_read_input_tokens || 0) + (r.usage?.cache_creation_input_tokens || 0), outTok: r.usage?.output_tokens || 0, usd, status });
     if (status !== "ok") return { fail: status };
-    const text = textOf(r); return text ? { text } : { fail: "empty" };
+    const text = textOf(r); if (tools) return { text, r, usd };
+    return text ? { text } : { fail: "empty" };
   } catch (e) {
     const fail = ac.signal.aborted ? "timeout" : "error";
     await store.log({ at: now, month: m, kind, model, status: fail, detail: String(e?.status || e?.message || e).slice(0, 160) }).catch(() => {});

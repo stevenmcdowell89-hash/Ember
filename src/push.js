@@ -4,6 +4,7 @@
 //
 import { plannerB, modePeriods, modeOn } from "../public/model.js";
 import { d1Store, pushLine } from "./ai.js";
+import { morningTake } from "./coach.js";
 // Secrets (wrangler secret put, never in the repo): VAPID_PUBLIC (base64url raw P-256 point), VAPID_PRIVATE (base64url d).
 // Tables: push_sub (from 0001, one row per phone; never deleted, `off`/`gone` live in its JSON) and push_log (0003).
 
@@ -222,8 +223,14 @@ export async function runPush(env, now = Date.now()) {
   const sent = [];
   for (const p of due) {
     if (p.skip) { await env.DB.prepare("INSERT INTO push_log (type, key, status, detail, due_at, sent_at) VALUES (?, ?, 'skipped', ?, ?, ?)").bind(p.type, p.key, p.skip, p.due, now).run(); continue; }
+    // v13.0: the morning push carries the morning coach's finding (AI, server-side tool loop), or the code's top story
+    // when AI is off, late or fails; if even that throws, the old plain line goes out. Never blocks the push.
+    if (p.type === "morning") {
+      try { const v = await morningTake(env, d1Store(env), p.key, { now }); if (v?.take) p.msg = { ...p.msg, title: v.take.push_title, body: v.take.push_body }; }
+      catch (e) { console.log("coach", String(e?.message || e)); }
+    }
     // AI may re-word the body (3 s, no new figures: its facts are words only); anything else and the code's body goes out
-    if (env.ANTHROPIC_API_KEY && p.type !== "monthly") p.msg = { ...p.msg, body: await pushLine(env, d1Store(env), { type: p.type, key: p.key, body: p.msg.body, facts: S.words }) };
+    else if (env.ANTHROPIC_API_KEY && p.type !== "monthly") p.msg = { ...p.msg, body: await pushLine(env, d1Store(env), { type: p.type, key: p.key, body: p.msg.body, facts: S.words }) };
     await deliver(env, p); sent.push(p.type + "|" + p.key);
   }
   return { sent };

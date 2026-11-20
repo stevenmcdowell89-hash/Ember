@@ -2,6 +2,7 @@ import assets from "./assets.js";
 import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from "./sync.js";
 import { runPush, pushTest, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
 import { d1Store, aiStatus, enrich, chat, runReports, REPORT_TIMEOUT, CAP_USD } from "./ai.js";
+import { dryRun } from "./coach.js";
 
 // Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data),
 // VAPID_PUBLIC / VAPID_PRIVATE (Web Push key pair, v10.0; see src/push.js), ANTHROPIC_API_KEY (optional, v12.0: the AI
@@ -97,6 +98,10 @@ const str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
 async function aiApi(req, env, path, ctx) {
   const store = d1Store(env);
   if (path === "/api/ai" && req.method === "GET") return json({ ...(await aiStatus(env, store)), log: await store.recent(15) });
+  // v13.0: this morning's coach take (written by the cron when the sleep lands), and a dry-run replay of any morning that
+  // stores nothing but the spend log (the orchestrator's real-data check; it never sends a push)
+  if (path === "/api/ai/coach" && req.method === "GET") { const r = await env.DB.prepare("SELECT value FROM meta WHERE key='coach_am'").first(); return json(r ? JSON.parse(r.value) : {}); }
+  if (path === "/api/ai/coach/dry" && req.method === "POST") { const b = await req.json().catch(() => ({})), date = str(b.date, 10); if (!/^\d{4}-\d\d-\d\d$/.test(date)) return json({ error: "bad date" }, 400); return json(await dryRun(env, store, date)); }
   if (req.method !== "POST") return json({ error: "not found" }, 404);
   const b = await req.json().catch(() => ({}));
   if (path === "/api/ai/cfg") { await store.setCfg({ on: !!b.on }); return json(await aiStatus(env, store)); }

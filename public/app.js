@@ -2,10 +2,11 @@ import { modePeriods, modeOn, PLAN_B, debtAt, fromGarmin, sampleData, sampleIntr
 import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP, KB_REF_E1RM, KB_REF_REPS, MAX_HS_PER_SET } from "./lift.js";
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
 import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, homePhase, homeBrief, chipFor, autoPrompt, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
+import { stories as morningStories } from "./story.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v12.5 · build 2026-11-20 08:23";
+const BUILD = "v13.0 · build 2026-11-20 11:40";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1582,6 +1583,10 @@ function homeChip() {
 // ---------- push → its own brief (WHOOP reference, 19 Nov 21:40) ----------
 function Brief(kind, arg) {
   const C = CC(), B = coachBrief(kind === "workout" || kind === "bedtime" ? kind : "morning", C, arg);
+  // v13.0 (r56): the morning brief leads with Ember's story checks (what's different about this morning, from his own
+  // history), not the canned research lines; with AI on, the morning coach's take (written when the sleep landed) replaces it
+  const morning = kind !== "workout" && kind !== "bedtime";
+  if (morning && !B.missing && M.today.ready?.score != null) { const S = morningStories(M, C.PAT, { journal: C.journal, custom: C.custom }); B.lead = S[0].line; B.why = S.slice(1, 3).map((s) => s.line); B.later = []; B.consider = []; }
   const card = B.card ? `<section class="panel bedcard sleepc"><div class="row sp"><div><div class="eyebrow">In bed by</div><div class="huge">${B.card.bed}</div><div class="ks">${esc(B.card.txt)}</div></div><span class="moon" aria-hidden="true">☾</span></div>
     ${B.card.planned ? `<div class="ks c-green">Committed for tonight ✓</div>` : `<button class="btn wide" id="bCommit">+ Commit to ${B.card.bed}</button>`}<a class="link ks" data-go="bedtime">How it's worked out ›</a></section>` : "";
   view.innerHTML = back() + `<h1 class="ptitle">${esc(B.title)}</h1><div class="cols">
@@ -1595,7 +1600,20 @@ function Brief(kind, arg) {
   </div>${Footer()}`;
   const cb = $("#bCommit"); if (cb) cb.onclick = () => { savePlan(eveDate(), B.card.bed); render(); };
   const qa = $("#bAsk"); if (qa) qa.onclick = () => openCoach("", { ask: B.question });
-  if (!B.missing) aiFill($("#bLead"), "brief-" + kind, takeText(B), rowFacts(B), { words: 100, paras: true, wait: true, hide: $("#bNotes") });
+  if (B.missing) return;
+  if (!morning || !aiOn()) return aiFill($("#bLead"), "brief-" + kind, takeText(B), rowFacts(B), { words: 100, paras: true, wait: true, hide: $("#bNotes") });
+  // the morning coach's stored take for today; if it isn't there (AI off, late or failed), the usual single-call take
+  const el = $("#bLead"), plain = el.innerHTML, notes = $("#bNotes"); el.innerHTML = dotsHtml; el.classList.add("waiting"); if (notes) notes.hidden = true;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000);
+  fetch("/api/ai/coach", { signal: ac.signal, headers: { "x-view-token": token() } }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((v) => {
+    clearTimeout(t); if (!el.isConnected) return;
+    if (v && v.date === M.today.date && v.take?.ai && v.take.brief) {
+      el.classList.remove("waiting"); el.innerHTML = v.take.brief.split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join(""); el.classList.add("by-ai");
+      const m = el.parentElement?.querySelector(".ai-mark"); if (m) { m.textContent = "✦ The morning coach (AI, Sonnet 5.5) looked through your history when last night's sleep landed; the table below is Ember's own."; m.hidden = false; }
+      if (notes) notes.hidden = true; return; }
+    el.innerHTML = plain; el.classList.remove("waiting"); if (notes) notes.hidden = false;
+    aiFill(el, "brief-morning", takeText(B), rowFacts(B), { words: 100, paras: true, wait: true, hide: notes });
+  });
 }
 
 // ---------- monthly deep dive (v12.0) ----------
