@@ -3,7 +3,7 @@
 // Run: node scripts/test/coachday.mjs
 import { sampleData, buildModel, DEFAULT_CONFIG, dayNum, strainScale } from "../../public/model.js";
 import { runPatterns } from "../../public/patterns.js";
-import { stories, soFar, daysLike, asOf, curveAt, NIGHT_TITLE } from "../../public/story.js";
+import { stories, soFar, daysLike, asOf, curveAt, NIGHT_TITLE, runCheck } from "../../public/story.js";
 import { coachLoop, surfaceTake, chatCoach, dryRun, hisData, SURFACES, SYSTEM_COACH } from "../../src/coach.js";
 import { d1Store } from "../../src/ai.js";
 import { duePushes, DEFAULT_PUSH_CFG, fromLondon } from "../../src/push.js";
@@ -103,4 +103,14 @@ const now = fromLondon(M.today.date, 14 * 60 + 10), model = { M, PAT, journal: {
   ok(wo.ai?.push_ai && wo.his.theSession && wo.his.todaySoFar.sessionsSoFar.length >= 1, "replay of a session: as the day stood when it ended, THE SESSION in HIS DATA");
   const none = await dryRun(e, d1Store(e), date, { surface: "workout", id: "nope", fetch: f, modelAt }); ok(none.why === "no session on that date" && !none.ai && none.calls === 0, "replay of a session that isn't there: says so, no spend");
   ok(!Object.keys(e.DB.cache).some((k) => k.startsWith("coach|")) && Object.keys(SURFACES).join() === "morning,day,evening,workout", "dry runs store no takes; they cover morning, day, evening and workout"); }
+// ---------- v13.4: the take's own move; "without an activity" in run_check; the prompts ----------
+{ const f = mock((n) => res(n === 1 ? use("days_like_today") : pub({ ...dayTake, move: "An easy walk before dinner, then bed on time" }))); const r = await coachLoop(env, memStore(), { surface: "day", M, PAT, x: { nowMin: 840 }, fetch: f });
+  ok(r.take?.move === "An easy walk before dinner, then bed on time" && Object.values(SURFACES).every((S) => S.tools.find((t) => t.name === "publish").input_schema.required.includes("move")), "every surface publishes its own one move, stored with the take");
+  const g = mock((n) => res(n === 1 ? use("days_like_today") : pub({ ...dayTake, move: "Add 47.3 strain before dinner" }))); const r2 = await coachLoop(env, memStore(), { surface: "day", M, PAT, x: { nowMin: 840 }, fetch: g });
+  ok(!r2.take && /47\.3/.test(JSON.stringify(g.calls[2]?.messages.at(-1).content || "")), "a number in the move that isn't in his data is refused like one in the brief"); }
+{ const all = runCheck(M, { when: { minStrain: 10 }, outcome: "readiness" }), wo = runCheck(M, { when: { minStrain: 10, without: "padel" }, outcome: "readiness" });
+  const padelDays = M.days.filter((q) => (q.acts || []).some((a) => a.cat === "padel")).length;
+  ok(padelDays > 0 && wo.daysWith + wo.daysWithout < all.daysWith + all.daysWithout && wo.daysWith <= all.daysWith, "run_check when.without: days with that activity leave both sides (the library's strain-or-activity test)"); }
+{ const f = mock(() => res(msg([{ type: "text", text: "ok" }], "end_turn"))); await chatCoach(env, memStore(), { messages: [{ role: "user", content: "Does strain cost me?" }], fetch: f, model: { M, PAT } });
+  const sys = f.calls[0].system[0].text; ok(/when\.without/.test(sys) && /research suggests/.test(sys) && /when\.without/.test(SURFACES.morning.job + f.calls[0].system[0].text) && /test the likeliest one with run_check/.test(SURFACES.morning.job), "prompts: strain-or-activity from the library note, no research padding in chat, a concrete check for the morning"); }
 console.log(fails ? `\n${fails} FAILED` : "\nall v13.2 coach checks passed"); process.exit(fails ? 1 : 0);

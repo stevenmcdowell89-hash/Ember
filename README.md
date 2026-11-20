@@ -546,3 +546,22 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     `public/coach.js` turns the gap into minutes of his own walking pace (median strain per minute of his logged walks);
     the move line uses it when it's an hour or less. Tests: `scripts/test/nudge.mjs`.
 
+- 2026-11-20 (round 60, **v13.4: v13.3 reviewed and finished, plus the v13.2 follow-ups**; Opus worker).
+  - Nudge review (`nudge()` kept as built; it is sound against the requirements): the after-workout rule now covers
+    **both** kinds (no nudge within 2 h of an after-workout push); the cron reads today's row first and builds the model
+    only when today's heart rate is fresh (a build is ~0.1 s CPU, at most 32 a day: negligible on Workers Paid). With the
+    switch off nothing is built and nothing can queue (two guards: `runPush` and `duePushes`).
+  - **The one move** can no longer contradict the AI take: every coach surface publishes its own `move` (number-checked
+    like the brief); when a take is shown it replaces Ember's code-written move line under it (`coachTake()` in
+    `public/app.js`); an older take without one hides the code line.
+  - **Strain or padel, one fact everywhere:** the library (`public/patterns.js`, 90 days) decides per date whether high
+    strain's effect holds without the activity (strain note) or is activity-specific (activity note). The coach and chat
+    prompts now say that note is the answer; `run_check` gained `when.without` (that activity's days leave both sides), so
+    a "without padel" claim can be tested properly; the chat gets the whole pattern list (was cut at 3,000 characters).
+  - **Morning checks:** the morning job now names what to test (what about yesterday explains this morning) with an
+    example `run_check`, like the evening's. Nothing forces a finding.
+  - **Research filler:** the AI has no research set: the "small research set" is the app's own explainer sources, not
+    in any prompt. "Exercise physiology research suggests…" was the model's general knowledge. Prompt-only tidy: the chat
+    now has the coach's "no research padding" line.
+  - Dry runs (`/api/ai/coach/dry`) now return each take's `move`, the checks it ran (`checked`) and `library`: the
+    strain/padel lines of the pattern library as of each date.

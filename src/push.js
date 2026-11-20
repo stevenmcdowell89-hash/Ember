@@ -225,12 +225,15 @@ export async function runPush(env, now = Date.now()) {
   // v13.3: the live strain nudge. Only when it's switched on, none has gone today and it's inside its hours: build the
   // model (same code as the phone) and let nudge() decide. Any error → no nudge (never blocks the other pushes).
   let ndg = null;
-  if (cfg.on.nudge && !done.has("nudge|" + L.date) && L.min >= NUDGE.overFrom && L.min < NUDGE.overTo) {
+  // v13.4: and only when today's heart rate is fresh (the same test nudge() makes), read off today's row first, so a watch
+  // that hasn't synced costs no model build. A build is ~0.1 s of CPU; at most 32 a day (every 15 min, 12:00–20:00).
+  const tj = today ? JSON.parse(today.json) : null, fresh = tj && tj.hrEnd != null && L.min - tj.hrEnd <= NUDGE.stale;
+  if (cfg.on.nudge && fresh && !done.has("nudge|" + L.date) && L.min >= NUDGE.overFrom && L.min < NUDGE.overTo) {
     try { const { M } = await modelFor(env), i = M.days.length - 1;
       if (M.days[i]?.date === L.date) ndg = nudgeCheck(M, i, L.min, { recentWorkoutPush: log.results.some((r) => r.type === "workout" && r.status === "sent" && now - r.sent_at < 2 * 3600e3) }); }
     catch (e) { console.log("nudge", String(e?.message || e)); }
   }
-  const due = duePushes({ now, cfg, today: today ? JSON.parse(today.json) : null, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done, state: S.state, nudge: ndg });
+  const due = duePushes({ now, cfg, today: tj, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done, state: S.state, nudge: ndg });
   const sent = [];
   for (const p of due) {
     if (p.skip) { await env.DB.prepare("INSERT INTO push_log (type, key, status, detail, due_at, sent_at) VALUES (?, ?, 'skipped', ?, ?, ?)").bind(p.type, p.key, p.skip, p.due, now).run(); continue; }

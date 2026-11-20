@@ -6,7 +6,7 @@ import { stories as morningStories } from "./story.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v13.3 · build 2026-11-20 14:31";
+const BUILD = "v13.4 · build 2026-11-20 14:42";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1252,7 +1252,7 @@ const PUSH_TXT = {
   bedtime: "Every night, before your plan for tonight or, if you haven't planned, Ember's suggested bedtime. Opens tonight's brief with the bedtime card.",
   sunday: "Sunday from 09:00, when the weekly review and the Longevity score update. Opens the review, with a Longevity button.",
   monthly: "The 1st of each month from 09:00. Opens the report for the month just ended.",
-  nudge: "Off unless you turn it on. At most one a day: in the afternoon (15:30–19:00) if you're short of today's strain window, a usual evening wouldn't close it and you don't normally train later that day; or if you go past the window on a recovery day. Never in illness or travel mode. Opens your day so far.",
+  nudge: "Off unless you turn it on. At most one a day: in the afternoon (15:30–19:00) if you're short of today's strain window, a usual evening wouldn't close it and you don't normally train later that day; or if you go past the window on a recovery day. Never within two hours of an after-workout notification, never in illness or travel mode, never in quiet hours. Opens your day so far.",
 };
 const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", test: "Test" };
 const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: true, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: true } }, phones: [], log: [], key: null };
@@ -1594,6 +1594,9 @@ function coachTake(surface, id, el, notes, orElse) {
       done = true; el.classList.remove("waiting"); el.innerHTML = v.take.brief.split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join(""); el.classList.add("by-ai");
       const m = el.parentElement?.querySelector(".ai-mark"); if (m) { m.textContent = surface === "morning" ? "✦ The morning coach (AI, Sonnet 5.5) looked through your history when last night's sleep landed; the table below is Ember's own." : "✦ The coach (AI, Sonnet 5.5) looked through your history for this; the table below is Ember's own."; m.hidden = false; }
       if (notes) notes.hidden = true;
+      // v13.4: the take brings its own "one move", so Ember's code line under it can't disagree; an older take without one hides it
+      const mv = (el.closest("#coach") || el.closest(".cols"))?.querySelector(".cmove");
+      if (mv) { if (v.take.move) { mv.querySelector("b").textContent = v.take.move; mv.classList.add("by-ai"); } else mv.hidden = true; }
     });
   return true;
 }

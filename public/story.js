@@ -146,6 +146,7 @@ export function stories(M, PAT, { i = M.days.length - 1, journal = {}, custom = 
 const toMin = (s) => (typeof s === "string" && /^\d\d:\d\d$/.test(s) ? +s.slice(0, 2) * 60 + +s.slice(3) : null);
 const OUT = { readiness: (q) => ready(q), hrv: (q) => q.hrv, restingHR: (q) => q.rhr, sleep: (q) => q.total, awake: (q) => q.awake, rem: (q) => q.rem, deep: (q) => q.deep, garminScore: (q) => q.garminScore };
 export const CHECK_DAYS = 180, CHECK_MIN = 6, CHECK_Q = 0.1;
+const hasAct = (d, x) => (d.acts || []).some((a) => a.cat === x || (a.name || "").toLowerCase() === String(x).toLowerCase());
 export function matches(d, w = {}) {
   const acts = (d.acts || []), sel = w.activity ? acts.filter((a) => a.cat === w.activity || (a.name || "").toLowerCase() === String(w.activity).toLowerCase()) : acts;
   if (w.rest === true && acts.length) return false;
@@ -166,6 +167,7 @@ export function runCheck(M, spec = {}, { upto = M.days.length - 1 } = {}) {
   const f = OUT[spec.outcome] || OUT.readiness, lag = spec.lag ?? (["sleep", "awake", "rem", "deep", "garminScore"].includes(spec.outcome) ? 0 : 1);
   const D = M.days, from = Math.max(0, upto - Math.min(365, spec.days || CHECK_DAYS)), yes = [], no = [];
   for (let k = from; k + lag <= upto; k++) { const q = D[k], t = lag === 0 ? D[k] : D[k + lag]; if (!q || !t || q.away || t.away) continue;
+    if (spec.when?.without && hasAct(q, spec.when.without)) continue; // v13.4: "without padel" leaves padel days out of both sides, like the library's strain-or-activity rule
     const v = lag === 0 && ["sleep", "awake", "rem", "deep", "garminScore"].includes(spec.outcome) ? f(D[k + 1] || {}) : f(t); if (!ok(v)) continue;
     (matches(q, spec.when) ? yes : no).push(v); }
   const res = { when: spec.when || {}, outcome: spec.outcome || "readiness", timing: lag === 1 ? "next morning" : "that night", daysWith: yes.length, daysWithout: no.length,
@@ -224,7 +226,8 @@ export function daysLike(M, i, nowMin, { session = null, days = 120 } = {}) {
 // he can still act on it and wouldn't get there anyway:
 //   short: mid-afternoon to early evening, short of today's window by a real margin, a usual rest-of-day wouldn't close it,
 //          he doesn't usually train later on this weekday, and it isn't a recovery day (staying under is fine then);
-//   over:  past the top of the window on a recovery day, with no after-workout push in the last two hours (that brief says it).
+//   over:  past the top of the window on a recovery day.
+// Neither within two hours of an after-workout push (that brief already says what the rest of the day needs).
 // Never in illness/travel mode (the target is paused), never on stale data. Quiet hours are applied by duePushes.
 export const NUDGE = { from: 15 * 60 + 30, to: 19 * 60, overFrom: 12 * 60, overTo: 20 * 60, minGap: 1, stale: 75 };
 export function nudge(M, i, nowMin, { recentWorkoutPush = false } = {}) {
@@ -233,10 +236,11 @@ export function nudge(M, i, nowMin, { recentWorkoutPush = false } = {}) {
   if (T.paused || d.away) return skip("illness/travel mode: targets and nudges are paused");
   if (!ok(d.strain)) return skip("no strain yet today");
   if (d.partialAt == null && !(ok(d.hrEnd) && nowMin - d.hrEnd <= NUDGE.stale)) return skip("today's heart-rate data is over an hour old");
+  // v13.4: an after-workout push in the last two hours already said what the rest of the day needs (either kind)
+  if (recentWorkoutPush) return skip("the after-workout push already covered it");
   const F = soFar(M, i, nowMin), url = "/#brief/day", actions = [{ action: "a1", title: "Day so far", url }, { action: "a2", title: "Target", url: "/#target" }];
   if (d.strain > T.hi) {
     if (T.step !== 0) return skip("past the window, but not a recovery day");
-    if (recentWorkoutPush) return skip("the after-workout push already covered it");
     if (nowMin < NUDGE.overFrom || nowMin >= NUDGE.overTo) return skip("outside the nudge hours");
     return { kind: "over", until: NUDGE.overTo, facts: F, msg: { title: "Enough for a recovery day", body: "You've gone past today's window on a low-recovery day. Keep the rest of it easy. Tap for what tonight needs.", url, actions } };
   }

@@ -29,6 +29,7 @@ ok(/close enough/.test(why(run(8.4))), "within a point of the window → quiet")
 ok(/usually trains later/.test(why(run(5, { later: true }))), "he usually trains later on this weekday → quiet");
 ok(/not a recovery day/.test(why(run(13.5, { step: 1 }))), "past the window on a normal day → quiet");
 ok(/already covered/.test(why(run(13.5, { step: 0, at: 14 * 60 }, { recentWorkoutPush: true }))), "past the window right after a workout push → quiet (that brief says it)");
+ok(/already covered/.test(why(run(5, {}, { recentWorkoutPush: true }))), "short of the window right after a workout push → quiet too (v13.4: never two pushes inside two hours)");
 { const M = fresh(), i = M.days.length - 1; for (const q of M.days.slice(0, i)) { q.strainCurve = q.strainCurve.map((v, h) => (h >= 18 ? tInv(12) : tInv(3))); q.strainT = tInv(12); q.strain = 12; }
   const d = M.days[i]; Object.assign(d, { strain: 5, strainT: tInv(5), hrEnd: 980, acts: [] }); d.target = { ...d.target, lo: 9, hi: 12, step: 1, paused: null };
   ok(/on course/.test(why(nudge(M, i, 990))), "his usual evening would reach the window → quiet"); }
