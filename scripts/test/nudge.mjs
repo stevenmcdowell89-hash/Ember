@@ -15,7 +15,7 @@ const setup = (s, { step = 1, at = 16 * 60 + 30, hrEnd = at - 10, later = false,
 const run = (s, o = {}, x = {}) => { const { M, i, at } = setup(s, o); return nudge(M, i, at, x); };
 
 // ---------- when it fires ----------
-{ const r = run(7); ok(r.kind === "short" && !/\d/.test(r.msg.title + r.msg.body) && r.msg.url === "/#brief/day" && r.until === NUDGE.to + 30, "short of the window mid-afternoon, a usual evening won't close it → one nudge, no figures, opens the day so far");
+{ const r = run(7); ok(r.kind === "short" && !/\d/.test(r.msg.title + r.msg.body) && r.msg.url === "/#?coach=day" && r.until === NUDGE.to + 30, "short of the window mid-afternoon, a usual evening won't close it → one nudge, no figures, opens the day so far");
   ok(r.facts.strainSoFar === 7 && r.facts.target.window === "9–12" && "walkMinutesToReachTheWindow" in r.facts, "its facts (for the replay): strain so far, the window, the walk estimate"); }
 { const r = run(13.5, { step: 0, at: 14 * 60 }); ok(r.kind === "over" && /recovery day/.test(r.msg.title) && !/\d/.test(r.msg.title + r.msg.body), "past the window on a recovery day → the 'enough for today' nudge"); }
 // ---------- when it stays quiet ----------

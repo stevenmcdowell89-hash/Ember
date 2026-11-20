@@ -248,7 +248,7 @@ export function nudge(M, i, nowMin, { recentWorkoutPush = false, sentThisWeek = 
   // v13.4: an after-workout push in the last two hours already said what the rest of the day needs (either kind)
   if (recentWorkoutPush) return skip("the after-workout push already covered it");
   if (sentThisWeek >= NUDGE.weekMax) return skip(`already ${sentThisWeek} nudges in the last 7 days`);
-  const F = soFar(M, i, nowMin), url = "/#brief/day", actions = [{ action: "a1", title: "Day so far", url }, { action: "a2", title: "Target", url: "/#target" }];
+  const F = soFar(M, i, nowMin), url = "/#?coach=day", actions = [{ action: "a1", title: "Day so far", url }, { action: "a2", title: "Target", url: "/#target" }];
   if (d.strain > T.hi) {
     if (T.step !== 0) return skip("past the window, but not a recovery day");
     if (nowMin < NUDGE.overFrom || nowMin >= NUDGE.overTo) return skip("outside the nudge hours");

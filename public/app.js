@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v15.2 · build 2026-11-20 20:47";
+const BUILD = "v16.0 · build 2026-11-20 21:20";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -157,9 +157,16 @@ const tgtStats = (T, v, typNow, ry) => {
   if (v == null) return `<div class="ks t-line">No strain data yet today.</div>`;
   const c1 = v < T.lo ? [f1(T.lo - v), "to reach window", ""] : v <= T.hi ? [f1(T.hi - v), "room left", ""] : [f1(v - T.hi), "over target", "c-bad"];
   const cells = [c1, ...(typNow != null ? [[f1(typNow), "normal by now", ""]] : []), ...(ry != null ? [[f2(ry) + "×", "load " + (ry > 1.3 ? "ramping" : ry < 0.8 ? "light" : "OK"), ry > 1.3 ? "c-amber" : ry < 0.8 ? "" : "c-green"]] : [])];
-  return `<div class="tstats">${cells.map(([n, l, c]) => `<div><b class="${c}">${n}</b><span>${l}</span></div>`).join("")}</div>${v > T.hi ? `<div class="ks c-amber">Keep the rest of the day easy.</div>` : ""}`;
+  return `<div class="tstats">${cells.map(([n, l, c]) => `<div><b class="${c}">${n}</b><span>${l}</span></div>`).join("")}</div>`;
 };
 const capTxt = (T) => (T.illness && !T.paused ? "Held at Recover: possible-illness flag" : "");
+// v16.0 (Steven 20 Nov: "Explanations of how things are calculated don't need to be shown"): what's in today's strain number.
+// These sentences used to sit on the Today card; now they're behind the card's ⓘ and on the Target page.
+const tgtFacts = (d, T, live = true) => [
+  live && d.strainEst ? `Includes ${f1(d.strainHr - strainScale(d.strainHrT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day heart rate catches up.` : "",
+  d.strainM > 0 ? `Includes +${f1(d.strain - d.strainHr)} from your logged sets (heart rate alone: ${f1(d.strainHr)}).` : "",
+  T && capTxt(T) ? capTxt(T) + "." : "",
+  T && !T.paused && d.strain != null && d.strain > T.hi ? `Over the window by ${f1(d.strain - T.hi)}: keep the rest of the day easy.` : ""].filter(Boolean);
 function targetBar(T, v, typNow, big = false) {
   const P = (x) => Math.max(0, Math.min(100, (x / 21) * 100));
   return `<div class="tbar ${big ? "big" : ""}"><div class="tb-track"><i class="tb-band" style="left:${P(T.lo)}%;width:${P(T.hi) - P(T.lo)}%"></i><i class="tb-fill" style="width:${P(v ?? 0)}%"></i>${typNow != null ? `<i class="tb-typ" style="left:${P(typNow)}%"></i>` : ""}</div>
@@ -174,12 +181,25 @@ const HM_DOT = (q) => (!q || q.state === "none" ? COL.grey : q.off ? COL.red : q
 const hmDots = (d) => `<div class="hmdots" role="img" aria-label="${(d.health?.signals || []).filter((q) => q.k !== "spo2" || q.state !== "none").length} health signals">${(d.health?.signals || []).filter((q) => q.k !== "spo2" || q.state !== "none").map((q) => `<i style="background:${HM_DOT(q)}"></i>`).join("")}</div>`;
 function weekCard(M) {
   const W = weeklyReview(M), a = W.a, b = W.b, dm = (x, y, f, good) => (x == null || y == null ? "" : `<span class="${(x > y) === (good === "up") ? "c-green" : "c-amber"}">${x >= y ? "▲" : "▼"} ${f(Math.abs(x - y))}</span>`);
-  return `<a class="panel tap weekc" data-go="week">${sec("Your week · " + short(W.start) + "–" + short(W.end), more("review ›"))}
+  return `<a class="panel tap weekc" data-go="week">${sec("Your week · " + short(W.start) + "–" + short(W.end), more("›"))}
     <div class="grid3"><div class="mini"><span class="kl">Sleep</span><span class="kv sm">${hmL(a.sleep)}</span><span class="ks">${dm(a.sleep, b.sleep, hmL, "up")}</span></div><div class="mini"><span class="kl">In target</span><span class="kv sm">${a.hit}<small>/${a.hitOf}</small></span><span class="ks">was ${b.hit}</span></div><div class="mini"><span class="kl">HRV</span><span class="kv sm">${f0(a.hrv)}</span><span class="ks">${dm(a.hrv, b.hrv, f0, "up")}</span></div></div>
     <div class="ks focus"><b>Focus:</b> ${esc(W.focus.txt)}</div></a>`;
 }
 // v7.2: the date header steps Today back through past days (#d/<date>), in place on the Today tab like a date picker.
 // A past day shows what that morning and day looked like: no live "by now", no bedtime for tonight, no inputs.
+// v16.0, ready but not shown (Steven 20 Nov 20:46 is still deciding where the journal, check-in and rating rows go): small
+// status tiles that appear only when there's something to do, each opening its page. Turn on with TODO_TILES and call it from
+// Home in place of the text rows.
+const TODO_TILES = false;
+function todoTiles(live) {
+  if (!live) return "";
+  const h = new Date().getHours(), d = M.today, todo = [];
+  if (h >= 18 && !journalFor(eveDate())) todo.push(["journal", "Tonight's journal", `${jconf().tracked.length} to tick`]);
+  if (h >= 5 && h < 12 && !d.checkin) todo.push(["checkin", "How you feel", "2 taps"]);
+  const un = M.days.slice(-3).flatMap((q) => q.acts).filter((a) => a.needsRpe);
+  if (un.length) todo.push([un.length === 1 ? "act/" + un[0].id : "training", "Rate your lift", `${un.length} session${un.length === 1 ? "" : "s"}`]);
+  return todo.length ? `<section class="todo">${todo.map(([go, l, v]) => `<a class="panel tap todot" data-go="${go}"><span class="clbl">${l}</span><b>${esc(v)}</b><span class="more">›</span></a>`).join("")}</section>` : "";
+}
 const dayWord = (date) => (date === M.today.date ? "Today" : date === M.days[M.days.length - 2]?.date ? "Yesterday" : null);
 const curM = () => M; // Home shadows M with the model as it stood on the chosen day
 function Home(date) {
@@ -207,7 +227,7 @@ function Home(date) {
   const ry = T?.ratioY, loadChip = ry == null ? "" : `<span class="ks">· load <b class="${ry > 1.3 ? "c-amber" : ry < 0.8 ? "" : "c-green"}">${ry > 1.3 ? "ramping" : ry < 0.8 ? "light" : "OK"}</b> ${f2(ry)}×</span>`;
   const prev = GM.days[idx - 1], next = GM.days[idx + 1], vo2 = (SRC?.vo2Hist || []).filter((q) => q.date <= d.date).pop();
   const pastLine = (T, v) => (v == null ? "No strain data that day." : v < T.lo ? `Finished ${f1(T.lo - v)} under the window.` : v <= T.hi ? "Finished in the window." : `Finished ${f1(v - T.hi)} over the window.`);
-  const last = M.days.slice(-7);
+  const last = M.days.slice(-7), hitDays = live ? last.slice(0, -1) : last, hit7 = { n: hitDays.filter((q) => q.target?.state === "in").length, of: hitDays.filter((q) => q.target?.state).length };
   let html = `<div class="dash">
   <div class="dayhead"><button class="btn ghost sm" ${prev ? `data-go="d/${prev.date}"` : "disabled"} aria-label="Previous day">‹</button><label class="datepick">${(() => { const w = live ? "Today" : dayWord(d.date); return w ? `${w}<span class="ks"> · ${live ? short(d.date) : dlong(d.date)}</span>` : dlong(d.date); })()}<input type="date" id="hpick" value="${d.date}" min="${GM.days[0].date}" max="${GM.today.date}"></label>${live ? homeChip() : `<button class="btn ghost sm" ${next ? `data-go="${next.date === GM.today.date ? "" : "d/" + next.date}"` : "disabled"} aria-label="Next day">›</button>`}</div>
   ${modeBanner(d, live)}
@@ -217,10 +237,10 @@ function Home(date) {
     <div class="lbar"><i style="width:${Math.max(0, Math.min(100, R.score ?? 0))}%;background:${scoreCol(R.score)}"></i></div><div class="lbar-ax"><span>0</span><span>50</span><span>100</span></div>
   </a>
   ${T ? `<a class="panel target tap" data-go="${live ? "target" : "day/" + d.date}">
-    <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span><span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
+    <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span>${info(live ? "Today's strain target" : "Strain target", `<p>A strain number to aim for, set by ${live ? "this morning's" : "that morning's"} readiness: the better you've recovered, the higher it is. The bar shows the strain so far against the window${live ? " and a normal day by now" : ""}.</p>${tgtFacts(d, T, live).map((t) => `<p>${esc(t)}</p>`).join("")}<p><a class="link" data-go="${live ? "target" : "day/" + d.date}">${live ? "The target page" : "That day"} ›</a></p>`)}<span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
       <div class="t-main"><span class="t-num">${T.paused ? "–" : f1(T.point)}</span><span class="ks">${T.paused ? "no target today" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</span></div></div><div class="r t-so"><span class="ks">${live ? "so far" : "day strain"}</span><span class="t-sov" style="color:${DOM.strain}">${f1(d.strain)}</span></div></div>
     ${targetBar(T, d.strain, typNow)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
-    ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}${live && d.strainEst ? `<div class="ks">Includes ${f1(d.strainHr - strainScale(d.strainHrT - d.strainEst.extra))} from your session to ${clock(d.strainEst.upTo)}, estimated from its zones until Garmin's all-day HR catches up.</div>` : ""}${d.strainM > 0 ? `<div class="ks">Includes +${f1(d.strain - d.strainHr)} from your logged sets (heart rate alone: ${f1(d.strainHr)}).</div>` : ""}${capTxt(T) ? `<div class="ks c-amber">${capTxt(T)}</div>` : ""}
+    ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}
   </a>` : ""}
   <section class="pair">
     <a class="panel tap half sleepc" data-go="night/${sl.date}"><span class="clbl">${live ? "Last night" : "Night before"}</span><span class="hv">${hmL(sl.total)}</span>
@@ -228,6 +248,7 @@ function Home(date) {
       ${debt != null ? `<div class="hrow"><span>Sleep debt</span><b class="${debt >= 120 ? "c-amber" : ""}">${hmL(debt)}</b></div>` : ""}</a>
     <a class="panel tap half" data-go="health"><span class="clbl">Health monitor</span>${hmDots(d)}<span class="hm-w" style="color:${HM_COL[HS.level]}">${HS.word}</span><div class="hrow"><span>${esc(HS.sub)}</span></div></a>
   </section>
+  ${TODO_TILES ? todoTiles(live) : ""}
   ${planCard(live)}
   ${sunday ? weekCard(M) : ""}
   <section class="pair">
@@ -235,19 +256,18 @@ function Home(date) {
     ${rtile("m/rhr", "Resting HR", `${f0(d.rhr ?? y.rhr)}<small>bpm</small>`, delta(d.rhr ?? y.rhr, d.rhr7, "down"), "rhrS", "14 days ago", "today")}
   </section>
   <section class="pair">
-    ${rtile("consistency", "Sleep regularity", `${f0(d.sri)}${d.sri >= 87 ? ` <span class="tag">top tier</span>` : ""}`, "", "sriS", "", "", "SRI, last 7 days · 87+ is top fifth")}
-    <a class="panel tap half" data-go="target"><span class="clbl">Target hit</span><span class="hv">${M.days.slice(live ? -15 : -14, live ? -1 : undefined).filter((q) => q.target?.state === "in").length}<small>of 14 days</small></span>
-      ${dayBars(M.days.slice(-14))}<div class="tb-key sm"><span><i class="k-band"></i>in band</span><span><i class="k-out"></i>out</span><span><i class="k-fill"></i>${live ? "today" : "that day"}</span></div></a>
+    ${rtile("consistency", "Sleep regularity", `${f0(d.sri)}${d.sri >= 87 ? ` <span class="tag">top tier</span>` : ""}`, "", "sriS", "", "")}
+    ${rtile("m/steps", "Steps", `${f0(d.steps)}<small>of ${f0(d.stepGoal || 8000)}</small>`, "", "stepS", "", "")}
   </section>
-  <a class="panel today-curve tap" data-go="day/${d.date}">${sec(live ? "Today so far" : "Through the day", more("day detail ›"))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</a>
-  <section class="stiles">${stile("m/bb", "Body Battery", f0(bbNow), live ? "now" : "high", bbNow != null ? bbNow / 100 : null, COL.amber)}${stile("m/steps", "Steps", f0(d.steps), `goal ${f0(d.stepGoal || 8000)}`, d.steps != null ? d.steps / (d.stepGoal || 8000) : null, COL.blue)}${stile("vo2", "VO₂ max", vo2 ? f1(vo2.v) : M.cfg.vo2 ? f1(M.cfg.vo2) : "–", vo2 ? short(vo2.date) : M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend ›")}${live ? stile("day/" + d.date, actsTo() ? "HR up to" : "Data up to", isSample() ? "sample" : upTo() || "–", actsTo() ? `session to ${clock(actsTo())}` : "the day ›", null, null, true) : stile("day/" + d.date, "Sessions", d.acts.length, "the day ›", null, null, true)}</section>
+  <a class="panel today-curve tap" data-go="day/${d.date}">${sec(live ? "Today so far" : "Through the day", more("›"))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</a>
+  <section class="stiles s3">${stile("m/bb", "Body Battery", f0(bbNow), live ? "now" : "high", bbNow != null ? bbNow / 100 : null, COL.amber)}${stile("vo2", "VO₂ max", vo2 ? f1(vo2.v) : M.cfg.vo2 ? f1(M.cfg.vo2) : "–", vo2 ? short(vo2.date) : M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend")}${live ? stile("day/" + d.date, "Sessions", d.acts.length, "today", null, null) : stile("day/" + d.date, "Sessions", d.acts.length, "that day", null, null)}</section>
   <section class="pair">
     <a class="panel tap half" data-go="hs"><span class="clbl">Longevity age</span><span class="hv">${f1(H.hsAge)}</span><div class="ks ${H.hsAge <= H.age ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${H.hsAge <= H.age ? "younger" : "older"} than ${f0(H.age)}</div><div class="ks">${(() => { const dd = H.hsAge - healthspan(M, weekEndIdx(M, 1)).hsAge; return `${sgn(dd, 2)} yr vs ${live ? "last" : "the previous"} week ${dirTag(dd < -0.05 ? "better" : dd > 0.05 ? "worse" : "steady")}`; })()}</div></a>
     ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}</div></a>`
       : `<a class="panel tap half sleepc" data-go="night/${next ? next.date : d.date}"><span class="clbl">Bed that night</span><span class="hv">${next?.onset != null ? clock(next.onset) : "–"}</span><div class="ks">asleep${next?.total != null ? `, ${hmL(next.total)}` : ""}</div><div class="ks">suggested ${clock(P.bedtime)}</div></a>`}
   </section>
-  ${live && !thePlan() ? `<a class="howto tap" data-go="plan"><span>Weekly plan: pick a few habits for the week</span><span class="more">›</span></a>` : ""}${live ? `<a class="howto tap" data-go="journal"><span>Evening journal${journalFor(eveDate()) ? ": done for tonight ✓" : ": 10 seconds, feeds your patterns"}</span><span class="more">›</span></a><a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>` : ""}
-  <a class="panel week tap" data-go="target">${sec(live ? "Last 7 days" : "7 days to " + short(d.date), more("strain vs target ›"))}${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.ink, "readiness (dots: good / moderate / poor)"]])}</a>
+  ${live && !thePlan() ? `<a class="howto tap" data-go="plan"><span>Weekly plan: pick a few habits for the week</span><span class="more">›</span></a>` : ""}${live ? `<a class="howto tap" data-go="journal"><span>Evening journal${journalFor(eveDate()) ? ": done for tonight ✓" : ": 10 seconds, feeds your patterns"}</span><span class="more">›</span></a>` : ""}
+  <a class="panel week tap" data-go="target">${sec(live ? "Last 7 days" : "7 days to " + short(d.date), more("›"))}<div class="wk-hit"><span class="hv sm">${hit7.n}<small>of ${hit7.of} days in the target</small></span></div>${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.ink, "readiness (dots: good / moderate / poor)"]])}</a>
   ${sunday ? "" : `<a class="howto tap" data-go="week"><span>Weekly review (Sundays): last week against the week before</span><span class="more">›</span></a>`}
   <section class="side">`;
   if (un.length) html += sec("Inputs", more("optional"));
@@ -264,15 +284,16 @@ const hrs = Array.from({ length: 24 }, (_, h) => h);
   charts.tc = (w) => chart({ w, x: hrs, h: 140, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
     bands: T ? [{ lo: T.lo, hi: T.hi, c: COL.blue, op: 0.16, label: "target" }] : [], yMax: Math.ceil(Math.max(T ? T.hi + 1 : 0, ...(typ || []).map(strainScale), ...(d.strainCurve || []).map(strainScale), 1) / 2) * 2,
     series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.dim, label: "Typical", dash: true, fmt: f1, w: 1.8 }, { v: (d.strainCurve || []).map((t, h) => (h <= hr ? strainScale(t) : null)), c: DOM.strain, label: "Today", area: true, fmt: f1 }],
-    you: live ? Math.max(0, Math.min(23, Math.floor(dataMin(d) / 60) - 1)) : null, youLabel: "data to", caption: live ? "Running total since midnight. Dashed: your median day over the last 28 days. Band: today's target." : "Running total through the day. Dashed: your median day over the 28 days before. Band: that day's target." });
+    you: live ? Math.max(0, Math.min(23, Math.floor(dataMin(d) / 60) - 1)) : null, youLabel: "data to", caption: live ? "Dashed: your typical day. Band: today's target." : "Dashed: your typical day then. Band: that day's target." });
   charts.wk = (w) => chart({ w, x: last.map((q) => q.date), xfmt: (s, full) => (full ? dlabel(s) : wday(s)), h: 150, y2: { min: 0, max: 100, fmt: f0 }, unit: "strain", yMin: 0,
     series: [{ range: [last.map((q) => q.target?.lo ?? null), last.map((q) => q.target?.hi ?? null)], c: COL.muted, label: "Target", op: 0.22, fmt: f1, colorFn: (i) => TGT_COL[last[i].target?.step ?? 1] },
       { v: last.map((q) => q.strain), c: DOM.strain, label: "Strain", dots: true, r: 4.5, w: 0.01, op: 0, fmt: f1 }, { v: last.map((q) => q.ready.score), c: COL.ink, label: "Readiness", axis2: true, w: 1.2, op: 0.5, dots: true, r: 3.2, colorFn: (v) => scoreCol(v), fmt: (v) => f0(v) + "%" }], fmt: f0,
-    caption: "Shaded: each day's strain target. Dots: the strain you did (left axis). Line and dots: readiness % (right axis), dots coloured good / moderate / poor." });
+    caption: "Shaded: each day's target. Dots: your strain (left axis); line: readiness % (right axis)." });
   const rs = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild; }, l14 = M.days.slice(-14);
   charts.hrvS = (w) => rs(rangeSpark(l14.map((q) => q.hrv), { w, band: d.hrvBand, out: !!(d.hrvBand && sl.hrv != null && (sl.hrv < d.hrvBand[0] || sl.hrv > d.hrvBand[1])), label: `HRV last 14 nights against your normal ${d.hrvBand ? f0(d.hrvBand[0]) + " to " + f0(d.hrvBand[1]) : ""}` }));
   charts.rhrS = (w) => rs(rangeSpark(l14.map((q) => q.rhr), { w, band: d.rhrBand, out: !!(d.rhrBand && d.rhr != null && (d.rhr < d.rhrBand[0] || d.rhr > d.rhrBand[1])), label: `Resting HR last 14 days against your normal ${d.rhrBand ? f0(d.rhrBand[0]) + " to " + f0(d.rhrBand[1]) : ""}` }));
   charts.sriS = (w) => rs(rangeSpark(l14.map((q) => q.sri), { w, threshold: 87, color: DOM.sleep, label: "Sleep regularity, last 14 days, against the 87 top-fifth line" }));
+  charts.stepS = (w) => rs(rangeSpark(l14.map((q) => q.steps), { w, threshold: d.stepGoal || 8000, color: COL.blue, label: `Steps, last 14 days, against your goal of ${f0(d.stepGoal || 8000)}` }));
   mount(); bindCheckin(); bindRpe();
 }
 const actRow = (a) => `<a class="act tap" data-go="act/${a.id}"><span class="cat" style="--c:${CAT_COL[a.cat]}">${CAT_AB[a.cat]}</span><div class="grow"><div class="an">${esc(a.name || CATS[a.cat])}${a.pr ? ' <span class="pr">PR</span>' : ""}</div>
@@ -347,7 +368,7 @@ function Target() {
   view.innerHTML = back(badge("Heuristic")) + `<h1 class="ptitle">Strain target</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${TGT_COL[T.step]}"><div class="row sp"><div><div class="kl">Today · ${tgtWord(T)}</div><div class="t-num big">${f1(T.point)}</div><div class="ks">aim ${f1(T.lo)}–${f1(T.hi)}</div></div><div class="r"><div class="hero-num sm" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">strain so far</div></div></div>
     ${targetBar(T, d.strain, typNow, true)}${tbKey(T, d.strain, typNow, "strain so far")}
-    <div class="ks t-line">${tgtLine(T, d.strain, typNow)}</div></section>
+    <div class="ks t-line">${tgtLine(T, d.strain, typNow)}</div>${tgtFacts(d, T).filter((t) => !/^Over the window/.test(t)).map((t) => `<div class="ks">${esc(t)}</div>`).join("")}</section>
   ${explain({ what: "A daily strain number to aim for, set by this morning's readiness score. The better you've recovered, the higher it is; it moves a little with every point of readiness, not in three steps.",
     todo: "Plan the day's training to land within 1 of the number. Below it is fine on a busy day; going well over it on a Recover day is the thing to avoid. If you land near it most days and readiness holds up, you're building fitness without overreaching.", extra: why, how: { fid: "TGT-1", inputs: { "Readiness this morning": (d.ready.score ?? "–") + "%", "Possible-illness flag": T.illness ? "yes" : "no", "Target": f1(T.point), "Window": `${f1(T.lo)}–${f1(T.hi)}` } }, F })}
   <section class="panel">${sec("How today's target was set")}<table class="kv">
@@ -357,7 +378,7 @@ function Target() {
     <div class="ex-h" style="margin-top:14px">Your three ranges (fixed labels)</div><table class="kv">${T.bands.map(row).join("")}</table></section>
   <section class="panel wide">${sec("Target vs what you did", `<div class="seg">${[[14, "14d"], [30, "1M"], [91, "3M"]].map(([n, l]) => `<button data-tr="${n}" class="${tgtRange === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("tg")}
     <div class="statgrid tight"><div class="stat"><span class="kl">In the window</span><span class="kv c-green">${cnt("in")}<small>of ${past.length}</small></span></div><div class="stat"><span class="kl">Under</span><span class="kv">${cnt("below")}</span></div><div class="stat"><span class="kl">Over</span><span class="kv" style="color:${COL.orange}">${cnt("over")}</span></div><div class="stat"><span class="kl">Over on Recover days</span><span class="kv">${past.filter((q) => q.target.step === 0 && q.target.state === "over").length}</span></div></div></section>
-  <a class="panel tap" data-go="load">${sec("Load ratio", more(`${f2(d.ratio)}× now ›`))}<div class="ks">This week's load against your last 4 weeks. Information for you; it doesn't change the target.</div></a>
+  <a class="panel tap" data-go="load">${sec("Load ratio", more(`${f2(d.ratio)}× ›`))}<div class="ks">This week's load against your last 4 weeks. Information for you; it doesn't change the target.</div></a>
   </div>${Footer()}`;
   mount();
   view.querySelectorAll("[data-tr]").forEach((b) => (b.onclick = () => { tgtRange = +b.dataset.tr; store.set("tgtRange", tgtRange); render(); }));
@@ -460,7 +481,7 @@ async function DayView(date) {
     ${win < 24 ? `<div class="pan"><button class="btn ghost sm" id="panL">‹</button><input type="range" id="pan" min="0" max="${maxStart}" step="15" value="${dayPan}"><button class="btn ghost sm" id="panR">›</button><span class="ks">${clock(dayPan)}–${clock(dayPan + len)}</span></div>` : ""}
     ${slot("hr")}${legend([["#a08bff55", "sleep"], ...[...new Set(d.acts.map((a) => a.cat))].map((c) => [CAT_COL[c] + "88", CATS[c]])])}
     <div class="statgrid tight">${[["Range", hrVals.length ? `${f0(Math.min(...hrVals))}–${f0(Math.max(...hrVals))}` : "–", "bpm in view"], ["Average", f0(mean(hrVals)), "bpm in view"], ["Resting", f0(d.rhr), "bpm, Garmin"], ["Max", f0(d.hrMax ?? Math.max(...(I.hr || [[0, 0]]).map((p) => p[1]))), "bpm, day"]].map(([l, v, s]) => `<div class="stat"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s}</span></div>`).join("")}</div></section>
-  <a class="panel tap" data-go="m/strain">${sec("Day strain", more("what it means ›"))}
+  <a class="panel tap" data-go="m/strain">${sec("Day strain", more("›"))}
     <div class="row" style="gap:14px">${ring((d.strain ?? 0) / 21, DOM.strain, 88, 8, `<div class="rv">${f1(d.strain)}</div>`)}<div><div class="ks">of 21 · ${typ ? `your typical full day ${f1(strainScale(typ[23]))}` : "building typical"}</div>${d.target ? `<div class="ks">target <b style="color:${TGT_COL[d.target.step]}">${tgtWord(d.target)} ${f1(d.target.lo)}–${f1(d.target.hi)}</b>${d.target.state && !isToday ? ` · ${{ in: "in the band", below: "under", over: "over" }[d.target.state]}` : ""}</div>` : ""}</div></div>${slot("st")}</a>
   <section class="panel">${sec("Body Battery", more(isToday ? "last 24 hours" : "this day"))}${slot("bb")}<div class="row sp ks"><span>charged +${f0(d.bbCharged)}</span><span>drained −${f0(d.bbDrained)}</span><a class="link" data-go="m/bb">trend ›</a></div></section>
   <section class="panel wide">${sec("Stress through the day", `<span class="row" style="gap:8px">${badge("Heuristic")}${info("Stress through the day", `<p>${F["STRESS-1"].plain}</p><div class="ex-h">Garmin's stress minutes</div><p>Garmin's stress comes from HRV while you're still: 0–25 rest, 26–50 low, 51–75 medium, 76–100 high. Rest and low are good; a lot of high outside exercise usually means pressure, caffeine, illness or a short night.</p>`)}</span>`)}${slot("sx")}
@@ -614,7 +635,7 @@ async function Metric(key) {
   const sc = m.scale ? m.scale(M.today) : null;
   view.innerHTML = back(badge(m.ev)) + `<h1 class="ptitle">${m.name}</h1><div class="cols">
   ${explain({ what: m.what, scale: sc, todo: m.todo, how: m.fid ? { fid: m.fid } : null, F })}
-  ${m.top ? `<section class="panel">${sec(m.top === "bb" ? "Last 24 hours" : "Today, through the day", m.top === "stress" ? badge("Heuristic") : more(`<a class="link" data-go="day/${M.today.date}">day detail ›</a>`))}<div data-top><div class="ks">Loading…</div></div></section>` : ""}
+  ${m.top ? `<section class="panel">${sec(m.top === "bb" ? "Last 24 hours" : "Today, through the day", m.top === "stress" ? badge("Heuristic") : more(`<a class="link" data-go="day/${M.today.date}" aria-label="Day detail">›</a>`))}<div data-top><div class="ks">Loading…</div></div></section>` : ""}
   <section class="panel wide">${sec("Trend")}<div class="ctrl"><div class="seg range">${RANGES.map(([k]) => `<button data-range="${k}" class="${range === k ? "on" : ""}">${k}</button>`).join("")}</div>
     <div class="datenav"><button class="btn ghost sm" id="prevP" ${si === 0 ? "disabled" : ""}>‹</button><label class="datepick">${short(ds[0].date)} – ${short(ds[ds.length - 1].date)} ${D(ds[ds.length - 1].date).getUTCFullYear()}<input type="date" id="mpick" value="${ds[ds.length - 1].date}" min="${M.days[0].date}" max="${M.today.date}"></label><button class="btn ghost sm" id="nextP" ${anchor ? "" : "disabled"}>›</button>${anchor ? `<button class="btn ghost sm" id="todayP">Today</button>` : ""}</div></div>
     ${slot("main")}${m.stackMix ? legend([[COL.orange, "high"], [COL.amber, "medium"], [COL.blue, "low"]]) : ""}
@@ -624,7 +645,7 @@ async function Metric(key) {
     <div class="stat"><span class="kl">vs previous ${range}</span><span class="kv ${goodDir(chg)}">${chg == null ? "–" : sgn(chg, 1) + "%"}</span></div>
     <div class="stat"><span class="kl">Change over ${range}</span><span class="kv ${goodDir(tchg)}">${tchg == null ? "–" : m.fmt === clock ? sgn(tchg, 0) + " min" : sgn(tchg, Math.abs(tchg) < 10 ? 1 : 0)}${tchg == null || m.fmt === clock ? "" : unit}</span></div></div>
     ${tchg != null && ds.length >= 28 ? `<p class="ks chg-line">Over these ${{ "1M": "4 weeks", "3M": "3 months", "6M": "6 months", "1Y": "12 months", All: "months" }[range] || range}, ${m.name.toLowerCase().startsWith("hrv") ? "HRV" : m.name.toLowerCase()} is <b class="${m.fmt(reg.a) === m.fmt(reg.a + tchg) ? "" : goodDir(tchg)}">${m.fmt(reg.a) === m.fmt(reg.a + tchg) ? "about level" : `${tchg > 0 ? "up" : "down"} ${m.fmt === clock ? f0(Math.abs(tchg)) + " min" : (Math.abs(tchg) < 10 ? f1(Math.abs(tchg)) : f0(Math.abs(tchg))) + (m.unit ? " " + m.unit : "")}`}</b> on the trend line, from ${m.fmt(reg.a)} to ${m.fmt(reg.a + tchg)}.</p>` : ""}</section>
-  ${key === "load" ? `<a class="panel tap" data-go="load">${sec("Load ratio", more("this week vs your normal ›"))}<div class="kv">${f2(M.today.ratio)}×</div></a>` : ""}
+  ${key === "load" ? `<a class="panel tap" data-go="load">${sec("Load ratio", more("›"))}<div class="kv">${f2(M.today.ratio)}×</div></a>` : ""}
   </div>${Footer()}`;
   mount();
   view.querySelectorAll("[data-range]").forEach((b) => (b.onclick = () => { range = b.dataset.range; store.set("range", range); render(); }));
@@ -653,7 +674,7 @@ function Load() {
     how: { fid: "LOAD-4", inputs: { "Acute (today)": f1(d.acute), "Chronic (today)": f1(d.chronic) } }, F })}
   <section class="panel wide">${sec("Acute load against your normal band", info("Reading the load chart", `<p>Every point is a daily average: the chart shows ${loadRange} days, and each day's values look back about 7 days (acute) and 28 days (chronic).</p><p>The green band is 0.8–1.3× your chronic load, the range you're used to. Short spells above it are how you get fitter; staying above 1.5 for a week or two is when people get run down.</p>`) + `<div class="seg">${[[30, "1M"], [91, "3M"], [182, "6M"], [365, "1Y"]].map(([n, l]) => `<button data-lr="${n}" class="${loadRange === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("ld")}
     ${legend([[COL.green + "55", "normal band 0.8–1.3×"], [COL.ink, "acute, 7-day"]])}</section>
-  <a class="panel tap" data-go="m/load">${sec("Daily load", more("sessions by day ›"))}<div class="ks">See the load from each day and week.</div></a>
+  <a class="panel tap" data-go="m/load">${sec("Daily load", more("›"))}<div class="ks">See the load from each day and week.</div></a>
   </div>${Footer()}`;
   mount();
   view.querySelectorAll("[data-lr]").forEach((b) => (b.onclick = () => { loadRange = +b.dataset.lr; store.set("loadRange", loadRange); render(); }));
@@ -667,11 +688,11 @@ function Sleep() {
     series: [{ v: hrs("deep"), c: STG.deep, label: "Deep", bars: true, stack: true }, { v: hrs("light"), c: STG.light, label: "Light", bars: true, stack: true }, { v: hrs("rem"), c: STG.rem, label: "REM", bars: true, stack: true }],
     bands: [{ lo: 7, hi: 9, c: COL.green, label: "7–9 h" }], avg: mean(ds.map((q) => (q.total == null ? null : q.total / 60))), you: ds.length - 1, youLabel: "last night", onPick: (i) => go("night/" + ds[i].date), caption: "Stacked stages per night. Green band = 7–9 h. Tap a night for its detail." });
   view.innerHTML = `<h1 class="ptitle">Sleep</h1><div class="cols">
-  <a class="panel tap hero-d sleepc" data-go="night/${d.date}" style="--acc:${DOM.sleep}">${sec("Last night", more("details ›"))}<div class="row sp"><div><div class="huge">${hmL(d.total)}</div><div class="ks">${clock(d.onset)} → ${clock(d.wake)} · ${f0((d.total / need) * 100)}% of need</div></div><div class="r"><div class="kl">of need</div><div class="kv" style="color:${DOM.sleep}">${f0((d.total / need) * 100)}%</div></div></div>
+  <a class="panel tap hero-d sleepc" data-go="night/${d.date}" style="--acc:${DOM.sleep}">${sec("Last night", more("›"))}<div class="row sp"><div><div class="huge">${hmL(d.total)}</div><div class="ks">${clock(d.onset)} → ${clock(d.wake)} · ${f0((d.total / need) * 100)}% of need</div></div><div class="r"><div class="kl">of need</div><div class="kv" style="color:${DOM.sleep}">${f0((d.total / need) * 100)}%</div></div></div>
     <div class="stack tall">${[["deep", STG.deep], ["light", STG.light], ["rem", STG.rem], ["awake", STG.awake]].map(([k, c]) => `<i style="flex:${d[k] || 0};background:${c}"></i>`).join("")}</div>
     <div class="grid4">${[["Duration", d.sQ?.duration], ["Stress", d.sQ?.stress], ["Awakenings", d.sQ?.awake], ["Restless", d.sQ?.restless]].map(([l, v]) => `<div class="mini"><span class="kl">${l}</span><span class="q" style="color:${Q_COL[v] || COL.muted}">${qual(v)}</span></div>`).join("")}</div></a>
-  <a class="panel tap sleepc" data-go="bedtime">${sec("Tonight", more("how it's worked out ›"))}<div class="row sp"><div><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, to wake at ${clock(P.wakeTarget)}</div></div><div class="r"><div class="kl">need</div><div class="kv">${hmL(P.need)}</div></div></div></a>
-  <a class="panel wide tap" data-go="consistency">${sec("Consistency · 14 nights", more("full view ›"))}${consistencyBlock(14, true)}</a>
+  <a class="panel tap sleepc" data-go="bedtime">${sec("Tonight", more("›"))}<div class="row sp"><div><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, to wake at ${clock(P.wakeTarget)}</div></div><div class="r"><div class="kl">need</div><div class="kv">${hmL(P.need)}</div></div></div></a>
+  <a class="panel wide tap" data-go="consistency">${sec("Consistency · 14 nights", more("›"))}${consistencyBlock(14, true)}</a>
   <section class="panel wide">${sec("Duration and stages")}${slot("dur")}${legend([[STG.deep, "Deep"], [STG.light, "Light"], [STG.rem, "REM"]])}</section>
   <section class="statgrid">${[["m/sleep", "Duration", hmL(d.sleep7), "7-night avg"], ["m/sri", "Regularity", f0(M.today.sri), "SRI, 7 days"], ["m/debt", "Sleep debt", hmL(DEBT.debt7), "recent nights weighted"], ["m/resp", "Breathing", f1(d.resp), "br/min"]].map(([g, l, v, s]) => `<a class="stat tap" data-go="${g}"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s} ›</span></a>`).join("")}</section>
   </div>${Footer()}`;
@@ -709,7 +730,7 @@ function consistencyBlock(n, compact = false) {
   return `<div class="cons ${compact ? "" : "big"}"><div class="cplot"><div class="cover">${grid.map((m) => `<i class="cgrid" style="left:${X(m)}%"></i>`).join("")}<div class="cavg" style="left:${X(avgOn)}%;width:${X(avgWk) - X(avgOn)}%"><span>avg ${clock(avgOn)}–${clock(avgWk)}</span></div><div class="cmidline" style="left:${X(avgMid)}%"><span>avg midpoint ${clock(avgMid)}</span></div></div>${rows}</div>
     <div class="caxis">${grid.map((m) => `<span style="left:${X(m)}%">${clock(m)}</span>`).join("")}</div>
     <div class="legend"><span><i style="background:${DOM.sleep}"></i>asleep</span><span><i style="background:#fff"></i>that night's midpoint</span><span><i class="lg-avg"></i>your average window</span></div>
-    ${compact ? `<div class="ks">Regularity (SRI, 7 days): <b>${f0(M.today.sri)}</b></div>` : `<div class="statgrid tight">
+    ${compact ? "" : `<div class="statgrid tight">
       <div class="stat"><span class="kl">Avg bedtime</span><span class="kv">${clock(avgOn)}</span><span class="ks">± ${f0(sdOn)} min</span></div>
       <div class="stat"><span class="kl">Avg wake</span><span class="kv">${clock(avgWk)}</span><span class="ks">± ${f0(sdWk)} min</span></div>
       <div class="stat"><span class="kl">Avg midpoint</span><span class="kv">${clock(avgMid)}</span><span class="ks">± ${f0(sdMid)} min</span></div>
@@ -740,7 +761,7 @@ let actFilter = "all";
 function Training() {
   const d = M.today, l90 = M.days.slice(-91);
   const st = (q) => (q.ratio == null ? COL.muted : q.ratio < 0.8 ? COL.blue : q.ratio <= 1.3 ? COL.green : q.ratio <= 1.5 ? COL.amber : COL.red);
-  charts.ac = (w) => chart({ w, x: l90.map((q) => q.date), h: 170, fmt: f0, unit: "TRIMP/day", yMin: 0, env: [l90.map((q) => q.chronic * 0.8), l90.map((q) => q.chronic * 1.3)], envC: COL.green, series: [{ v: l90.map((q) => q.acute), c: COL.ink, label: "Acute", w: 1.8, fmt: f0 }], you: l90.length - 1, youLabel: "now", caption: "Line: acute load. Green band: 0.8–1.3× your chronic load (your normal)." });
+  charts.ac = (w) => chart({ w, x: l90.map((q) => q.date), h: 170, fmt: f0, unit: "TRIMP/day", yMin: 0, env: [l90.map((q) => q.chronic * 0.8), l90.map((q) => q.chronic * 1.3)], envC: COL.green, series: [{ v: l90.map((q) => q.acute), c: COL.ink, label: "Acute", w: 1.8, fmt: f0 }], you: l90.length - 1, youLabel: "now", caption: "Line: this week's daily load. Green band: your normal." });
   const weeks = []; const w84 = M.days.slice(-84); for (let i = w84.length; i > 0; i -= 7) weeks.unshift(w84.slice(Math.max(0, i - 7), i));
   const cats = Object.keys(CATS).filter((c) => M.acts.some((a) => a.cat === c)), wkTot = weeks.map((w) => w.flatMap((q) => q.acts).reduce((s, a) => s + a.load, 0));
   charts.wk = (w) => chart({ w, x: weeks.map((w) => w[0].date), h: 180, unit: "TRIMP/week", series: cats.map((c) => ({ v: weeks.map((w) => w.flatMap((q) => q.acts).filter((a) => a.cat === c).reduce((s, a) => s + a.load, 0)), c: CAT_COL[c], label: CATS[c], bars: true, stack: true, fmt: f0 })), fmt: f0, avg: mean(wkTot), you: weeks.length - 1, youLabel: "this week", xfmt: (s, f) => (f ? "Week of " + short(s) : short(s)), caption: "Weekly load, stacked by sport." });
@@ -752,8 +773,8 @@ function Training() {
     <a class="panel tap half" data-go="strength"><div class="row sp"><span class="clbl">Strength</span><span class="more">›</span></div><span class="hv">${f0(SS.hard)}<small>hard sets</small></span>${SS.chips}<div class="ks">last 7 days · ${SS.inR} of ${MUSCLES.length} muscles in range</div></a>
     <a class="panel tap half" data-go="records"><div class="row sp"><span class="clbl">Records</span><span class="more">›</span></div>${RB.newOnes.length ? `<span class="hv">${RB.newOnes.length}<small>new</small></span><div class="ks">in the last 30 days · latest: ${esc(recLatest(RB))}</div>` : `<span class="hv sm">${esc(recLatest(RB) || "–")}</span><div class="ks">your most recent record</div>`}</a>
   </section>
-  <a class="panel tap" data-go="load">${sec("Load ratio", more("what it means ›"))}<div class="row" style="gap:14px"><div class="hero-num sm" style="color:${st(d)}">${f2(d.ratio)}<small>×</small></div><div class="ks">This week against your last month. ${d.ratio == null ? "" : d.ratio < 0.8 ? "Backing off." : d.ratio <= 1.3 ? "Within your normal band." : d.ratio <= 1.5 ? "Building above your normal." : "A sharp ramp-up."}</div></div>${slot("ac")}</a>
-  <a class="panel tap" data-go="m/load">${sec("Weekly load by sport", more("12 weeks ›"))}${slot("wk")}${legend(cats.map((c) => [CAT_COL[c], CATS[c]]))}</a>
+  <a class="panel tap" data-go="load">${sec("Load ratio", `<span class="row" style="gap:8px">${info("Load ratio", "<p>This week's load against your last month: 1.0× is the same as usual. The green band, 0.8–1.3×, is your normal. Below it you're backing off; above 1.3× you're building faster than usual, and above 1.5× it's a sharp ramp-up.</p><p>Load is TRIMP, from heart rate in each session (plus your rating for lifting). The Load page has the detail.</p>")}${more("›")}</span>`)}<div class="row" style="gap:14px;align-items:baseline"><div class="hero-num sm" style="color:${st(d)}">${f2(d.ratio)}<small>×</small></div><div class="hv sm" style="color:${st(d)}">${d.ratio == null ? "" : d.ratio < 0.8 ? "Backing off" : d.ratio <= 1.3 ? "Normal" : d.ratio <= 1.5 ? "Building" : "Sharp ramp"}</div></div>${slot("ac")}</a>
+  <a class="panel tap" data-go="m/load">${sec("Weekly load by sport", more("›"))}${slot("wk")}${legend(cats.map((c) => [CAT_COL[c], CATS[c]]))}</a>
   <section class="panel">${sec("Time in zones · 28 days", `<span class="row" style="gap:8px">${more(`${f0(zt)} min`)}${info("Time in zones", "<p>Zones 1–3 build your aerobic base, and most of your time should be there. Zones 4–5 are hard efforts. These are Garmin's zones for you" + (M.Z.method === "LACTATE_THRESHOLD" ? ", set from your lactate threshold" : "") + ".</p>")}</span>`)}<div class="stack tall">${z.map((q, k) => `<i style="flex:${q};background:${zc[k]}"></i>`).join("")}</div>
     <div class="legend">${z.map((q, k) => `<span><i style="background:${zc[k]}"></i>Z${k + 1} ${f0(q)}′</span>`).join("")}</div><div class="ks">Zone floors: ${M.Z.floors.join(" / ")} bpm</div></section>
   <section class="panel wide">${sec("Sessions")}<div class="seg chips" id="af">${["all", ...cats].map((c) => `<button data-c="${c}" class="${actFilter === c ? "on" : ""}">${c === "all" ? "All" : CATS[c]}</button>`).join("")}</div><div class="list">${list.map(actRow).join("")}</div></section>
@@ -914,11 +935,11 @@ function Records(sel) {
   const val = (x, m, best) => `<a class="rv tap ${best ? "best" : ""}" data-go="act/${x.a.id}"><b>${esc(m.fmt(x.v))}</b>${best ? `<span class="ks">${short(x.a.date)}${x.a.date.slice(0, 4) !== M.today.date.slice(0, 4) ? " " + x.a.date.slice(0, 4) : ""}</span>` : ""}</a>`;
   const row = (r) => `<div class="recrow"><div class="rl">${esc(r.m.l)}${r.isNew ? ` <span class="rnew">New</span>` : ""}</div><div class="rvs">${val(r.top[0], r.m, true)}${r.top.slice(1).map((x, i) => `<span class="ks rk">${i ? "3rd" : "2nd"}</span>${val(x, r.m, false)}`).join("")}</div></div>`;
   const strip = R.newOnes.length ? `<section class="panel wide">${sec("New in the last 30 days")}<div class="rstrip">${R.newOnes.map((x) => x.lift
-    ? `<a class="rchip tap" data-go="maxes"><span class="cat" style="--c:${CAT_COL.strength}">${CAT_AB.strength}</span><span><b>${esc(x.lift.name)}</b><span class="ks"> est. 1-rep ${f0(x.lift.kg)} kg</span></span><span class="rnew">New</span></a>`
+    ? `<a class="rchip tap" data-go="maxes"><span class="cat" style="--c:${CAT_COL.strength}">${CAT_AB.strength}</span><span><b>${x.lift.name}</b><span class="ks"> est. 1-rep ${f0(x.lift.kg)} kg</span></span><span class="rnew">New</span></a>`
     : `<a class="rchip tap" data-go="act/${x.r.top[0].a.id}"><span class="cat" style="--c:${CAT_COL[x.c]}">${CAT_AB[x.c]}</span><span><b>${esc(x.r.pill)}</b><span class="ks"> ${esc(x.r.m.fmt(x.r.top[0].v))} · ${short(x.r.top[0].a.date)}</span></span><span class="rnew">New</span></a>`).join("")}</div></section>`
     : `<section class="panel wide">${sec("New in the last 30 days")}<div class="ks">No new records in the last 30 days.</div></section>`;
   const sport = (S) => `<section class="panel recsec" id="rec-${S.c}" style="--sc:${CAT_COL[S.c]}"><div class="psec-h"><span class="cat" style="--c:${CAT_COL[S.c]}">${CAT_AB[S.c]}</span><div class="psec-t"><b>${CATS[S.c]}</b><div class="ks">${S.n} session${S.n === 1 ? "" : "s"}${S.c === "strength" ? `, ${Object.keys(LI().sets || {}).length} logged` : ""}</div></div></div>
-    ${S.c === "strength" && R.lifts.length ? `<div class="recrow"><div class="rl">Best est. 1-rep, per lift</div><div class="rlifts">${R.lifts.slice(0, 8).map((x) => `<a class="kvrow tap" data-go="maxes"><span>${esc(x.name)}</span><span class="num"><b>${f0(x.kg)} kg</b>${x.date ? ` <span class="ks">${short(x.date)}</span>` : ""}</span></a>`).join("")}</div></div>` : ""}
+    ${S.c === "strength" && R.lifts.length ? `<div class="recrow"><div class="rl">Best est. 1-rep, per lift</div><div class="rlifts">${R.lifts.slice(0, 8).map((x) => `<a class="kvrow tap" data-go="maxes"><span>${x.name}</span><span class="num"><b>${f0(x.kg)} kg</b>${x.date ? ` <span class="ks">${short(x.date)}</span>` : ""}</span></a>`).join("")}</div></div>` : ""}
     ${S.ms.map(row).join("") || `<div class="ks">Not enough data for records yet.</div>`}</section>`;
   info("Records", `<p>Your best sessions in each sport since ${short(first)} ${first.slice(0, 4)}, from Garmin and the sets you log in Ember: the best, then 2nd and 3rd. Tap any value to open that session. <b>New</b> means the record was set in the last 30 days.</p><p>Each sport gets the measures that suit it: distance, time and pace for runs, walks and rides (pace is the whole-session average, as Garmin's API gives no per-km splits; runs count from 5 km, walks from 3 km); length, strain, zone 4–5 minutes and average heart rate for padel; hard sets, length and load for strength, plus the best estimated 1-rep max for each lift (from Maxes).</p><p>Garmin's limit: records only cover what's in Ember's history, and the watch was worn sparsely before September 2025.</p>`, true);
   view.innerHTML = back() + `<h1 class="ptitle">Records</h1><div class="cols">${strip}${R.cats.map(sport).join("")}</div>${Footer()}`;
@@ -942,7 +963,7 @@ function Strength() {
   view.innerHTML = back() + `<h1 class="ptitle">Strength</h1>
   <a class="panel tap wide mtile" data-go="muscles"><div class="row sp"><span class="clbl">Muscle map · this week</span><span class="more">›</span></div><div class="row" style="gap:14px;align-items:baseline"><span class="hv">${f0(S.hard)}<small>hard sets</small></span><span class="ks">${S.inR} of ${MUSCLES.length} muscles in their productive range</span></div>${S.chips}<div class="mleg sm">${Object.values(REC_UI).map((u) => `<span><i style="background:${u.c}"></i>${u.t}</span>`).join("")}</div></a>
   <section class="pair">
-    ${tile("maxes", "Maxes", top ? `${f0(MX[top].used)}<small>kg</small>` : "–", top ? `${esc(exName(EX, top))}, est. 1-rep` : "none yet")}
+    ${tile("maxes", "Maxes", top ? `${f0(MX[top].used)}<small>kg</small>` : "–", top ? `${exName(EX, top)}, est. 1-rep` : "none yet")}
     ${tile("records/strength", "Lifting records", nStr ? `${nStr}<small>new</small>` : strRec?.ms[0] ? esc(strRec.ms[0].m.fmt(strRec.ms[0].top[0].v)) : "–", nStr ? "in the last 30 days" : strRec?.ms[0] ? esc(strRec.ms[0].m.l.toLowerCase()) : "no lifts yet")}
   </section>
   <section class="pair">
@@ -1064,7 +1085,7 @@ const unlines = (ls) => ls.flatMap((l) => Array.from({ length: Math.max(0, l.n) 
 const setTxt = (it, EX) => lines(it.sets).map((l) => `${l.n}×${l.reps}${l.kg ? ` @ ${it.bells > 1 ? it.bells + "×" : ""}${f1(l.kg).replace(/\.0$/, "")} kg` : ""}`).join(", ");
 const effTxt = (it) => { const e = effOf(it); return e == null ? "" : ` · effort ${effLabel(e)}`; };
 const liftSummary = (S, LS = null) => !S ? "" : `<div class="figs">${[[f0(S.vol), "kg moved"], [f1(S.hard), "sets counted"], [S.sets, "sets done"], ...(LS ? [["+" + f0(LS.units), "strain units"]] : [])].map(([v, l]) => `<div class="fig"><span class="kv">${v}</span><span class="kl">${l}</span></div>`).join("")}</div>
-  <a class="ex-h tap" data-go="muscles">Sets per muscle, this session ${more("muscle map ›")}</a>${Object.entries(S.byM).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<a class="zrow tap" data-go="muscle/${m}"><span style="width:104px">${muscleOf(m)?.name || cap(m)}</span><div class="bar"><i style="width:${Math.min(100, (v / SESSION_CAP) * 100)}%;background:${COL.green}"></i></div><span class="num">${f1(v)}</span></a>`).join("") || '<div class="ks">No sets with reps yet.</div>'}
+  <a class="ex-h tap" data-go="muscles">Sets per muscle, this session ${more("›")}</a>${Object.entries(S.byM).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<a class="zrow tap" data-go="muscle/${m}"><span style="width:104px">${muscleOf(m)?.name || cap(m)}</span><div class="bar"><i style="width:${Math.min(100, (v / SESSION_CAP) * 100)}%;background:${COL.green}"></i></div><span class="num">${f1(v)}</span></a>`).join("") || '<div class="ks">No sets with reps yet.</div>'}
   <p class="ks">Main muscles count 1 per set, supporting ½, credited by your effort tap; a complex counts once per muscle per round; at most ${SESSION_CAP} per muscle per session${S.capped?.length ? ` (capped here: ${S.capped.map((m) => muscleOf(m)?.name || m).join(", ")})` : ""}.${S.defaultEff ? ` Exercises without an effort tap count as ${DEFAULT_EFF}.` : ""}</p>
   ${LS ? `<div class="ex-h">What counted in strain ${info("How your sets count in strain", liftStrainInfo())}</div><div class="tbl">${LS.items.map((i) => `<div class="kvrow"><span>${exName(exList(LI()), i.ex)}<div class="ks">${i.n} sets × ${f2(i.eff)} (effort ${effLabel(i.e)})${i.hs < i.n * i.eff - 1e-9 ? ` capped at ${SESSION_CAP}` : ""}${i.size < 1 ? " × 0.5 isolation" : ""}${i.disc < 1 ? ` × ${f1(i.disc)} ballistic` : ""}${i.nov > 1.001 ? ` × ${f2(i.nov)} above your normal` : ""}</div></span><span class="num nw"><b>${f1(i.shs * i.nov)}</b><div class="ks">${f0(i.units)} units</div></span></div>`).join("")}</div>
   <p class="ks">Each counted set is ${HS_UNITS} strain units (heuristic). ${Object.values(LS.nov).some((v) => v > 1.001) ? "" : "No novelty boost: it needs 3 earlier logged sessions per muscle. "}</p>` : ""}`;
@@ -1287,7 +1308,7 @@ function Healthspan(pushed = false) {
     <div class="figs hsf"><div class="fig"><span class="kl">vs last week</span><span class="kv sm ${yrCls(dWk)}">${yrs(dWk)}</span><span class="ks">${dirTag(dWk < -0.05 ? "better" : dWk > 0.05 ? "worse" : "steady")} · was ${f1(L.hsAge)}</span></div>
     <div class="fig"><span class="kl">Heading for ${info("Heading for", WEEK_INFO + `<p>“Heading for” is the same score worked out on your last 30 days instead of 6 months: where the headline will drift if the last month is your new normal. <b>Pace of ageing</b> says the same thing as a speed: 1.0× means ageing one year per year; below 1 means your recent habits are pulling the number down. ${esc(F["HS-3"].plain)}</p>`)}</span><span class="kv sm ${H.hsAge30 < H.hsAge - 0.05 ? "c-green" : H.hsAge30 > H.hsAge + 0.05 ? "c-amber" : ""}">${f1(H.hsAge30)}</span><span class="ks">on your last 30 days · pace ${f2(H.pace)}×</span></div></div>
     ${!H.enough ? `<div class="ks c-amber">Only ${M.days.length} days of data; the score wants 6 months.</div>` : ""}</section>
-  ${top ? `<section class="panel lever">${sec(`Biggest lever ${badge("Heuristic")}`, info("Biggest lever", LEVER_INFO))}<div class="huge">${top.f.leverTxt}</div><div class="ks">${top.f.name}: from your last 30 days' ${top.f.fmt(top.from)} to ${top.f.fmt(top.to)} is worth <b class="c-green">${yrs(top.gain, 1)}</b> once it's your 6-month average. Long-term: about half of it shows after 3 months.</div>
+  ${top ? `<section class="panel lever">${sec(`Biggest lever ${badge("Heuristic")}`, info("Biggest lever", `<p>${top.f.name}: from your last 30 days' ${top.f.fmt(top.from)} to ${top.f.fmt(top.to)} is worth <b class="c-green">${yrs(top.gain, 1)}</b> once it's your 6-month average. Long-term: about half of it shows after 3 months.</p>` + LEVER_INFO))}<div class="huge">${top.f.leverTxt}</div><div class="ks">${top.f.name} · <b class="c-green">${yrs(top.gain, 1)}</b></div>
     ${lv.length > 1 ? `<div class="ks nexts">Next: ${lv.slice(1, 3).map((l) => `${l.f.leverTxt} (${yrs(l.gain, 1)})`).join(" · ")}</div>` : ""}${leverPlanHtml(top)}</section>` : ""}
   <section class="panel ledger">${sec("What's adding and taking years", info("Reading the list", `<p>Each row is one factor. The number is the years it adds (<span class="c-amber">+</span>) or takes off (<span class="c-green">−</span>) your age, from your 6-month average, after the overlap weight. 0 means you're at its target.</p><p>The arrow is the <b>direction of travel</b>: your last 30 days against your 6-month average. <span class="c-green">↗ improving</span> means the recent month is worth at least 0.1 years more than the 6-month figure, so the number will get better; <span class="c-amber">↘ slipping</span> means the opposite. Tap a row for its charts and the evidence.</p>${OV_INFO}`))}
     ${["Sleep", "Activity", "Fitness"].map((g) => `<div class="lgrp">${g}</div>` + HS_FACTORS.filter((f) => f.group === g).map(row).join("")).join("")}
@@ -1320,7 +1341,7 @@ function Factor(id) {
     ${p6.v == null ? `<div class="ks">Not entered, so it counts 0 years. ${f.manual ? "Add it under Settings (⚙︎)." : ""}</div>` : `<div class="huge ${yrCls(p6.adjDt)}">${yrs(p6.adjDt)}</div><div class="ks">on your 6-month average · ${hrPlain(p6.hr)} (hazard ratio ${f2(p6.hr)}), counted at ${Math.round(f.adj * 100)}% for overlap</div>
     <table class="kv" style="margin-top:10px"><tr><td>On your last 30 days</td><td class="${yrCls(p30.adjDt)}">${yrs(p30.adjDt)} ${dirTag(dir.dir)}</td></tr><tr><td>Last week's score</td><td class="${yrCls(lw.adjDt)}">${yrs(lw.adjDt)} <span class="ks">(change ${yrs(p6.adjDt - lw.adjDt)})</span></td></tr>
     <tr><td>Lever: ${f.leverTxt}</td><td class="${lv ? "c-green" : "ks"}">${lv ? yrs(lv.gain) : "no gain: past the flat part"}</td></tr></table>`}</section>
-  ${id === "vo2" ? `<a class="panel tap" data-go="vo2">${sec("VO₂ max trend", more("from Garmin ›"))}<div class="ks">Every value Garmin has estimated, back to ${SRC.vo2Hist?.[0] ? short(SRC.vo2Hist[0].date) + " " + SRC.vo2Hist[0].date.slice(0, 4) : "–"}.</div></a>` : ""}
+  ${id === "vo2" ? `<a class="panel tap" data-go="vo2">${sec("VO₂ max trend", more("›"))}<div class="ks">Every value Garmin has estimated, back to ${SRC.vo2Hist?.[0] ? short(SRC.vo2Hist[0].date) + " " + SRC.vo2Hist[0].date.slice(0, 4) : "–"}.</div></a>` : ""}
   <section class="panel">${sec("6 months vs last 30 days", more("weekly"))}${charts.fh ? slot("fh") : `<div class="ks">No data yet.</div>`}</section>
   <section class="panel">${sec("The curve: what each value is worth", info("The curve", `<p>The line shows how many years this factor adds or takes off at each value, after its overlap weight. It crosses 0 at the target: at target, it adds nothing. Where the line goes flat, more of it earns nothing extra.</p><p>Your two markers are your <b>6-month</b> average (white, what counts now) and your <b>last 30 days</b> (blue, where you're heading).</p>${HR_INFO}`))}${slot("fc")}</section>
   </div>${Footer()}`;
@@ -1394,8 +1415,8 @@ function Week() {
   <section class="panel wide" id="wAiP" hidden>${sec("The coach's summary")}<p class="olead" id="wAi"></p><div class="ks">✦ Written by AI (Opus 5.5) from the numbers on this page.</div></section>
   <section class="panel">${sec("Best day")}${dayL(W.best, W.whyBest ? "The day before: " + W.whyBest : "")}</section>
   <section class="panel">${sec("Worst day")}${dayL(W.worst, "Likely cause: " + W.whyWorst)}</section>
-  <a class="panel tap" data-go="hs">${sec("Longevity", more("this week's score ›"))}<div class="ks">The weekly longevity score updates on the same day.</div></a>
-  <a class="panel tap" data-go="month">${sec("Monthly report", more("last month ›"))}<div class="ks">The month just ended: VO₂ max, resting HR, HRV, sleep, bedtimes, training and patterns.</div></a>
+  <a class="panel tap" data-go="hs">${sec("Longevity", more("›"))}<div class="ks">The weekly longevity score updates on the same day.</div></a>
+  <a class="panel tap" data-go="month">${sec("Monthly report", more("›"))}<div class="ks">The month just ended: VO₂ max, resting HR, HRV, sleep, bedtimes, training and patterns.</div></a>
   </div>${Footer()}`;
   view.querySelectorAll("[data-wb]").forEach((x) => (x.onclick = () => { wkBack = Math.max(0, Math.min(7, wkBack + +x.dataset.wb)); render(); }));
   bindWeekPlan(weekStartOf(W.start));
@@ -1419,7 +1440,7 @@ function Vo2() {
     <div class="stat"><span class="kl">Longevity target</span><span class="kv">${f1(tgt)}</span><span class="ks">for ${f0(M.cfg.age)}</span></div></section>
   ${explain({ what: "Garmin's estimate of the most oxygen your body can use in hard exercise, in ml per kg per minute. It's the best single sign of whether your training is making you fitter, and the strongest fitness link to lifespan.", todo: "It moves slowly: look at months, not days. Garmin only re-estimates it after an outdoor run or ride of 10+ minutes with heart rate, so a gap means no such session, not a change. Hard intervals (zone 4–5) and steady zone 2 volume both move it.", how: { fid: "HS-2" }, F })}
   <section class="panel wide">${sec("Trend", `<div class="seg">${[[182, "6M"], [365, "1Y"], [730, "2Y"]].map(([n, l]) => `<button data-vr="${n}" class="${vo2Range === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${pts.length >= 2 ? slot("v2") : `<div class="ks">Not enough readings in this window.</div>`}</section>
-  <a class="panel tap" data-go="factor/vo2">${sec("In Longevity", more("VO₂ max factor ›"))}<div class="ks">Longevity uses the latest value for now.</div></a>
+  <a class="panel tap" data-go="factor/vo2">${sec("In Longevity", more("›"))}<div class="ks">Longevity uses the latest value for now.</div></a>
   </div>${Footer()}`;
   mount();
   view.querySelectorAll("[data-vr]").forEach((b) => (b.onclick = () => { vo2Range = +b.dataset.vr; store.set("vo2Range", vo2Range); render(); }));
@@ -1436,18 +1457,19 @@ function Checkin() {
 }
 
 // ---------- ABOUT: how to read this app ----------
-function About() {
+function About(sel) {
   view.innerHTML = back() + `<h1 class="ptitle">How to read Ember</h1><div class="cols">
-  <a class="panel wide tap" data-go="howto">${sec("How to use it", more("morning, before and after training ›"))}<div class="ks">What to look at, and when.</div></a>
+  <a class="panel wide tap" data-go="howto">${sec("How to use it", more("›"))}<div class="ks">What to look at, and when.</div></a>
   <section class="panel wide"><div class="ex-h">Three rules the whole app follows</div>
-    <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. Two controls change a page in place. The date: the ‹ › arrows at the top of Today (and on day, night and metric pages) step through dates like a date picker, and Back steps back through the dates you visited. And a view switch, only where one picture has two readings: the muscle map's Recovery | Hypertrophy switch recolours the same map. Pop-up sheets are used for three things only: Settings, the <span class="info static">i</span> explainers, and the coach (✦), which you can minimise to check the page underneath and bring back to ask.</li>
+    <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. Two controls change a page in place. The date: the ‹ › arrows at the top of Today (and on day, night and metric pages) step through dates like a date picker, in place. And a view switch, only where one picture has two readings: the muscle map's Recovery | Hypertrophy switch recolours the same map. Pop-up sheets are used for three things only: Settings, the <span class="info static">i</span> explainers, and the coach (✦): a sheet you drag between peek, half and full height to see and use the page underneath. It holds only the coach's words and the chat. A push opens its own page with the coach on top. Links inside it open pages as usual. Back returns to the page you came from; from a push or a link, to that page's tab.</li>
     <li><b>Explanations on tap.</b> Your values, targets, normal bands and charts are always on the page, with your value placed on a good / ok / poor scale. The explanation (what it is, what to do about it, how it's calculated) sits behind the <span class="info static">i</span> next to a title, so pages stay light.</li>
     <li><b>Readable charts.</b> Every chart has a labelled axis with units, gridlines you can follow across, a ring on today and a caption saying how to read it. Each chart has one reference: where there's a shaded band (your normal or a good range), that band is it, with no average line on top. Charts without a band get a dashed "avg" line instead. Any other line has its own colour and is named in the caption.</li></ol></section>
-  <section class="panel wide"><div class="ex-h">The coach ✦</div><p class="ks">On Today, the ✦ chip in the date row follows your day: from waking until two hours after, your recovery and last night; then your day so far; and from your bedtime reminder, winding down and tonight's sleep need. Tap it to open the coach. Elsewhere the ✦ button stays small and nothing is worked out until you tap it, except on a workout, the first time you open Longevity after its weekly refresh, and the Health monitor when a signal is off, where it shows a one-line prompt. The weekly and monthly reports have their own summary. Each coach page puts your numbers in a table once, against your 30-day normal, and the words go on what they mean: the likely why, what it means for tonight, tomorrow and this week, and one thing worth considering, from a small set of research notes and the patterns in your own data. None of that needs AI. With AI on (your own Anthropic key on the Worker; Sonnet 5.5, Opus 5.5 for the reports), the coach writes its own take with wider knowledge: any number it gives about you is checked against your data, and research figures are allowed only as general statements, attributed to the research. For the morning, your day so far, the evening and each workout it first looks through your history itself (recent days, sessions of the same kind, days that stood like today, and comparisons it asks Ember's code to run, which go through the same fluke guard as Patterns), and each of those is written once and stored. Anything that fails the check, times out or hits the $20 monthly cap falls back to Ember's own notes. Chat is the one part that only works with AI; it can run the same comparisons when you ask ("does padel after 8pm cost me sleep?"). Coaching, not diagnosis.</p></section>
+  <section class="panel wide" id="about-coach"><div class="ex-h">The coach ✦</div><p class="ks">On Today, the ✦ chip in the date row follows your day: from waking until two hours after, your recovery and last night; then your day so far; and from your bedtime reminder, winding down and tonight's sleep need. Tap it to open the coach. Elsewhere the ✦ button stays small and nothing is worked out until you tap it, except on a workout, the first time you open Longevity after its weekly refresh, and the Health monitor when a signal is off, where it shows a one-line prompt. The weekly and monthly reports have their own summary. The coach is a sheet over the page: drag its bar between one line (peek), half and full height, and the page behind stays usable at peek and half. A push opens its page (Today, the session, tonight's bedtime) with the coach on top. The sheet holds only words and the chat; the numbers stay on the pages. Without AI, Ember's own code writes them from your numbers against your 30-day normal: the likely why, what it means for tonight, tomorrow and this week, and one thing worth considering, from a small set of research notes and the patterns in your own data, ending with a question you can answer in the ask box. None of that needs AI. With AI on (your own Anthropic key on the Worker; Sonnet 5.5, Opus 5.5 for the reports), the coach writes its own take with wider knowledge: any number it gives about you is checked against your data, and research figures are allowed only as general statements, attributed to the research. For the morning, your day so far, the evening and each workout it first looks through your history itself (recent days, sessions of the same kind, days that stood like today, and comparisons it asks Ember's code to run, which go through the same fluke guard as Patterns), and each of those is written once and stored. Anything that fails the check, times out or hits the $20 monthly cap falls back to Ember's own notes. Chat is the one part that only works with AI; it can run the same comparisons when you ask ("does padel after 8pm cost me sleep?"). Coaching, not diagnosis.</p></section>
   <section class="panel"><div class="ex-h">Colours</div><table class="kv"><tr><td><i class="sw" style="background:${COL.green}"></i>Readiness good</td><td>67+</td></tr><tr><td><i class="sw" style="background:${COL.amber}"></i>Readiness moderate</td><td>34–66</td></tr><tr><td><i class="sw" style="background:${COL.red}"></i>Readiness poor</td><td>below 34</td></tr><tr><td><i class="sw" style="background:${DOM.strain}"></i>Strain</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.sleep}"></i>Sleep</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hr}"></i>Heart rate</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hrv}"></i>HRV</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.bb}"></i>Body Battery</td><td></td></tr></table></section>
   <section class="panel"><div class="ex-h">Evidence badges</div><p>${badge("Established")} a published method used as published.</p><p>${badge("Adapted")} a published method with our inputs or thresholds.</p><p>${badge("Heuristic")} my own construction, no published validation: treat as a guide.</p><p>${badge("Presentation")} Garmin's number shown as is.</p><p class="ks">Every formula is in the <a class="link" data-go="formulas">formula log</a>.</p></section>
   <section class="panel wide"><div class="ex-h">Where the data comes from</div><p class="ks">Your Garmin data is pulled every 15 minutes, and again when you open the app if the last pull is over 10 minutes old. Garmin only has what your watch has synced to your phone, so "data up to" can lag by a few minutes to an hour. Heart rate outside workouts is every 2 minutes; Body Battery comes as about six turning points a day; Garmin shares no stress or sleep-stage timeline.</p></section>
   </div>${Footer()}`;
+  const to = sel && $("#about-" + sel); if (to) requestAnimationFrame(() => to.scrollIntoView({ block: "start" }));
 }
 
 // ---------- NOTIFICATIONS (v10.0, v3 round 1) ----------
@@ -1591,7 +1613,7 @@ function planCard(live) {
   if (!P) return "";
   const W = evalWeek(P, weekStartOf(M.today.date), pctx());
   const head = W.status === "paused" ? "Paused (illness/travel mode)" : W.status === "met" ? `All ${W.n} done` : `${W.onTrack} of ${W.n} on track`;
-  return `<a class="panel tap planc" data-go="plan"><div class="row sp"><span class="clbl">This week's plan</span>${more("plan ›")}</div>
+  return `<a class="panel tap planc" data-go="plan"><div class="row sp"><span class="clbl">This week's plan</span>${more("›")}</div>
     <div class="row sp"><span class="hv sm">${head}</span>${stPill(W.status)}</div>
     <div class="pmini">${W.pieces.map((x) => `<span style="--sc:${SEC_UI[x.p.sec]?.c}"><i style="background:${ST_C[x.r.state]}"></i>${esc(pieceDef(x.p.type).short(x.p.v, cj()))}</span>`).join("")}</div></a>`;
 }
@@ -1653,7 +1675,7 @@ function PlanPiece(arg) {
   ${explain({ what: `${esc(D.label(p.v, C))}. ${esc(D.from)}`, todo: D.kind === "count" ? "Each day or evening that meets it is a tick; the week is met at the target. Behind just means fewer ticks than an even pace so far." : "The week is met when the total (or the average) reaches the target by the end of Saturday.", how: { inputs: { "Your usual (median of the last 8 full weeks)": usualTxt(p, C), "Target this week": fmtW(x.r.target), "Days in the plan this week": x.r.nAct } } })}
   <section class="panel wide">${sec("Last 12 weeks")}${slot("pp")}<div class="ks">Your usual: <b>${esc(usualTxt(p, C))}</b> (median of the last 8 full weeks).</div></section>
   <section class="panel">${sec("This week, day by day")}<table class="kv ptab">${rows}</table></section>
-  <a class="panel tap" data-go="${D.go}">${sec("Where it comes from", more("open ›"))}<div class="ks">${esc(D.from)}</div></a>
+  <a class="panel tap" data-go="${D.go}">${sec("Where it comes from", more("›"))}<div class="ks">${esc(D.from)}</div></a>
   </div>${Footer()}`;
   mount();
 }
@@ -1743,7 +1765,7 @@ function PlanEnd(cur) {
 function weekPlanSection(ws) {
   const we = addDays(ws, 6), C = pctx(), plans = planList(planInp()).filter((p) => p.start <= we && (!p.end || p.end > ws));
   const P = plans[plans.length - 1], cur = thePlan();
-  if (!P) return cur ? "" : `<a class="panel tap wide" data-go="plan">${sec("Plan", more("build one ›"))}<div class="ks">No plan that week. A weekly plan is a few habits you pick, measured from your data.</div></a>`;
+  if (!P) return cur ? "" : `<a class="panel tap wide" data-go="plan">${sec("Plan", more("›"))}<div class="ks">No plan that week. A weekly plan is a few habits you pick, measured from your data.</div></a>`;
   const W = evalWeek(P, ws, C), canAct = cur && cur.id === P.id && wkBack === 0, kept = store.get("planKept", null) === ws;
   const head = W.status === "paused" ? "Paused" : W.status === "replaced" || W.status === "ended" ? `${W.status === "replaced" ? "Replaced" : "Ended"} mid-week` : `${W.met} of ${W.n} pieces met`;
   return `<section class="panel wide">${sec("Plan", stPill(W.status))}<div class="kv sm">${head}</div>
@@ -1789,7 +1811,7 @@ function Journal(date) {
     ${bySec.map(([nm, l]) => `<div class="jsec">${esc(nm)}</div>${l.map(row).join("")}`).join("") || `<div class="ks">You're not tracking anything yet. <a class="link" data-go="myjournal">Pick behaviours ›</a></div>`}
     <div class="row wrap jsave"><button class="btn" id="j-save">Save evening</button><span class="ks" id="j-msg">${e ? `Saved ${e.at ? new Date(e.at).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : ""}: ${e.tags?.length ? e.tags.map((k) => esc(tagName(k))).join(", ") : "nothing"}` : `${tracked.length} tracked · untapped counts as no`}</span></div></section>
   <section class="panel"><div class="sec"><span>Recent evenings</span></div>${recent.length ? `<table class="kv">${recent.map(([d, x]) => `<tr class="tap" data-go="journal/${d}"><td>${dlabel(d)}</td><td>${x?.tags?.length ? x.tags.map((t) => esc(tagName(t)) + (x.amt?.[t] ? ` ${x.amt[t]}` : "")).join(", ") : `<span class="ks">nothing</span>`} ›</td></tr>`).join("")}</table>` : `<div class="ks">No other evenings yet.</div>`}</section>
-  <a class="panel tap" data-go="patterns">${sec("Patterns", more("open ›"))}<div class="ks">Your top 5 positive and negative behaviours for sleep and readiness, from the last ${PAT_WINDOW} days.</div></a>
+  <a class="panel tap" data-go="patterns">${sec("Patterns", more("›"))}<div class="ks">Your top 5 positive and negative behaviours for sleep and readiness, from the last ${PAT_WINDOW} days.</div></a>
   </div>${Footer()}`;
   view.querySelectorAll(".jrow").forEach((r) => {
     const k = r.dataset.k, b = r.querySelector(".jyes"), x = r.querySelector(".jx");
@@ -1812,7 +1834,7 @@ function MyJournal() {
   <section class="panel wide"><div class="ks">${on.size} tracked. Tick to add to your nightly journal, untick to remove.</div></section>
   ${sec2.map(([s, nm]) => { const l = s === "custom" ? C.custom : JOURNAL_CATALOG.filter((t) => t.s === s); return `<section class="panel"><div class="sec"><span>${esc(nm)}</span></div>${l.map((t) => `<label class="f tgl"><span>${esc(t.name)}${t.type === "amount" ? ` <span class="ks">+ ${esc(t.unit)}</span>` : t.type === "time" ? ` <span class="ks">+ time</span>` : ""}</span><input type="checkbox" data-k="${esc(t.k)}" ${on.has(t.k) ? "checked" : ""}></label>`).join("") || `<div class="ks">None yet.</div>`}
     ${s === "custom" ? `<div class="row wrap" style="gap:8px;margin-top:10px"><input id="mj-name" placeholder="e.g. late screen work" maxlength="40" aria-label="New behaviour"><button class="btn" id="mj-add">Add</button></div>` : ""}</section>`; }).join("")}
-  <a class="panel tap wide" data-go="journal">${sec("Back to tonight's journal", more("open ›"))}</a></div>${Footer()}`;
+  <a class="panel tap wide" data-go="journal">${sec("Back to tonight's journal", more("›"))}</a></div>${Footer()}`;
   view.querySelectorAll("input[data-k]").forEach((cb) => (cb.onchange = () => { cb.checked ? on.add(cb.dataset.k) : on.delete(cb.dataset.k); saveConf({ tracked: [...on], custom: C.custom }); view.querySelector(".panel.wide .ks").textContent = `${on.size} tracked. Saved.`; }));
   $("#mj-add").onclick = () => { const nm = $("#mj-name").value.trim().slice(0, 40); if (!nm) return; let k = "c-" + slug(nm); while (C.custom.some((x) => x.k === k) || JOURNAL_CATALOG.some((x) => x.k === k)) k += "-2";
     saveConf({ tracked: [...on, k], custom: [...C.custom, { k, s: "custom", name: nm, txt: `Days with ${nm.toLowerCase()}`, type: "yn" }] }); MyJournal(); };
@@ -1861,7 +1883,7 @@ function Patterns() {
   <section class="panel"><div class="sec"><span>Top 5 for the worse</span></div>${P.negative.map(card).join("")}${why(P.negative.length, false)}</section>
   <section class="panel wide"><div class="sec"><span>New or emerging</span></div>${P.emerging.map(card).join("") || `<div class="ks">Nothing new compared with the 90 days before.</div>`}</section>
   ${libPanel(P)}
-  <a class="panel tap wide" data-go="journal">${sec("Evening journal", more("open ›"))}<div class="ks">Log alcohol, caffeine, stress, sauna and more so Patterns can test them too.</div></a>
+  <a class="panel tap wide" data-go="journal">${sec("Evening journal", more("›"))}<div class="ks">Log alcohol, caffeine, stress, sauna and more so Patterns can test them too.</div></a>
   </div>${Footer()}`;
 }
 // v13.5: the checks the library has grown (src/library.js). Each is tested like every built-in behaviour and shows in the
@@ -2180,7 +2202,8 @@ function Inputs() {
   <label class="f">Sex <select id="i-sex"><option ${cfg.sex !== "female" ? "selected" : ""}>male</option><option ${cfg.sex === "female" ? "selected" : ""}>female</option></select></label>
   <label class="f"><span>VO₂ max <span class="ks">not in the Garmin API</span></span><input type="number" id="i-vo2" value="${cfg.vo2 ?? ""}" placeholder="none"></label>
   <label class="f"><span>Body fat % <span class="ks">${SRC.bodyFat ? `scale ${SRC.bodyFat}%` : ""}</span></span><input type="number" id="i-bf" value="${cfg.bodyFat ?? ""}" placeholder="${SRC.bodyFat ?? "none"}"></label>
-  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="notify">Notifications</button><button class="btn ghost" data-go="journal">Journal</button><button class="btn ghost" data-go="mode">Illness / travel</button><button class="btn ghost" data-go="patterns">Patterns</button><button class="btn ghost" data-go="month">Monthly report</button><button class="btn ghost" data-go="maxes">Maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" data-go="about">How to read this app</button><button class="btn ghost" data-go="formulas">Formula log</button><button class="btn ghost" id="i-reset">Reset settings</button></div>`);
+  <div class="row wrap" style="margin-top:14px;gap:8px"><button class="btn" id="i-save">Save</button>${k ? `<button class="btn ghost" id="i-sync">Sync now</button>` : ""}<button class="btn ghost" data-go="notify">Notifications</button><button class="btn ghost" data-go="journal">Journal</button><button class="btn ghost" data-go="mode">Illness / travel</button><button class="btn ghost" data-go="patterns">Patterns</button><button class="btn ghost" data-go="month">Monthly report</button><button class="btn ghost" data-go="maxes">Maxes</button><button class="btn ghost" data-go="routines">Routines</button><button class="btn ghost" id="i-reset">Reset settings</button></div>
+  <div class="ex-h" style="margin-top:16px">Guides</div><div class="guides">${[["howto", "How to use Ember", "morning, before and after training"], ["about", "How to read Ember", "the three rules, colours and badges"], ["formulas", "Formulas", "every calculation and its source"], ["about/coach", "How the coach works", "what it reads, and when AI is used"]].map(([go, t, sub]) => `<a class="kvrow tap" data-go="${go}"><span>${t}<div class="ks">${sub}</div></span><span class="more">›</span></a>`).join("")}</div>`);
   // Coach AI (v12.0): status, this month's spend against the $20 cap, and the off switch. Nothing else depends on it.
   const aiTxt = () => !token() || isSample() ? "Sample mode: no AI." : !AI ? "Checking…" : !AI.key ? "Not set up. Ember works fully without it; add your Anthropic key to the Worker to turn on AI wording and chat." : `${!AI.on ? "Off" : AI.why === "budget" ? "Paused: this month's budget is used" : "On"} · $${(AI.spent || 0).toFixed(2)} of $${AI.cap} this month (${AI.calls || 0} calls).`;
   $("#sheet").insertAdjacentHTML("beforeend", `<div class="ex-h" style="margin-top:16px">Coach AI</div><div class="ks" id="aiS">${aiTxt()}</div>${AI && AI.key ? `<button class="btn ghost sm" id="aiT" style="margin-top:8px">${AI.on ? "Switch AI off" : "Switch AI on"}</button>` : ""}<p class="ks">Without AI everything still works: the coach, briefs, pushes and reports are written by Ember's own code. AI only re-words them and answers chat. Hard cap $20 a month.</p>`);
@@ -2192,7 +2215,8 @@ function Inputs() {
 }
 $("#inputsBtn").onclick = () => { if (M) Inputs(); };
 function Formulas() { view.innerHTML = back() + `<h1 class="ptitle">Formula log</h1><p class="ks">Established: published method as published · Adapted: our inputs or thresholds · Heuristic: no published basis.</p><div class="cols">` + Object.entries(F).map(([id, f]) => `<section class="panel"><div class="sh-h"><b>${f.name}</b>${badge(f.ev)}</div><div class="eyebrow">${id} · ${f.v}</div><p class="ks">${f.plain || ""}</p><pre class="formula">${esc(f.tex)}</pre><div class="ks">${esc(f.src)}</div></section>`).join("") + `</div>` + Footer(); }
-const Footer = () => `<footer class="build">${BUILD} · ${isSample() ? "sample data" : "Garmin data" + (upTo() ? " to " + upTo() : "")} · <a class="link" data-go="about">how to read this</a> · <a class="link" data-go="formulas">formulas</a></footer>`;
+// v16.0: the guides live under ⚙︎ Settings → Guides (Steven 20 Nov, choice 3A); the footer keeps the build stamp
+const Footer = () => `<footer class="build">${BUILD} · ${isSample() ? "sample data" : "Garmin data" + (upTo() ? " to " + upTo() : "")}</footer>`;
 
 // ---------- router ----------
 const TABS = [["", "Today"], ["sleep", "Sleep"], ["training", "Training"], ["healthspan", "Longevity"]];
@@ -2243,7 +2267,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), strength: Strength, records: () => Records(arg) }[r || ""];
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), strength: Strength, records: () => Records(arg) }[r || ""];
   if (page) page(); else NotFound("That page isn't in Ember.");
   askButton(r);
   if (pendingCoach) { const p = pendingCoach; pendingCoach = null; openCoach(p.page, { brief: p.kind, arg: p.arg }); }

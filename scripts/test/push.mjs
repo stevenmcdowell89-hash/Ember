@@ -24,7 +24,7 @@ ok(inQuiet(23 * 60 + 30, cfg.quiet) && inQuiet(60, cfg.quiet) && !inQuiet(7 * 60
 // Morning
 const today = { sTotal: 420, sEnd: "2026-11-19T06:40:00.0" };
 let d = duePushes({ now: T("2026-11-19T07:15:00Z"), cfg, today });
-ok(d.length === 1 && d[0].type === "morning" && !d[0].skip && d[0].msg.url === "/#brief/morning", "morning goes once sleep is in");
+ok(d.length === 1 && d[0].type === "morning" && !d[0].skip && d[0].msg.url === "/#?coach=morning", "morning goes once sleep is in");
 ok(!/\d/.test(d[0].msg.title + d[0].msg.body), "morning text has no figures");
 ok(duePushes({ now: T("2026-11-19T06:50:00Z"), cfg, today }).length === 0, "morning waits for quiet hours to end (06:50)");
 ok(duePushes({ now: T("2026-11-19T13:10:00Z"), cfg, today }).length === 0, "no morning push after 13:00");
@@ -34,14 +34,14 @@ ok(duePushes({ now: T("2026-11-19T07:15:00Z"), cfg, today: { sTotal: 420, sEnd: 
 // Workout
 const acts = [{ id: "111", name: "Padel", type: "padel", startLocal: "2026-11-19T18:00:00.0", dur: 90 }, { id: "222", name: "Strength", type: "strength_training", startLocal: "2026-11-19T12:00:00.0", dur: 40 }, { id: "333", name: "Old", type: "running", startLocal: "2026-11-18T08:00:00.0", dur: 40 }];
 d = duePushes({ now: T("2026-11-19T19:45:00Z"), cfg, acts });
-ok(d.length === 1 && d[0].key === "111" && d[0].msg.url === "/#brief/workout/111", "workout push for the session that just ended only");
+ok(d.length === 1 && d[0].key === "111" && d[0].msg.url === "/#act/111?coach=workout", "workout push for the session that just ended only");
 d = duePushes({ now: T("2026-11-19T13:00:00Z"), cfg, acts });
 ok(d.length === 1 && d[0].key === "222" && d[0].msg.actions[0].url === "/#log/222", "lift gets a Log sets button");
 // Bedtime: plan 23:00, lead 90 → 21:30
 const plans = { "2026-11-19": "23:00" };
 ok(duePushes({ now: T("2026-11-19T21:15:00Z"), cfg, plans }).length === 0, "bedtime not before 21:23");
 d = duePushes({ now: T("2026-11-19T21:24:00Z"), cfg, plans });
-ok(d.length === 1 && d[0].type === "bedtime" && d[0].msg.url === "/#brief/bedtime" && d[0].msg.title === "Bed at 23:00 tonight", "bedtime at the check within 7 min of 21:30");
+ok(d.length === 1 && d[0].type === "bedtime" && d[0].msg.url === "/#bedtime?coach=bedtime" && d[0].msg.title === "Bed at 23:00 tonight", "bedtime at the check within 7 min of 21:30");
 ok(duePushes({ now: T("2026-11-19T23:01:00Z"), cfg, plans }).length === 0, "no bedtime push after bedtime");
 ok(duePushes({ now: T("2026-11-19T21:24:00Z"), cfg }).length === 0, "no plan and no recommendation → nothing");
 d = duePushes({ now: T("2026-11-19T22:02:00Z"), cfg, recs: { "2026-11-19": "23:30" } });

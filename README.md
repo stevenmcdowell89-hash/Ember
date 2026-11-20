@@ -92,6 +92,10 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   1. *One navigation rule*: tabs are places; tapping any number, tile or chart opens that thing's detail page (with Back).
      Nothing switches tab or expands in place. Sheets only for settings. (v15.0: the date arrows and, only where one
      picture has two readings, a view switch, the muscle map's Recovery | Hypertrophy, are the in-place controls.)
+     (v16.0: pop-up sheets only for Settings, the ⓘ explainers and the coach: a sheet you drag between peek, half and full
+     height to see and use the page underneath. It holds only the coach's words and the chat. A push opens its own page
+     with the coach on top. Links inside it open pages as usual. Back returns to the page you came from; from a push or a
+     link, to that page's tab.)
   2. *Explanation first*: each detail page opens with what it is, what good looks like (your value placed on a
      good/ok/poor scale) and what to do; the formula and inputs are folded under "How it's calculated".
   3. *Readable charts*: labelled y-axis with units, gridlines both ways, a ring on today, a one-line caption on every
@@ -618,3 +622,24 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     exercise list with main/supporting. Formula log: MUSCLE-1, MUSCLE-2, STRAIN-4 updated.
   - v15.1: Longevity "Make this my plan" under the biggest lever (habit pieces only, opens the builder, nothing saved until
     Start); the HRV check in `planFact` (kind `hrv`, morning only, only with a hard piece and when the week still fits).
+- 2026-11-20 (round 66, **v16.0: the navigation tidy-up**). Brief, audit, design and build notes in
+  `docs/handovers/HANDOVER-r66.md` (review page source `docs/handovers/r66-nav-review.html`).
+  - **Principle 1 changes** (CLAUDE.md, About page, here): the coach is a sheet you drag between peek, half and full; it holds
+    only the coach's words and the chat; a push opens its own page with the coach on top; Back returns to the page you came
+    from, and from a push or a link to that page's tab. The v15.0 view-switch wording stays.
+  - **Coach sheet** (`openCoach`, `snapCoach`, `bindCoachDrag`, `pushBrief` in `public/app.js`): peek (72 px, docked above the
+    tab bar) / half (55%) / full (92%); no backdrop at peek and half; stats table, "one move", pattern links, Today's coach
+    link and footnotes gone (footnotes behind its ⓘ). The `#coachMini` pill is gone; ✦ shows only when the sheet is closed.
+  - **Pushes:** `/#?coach=morning`, `/#act/<id>?coach=workout`, `/#bedtime?coach=bedtime`, `/#?coach=day` (strain nudge).
+    The router strips `?coach=` and opens the sheet at half with that brief. `#brief/<kind>[/arg]` redirects (old
+    notifications). Action buttons say "Coach". The Brief page is gone.
+  - **Back:** each history entry carries `{ d, t }` (depth and the trail of Ember pages behind it). `go(hash, {replace})`,
+    `done(hash)` (after a save: step back to that page if it's in the trail, else replace), `goBack()` (d = 0 → the route's
+    parent from `PARENT`). Date arrows, date pickers and tab taps replace. Not-found pages say so (`NotFound`).
+  - **Today:** strain-target calculation lines behind the card's ⓘ (`tgtFacts`, also on the Target page); no SRI caption, no
+    "Data up to" tile, Target hit merged into the Last 7 days card, Steps as a tile beside Sleep regularity, one-line chart
+    captions, "How to use this" moved to Settings → Guides. `todoTiles(live)` is written but off (`TODO_TILES = false`).
+  - **Training:** Strength and Records tiles replace the button row; new `#strength` hub and `#records` page (`recordBook`:
+    per-sport measures, top 3, "new in 30 days", strength e1RM per lift); a Record pill on a session that holds a #1.
+  - Uniform "›" on tappable cards; Sleep's SRI line, Training's load-ratio sentence and Longevity's lever calculation moved
+    behind ⓘ; Settings has a Guides section; the footer keeps only the build stamp.

@@ -69,3 +69,57 @@ revised A: tiles only when there's something to do: "Tonight's journal · N to t
 (mornings), "Rate your lift · N session"; plan card stays, weekly review = Sunday card + Longevity). **Keep Today's text rows as
 they are until he picks**, but build a `todoTiles()` ready to drop in. The review page source is `docs/handovers/r66-nav-review.html`.
 Deploys: message the orchestrator (session_01Rng7AJgeopctPGbDJAeDaJ) and wait for OK before the first deploy.
+
+## v16.0 build notes
+Built 20 Nov 2026 ~21:00–21:25 UTC by a worker on the r66 session. `BUILD = "v16.0 · build 2026-11-20 21:20"`, sw cache
+`hd-v16.0`. **Not deployed** (orchestrator's call). Checked in sample mode only (public/ served statically, no `?k=`, no POSTs).
+
+**What changed (all in `public/app.js` unless named)**
+- **Coach sheet**: `coachState { open, snap, page, brief, chat }`, `coachEl`, `snapCoach(k)`, `bindCoachDrag`, `openCoach(page,
+  { brief, arg, snap, ask })`, `closeCoach`, `minCoach` (→ peek), `pushBrief(kind, arg, C)` (the old `Brief()` logic incl.
+  `morningStories`), `notesParas`, `coachInfo` (old footnotes, behind the sheet's ⓘ). Snaps: peek 72 px, half 55% vh, full
+  92% vh capped above the tab bar (`coachBottom()` = tab bar height on phones, 0 at ≥1000 px where tabs are on the left).
+  Drag on the handle/header (pointer events on the window, no capture, so a tap still clicks the handle); flick ≥0.5 px/ms
+  goes one snap further; a flick down from peek, or dragging below ~43 px, closes. Tap handle = peek ↔ half; tap the peek
+  line = half. Backdrop only at full (tap → half). `body.coach-on` pads the page by the sheet height so nothing is stuck
+  under it. hashchange and links in the sheet → peek. AI: unchanged calls (`aiFill`, `coachTake`), the take replaces
+  `#cLead` + `#cNotes`; the "question back" stays the last paragraph. Removed: `numRows`, `aiMark`, `lookHtml`, `notesHtml`,
+  `.cmove`, gp line, "Today's coach ›", fallback note, footnotes, `#coachMini`, `Brief()`. CSS: `.csheet` block in styles.css.
+- **Push URLs**: `#<page>?coach=<kind>` (`/#?coach=morning`, `/#act/<id>?coach=workout`, `/#bedtime?coach=bedtime`,
+  `/#?coach=day`). `render()` strips the `?coach` part with `replaceState` (no hashchange) and opens the sheet at half after
+  the page renders (`pendingCoach`, also works before data loads). `#brief/…` → `briefRedirect()` + `location.replace`.
+  `src/push.js` + `public/story.js` (nudge) send the new form; action titles "Brief" → "Coach". Tests updated
+  (`push.mjs`, `nudge.mjs`). The bedtime page's "Plan this time / Use suggested" is the commit (it was already there).
+- **Back**: `history.state = { d, t }` (depth, trail of Ember hashes behind). `go(hash, { replace })`, `done(hash)` (after a
+  save: `history.go(-n)` back to that page if it's in the trail, else replace), `goBack()` (d = 0 → `parentOf(route)` via
+  `PARENT`, replace), `tabOfRoute` (the tab highlighted when arriving from outside). Every `location.hash =` is now
+  `go`/`done`/`NotFound`. Date arrows (anything in `.datenav`, `.dayhead`, `.seg`) and tab taps replace; date inputs replace.
+  Clicks on a `[data-go]` inside a `.seg` now navigate (the Monthly report's ‹ › were swallowed before). SW: unchanged
+  behaviour (reuse the window), comment says why it lands at depth 0 (an entry Ember didn't make has no state).
+- **Today**: `tgtFacts(d, T, live)` feeds the strain card's ⓘ and the Target page; `tgtStats` lost "Keep the rest of the day
+  easy"; SRI cap gone; Target hit tile merged into Last 7 days ("N of M days in the target"); Steps became a tile with a
+  14-day spark beside Sleep regularity (keeps the pair balanced); stiles = Body Battery, VO₂ max, Sessions; "How to use this"
+  row gone; captions one line. `todoTiles(live)` + `TODO_TILES = false` (guarded call already in Home above the plan card).
+- **Training / Strength / Records**: `strengthSummary()` (hard sets 7 d, muscles in range, 14 recovery chips), `Strength()`
+  (`#strength`), `recordBook()` (memoised per model; `REC_M`, `REC_FOR`; top 3, ties go to the earlier session; `newOnes`
+  = #1 set in last 30 days; strength lifts from `maxes()`), `Records(sel)` (`#records`, `#records/<cat>` scrolls), `recLatest`,
+  Record pills on `Activity` (`.rpills`, tap → that sport's records).
+- **Wider review**: all `more("words ›")` → `more("›")`; Sleep's compact SRI line removed; Training load ratio = value + band
+  word, sentence behind ⓘ, one-line caption; Longevity biggest lever keeps headline + yr, calculation sentence behind ⓘ;
+  Settings → Guides (howto, about, formulas, `about/coach` scrolls to the coach section); footer = build stamp only.
+- **Principle 1** wording updated in CLAUDE.md, the About page and README (round note added).
+
+**Checks**: all `scripts/test/*.mjs` pass; `npm run build` OK; Playwright at 412/800/1280: no page errors, no sideways scroll,
+no POSTs; Today→act→Back = Today; deep `#act/<id>` Back = training; push URL shows the act with the sheet at half, Back =
+training; `#brief/workout/<id>` and `#brief/morning` redirect; snaps peek/half/full, backdrop tap, handle taps, tabs usable
+at peek; date arrows ×2 → night → Back = the day; routine Save → routines, Back → strength; `#act/nope` = Not found.
+
+**Weak points / not done**
+- The coach's code-written "one move" (`X.move.txt`) is no longer shown anywhere in the sheet (the box was removed as asked);
+  the AI still gets it in `takeText`. If Steven misses it, add it as a plain paragraph.
+- Push body texts still say "Tap for today's brief: … one thing to do" (src/push.js `MORNING_BODY`, story.js); words only.
+- Pace records use whole-session average (dur ÷ dist), walks count from 3 km (spec said runs ≥5 km; walks unspecified).
+- Records "Most hard sets" is `a.lift.hard` (logged sessions only); strength e1RM has no top 3 (one value per lift).
+- Hardware back after a push into an already-open window still steps to what that window showed before (that entry exists
+  in the browser's history); the in-app Back goes to the tab. A `postMessage` + `location.replace` from the SW would fix it.
+- Not tested on a real phone: touch drag uses the same pointer events (touch-action: none on the header).

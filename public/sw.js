@@ -1,5 +1,5 @@
 // Network-first; falls back to cache so Today opens offline with the last data.
-const C = "hd-v15.2";
+const C = "hd-v16.0";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/app.js", "/model.js", "/lift.js", "/ui.js", "/insights.js", "/patterns.js", "/coach.js", "/story.js", "/plan.js", "/styles.css", "/icon.svg"]))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
@@ -22,7 +22,9 @@ self.addEventListener("notificationclick", (e) => {
   const d = e.notification.data || {}; e.notification.close();
   const a = (d.actions || []).find((x) => x.action === e.action), url = new URL((a && a.url) || d.url || "/", self.location.origin).href;
   e.waitUntil(Promise.all([seen(d, "clicked"), self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
-    // Reuse an open Ember window (so Back works from where you land); otherwise open the page fresh
+    // Reuse an open Ember window, otherwise open the page fresh. v16.0: either way the page lands as an entry Ember didn't make
+    // (no { d } state), so it counts as depth 0 and its Back goes to the page's own tab, never to whatever the window showed
+    // before. Push URLs are /#<page>?coach=<kind>: the page with the coach on top.
     const w = cs.find((c) => new URL(c.url).origin === self.location.origin);
     if (w) return w.focus().then((f) => (f || w).navigate(url)).catch(() => self.clients.openWindow(url));
     return self.clients.openWindow(url);

@@ -38,8 +38,10 @@ the per-round briefs are in `docs/handovers/`.
 1. **One navigation rule.** The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens
    that thing's own page, with Back to return. Nothing switches tab or expands in place. The in-place controls are the date
    (‹ › arrows step through dates like a picker) and, only where one picture has two readings, a view switch (v15.0: the
-   muscle map's Recovery | Hypertrophy switch recolours the same map; nothing else on the page moves). Pop-up sheets only for Settings, the ⓘ explainers and the coach (v12.0:
-   a sheet you can minimise to check the page underneath and bring back; links inside it open pages as usual).
+   muscle map's Recovery | Hypertrophy switch recolours the same map; nothing else on the page moves). Pop-up sheets only for Settings, the ⓘ explainers and the coach:
+   a sheet you drag between peek, half and full height to see and use the page underneath. It holds only the coach's words
+   and the chat. A push opens its own page with the coach on top. Links inside it open pages as usual. Back returns to the
+   page you came from; from a push or a link, to that page's tab.
 2. **Explanations on tap.** Values, targets, normal bands and charts are always on the page, with the value placed on a
    good / ok / poor scale. The explanation (what it is, what to do, how it's calculated) sits behind the ⓘ next to a title.
 3. **Readable charts.** Labelled axis with units, gridlines you can follow, a ring on today, a caption saying how to read it.

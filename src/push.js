@@ -106,20 +106,20 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, d
   const L = london(now), out = [], want = (type, key) => cfg.on[type] && !done.has(type + "|" + key);
   // Morning: last night's sleep has landed (stored on the wake date) and it's still the morning
   if (want("morning", L.date) && today && today.sTotal > 0 && wakeDate(today.sEnd) === L.date && L.min < MORNING_UNTIL)
-    out.push({ type: "morning", key: L.date, due: now, until: fromLondon(L.date, MORNING_UNTIL), msg: { title: "Your recovery is ready", body: MORNING_BODY[state] || MORNING_BODY.ok, url: "/#brief/morning", actions: [{ action: "a1", title: "Brief", url: "/#brief/morning" }, { action: "a2", title: "Sleep", url: "/#night/" + L.date }] } });
+    out.push({ type: "morning", key: L.date, due: now, until: fromLondon(L.date, MORNING_UNTIL), msg: { title: "Your recovery is ready", body: MORNING_BODY[state] || MORNING_BODY.ok, url: "/#?coach=morning", actions: [{ action: "a1", title: "Coach", url: "/#?coach=morning" }, { action: "a2", title: "Sleep", url: "/#night/" + L.date }] } });
   // After a workout: a session that ended in the last few hours and hasn't had its push
   for (const a of acts) {
     if (!a.startLocal || !want("workout", a.id)) continue;
     const endWall = Date.parse(a.startLocal.slice(0, 19) + "Z") + (a.dur || 0) * 60e3;
     if (!(endWall <= L.wall + 5 * 60e3 && L.wall - endWall < WORKOUT_HOURS * 3600e3)) continue;
     const strength = /strength|weight/i.test(a.type || ""), nm = (a.name || "Workout").slice(0, 60);
-    out.push({ type: "workout", key: a.id, due: now, until: now + (WORKOUT_HOURS * 3600e3 - (L.wall - endWall)), msg: { title: `${nm}: review ready`, body: strength ? "Session saved. Log your sets so the strain and muscle part count them." : "Session saved. Tap for how it went against your usual and what to do next.", url: "/#brief/workout/" + a.id, actions: strength ? [{ action: "a1", title: "Log sets", url: "/#log/" + a.id }, { action: "a2", title: "Brief", url: "/#brief/workout/" + a.id }] : [{ action: "a1", title: "Brief", url: "/#brief/workout/" + a.id }, { action: "a2", title: "Session", url: "/#act/" + a.id }] } });
+    out.push({ type: "workout", key: a.id, due: now, until: now + (WORKOUT_HOURS * 3600e3 - (L.wall - endWall)), msg: { title: `${nm}: review ready`, body: strength ? "Session saved. Log your sets so the strain and muscle part count them." : "Session saved. Tap for how it went against your usual and what to do next.", url: "/#act/" + a.id + "?coach=workout", actions: strength ? [{ action: "a1", title: "Log sets", url: "/#log/" + a.id }, { action: "a2", title: "Coach", url: "/#act/" + a.id + "?coach=workout" }] : [{ action: "a1", title: "Coach", url: "/#act/" + a.id + "?coach=workout" }, { action: "a2", title: "Session", url: "/#act/" + a.id }] } });
   }
   // Bedtime (v10.1, every night): lead minutes before tonight's planned bedtime, else Ember's recommended bedtime
   for (const eve of [L.date, addDays(L.date, -1)]) {
     const bed = plans[eve] || recs[eve], mine = !!plans[eve]; if (!bed || !want("bedtime", eve)) continue;
     const bm = toMin(bed), bedTs = fromLondon(bm < 12 * 60 ? addDays(eve, 1) : eve, bm), due = bedTs - cfg.lead * 60e3;
-    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, bed, mine, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. ${state === "low" ? "Recovery has been low today, so a gentle wind-down now helps you bounce back." : "A good time to start winding down."}`, url: "/#brief/bedtime", actions: [{ action: "a1", title: "Tonight", url: "/#brief/bedtime" }, { action: "a2", title: "Journal", url: "/#journal" }] } });
+    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, bed, mine, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. ${state === "low" ? "Recovery has been low today, so a gentle wind-down now helps you bounce back." : "A good time to start winding down."}`, url: "/#bedtime?coach=bedtime", actions: [{ action: "a1", title: "Tonight", url: "/#bedtime?coach=bedtime" }, { action: "a2", title: "Journal", url: "/#journal" }] } });
   }
   // Sunday: the weekly review (Sun–Sat) and the Longevity score both update on Sunday morning
   if (L.dow === 0 && want("sunday", L.date) && L.min >= SUNDAY_AT && L.min < SUNDAY_UNTIL)
