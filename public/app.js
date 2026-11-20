@@ -3,10 +3,11 @@ import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, sl
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
 import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, homePhase, homeBrief, chipFor, autoPrompt, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
 import { stories as morningStories, libBehaviours } from "./story.js";
+import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, pieceKey, cleanPlan, planList, currentPlan, startPlan, evalWeek, planCtx, planHistory, weekValue, usual, suggestPiece, stepUp, planWarnings, paceLine, weekStartOf, samplePlan } from "./plan.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v13.6 · build 2026-11-20 14:59";
+const BUILD = "v14.0 · build 2026-11-20 17:16";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -18,7 +19,9 @@ let cfg = { ...DEFAULT_CONFIG, ...store.get("cfg", {}) };
 let overrides = { rpe: store.get("rpe", {}), checkin: store.get("checkin", {}) };
 let SRC = null, M = null, loadState = { status: "loading", msg: "" }, lastFetch = 0;
 let DEBT = null;
-const rebuild = () => { M = buildModel(SRC, cfg, overrides); DEBT = sleepDebt(M); PAT = null; };
+const rebuild = () => { seedSample(); M = buildModel(SRC, cfg, overrides); DEBT = sleepDebt(M); PAT = null; };
+// Sample mode (v14.0): a demo plan and a few journal evenings so the plan screens have something to show. Memory only.
+const seedSample = () => { if (!SRC || SRC.source !== "sample" || SRC.inputs.plan) return; const S = samplePlan(SRC.days); SRC.inputs.plan = S.plan; SRC.inputs.journal ||= S.journal; };
 (() => { const u = new URL(location.href), k = u.searchParams.get("k"); if (k) { store.set("k", k); u.searchParams.delete("k"); history.replaceState(null, "", u.pathname + u.hash); } })();
 const token = () => store.get("k", null);
 const isSample = () => SRC && SRC.source === "sample";
@@ -218,6 +221,7 @@ function Home(date) {
       ${debt != null ? `<div class="hrow"><span>Sleep debt</span><b class="${debt >= 120 ? "c-amber" : ""}">${hmL(debt)}</b></div>` : ""}</a>
     <a class="panel tap half" data-go="health"><span class="clbl">Health monitor</span>${hmDots(d)}<span class="hm-w" style="color:${HM_COL[HS.level]}">${HS.word}</span><div class="hrow"><span>${esc(HS.sub)}</span></div></a>
   </section>
+  ${planCard(live)}
   ${sunday ? weekCard(M) : ""}
   <section class="pair">
     ${rtile("m/hrv", "HRV", `${f0(sl.hrv)}<small>ms</small>`, delta(sl.hrv, d.hrv7, "up"), "hrvS", "14 nights ago", "last night")}
@@ -235,7 +239,7 @@ function Home(date) {
     ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}</div></a>`
       : `<a class="panel tap half sleepc" data-go="night/${next ? next.date : d.date}"><span class="clbl">Bed that night</span><span class="hv">${next?.onset != null ? clock(next.onset) : "–"}</span><div class="ks">asleep${next?.total != null ? `, ${hmL(next.total)}` : ""}</div><div class="ks">suggested ${clock(P.bedtime)}</div></a>`}
   </section>
-  ${live ? `<a class="howto tap" data-go="journal"><span>Evening journal${journalFor(eveDate()) ? ": done for tonight ✓" : ": 10 seconds, feeds your patterns"}</span><span class="more">›</span></a><a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>` : ""}
+  ${live && !thePlan() ? `<a class="howto tap" data-go="plan"><span>Weekly plan: pick a few habits for the week</span><span class="more">›</span></a>` : ""}${live ? `<a class="howto tap" data-go="journal"><span>Evening journal${journalFor(eveDate()) ? ": done for tonight ✓" : ": 10 seconds, feeds your patterns"}</span><span class="more">›</span></a><a class="howto tap" data-go="howto"><span>How to use this: morning, before and after training</span><span class="more">›</span></a>` : ""}
   <a class="panel week tap" data-go="target">${sec(live ? "Last 7 days" : "7 days to " + short(d.date), more("strain vs target ›"))}${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.ink, "readiness (dots: good / moderate / poor)"]])}</a>
   ${sunday ? "" : `<a class="howto tap" data-go="week"><span>Weekly review (Sundays): last week against the week before</span><span class="more">›</span></a>`}
   <section class="side">`;
@@ -374,6 +378,7 @@ function HowTo() {
     ${step("bedtime", "Tonight's bedtime", "Aim for it, ±15 minutes. Regular timing matters as much as length.")}</section>
   <section class="panel"><div class="ex-h">Once a week</div>
     ${step("week", "Weekly review (Sunday)", "Last week against the week before, your best and worst day, and one focus.")}
+    ${step("plan", "Weekly plan", "A few habits you pick (Metrics, Behaviours, Activities), measured from your data. Sunday's review says which you met: keep, step up or edit.")}
     ${step("m/hrv", "HRV and resting HR trends", "Several days below your HRV band, or above your resting-HR band, means ease off and sleep more.")}
     ${step("consistency", "Sleep consistency", "A tight window and regularity of 87+ are the goal.")}
     ${step("target", "Target hit rate", "Most days within 1 of the target, and readiness holding up, means the training is working.")}</section>
@@ -1166,6 +1171,7 @@ function Week() {
     <div class="seg"><button data-wb="1" ${wkBack >= 7 ? "disabled" : ""}>‹</button><button data-wb="-1" ${wkBack === 0 ? "disabled" : ""}>›</button></div></div></section>
   ${explain({ what: "Last complete week (Sunday to Saturday) against the week before, so you can see whether the habits that matter moved. It's ready each Sunday morning, and shows on Today that day.", todo: "Read the focus, then pick one thing for the week. The best and worst day show what helped and what cost you.", how: { fid: "INS-3" }, F })}
   <section class="panel focusp">${sec("One focus for this week")}<a class="tap" data-go="${W.focus.go}"><div class="kv sm">${esc(W.focus.txt)}</div></a></section>
+  ${weekPlanSection(weekStartOf(W.start))}
   <section class="panel wide">${sec("This week vs last")}<table class="kv wk4"><tr class="ks"><td></td><td>this</td><td>last</td><td>change</td></tr>
     ${row("m/sleep", "Sleep, average a night", a.sleep, b.sleep, hmL, "up")}
     ${row("m/debt", "Sleep debt <span class=ks>vs your " + hmL(W.need) + " need</span>", a.debt, b.debt, hmL, "down")}
@@ -1191,6 +1197,7 @@ function Week() {
   <a class="panel tap" data-go="month">${sec("Monthly report", more("last month ›"))}<div class="ks">The month just ended: VO₂ max, resting HR, HRV, sleep, bedtimes, training and patterns.</div></a>
   </div>${Footer()}`;
   view.querySelectorAll("[data-wb]").forEach((x) => (x.onclick = () => { wkBack = Math.max(0, Math.min(7, wkBack + +x.dataset.wb)); render(); }));
+  bindWeekPlan(weekStartOf(W.start));
   // v12.0: the Opus paragraph is optional; without AI this section stays hidden and the review is complete as it is
   if (aiOn()) aiFill($("#wAi"), "weekly", [`Week ${short(W.start)}–${short(W.end)}.`, `Sleep ${hmL(a.sleep)} a night (week before ${hmL(b.sleep)}), sleep debt ${hmL(a.debt)}.`, `HRV ${f0(a.hrv)} ms (${f0(b.hrv)}), resting HR ${f1(a.rhr)} bpm (${f1(b.rhr)}), readiness ${f0(a.ready)} (${f0(b.ready)}).`, `${a.hit} of ${a.hitOf} days in the strain target.`, `Training ${hmL(xa.train)}, zone 4–5 ${f0(xa.z45)} min, ${f1(xa.hard)} hard sets, ${f0(xa.steps)} steps a day.`, xa.bed != null ? `Average bedtime ${clock(xa.bed)} (± ${f0(xa.bedSd)} min).` : "", X.hs.a != null ? `Longevity age ${f1(X.hs.a)} (${f1(X.hs.b)}).` : "", `Focus: ${W.focus.txt}`].join(" "), "", { report: true, words: 110, show: $("#wAiP") });
 }
@@ -1339,6 +1346,200 @@ async function Notify() {
   };
   const off = $("#pn-off"); if (off) off.onclick = async () => { try { const s = await mySub(); if (s) { await pushApi("/unsub", { endpoint: s.endpoint }); await s.unsubscribe(); } } catch {} Notify(); };
   const tb = $("#pn-test"); if (tb) tb.onclick = async () => { tb.disabled = true; msg("Sending…"); try { const r = await pushApi("/test", {}); msg(r.results?.every((x) => x.ok) ? "Sent. It should appear within a few seconds." : "Failed: " + (r.results?.map((x) => x.code || x.detail).join(", ") || r.error)); } catch (e) { msg("Failed: " + e.message); } setTimeout(Notify, 4000); };
+}
+
+// ---------- WEEKLY PLANS (v14.0, v4 round 1) ----------
+// The engine is public/plan.js (pure; the Worker uses it from round 2). A plan is configuration: D1 input kind "plan", one
+// row per plan, never deleted (a replaced plan is kept with end + endHow). Sample mode keeps everything in memory.
+// Pages: #plan (this week + weeks met), #piece/<i> (one piece, its own chart), #planedit (the builder), #planedit/confirm
+// (replace step), #planedit/end (end step). The Today card and the weekly review's Plan section link here.
+const PLAN_COL = COL.teal;
+const planInp = () => SRC?.inputs?.plan || {};
+const pctx = () => planCtx(M, SRC?.inputs?.journal || {}, jconf().custom);
+const thePlan = () => currentPlan(planInp());
+const ST_TXT = { met: "Met", on: "On track", behind: "Behind", missed: "Missed", replaced: "Replaced", ended: "Ended", paused: "Paused", off: "–" };
+const ST_C = { met: COL.green, on: COL.green, behind: COL.amber, out: COL.amber, missed: COL.amber, replaced: COL.muted, ended: COL.muted, paused: COL.muted, off: COL.muted };
+const stPill = (st, txt) => `<span class="ppill" style="color:${ST_C[st] || COL.muted};border-color:${ST_C[st] || COL.muted}">${txt || ST_TXT[st] || PIECE_STATE[st] || st}</span>`;
+const pLabel = (p) => pieceDef(p.type).label(p.v, { custom: jconf().custom });
+const secName = (k) => SECTIONS.find((s) => s.k === k)?.name || k;
+const wkLbl = (ws) => `${short(ws)}–${short(addDays(ws, 6))}`;
+// progress of one piece as a bar: what you have against the (scaled) target
+const pBar = (r) => { const D = pieceDef(r.type); if (r.has == null || !r.target) return "";
+  const fr = D.kind === "count" || D.kind === "total" ? r.has / r.target : Math.min(1.2, r.has / r.target);
+  return `<div class="lbar pl"><i style="width:${Math.max(3, Math.min(100, fr * 100))}%;background:${ST_C[r.state] || PLAN_COL}"></i></div>`; };
+function planCard(live) {
+  const P = thePlan();
+  if (!live) return "";
+  if (!P) return "";
+  const W = evalWeek(P, weekStartOf(M.today.date), pctx());
+  const head = W.status === "paused" ? "Paused (illness/travel mode)" : W.status === "met" ? `All ${W.n} done` : `${W.onTrack} of ${W.n} on track`;
+  return `<a class="panel tap planc" data-go="plan"><div class="row sp"><span class="clbl">This week's plan</span>${more("plan ›")}</div>
+    <div class="row sp"><span class="hv sm">${head}</span>${stPill(W.status)}</div>
+    <div class="pmini">${W.pieces.map((x) => `<span><i style="background:${ST_C[x.r.state]}"></i>${esc(pieceDef(x.p.type).short(x.p.v, { custom: jconf().custom }))}</span>`).join("")}</div></a>`;
+}
+function Plan() {
+  const P = thePlan(), C = pctx(), H = planHistory(planInp(), C);
+  info("Weekly plan", `<p><b>What it is.</b> A few habits you pick for the week, each measured on its own from what Ember already records (the evening journal is the only thing you enter). The week is met when every piece is met. It's guidance: nothing nags you.</p>
+    <p><b>Three kinds of piece.</b> <b>Metrics</b>: numbers you drive directly (sleep, steps, training minutes). <b>Behaviours</b>: from your evening journal (e.g. no alcohol on 5 evenings). <b>Activities</b>: recorded sessions by type (e.g. 2 padel sessions). Results like HRV, resting HR or VO₂ max aren't pieces: they're what the habits aim to move.</p>
+    <p><b>Weeks.</b> Sunday to Saturday. Sleep pieces count the nights that end Sunday to Saturday morning, so the week is complete at the end of Saturday. Starting mid-week makes a part week: day counts and weekly totals scale to the days left. Averages don't scale.</p>
+    <p><b>On track</b> means you're at or ahead of an even pace for the days gone. <b>Behind</b> means you can still make it. <b>Out of reach</b> means not enough days are left for that piece.</p>
+    <p><b>Illness / travel mode</b> pauses the plan: those days leave the week and the targets scale down with them. Replacing or ending a plan mid-week closes that week as "replaced", never "missed".</p>`);
+  if (!P) {
+    view.innerHTML = back() + `<h1 class="ptitle">Weekly plan</h1><div class="cols">
+    <section class="panel wide"><div class="kv sm">No plan yet.</div><p class="ks">Pick up to ${MAX_PIECES} habits for the week from three sections: Metrics (sleep, steps, training minutes), Behaviours (your journal) and Activities (sessions by type). Each is measured from your data; the week is met when all are.</p>
+      <button class="btn wide" id="pl-new">Build your plan</button></section>
+    ${H.weeks.length ? planWeeksPanel(H) : ""}</div>${Footer()}`;
+    $("#pl-new").onclick = () => { planDraft = null; location.hash = "planedit"; };
+    return;
+  }
+  const ws = weekStartOf(M.today.date), W = evalWeek(P, ws, C), recent = H.scored.slice(0, 8);
+  const head = W.status === "paused" ? "Paused" : W.status === "met" ? `All ${W.n} done` : `${W.onTrack} of ${W.n} on track`;
+  const bySec = SECTIONS.map((s) => [s, W.pieces.map((x, i) => ({ ...x, i })).filter((x) => x.p.sec === s.k)]).filter(([, l]) => l.length);
+  view.innerHTML = back() + `<h1 class="ptitle">Weekly plan</h1><div class="cols">
+  <section class="panel hero-d" style="--acc:${PLAN_COL}"><div class="row sp"><div><div class="kl">This week · ${wkLbl(ws)}</div><div class="huge">${head}</div>
+      <div class="ks">${W.part ? "Part week: targets scaled to the days in the plan. " : ""}${W.pieces.some((x) => x.r.rows.some((r) => r.away)) ? "Illness/travel days are left out. " : ""}Plan since ${dlong(P.start)}.</div></div>${stPill(W.status)}</div></section>
+  ${bySec.map(([s, l]) => `<section class="panel">${sec(s.name)}${l.map((x) => `<a class="prow tap" data-go="piece/${x.i}"><div class="row sp"><b>${esc(pLabel(x.p))}</b>${stPill(x.r.state)}</div>${pBar(x.r)}<div class="ks">${esc(paceLine(x, C))}</div></a>`).join("")}</section>`).join("")}
+  <section class="panel">${sec("Weeks met")}<div class="kv sm">${recent.length ? `${recent.filter((w) => w.status === "met").length}<small> of the last ${recent.length}</small>` : "–"}</div>
+    <div class="ks">${recent.length ? "Full weeks scored met or missed. Replaced, ended and paused weeks aren't counted." : "Your first week is scored at the end of Saturday."}</div></section>
+  ${H.weeks.length ? planWeeksPanel(H) : ""}
+  <section class="panel wide"><div class="row wrap" style="gap:8px"><button class="btn" id="pl-edit">Edit or replace plan</button><button class="btn ghost" id="pl-end">End plan</button></div>
+    <div class="ks" style="margin-top:8px">Any change starts a new plan from today and keeps this one in your history; you confirm it first.</div></section>
+  </div>${Footer()}`;
+  $("#pl-edit").onclick = () => { planDraft = null; location.hash = "planedit"; };
+  $("#pl-end").onclick = () => { location.hash = "planedit/end"; };
+}
+function planWeeksPanel(H) {
+  return `<section class="panel wide">${sec("Past weeks")}<table class="kv ptab">${H.weeks.slice(0, 8).map((w) => `<tr><td>${wkLbl(w.ws)}${w.part ? ` <span class="ks">part</span>` : ""}</td><td>${w.status === "paused" || w.status === "off" ? "" : `${w.met} of ${w.n} pieces`}</td><td>${stPill(w.status)}</td></tr>`).join("")}</table></section>`;
+}
+// One piece: this week day by day, and its weekly value over 12 weeks against the target (the target zone is the chart's one band).
+function PlanPiece(arg) {
+  const P = thePlan(), i = +arg, p = P?.pieces?.[i]; if (!p) { location.hash = "plan"; return; }
+  const D = pieceDef(p.type), C = pctx(), ws0 = weekStartOf(M.today.date), x = { p, r: evalWeek(P, ws0, C).pieces[i].r };
+  const weeks = Array.from({ length: 12 }, (_, k) => addDays(ws0, -7 * (11 - k))).filter((w) => w >= weekStartOf(M.days[0].date));
+  const vals = weeks.map((w) => weekValue(p, w, C)), tgt = D.kind === "count" ? p.v.n : p.type === "act" ? p.v.n : p.v.x, u = usual(p, C);
+  const fmtW = D.kind === "count" ? (v) => f0(v) : D.fmt, unit = D.kind === "count" ? D.unit : D.type === "sleepAvg" ? "h" : D.type === "act" ? "sessions" : D.unit;
+  const yv = D.type === "sleepAvg" ? (v) => (v == null ? null : v / 60) : (v) => v;
+  const hi = Math.max(tgt, ...vals.filter((v) => v != null)) * (D.kind === "count" ? 1 : 1.15);
+  charts.pp = (w) => chart({ w, x: weeks, h: 210, yMin: D.kind === "end" ? Math.min(60, ...vals.filter((v) => v != null)) : 0, yMax: D.kind === "count" ? 7 : undefined, fmt: D.type === "sleepAvg" ? f1 : f0, unit,
+    bands: [{ lo: yv(tgt), hi: yv(D.kind === "count" ? 7 : hi), c: COL.green, op: 0.14 }],
+    series: [{ v: vals.map(yv), bars: true, c: PLAN_COL, label: D.kind === "count" ? D.unit : "this week", fmt: (v) => (D.type === "sleepAvg" ? hmL(v * 60) : fmtW(v)), colorFn: (v, k) => (weeks[k] < P.start ? COL.muted : v != null && v >= yv(tgt) - 1e-9 ? COL.green : PLAN_COL) }],
+    you: weeks.length - 1, youLabel: "this week", xticks: Math.min(3, weeks.length - 1), xfmt: (s, f) => (f ? "Week of " + dlabel(s) : short(s)),
+    caption: `Each bar is one week (Sun–Sat); the ring is this week, so far. The green band is the target (${esc(D.label(p.v, C))}) and up. Green bars met it; grey bars are before this plan started.` });
+  const rows = x.r.rows.map((r) => { const d = r.d, v = r.val;
+    const shown = D.journal ? "" : D.kind === "count" ? (d && !r.future ? (D.fmtDay ? D.fmtDay(d) : "") : "") : v != null ? D.fmt(v) : r.future ? "" : "–";
+    const mark = !r.covered ? `<span class="ks">not in plan</span>` : r.away ? `<span class="ks">paused</span>` : r.future ? `<span class="ks">to come</span>` : D.kind === "count" ? (v === true ? `<b class="c-green">✓</b>` : v === false ? `<span class="ks">✗</span>` : `<span class="ks">${D.journal ? "not logged" : "no data"}</span>`) : "";
+    return `<tr${d ? ` class="tap" data-go="${D.journal ? "journal/" + r.date : "day/" + r.date}"` : ""}><td>${wday(r.date)} ${short(r.date)}</td><td>${shown}</td><td>${r.isToday && !mark.includes("✓") ? `<span class="ks">today</span> ` : ""}${mark}</td></tr>`; }).join("");
+  view.innerHTML = back() + `<h1 class="ptitle">${esc(pLabel(p))}</h1><div class="cols">
+  <section class="panel hero-d" style="--acc:${PLAN_COL}"><div class="row sp"><div><div class="kl">${secName(p.sec)} · this week</div><div class="huge">${x.r.has == null ? "–" : D.kind === "count" ? `${x.r.has}<small> of ${x.r.target}</small>` : D.kind === "total" ? `${fmtW(x.r.has)}<small> of ${fmtW(x.r.target)}</small>` : D.fmt(x.r.has)}</div>
+    <div class="ks">${esc(paceLine(x, C))}</div></div>${stPill(x.r.state)}</div>${pBar(x.r)}</section>
+  ${explain({ what: `${esc(D.label(p.v, C))}. ${esc(D.from)}`, todo: D.kind === "count" ? "Each day or evening that meets it is a tick; the week is met at the target. Behind just means fewer ticks than an even pace so far." : "The week is met when the total (or the average) reaches the target by the end of Saturday.", how: { inputs: { "Your usual (median of the last 8 full weeks)": u == null ? "no data" : fmtW(u), "Target this week": fmtW(x.r.target), "Days in the plan this week": x.r.nAct } } })}
+  <section class="panel wide">${sec("Last 12 weeks")}${slot("pp")}<div class="ks">Your usual: <b>${u == null ? "–" : fmtW(u)}</b> a week (median of the last 8 full weeks).</div></section>
+  <section class="panel">${sec("This week, day by day")}<table class="kv ptab">${rows}</table></section>
+  <a class="panel tap" data-go="${D.go}">${sec("Where it comes from", more("open ›"))}<div class="ks">${esc(D.from)}</div></a>
+  </div>${Footer()}`;
+  mount();
+}
+// The builder. planDraft holds the pieces being edited (memory only) until he starts or confirms the plan.
+let planDraft = null;
+const draftNew = () => ({ pieces: (thePlan()?.pieces || []).map((p) => ({ ...p, v: { ...p.v } })) });
+function QUICK(C) {
+  const s = (t, extra) => suggestPiece(t, C, extra), up = (t, extra) => stepUp(s(t, extra));
+  return [
+    ["Better sleep", "A little more sleep, a regular bedtime, caffeine cut-off.", () => [up("sleepAvg"), s("asleepBy", { n: 5 }), s("jno", { k: "caffeine", n: 5 })]],
+    ["Fitness", "One step more hard work, sessions as usual.", () => [up("z45"), s("act", { cat: "any" }), s("steps")]],
+    ["Stronger", "Two strength sessions and a bit more lifting time.", () => [{ ...s("act", { cat: "strength" }), v: { cat: "strength", n: Math.max(2, s("act", { cat: "strength" }).v.n) } }, up("strengthMin")]],
+    ["Recover week", "Rest days, more sleep, no alcohol.", () => [s("restDays", { n: 2 }), up("sleepAvg"), s("jno", { k: "alcohol", n: 6 })]],
+  ];
+}
+function PlanEdit(step) {
+  const cur = thePlan(), C = pctx();
+  if (step === "end") return PlanEnd(cur);
+  if (!planDraft) planDraft = draftNew();
+  if (step === "confirm") return PlanConfirm(cur, C);
+  const D0 = planDraft.pieces, full = D0.length >= MAX_PIECES, have = new Set(D0.map(pieceKey)), J = jconf();
+  const cats = Object.keys(ACT_CATS).filter((k) => k === "any" || M.days.slice(-180).some((d) => d.acts.some((a) => a.cat === k)));
+  const jItems = [...JOURNAL_CATALOG, ...J.custom];
+  const opt = (f, val) => {
+    if (f.journal) return JOURNAL_SECTIONS.map(([sk, sn]) => [sn, jItems.filter((j) => j.s === sk)]).filter(([, l]) => l.length).map(([sn, l]) => `<optgroup label="${esc(sn)}">${l.map((j) => `<option value="${j.k}" ${j.k === val ? "selected" : ""}>${esc(j.name)}</option>`).join("")}</optgroup>`).join("") + (J.custom.length ? `<optgroup label="Your own">${J.custom.map((j) => `<option value="${j.k}" ${j.k === val ? "selected" : ""}>${esc(j.name)}</option>`).join("")}</optgroup>` : "");
+    if (f.cats) return cats.map((k) => `<option value="${k}" ${k === val ? "selected" : ""}>${ACT_CATS[k][2]}</option>`).join("");
+    const o = []; for (let v = f.min; v <= f.max + 1e-9; v += f.step) o.push(`<option value="${v}" ${Math.abs(v - val) < 1e-9 ? "selected" : ""}>${esc(f.fmt(v))}</option>`); return o.join("");
+  };
+  const usualTxt = (p, wk = true) => { const D = pieceDef(p.type), u = usual(p, C); if (u == null) return D.journal ? "not logged yet" : "no data yet";
+    const num = f1(u).replace(/\.0$/, ""), pw = wk ? " a week" : "";
+    return D.kind === "count" ? `${num} ${u === 1 ? D.unit.replace(/s$/, "") : D.unit}${pw}` : p.type === "act" ? `${num}${pw}` : D.kind === "total" ? `${f0(u)} min${pw}` : D.kind === "avg" ? `${D.fmt(u)}${wk ? (p.type === "steps" ? " a day" : " a night") : ""}` : D.fmt(u); };
+  const row = (p, i) => { const D = pieceDef(p.type);
+    return `<div class="pedit"><div class="row sp"><b>${esc(pLabel(p))}</b><button class="btn ghost sm" data-rm="${i}" aria-label="Remove">Remove</button></div>
+      <div class="ks">${secName(p.sec)} · your usual ${esc(usualTxt(p))}</div>
+      <div class="row wrap pfields">${D.fields.map((f) => `<label class="pf"><span>${f.label}</span><select data-pi="${i}" data-pk="${f.k}">${opt(f, p.v[f.k])}</select></label>`).join("")}</div></div>`; };
+  const pickBtn = (D) => { const sample = suggestPiece(D.type, C), dup = !D.journal && D.type !== "act" && have.has(pieceKey(sample));
+    return `<button class="btn ghost pick" data-add="${D.type}" ${full || dup ? "disabled" : ""}><span>${esc(D.pick)}</span><span class="ks">${dup ? "in your plan" : D.journal ? "from your journal" : "usual " + esc(usualTxt(sample, false))}</span></button>`; };
+  const W = planWarnings(D0, C, M), newJ = D0.filter((p) => pieceDef(p.type).journal && !J.tracked.includes(p.v.k)).map((p) => journalItem(p.v.k, J.custom).name);
+  const same = cur && JSON.stringify(cur.pieces) === JSON.stringify(cleanPlan(D0, C));
+  info("Building a plan", `<p>Pick up to ${MAX_PIECES} pieces. Each starts at your usual (the median of your last 8 full weeks); change the value with its picker. A piece above your usual is a new habit: one at a time sticks best, and Ember says so, but never stops you.</p><p>Nothing is saved until you press Start (or Review and replace, then confirm).</p>`);
+  view.innerHTML = back() + `<h1 class="ptitle">${cur ? "Edit your plan" : "Build your plan"}</h1><div class="cols">
+  <section class="panel wide">${sec(`Your plan · ${D0.length} of ${MAX_PIECES}`)}${D0.length ? D0.map(row).join("") : `<div class="ks">Nothing picked yet. Add pieces below, or start from one of the quick starts.</div>`}
+    ${W.length ? `<div class="notice" style="margin-top:10px">${W.map(esc).join("<br>")}</div>` : ""}
+    ${newJ.length ? `<div class="ks" style="margin-top:8px">Adds to your evening journal: ${newJ.map(esc).join(", ")}. It stays tracked after the plan ends.</div>` : ""}
+    <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="pe-go" ${!D0.length || same ? "disabled" : ""}>${cur ? "Review and replace" : "Start this plan"}</button>${D0.length ? `<button class="btn ghost" id="pe-clear">Clear</button>` : ""}</div>
+    <div class="ks">${same ? "No changes yet." : cur ? "You'll see both plans before anything changes." : `Starts today (${dlong(M.today.date)}): this week is a part week.`}</div></section>
+  ${!D0.length ? `<section class="panel wide">${sec("Quick starts")}${QUICK(C).map(([n, t], k) => `<button class="btn ghost pick" data-q="${k}"><span>${n}</span><span class="ks">${t}</span></button>`).join("")}<div class="ks">Built from your own last 8 weeks. You can change every piece before starting.</div></section>` : ""}
+  ${SECTIONS.map((s) => `<section class="panel">${sec("Add from " + s.name)}<div class="ks" style="margin-bottom:6px">${s.txt}</div>${[...new Set(CATALOG.filter((D) => D.sec === s.k).map((D) => D.grp))].map((g) => `${s.k === "metrics" ? `<div class="jsec">${g}</div>` : ""}${CATALOG.filter((D) => D.sec === s.k && D.grp === g).map(pickBtn).join("")}`).join("")}</section>`).join("")}
+  </div>${Footer()}`;
+  const redraw = () => PlanEdit();
+  view.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { planDraft.pieces.splice(+b.dataset.rm, 1); redraw(); }));
+  view.querySelectorAll("[data-pi]").forEach((s) => (s.onchange = () => { const p = planDraft.pieces[+s.dataset.pi], f = pieceDef(p.type).fields.find((q) => q.k === s.dataset.pk); p.v[s.dataset.pk] = f.journal || f.cats ? s.value : +s.value; redraw(); }));
+  view.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => { if (planDraft.pieces.length >= MAX_PIECES) return; const t = b.dataset.add, D = pieceDef(t);
+    let extra = {}; if (D.journal) { const taken = new Set(planDraft.pieces.filter((p) => pieceDef(p.type).journal).map((p) => p.v.k)); const pool = t === "jno" ? [...J.tracked.filter((k) => AVOID.has(k)), ...AVOID] : [...J.tracked.filter((k) => !AVOID.has(k) && k !== "ill" && k !== "travel"), "stretch", "reading", "winddown", "meditation"]; extra.k = pool.find((k) => !taken.has(k)) || pool[0]; }
+    if (t === "act") { const taken = new Set(planDraft.pieces.filter((p) => p.type === "act").map((p) => p.v.cat)); extra.cat = cats.find((k) => !taken.has(k)) || "any"; }
+    planDraft.pieces.push(suggestPiece(t, C, extra)); redraw(); }));
+  view.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { planDraft.pieces = cleanPlan(QUICK(C)[+b.dataset.q][2](), C); redraw(); }));
+  const go = $("#pe-go"); if (go) go.onclick = () => { if (cur) location.hash = "planedit/confirm"; else commitPlan(); };
+  const cl = $("#pe-clear"); if (cl) cl.onclick = () => { planDraft.pieces = []; redraw(); };
+}
+// Writes the new plan (and closes the old one as replaced), adds journal behaviours it needs to My journal.
+function commitPlan() {
+  const C = pctx(), pieces = cleanPlan(planDraft?.pieces, C); if (!pieces.length) return;
+  for (const [k, v] of startPlan(planInp(), pieces, M.today.date, new Date().toISOString())) saveIn("plan", k, v);
+  const J = jconf(), add = pieces.filter((p) => pieceDef(p.type).journal && !J.tracked.includes(p.v.k)).map((p) => p.v.k);
+  if (add.length) saveConf({ tracked: [...J.tracked, ...new Set(add)], custom: J.custom });
+  planDraft = null; location.hash = "plan";
+}
+function PlanConfirm(cur, C) {
+  const next = cleanPlan(planDraft.pieces, C); if (!cur || !next.length) { location.hash = "planedit"; return; }
+  const list = (ps) => ps.map((p) => `<li>${esc(pLabel(p))}</li>`).join("");
+  view.innerHTML = back() + `<h1 class="ptitle">Replace your plan?</h1><div class="cols">
+  <section class="panel">${sec("Current plan · since " + short(cur.start))}<ul class="plist">${list(cur.pieces)}</ul></section>
+  <section class="panel" style="--acc:${PLAN_COL}">${sec("New plan · from today")}<ul class="plist">${list(next)}</ul></section>
+  <section class="panel wide"><p class="ks">The new plan starts today, ${dlong(M.today.date)}, as a part week. This week closes for the old plan as <b>replaced</b>, never missed. The old plan stays in your history.</p>
+    <div class="row wrap" style="gap:8px"><button class="btn" id="pc-yes">Replace plan</button><button class="btn ghost" id="pc-no">Back to editing</button></div></section></div>${Footer()}`;
+  $("#pc-yes").onclick = commitPlan; $("#pc-no").onclick = () => history.back();
+}
+function PlanEnd(cur) {
+  if (!cur) { location.hash = "plan"; return; }
+  view.innerHTML = back() + `<h1 class="ptitle">End your plan?</h1><div class="cols">
+  <section class="panel wide"><ul class="plist">${cur.pieces.map((p) => `<li>${esc(pLabel(p))}</li>`).join("")}</ul>
+    <p class="ks">It ends today. This week is marked <b>ended</b>, never missed, and the plan stays in your history. Journal behaviours it added stay tracked.</p>
+    <div class="row wrap" style="gap:8px"><button class="btn" id="pn-yes">End plan</button><button class="btn ghost" id="pn-no">Keep it</button></div></section></div>${Footer()}`;
+  $("#pn-yes").onclick = () => { saveIn("plan", cur.id, { ...cur, end: M.today.date, endHow: "ended", endAt: new Date().toISOString() }); location.hash = "plan"; };
+  $("#pn-no").onclick = () => history.back();
+}
+// The weekly review's Plan section: the reviewed week's result, then Keep / Step up / Edit for the plan that's running.
+function weekPlanSection(ws) {
+  const we = addDays(ws, 6), C = pctx(), plans = planList(planInp()).filter((p) => p.start <= we && (!p.end || p.end > ws));
+  const P = plans[plans.length - 1], cur = thePlan();
+  if (!P) return cur ? "" : `<a class="panel tap wide" data-go="plan">${sec("Plan", more("build one ›"))}<div class="ks">No plan that week. A weekly plan is a few habits you pick, measured from your data.</div></a>`;
+  const W = evalWeek(P, ws, C), canAct = cur && cur.id === P.id && wkBack === 0, kept = store.get("planKept", null) === ws;
+  const head = W.status === "paused" ? "Paused" : W.status === "replaced" || W.status === "ended" ? `${W.status === "replaced" ? "Replaced" : "Ended"} mid-week` : `${W.met} of ${W.n} pieces met`;
+  return `<section class="panel wide">${sec("Plan", stPill(W.status))}<div class="kv sm">${head}</div>
+    <table class="kv">${W.pieces.map((x, i) => `<tr${cur && cur.id === P.id ? ` class="tap" data-go="piece/${i}"` : ""}><td>${esc(pLabel(x.p))}</td><td>${stPill(x.r.state)}</td></tr>`).join("")}</table>
+    ${canAct ? `<div class="ks" style="margin:8px 0 6px">For this week: Keep it as it is, step up the pieces you met${W.met ? "" : " (none were met, so there's nothing to step up)"}, or edit it.</div><div class="row wrap" style="gap:8px"><button class="btn ${kept ? "ghost" : ""}" id="wp-keep">${kept ? "Kept ✓" : "Keep"}</button><button class="btn ghost" id="wp-up" ${W.met ? "" : "disabled"}>Step up</button><button class="btn ghost" id="wp-edit">Edit</button></div>` : ""}</section>`;
+}
+function bindWeekPlan(ws) {
+  const k = $("#wp-keep"); if (!k) return;
+  k.onclick = () => { store.set("planKept", ws); render(); };
+  $("#wp-edit").onclick = () => { planDraft = null; location.hash = "planedit"; };
+  // Step up: the met pieces go up one step; the others stay as they are. Goes through the same confirm.
+  $("#wp-up").onclick = () => { const W = evalWeek(thePlan(), ws, pctx()); planDraft = { pieces: W.pieces.map((x) => (x.r.state === "met" ? stepUp(x.p) : { ...x.p, v: { ...x.p.v } })) }; location.hash = "planedit/confirm"; };
 }
 
 // ---------- JOURNAL, ILLNESS / TRAVEL, PATTERNS (v11.0, v3 round 2) ----------
@@ -1723,7 +1924,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   ({ "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, mode: Mode, patterns: Patterns, brief: () => Brief(arg, location.hash.split("/")[2]), month: () => Month(arg) }[r || ""] || (() => Home()))();
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, brief: () => Brief(arg, location.hash.split("/")[2]), month: () => Month(arg) }[r || ""] || (() => Home()))();
   askButton(r);
 }
 document.addEventListener("click", (e) => {
