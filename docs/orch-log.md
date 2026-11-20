@@ -163,3 +163,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 09:24 UTC · Steven 09:20 asked C's downsides → r55 worker answering on task; next 09:40. Orch $10.47, 51%.
 - 20 Nov 09:26 UTC · r55 worker answered C downsides (comment 6j3mrVfrf9CfmFh8): revised pick hybrid B then C; Workers Paid $5/mo likely for C (asked him). Complete w/o comment = hybrid + Workers Paid. Next 09:40.
 - 20 Nov 09:41 UTC · Steven 09:28 (6j3mv4GCRHgmfpcg): 'does B railroad the AI again?' → relayed to r55 worker to answer; next 09:57 (trig_017Fymnd6Ywf13u8sj3SWzLw). Orch $11.78, 53%.
+- 20 Nov 09:42 UTC · r55 worker answered railroading (6j3mxCCjRrV5RGCg): moderate risk under B, guarded; rec still hybrid, 'straight to C' offered. Waiting on Steven. Next 09:57.
