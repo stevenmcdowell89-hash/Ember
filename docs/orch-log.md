@@ -200,3 +200,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 17:04 UTC · Steven 16:57 v4 picks (1B,2A,3A+green days,4A→v5 subtasks,order ours) + 17:01 (3 WHOOP sections) → v5 subtasks added; Opus worker session_01Rng7AHfHgVVoZnoCeevvak (r63, v4 round 1 plans); reply 6j3rCrJq5WJVfPcg. Next 17:18.
 - 20 Nov 17:12 UTC · Steven edited his v4 16:57 answer (point 3: habits only, AI suggests habits for goals like VO2 max) → relayed to r63 (now); reply corrected.
 - 20 Nov 17:19 UTC · quiet; r63 building (artifact 4EVj5V3PU2AHucLYZnsWEE). Next 17:34.
+- 20 Nov 17:22 UTC · v14.0 checked (clean; quick-start squeeze bug + strength usual 0) → v14.1 relayed; comment 6j3rHjVQv7hg34Vg. Next 17:36.
