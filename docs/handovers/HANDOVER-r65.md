@@ -120,3 +120,20 @@ replied "I didn't say it was a rough night".
   take per surface today: morning from meta coach_am, day/evening/workout from ai_cache: brief, push, move) goes into the
   chat system prompt as TOLD TODAY, with the rule: never deny it; quote it; if it was wrong, say so and correct it.
 - Tests: new `aibug.mjs` (5); all suites pass. No AI calls by me (no key); nothing written to his D1.
+
+## 23:29 questions (answered 23:40, comment 6j3wH2H7jhM9h5J8; v4 → Needs me, C_Decision). No code change.
+1. **Chest 3.6:** bench 4×10 (17 Nov) has no effort tap (old log, rir null) → DEFAULT_EFF 7 → credit 0.9 → 3.6. Proposed fix
+   in every option: no tap = full credit (effCredit(10)), and the session page says "no effort tap".
+2. **KB counting** (front delts 20 = 17 Nov bench 4 + 7 ABC presses as 7 sets → 10 cap; 20 Nov 17×4 C&P 15.3 → 10 cap).
+   Research (subagent, PubMed abstracts read): Baz-Valle 2021 PMID 30063555 (set counting valid for 6–20+ reps); Robinson
+   2024 PMID 38970765 (proximity to failure); Schoenfeld 2014 PMID 24714538 (3RM sets need more sets); Lasevicius 2018
+   PMID 29564973 and Carvalho 2022 PMID 35015560 (tonnage not better); Schoenfeld 2019 PMID 30558493 and Pelland 2026
+   PMID 41343037 (frequency negligible when volume-equated). Options: **A (rec) rep pooling** (sets ≥ 6 reps count as now;
+   sets ≤ 5 reps pool reps per muscle per session, 6 reps = 1 set, × effort credit; heuristic, labelled estimate); B tiers
+   (5+ = 1, 3–4 = ½, 1–2 = ¼); C keep. Under A this week ≈ front delts 15, quads 3.5, glutes 16. Complex under A: a
+   muscle's reps per round = reps of the parts where it has its best role (glutes ABC = 2 + 3 = 5 a round).
+3. **KB source:** StrengthLog stays the base. Jefit lists KB clean = back + biceps + shoulders (fetched); Lyons 2017 PMID
+   28394829 measured biceps/delts in the clean (no difference vs swing/snatch). KB press EMG (PMIDs 36560129, 38432822,
+   41944385) and swing EMG (McGill 21997449, Zebis 22736206) agree with StrengthLog. Options: **A (rec)** StrengthLog +
+   labelled KB adjustment: clean (and the clean in C&P) adds back ½ and biceps ½; B as is (he edits); C Jefit for KB.
+   Cost: one short round (v16.5), $0 running. Deploy only with the orchestrator's OK.
