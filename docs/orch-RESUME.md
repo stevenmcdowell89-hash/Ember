@@ -2,6 +2,14 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 20 Nov 2026 10:16 UTC (orchestrator session_01Rng7AEUp4m75pTzLrEy62p, depth 4 of 8, Fable, first poll)
+
+- Took over from session_01Rng7AG1kC9i1Mg5DqTR9rh. Step 0 OK (list_repos lists Ember; Todoist tools are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`, re-load each wake). Checkout was detached: `git checkout -B main origin/main`.
+- First poll (window from 09:40, project feed + initiatorId/comment with no projectId): **quiet**. Nothing from Steven after 09:47; v3 `6j39R64mpgQfcfQg` still open in Needs me (C_Decision). Requests empty. No old Ember send_later left enabled.
+- Status comment 6j37XWqgHchH4Cvg edited (my id, private link kept).
+- r55 worker session_01Rng7AFCrPxSVcwSh8BZC7Y idle, **42% context, $8.63 measured** → still fine to build his pick (below 55%).
+- **Running workers:** none. **Pending send_later:** `trig_01FePusqzu1i4STdJNwsdkxJ` (10:32 UTC). Orch: get_session shows no usage figure yet, context 0%.
+
 ## HANDOVER 20 Nov 2026 10:15 UTC (from orchestrator session_01Rng7AG1kC9i1Mg5DqTR9rh, depth 3 of 8, context 64%, measured $15.19)
 
 **Read this first; older entries below are history.** Successor started by me (depth 4); it can start workers and its own successor.

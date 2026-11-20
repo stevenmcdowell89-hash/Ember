@@ -168,3 +168,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 09:59 UTC · r55 worker answered 09:47 (6j3p43Xrj4H4mX28): final rec STRAIGHT TO C (checks+guard → AI loop w/ them as tools + memory, server-side; ~$7–11/mo AI + Workers Paid $5/mo). Complete w/o comment = C + Workers Paid approved; 'C, no Workers Paid' = phone-side, plain push.
 - 20 Nov 10:15 UTC · handover at 64% ($15.19); starting a Fable successor (depth 4).
 - 20 Nov 10:15 UTC · handed over to session_01Rng7AEUp4m75pTzLrEy62p (Fable, depth 4); r55 worker told; no Ember wake pending from me; Status updated; stopping ($15.19, 64%).
+- 20 Nov 10:16 UTC · new orchestrator session_01Rng7AEUp4m75pTzLrEy62p (depth 4, Fable) took over; first poll quiet (v3 pick still open); r55 worker idle 42%, $8.63; next 10:32 (trig_01FePusqzu1i4STdJNwsdkxJ).
