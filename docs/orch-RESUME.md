@@ -4,7 +4,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## HANDOVER 20 Nov 2026 20:25 UTC (from orchestrator session_01Rng7AJH4jnSdbURgQ6bU5Y, Opus 5.5, depth 5 of 8, context 59%, measured $21.41)
 
-**Read this first; older entries below are history.** Successor started by me (depth 6): it can start workers and its own successor (depth 7 = limit−1 can't hand over by itself: at depth 7, write RESUME and ask Steven on Status to start the next orchestrator).
+**Read this first; older entries below are history.** Successor **session_01Rng7AJgeopctPGbDJAeDaJ** started by me 20:23 (depth 6); both workers told; my 20:36 wake disabled: it can start workers and its own successor (depth 7 = limit−1 can't hand over by itself: at depth 7, write RESUME and ask Steven on Status to start the next orchestrator).
 
 - **MODELS: OPUS 5.5 ONLY** (`claude-opus-5-5`) for orchestrator, workers, subagents (Steven 14:19). If Opus hits its limit, say so on Status and wait.
 - **WAKE GAPS:** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; none 00:00–07:00 London → 07:05. His last Ember comment: **20:16 UTC**.
