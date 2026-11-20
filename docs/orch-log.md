@@ -156,3 +156,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 07:47 UTC · quiet; next 08:18. Orch $3.89, 26%.
 - 20 Nov 08:19 UTC · Steven completed coach subtask 08:16 (accepted); Status updated; next 08:35. Orch $4.73, 32%.
 - 20 Nov 08:23 UTC · live Check now: Steven 08:21 (prompt-only style; no morning push). Found the sEnd epoch-vs-date bug in push.js → r54 v12.5 to session_01Rng7AFm3PxZit8bhRC2jmD; next 08:35.
+- 20 Nov 08:35 UTC · v12.5 (08:23) checked on real data: morning push fired 08:30 and he tapped it; style post-check removed. Worker retired (46%, $19.44). Orch $7.13, 41%.

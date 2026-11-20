@@ -23,6 +23,9 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   Found: D1 has 20 Nov sleep (sEnd 07:30 UTC, 428 min; cron 08:15). push_log has only the 19 Nov test and bedtime rows. **Bug: src/push.js ~L100 `String(today.sEnd).slice(0,10) === L.date`, but sEnd is epoch ms → morning push never fires.**
   → **r54 v12.5 relayed 08:22** to session_01Rng7AFm3PxZit8bhRC2jmD (41%): prompt-only style; fix the morning trigger and audit workout/sunday/monthly; no test push to his phone. Reply 6j3mW5JcR6HFP7G8 (also corrected my 07:16 flag: he was still asleep). v3 → In progress.
   **On hand-back: stamp, live.cjs, GET /api/push log (did morning fire after deploy?), /api/ai.**
+- **v12.5 handed back 08:33** (deploy 965ec58a, 76ace3f/689536f/794f0c7, hd-v12.5, HANDOVER-r54, artifact 39gzgksttbeqXZMeXTkNF5). Orch check 08:35 on real data: clean at 412/800/1280; tropesIn gone; **push_log: morning 2026-11-20 sent 08:30:18, shown and clicked by him 08:30:39.** Readiness 68% Good. Check comment 6j3mc48Mf7MXvVGg. v3 Needs me C_Test.
+  Worker session_01Rng7AFm3PxZit8bhRC2jmD idle **46%, $19.44** → retire it; next build = **fresh Fable worker** from HANDOVER-r54.
+- **Running workers:** none. **Pending send_later:** `trig_013gMqrAwKuuhydVbSNZ1nzM` (08:35 UTC). Orch 08:35: $7.13, 41%.
 
 ## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
 
