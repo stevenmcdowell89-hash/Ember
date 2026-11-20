@@ -194,3 +194,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 16:14 UTC · Check now: Steven 16:07 v3 OK (close; softer wording → v5), 16:08 muscle map completed, 16:08 v4 rundown ask → Opus research worker session_01Rng7AJhyByf36K47zkEmSa (r62). Next 16:17.
 - 20 Nov 16:18 UTC · quiet; r62 worker working (artifact 64fJWABtL15ka3673GTJG7 in progress); next 16:33 (trig_01SeCMVvYn4QL9BUVCibsraT).
 - 20 Nov 16:20 UTC · r62 v4 rundown back (6j3r3MwQFj4M8Q58, Needs me C_Decision, 5 calls); worker retired; Status updated. Next 16:33.
+- 20 Nov 16:34 UTC · quiet; v4 C_Decision + v3 C_Test with him; next 17:04 (trig_017doAkrMJXXpUi7bZrPwLZV).
