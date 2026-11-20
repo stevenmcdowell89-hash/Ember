@@ -3,11 +3,11 @@ import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, sl
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
 import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, homePhase, homeBrief, chipFor, autoPrompt, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
 import { stories as morningStories, libBehaviours } from "./story.js";
-import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, pieceKey, cleanPlan, planList, currentPlan, startPlan, evalWeek, planCtx, planHistory, weekValue, usual, suggestPiece, stepUp, planWarnings, paceLine, weekStartOf, samplePlan } from "./plan.js";
+import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, pieceKey, cleanPlan, planList, currentPlan, startPlan, evalWeek, planCtx, planHistory, weekValue, usual, suggestPiece, stepUp, planWarnings, usualInfo, paceLine, weekStartOf, samplePlan } from "./plan.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v14.0 · build 2026-11-20 17:16";
+const BUILD = "v14.1 · build 2026-11-20 17:22";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1464,7 +1464,9 @@ function PlanEdit(step) {
     if (f.cats) return cats.map((k) => `<option value="${k}" ${k === val ? "selected" : ""}>${ACT_CATS[k][2]}</option>`).join("");
     const o = []; for (let v = f.min; v <= f.max + 1e-9; v += f.step) o.push(`<option value="${v}" ${Math.abs(v - val) < 1e-9 ? "selected" : ""}>${esc(f.fmt(v))}</option>`); return o.join("");
   };
-  const usualTxt = (p, wk = true) => { const D = pieceDef(p.type), u = usual(p, C); if (u == null) return D.journal ? "not logged yet" : "no data yet";
+  const usualTxt = (p, wk = true) => { const D = pieceDef(p.type), UI = usualInfo(p, C), u = UI.med; if (u == null) return D.journal ? "not logged yet" : "no data yet";
+    if (u === 0 && UI.withAny && !D.restLike) return wk ? `none most weeks (some in ${UI.withAny} of the last ${UI.weeks})` : `some in ${UI.withAny} of ${UI.weeks} weeks`;
+    if (u === 0 && !D.journal) return wk ? `none in the last ${UI.weeks} weeks` : "none lately";
     const num = f1(u).replace(/\.0$/, ""), pw = wk ? " a week" : "";
     return D.kind === "count" ? `${num} ${u === 1 ? D.unit.replace(/s$/, "") : D.unit}${pw}` : p.type === "act" ? `${num}${pw}` : D.kind === "total" ? `${f0(u)} min${pw}` : D.kind === "avg" ? `${D.fmt(u)}${wk ? (p.type === "steps" ? " a day" : " a night") : ""}` : D.fmt(u); };
   const row = (p, i) => { const D = pieceDef(p.type);
@@ -1482,7 +1484,7 @@ function PlanEdit(step) {
     ${newJ.length ? `<div class="ks" style="margin-top:8px">Adds to your evening journal: ${newJ.map(esc).join(", ")}. It stays tracked after the plan ends.</div>` : ""}
     <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="pe-go" ${!D0.length || same ? "disabled" : ""}>${cur ? "Review and replace" : "Start this plan"}</button>${D0.length ? `<button class="btn ghost" id="pe-clear">Clear</button>` : ""}</div>
     <div class="ks">${same ? "No changes yet." : cur ? "You'll see both plans before anything changes." : `Starts today (${dlong(M.today.date)}): this week is a part week.`}</div></section>
-  ${!D0.length ? `<section class="panel wide">${sec("Quick starts")}${QUICK(C).map(([n, t], k) => `<button class="btn ghost pick" data-q="${k}"><span>${n}</span><span class="ks">${t}</span></button>`).join("")}<div class="ks">Built from your own last 8 weeks. You can change every piece before starting.</div></section>` : ""}
+  ${!D0.length ? `<section class="panel wide">${sec("Quick starts")}${QUICK(C).map(([n, t], k) => `<button class="btn ghost pick qs" data-q="${k}"><span>${n}</span><span class="ks">${t}</span></button>`).join("")}<div class="ks">Built from your own last 8 weeks. You can change every piece before starting.</div></section>` : ""}
   ${SECTIONS.map((s) => `<section class="panel">${sec("Add from " + s.name)}<div class="ks" style="margin-bottom:6px">${s.txt}</div>${[...new Set(CATALOG.filter((D) => D.sec === s.k).map((D) => D.grp))].map((g) => `${s.k === "metrics" ? `<div class="jsec">${g}</div>` : ""}${CATALOG.filter((D) => D.sec === s.k && D.grp === g).map(pickBtn).join("")}`).join("")}</section>`).join("")}
   </div>${Footer()}`;
   const redraw = () => PlanEdit();

@@ -105,3 +105,15 @@ https://claude.ai/artifact/4EVj5V3PU2AHucLYZnsWEE. Spec: r62 (`HANDOVER-r62.md`,
 - Running: $0 (no AI in round 1; plans are a few `input` rows).
 - This round: one Opus 5.5 session of ~25 min, no subagents, no API calls. `get_session` shows no dollar usage figure for this
   session, so none is quoted.
+
+## v14.1 (17:22): fixes from the orchestrator's check on his data
+- **Quick starts at 412 px:** the name column was squeezed to one letter per line. The name is now stacked over the
+  description (`.btn.pick.qs`). Re-shot at 412/800/1280: clean, no writes.
+- **"Strength activity time · usual 0 min" is right.** Read-only D1 count since 1 Sep: `strength_training` 4 in Sep, 3 in Oct,
+  1 in Nov (the mapping `strength_training → strength` is correct; his Ember-logged sets attach to those Garmin sessions).
+  Over the last 8 weeks most weeks have none, so the median is 0. The builder now says "none most weeks (some in N of the
+  last 8)" instead of "usual 0 min" (`usualInfo()` in plan.js), and the piece's source text says a lift needs its watch session.
+- **"Days in your strain window" kept**, on purpose: he chooses how hard each day is, and the piece rewards matching the
+  day's window (easy on Recover days, harder on Build days). That's a behaviour, and it's on WHOOP's list ("day strain").
+  It isn't a result like HRV. Flagged to him; drop it if he says.
+- Deployed v14.1, sw `hd-v14.1`.

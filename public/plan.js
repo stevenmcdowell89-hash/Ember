@@ -97,7 +97,7 @@ export const CATALOG = [
   { type: "strengthMin", sec: "metrics", grp: "Training", pick: "Strength activity time (minutes a week)", kind: "total", unit: "min",
     fields: [{ k: "x", label: "Minutes a week", min: 15, max: 400, step: 5, fmt: (v) => v + " min" }],
     day: (d) => d.strengthMin || 0, fmt: (v) => (ok(v) ? Math.round(v) + " min" : "–"), label: (v) => `${v.x} min of strength a week`, short: (v) => `${v.x} min strength`,
-    from: "The length of strength sessions recorded on your watch.", go: "training" },
+    from: "The length of strength sessions recorded on your watch (Garmin's strength training type). Sets you log in Ember attach to those sessions, so a lift needs the watch session to count here.", go: "training" },
   { type: "strainDays", sec: "metrics", grp: "Training", pick: "Days in your strain window", kind: "count", unit: "days",
     fields: [F.n()], day: (d) => (d.target?.state ? d.target.state === "in" : null), fmtDay: (d) => (ok(d.strain) ? d.strain.toFixed(1) : "–"),
     label: (v) => `In the strain window on ${v.n} ${days(v.n)}`, short: (v) => `Strain window ×${v.n}`,
@@ -246,10 +246,13 @@ export function weekValue(p, ws, ctx) {
   return r.has;
 }
 // Your usual: the median of the last 8 complete weeks (illness/travel weeks left out).
-export function usual(p, ctx, weeks = 8) {
+export function usual(p, ctx, weeks = 8) { return usualInfo(p, ctx, weeks).med; }
+// The same, plus how many of those weeks had any (so "usual 0" can say "some in 3 of 8 weeks").
+export function usualInfo(p, ctx, weeks = 8) {
   const ws0 = weekStartOf(ctx.today), vals = [];
   for (let k = 1; k <= weeks; k++) { const w = addD(ws0, -7 * k); if (ctx.days?.length && w < ctx.days[0].date) break; vals.push(weekValue(p, w, ctx)); }
-  return median(vals);
+  const known = vals.filter(ok);
+  return { med: median(vals), weeks: known.length, withAny: known.filter((v) => v > 0).length };
 }
 
 // A starting value for a new piece: your usual, rounded to the field's step, at least the minimum. For journal and activity

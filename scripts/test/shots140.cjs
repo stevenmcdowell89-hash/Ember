@@ -34,7 +34,7 @@ const B = "http://localhost:8792";
     // weekly review (Plan section)
     // end the plan, then the empty state and a quick start
     await go("planedit/end"); await shot("end"); await pg.click("#pn-yes"); await pg.waitForTimeout(800); await shot("plan-empty");
-    await go("planedit"); await pg.click('[data-q="0"]'); await pg.waitForTimeout(400); await shot("quick-sleep");
+    await go("planedit"); await shot("quick"); await pg.click('[data-q="0"]'); await pg.waitForTimeout(400); await shot("quick-sleep");
     await pg.click("#pe-go"); await pg.waitForTimeout(800); await shot("plan-new");
     await go(""); await pg.waitForTimeout(800); const c2 = await pg.$(".planc"); notes.push(`${vn} card after quick start: ${c2 ? (await c2.innerText()).replace(/\s+/g, " ") : "none"}`);
     await ctx.close();
