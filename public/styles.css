@@ -781,3 +781,10 @@ a.ptile.tap:active { background: color-mix(in srgb, var(--panel2) 80%, var(--lin
 .prev-r { display: flex; align-items: center; gap: 10px; background: var(--panel2); border-radius: 12px; padding: 10px 12px; border-left: 3px solid var(--sc); }
 .prev-t { flex: 1; min-width: 0; display: grid; } .prev-t b { font: 600 15px var(--num); overflow-wrap: anywhere; } .prev-t .ks { font-size: 12.5px; }
 .pmini { gap: 6px; } .pmini span { display: inline-flex; align-items: center; background: var(--panel2); border: 1px solid var(--line2); border-radius: 99px; padding: 3px 10px 3px 8px; color: var(--ink); }
+/* v14.3 plan drafts in the coach chat */
+.pgoal { font-size: 13.5px; color: var(--muted); margin-top: 6px; } .pgoal b { color: var(--ink); }
+.dcard { align-self: stretch; background: var(--panel); border: 1px solid color-mix(in srgb, var(--teal) 40%, var(--line2)); border-radius: 14px; padding: 12px 13px; display: grid; gap: 8px; }
+.dcard.done { border-color: var(--line2); }
+.dc-aim { font: 600 18px/1.2 var(--num); }
+.dc-p { display: grid; gap: 3px; background: var(--panel2); border-radius: 10px; border-left: 3px solid var(--sc); padding: 9px 11px; }
+.dc-p .ptag { justify-self: start; } .dc-p .pt { font: 600 15.5px var(--num); } .dc-p .pa { font-size: 13px; color: var(--muted); } .dc-p .ks { font-size: 12.5px; }

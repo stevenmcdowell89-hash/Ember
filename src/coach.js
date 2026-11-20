@@ -11,6 +11,8 @@ import { stories, recentDays, runCheck, guard, dayFacts, weekday, hm, soFar, day
 import { logChecks } from "./library.js";
 import { readAll } from "./sync.js";
 import { call, chat, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, aiStatus, month } from "./ai.js";
+import { draftPlan, planFactFor, markPlanFact } from "./plans.js";
+import { planCtx, planSummary } from "../public/plan.js";
 
 export const COACH = { deadline: 55000, maxTurns: 7, words: 110 };
 const NUM = /\d/;
@@ -20,7 +22,7 @@ export async function modelFor(env, upto = null, raw0 = null) {
   const raw = raw0 ? { ...raw0, days: raw0.days.map((d) => ({ ...d })), acts: raw0.acts.map((a) => ({ ...a })) } : await readAll(env);
   if (upto) { raw.days = raw.days.filter((d) => d.date <= upto); raw.acts = raw.acts.filter((a) => String(a.startLocal || "").slice(0, 10) <= upto); }
   const M = buildModel(fromGarmin(raw), DEFAULT_CONFIG, { rpe: {}, checkin: {} });
-  return { M, PAT: runPatterns(M.days, raw.inputs.journal || {}, { extra: libBehaviours(raw.inputs.libcheck) }), journal: raw.inputs.journal || {} };
+  return { M, PAT: runPatterns(M.days, raw.inputs.journal || {}, { extra: libBehaviours(raw.inputs.libcheck) }), journal: raw.inputs.journal || {}, inputs: raw.inputs };
 }
 
 // What the code says on its own (AI off, late or failed): the top story's push and the top lines for the brief
@@ -52,6 +54,7 @@ Strain or the activity: where a library pattern's note says whether an effect ho
 Numbers: any number about him must appear in a tool result or in HIS DATA exactly as given. Push text carries no numbers at all.
 Clock times: only state a time that appears in HIS DATA or a tool result.
 Plain words: no general filler (e.g. how much sleep most adults need). Don't pad with "research suggests" or "studies show": a research point earns its place only if it is specific and changes what he does next; otherwise leave it out. No Ember labels such as "Build", "Maintain" or "Recover" targets: say "a harder day", "an easy day" or give the strain window.
+Weekly plan: PLAN appears in HIS DATA only when Ember's code judged it worth a mention today (credit for progress, or a decision he can still make today). If it fits your take, give it one short sentence: credit what he did, or name the decision. Never point out a miss or what he hasn't done, and never nag. If it doesn't fit, leave it out. If there is no PLAN, don't mention his plan.
 Finish by calling publish exactly once.`;
 
 // Each surface: its own question, the same loop. words = the brief's limit; push = which push fields the AI words.
@@ -93,11 +96,13 @@ const bedOf = (M, i) => { try { return hm(planner({ ...M, days: M.days.slice(0, 
 // HIS DATA for a surface. x: { nowMin, bed, mine, act }
 export function hisData(surface, { M, PAT, i, x = {} }) {
   const d = M.days[i], y = M.days[i - 1], bed = x.bed || bedOf(M, i), base = { date: d.date, weekday: weekday(d.date) };
-  if (surface === "morning") return { morning: d.date, weekday: base.weekday, tonightsSuggestedBedtime: bed, today: dayFacts(d), yesterday: dayFacts(y), patterns: patternsOf(PAT) };
+  const plan = x.plan ? { PLAN: { why: x.plan.kind === "credit" ? "credit: met today" : x.plan.kind === "progress" ? "credit: today counts towards it" : "a decision he can still make today", line: x.plan.line, pieces: x.plan.facts, week: x.plan.plan } } : {};
+  if (surface === "morning") return { morning: d.date, weekday: base.weekday, tonightsSuggestedBedtime: bed, today: dayFacts(d), yesterday: dayFacts(y), patterns: patternsOf(PAT), ...plan };
   const morning = (({ readiness, hrv, restingHR, sleep, asleep, awakeMin, garminSleepScore }) => ({ readiness, hrv, restingHR, sleep, asleep, awakeMin, garminSleepScore }))(dayFacts(d));
   const prior = M.days.slice(Math.max(0, i - 30), i).filter((q) => !q.away), avg = (f) => { const v = prior.map(f).filter((n) => n != null && Number.isFinite(n)); return v.length >= 10 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
   const out = { ...base, thisMorning: { ...morning, his30DayAverages: { readiness: avg((q) => q.ready?.score), hrv: avg((q) => q.hrv), restingHR: avg((q) => q.rhr) } }, todaySoFar: soFar(M, i, x.nowMin ?? 1439),
     tonightsBedtime: bed ? { time: bed, whose: x.mine ? "his own plan for tonight" : "Ember's suggestion" } : null, yesterday: dayFacts(y), patterns: patternsOf(PAT) };
+  Object.assign(out, plan);
   if (surface === "workout" && x.act) { const a = x.act; out.theSession = { name: a.name || a.cat, type: a.cat, start: hm(a.start), minutes: Math.round(a.dur), zone45Min: Math.round(a.z45 || 0), strain: Math.round((a.wStrain || 0) * 10) / 10, averageHR: a.avgHR != null ? Math.round(a.avgHR) : null, addedToTheDay: a.added ?? null, hardSetsLogged: a.lift ? Math.round(a.lift.hard * 10) / 10 : null }; }
   return out;
 }
@@ -175,13 +180,15 @@ export async function surfaceTake(env, store, surface, { id = null, eve = null, 
   await store.putCache(key, JSON.stringify({ ...base, status: "running" }));
   let res;
   try {
-    const { M, PAT, journal } = model || (await modelFor(env));
+    const { M, PAT, journal, inputs = {} } = model || (await modelFor(env));
     let i = M.days.findIndex((q) => q.date === date), x = { nowMin: date === L.date ? L.min : 1439, bed, mine };
     if (surface === "workout") { const a = M.acts.find((q) => String(q.id) === String(id)); if (!a) throw new Error("session not in the model yet"); i = M.days.findIndex((q) => q.date === a.date); x = { ...x, act: a, nowMin: a.date === L.date ? L.min : 1439 }; if (Date.parse(L.date) - Date.parse(a.date) > 3 * 864e5) throw new Error("session too old"); }
     if (i < 1) throw new Error("no day row yet");
     if (surface === "evening" && !bed) { const pl = await env.DB.prepare("SELECT value FROM input WHERE kind='bedplan' AND key=?").bind(date).first().then((r) => (r ? JSON.parse(r.value)?.bed : null)).catch(() => null); if (pl) { x.bed = pl; x.mine = true; } }
     const mem = ((await jget(store, `coachmem|${surface}`)) || []).filter((m) => m.date < date).slice(-7), earlier = await earlierToday(env, store, M.days[i].date, surface);
+    if (i === M.days.length - 1) x.plan = await planFactFor(env, store, { M, journal, inputs, surface, nowMin: x.nowMin });
     res = await coachLoop(env, store, { surface, M, PAT, journal, memory: mem, earlier, i, x, fetch, now, deadline });
+    if (res.take && x.plan) { await markPlanFact(store, M.days[i].date, surface, x.plan); res.take.plan = x.plan.kind; }
     await logChecks(env, surface, M.days[i].date, res.checks || [], now); // v13.5: the library grows from these
     if (res.take) { await store.putCache(`coachmem|${surface}`, JSON.stringify([...mem, { date, angle: res.take.angle }].slice(-7))); await logToday(store, M.days[i].date, surface, res.take.angle); }
   } catch (e) { res = { fail: "error: " + String(e?.message || e).slice(0, 80) }; }
@@ -197,22 +204,24 @@ async function earlierToday(env, store, date, surface) {
 async function logToday(store, date, surface, angle) { const k = `coachlog|${date}`, cur = (await jget(store, k)) || []; await store.putCache(k, JSON.stringify([...cur, { surface, angle }].slice(-8))); }
 
 // ---------- the chat, with the run-a-check tool (v13.2; requirements: "code computes, the AI explains") ----------
-const CHAT_TOOLS = [T_RECENT, T_SESSIONS, T_CHECK, T_LIKE];
+const T_DRAFT = { name: "draft_plan", description: "When he asks for a plan, or for help working towards a goal over the coming weeks (e.g. 'a plan to raise my VO2 max', 'help me sleep more', 'get me lifting twice a week'), call this with the goal in his words. Ember drafts habit pieces from its plan catalogue and shows them to him as a card he can start, edit or set aside. Nothing is saved unless he starts it. Call it at most once.", input_schema: { type: "object", properties: { goal: { type: "string" } }, required: ["goal"] } };
+const CHAT_TOOLS = [T_RECENT, T_SESSIONS, T_CHECK, T_LIKE, T_DRAFT];
 export async function chatCoach(env, store, { messages = [], facts = "", context = "", fetch, now = Date.now(), deadline = 28000, model = null }) {
   const st = await aiStatus(env, store, now);
   if (!st.active) return chat(env, store, { messages, facts, context, fetch, now });
   const msgs = messages.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { off: "bad", text: "Ask a question first." };
   let mdl; try { mdl = model || (await modelFor(env)); } catch { return chat(env, store, { messages, facts, context, fetch, now }); }
-  const { M, PAT } = mdl, i = M.days.length - 1, ctx = { M, i, nowMin: LDN(now).min, checks: [], libTests: PAT?.tests || 0 }, seen = [], start = Date.now();
+  const { M, PAT, journal = {}, inputs = {} } = mdl, i = M.days.length - 1, ctx = { M, i, nowMin: LDN(now).min, checks: [], libTests: PAT?.tests || 0 }, seen = [], start = Date.now();
   const sys = `${SYSTEM_INSIGHT}\nIn this chat you answer his questions about his data, in plain prose, in at most 130 words. Add wider knowledge and what it means later, not a read-back of FACTS.
 Tools: you can look at his history (recent_days, session_history, days_like_today) and ask Ember's code for a comparison it doesn't have (run_check, e.g. padel after 20:00 against that night's sleep). Use them when the question is about his history or asks "does X affect Y for me"; answer directly when it doesn't need them. At most four tool calls.
 Evidence: say "on your data" only for a pattern in PATTERNS or a run_check whose verdict starts with "finding"; a "not clear" result is "no clear effect on your data so far", and "too few days" means say so. Give the count of days behind any comparison. Never present a days_like_today description as a cause.
 Numbers about him only from FACTS, PATTERNS or a tool result, exactly as given; general research figures are fine in their own sentence without "you", attributed to the research.
 Strain or the activity: where a PATTERNS line's note says whether an effect holds on high-strain days without an activity, or is specific to the activity, that is the answer; give it as the note says. To test "without padel" yourself, use run_check with when.without; a check over all high-strain days includes padel days and can't answer it.
 Plain words: no padding with "research suggests", "exercise physiology research suggests" or "studies show". A research point earns its place only if it is specific (what was found, in whom) and changes what he does next; otherwise leave it out.
+Weekly plan: PLAN below is his current plan (habits he picked, measured from his data). Talk about it when he asks. If he asks for a plan or a goal to work towards, call draft_plan; never invent plan pieces in prose.
 
-PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}\nPATTERNS (Ember's library, through the fluke guard):\n${JSON.stringify(patternsOf(PAT)).slice(0, 8000)}`;
+PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}\nPATTERNS (Ember's library, through the fluke guard):\n${JSON.stringify(patternsOf(PAT)).slice(0, 8000)}\nPLAN:\n${(() => { try { return JSON.stringify(planSummary(inputs.plan || {}, planCtx(M, journal, inputs.jconf?.me?.custom || [])) || "no plan running"); } catch { return "no plan running"; } })()}`;
   let calls = 0;
   for (let turn = 0; turn < 5; turn++) {
     const left = deadline - (Date.now() - start); if (left < 3000) break;
@@ -226,6 +235,13 @@ PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${fa
       await logChecks(env, "chat", M.days[i].date, ctx.checks, now);
       return { text: r.text, ai: true, unchecked: chk.ok ? null : chk.bad, calls, checks: ctx.checks.map((c) => ({ when: c.when, outcome: c.outcome, daysWith: c.daysWith, difference: c.difference ?? null, verdict: c.verdict })) };
     }
+    // v14.3: a plan request goes to the drafting model (Opus) once; the draft card is the answer, so the chat ends there
+    const dr = uses.find((b) => b.name === "draft_plan");
+    if (dr) {
+      const d = await draftPlan(env, store, { goal: dr.input?.goal || msgs[msgs.length - 1].content, M, journal, jconf: inputs.jconf?.me, fetch, now });
+      if (d.draft) return { text: d.draft.summary, ai: true, draft: d.draft, calls: calls + 1 };
+      return { text: d.fail === "budget" ? "Plan drafting is paused: this month's AI budget is used up. You can still build a plan yourself: Today › Weekly plan." : "I couldn't draft that plan just now. You can build one yourself (Today › Weekly plan), or ask again in a minute.", ai: true, calls: calls + 1 };
+    }
     msgs.push({ role: "assistant", content: r.r.content });
     msgs.push({ role: "user", content: uses.map((b) => { const res = JSON.stringify(turn >= 3 ? "No more tool calls: answer now with what you have." : lookTool(ctx, b.name, b.input)); seen.push(res); return { type: "tool_result", tool_use_id: b.id, content: res.slice(0, 12000) }; }) });
   }
@@ -238,7 +254,7 @@ export async function morningTake(env, store, date, { fetch, now = Date.now(), m
   const put = (k, v) => env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind(k, JSON.stringify(v)).run();
   const cur = await get("coach_am");
   if (cur && cur.date === date && cur.status === "done") return cur;
-  const { M, PAT, journal } = model || (await modelFor(env)); // model: tests pass a prebuilt one
+  const { M, PAT, journal, inputs = {} } = model || (await modelFor(env)); // model: tests pass a prebuilt one
   if (M.today.date !== date) return null;
   const S = stories(M, PAT, { journal }), code = codeTake(S);
   const base = { date, at: now, stories: S.slice(0, 4).map((s) => ({ kind: s.kind, line: s.line })), code };
@@ -247,7 +263,8 @@ export async function morningTake(env, store, date, { fetch, now = Date.now(), m
   if (!st.active || !retry) { const v = { ...base, status: "done", take: code, why: st.active ? "earlier run did not finish" : st.why }; await put("coach_am", v); return v; }
   await put("coach_am", { ...base, status: "running" });
   const mem = (await get("coach_mem")) || [];
-  let res; try { res = await morningCoach(env, store, { M, PAT, journal, memory: mem.filter((m) => m.date < date).slice(-7), fetch, now }); } catch (e) { res = { fail: "error: " + String(e?.message || e).slice(0, 80) }; }
+  const pf = await planFactFor(env, store, { M, journal, inputs, surface: "morning", nowMin: 7 * 60 });
+  let res; try { res = await morningCoach(env, store, { M, PAT, journal, memory: mem.filter((m) => m.date < date).slice(-7), x: pf ? { plan: pf } : {}, fetch, now }); if (res.take && pf) { await markPlanFact(store, date, "morning", pf); res.take.plan = pf.kind; } } catch (e) { res = { fail: "error: " + String(e?.message || e).slice(0, 80) }; }
   const v = res.take ? { ...base, status: "done", take: res.take, checks: res.checks, calls: res.calls, usd: Math.round(res.usd * 10000) / 10000 } : { ...base, status: "done", take: code, why: res.fail, calls: res.calls || 0 };
   await put("coach_am", v); await logChecks(env, "morning", date, res.checks || [], now);
   if (res.take) await put("coach_mem", [...mem.filter((m) => m.date !== date), { date, angle: res.take.angle, push_title: res.take.push_title }].slice(-7));

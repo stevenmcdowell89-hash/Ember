@@ -162,11 +162,12 @@ export function cleanPlan(pieces, ctx) {
 export const planList = (inp) => Object.values(inp || {}).filter((p) => p && Array.isArray(p.pieces) && /^\d{4}-\d\d-\d\d$/.test(p.start)).sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : (a.at || "") < (b.at || "") ? -1 : 1));
 export const currentPlan = (inp) => planList(inp).filter((p) => !p.end).pop() || null;
 // What to write when he confirms: the new plan, and the old one closed as replaced (same day, so its week never counts as missed).
-export function startPlan(inp, pieces, today, nowIso) {
+// meta (v14.3): { source: "picked" | "ai" | "quick", goal } — the goal is what an AI draft aims at, shown, never scored.
+export function startPlan(inp, pieces, today, nowIso, meta = {}) {
   const cur = currentPlan(inp), id = "p" + today.replace(/-/g, "") + "-" + (planList(inp).length + 1);
-  const writes = [];
+  const writes = [], goal = typeof meta.goal === "string" && meta.goal.trim() ? meta.goal.trim().slice(0, 80) : null;
   if (cur) writes.push([cur.id, { ...cur, end: today, endHow: "replaced", endAt: nowIso }]);
-  writes.push([id, { id, v: PLAN_V, pieces, start: today, end: null, at: nowIso, source: "picked" }]);
+  writes.push([id, { id, v: PLAN_V, pieces, start: today, end: null, at: nowIso, source: meta.source || "picked", ...(goal ? { goal } : {}) }]);
   return writes;
 }
 
@@ -353,4 +354,49 @@ export function samplePlan(days) {
   for (const d of days.slice(-35)) { if (d.date >= today) continue; s = (s * 9301 + 49297) % 233280; const r = s / 233280; if (r < 0.15) continue;
     journal[d.date] = { tags: r < 0.38 ? ["alcohol"] : r < 0.5 ? ["caffeine"] : [], amt: r < 0.38 ? { alcohol: 2 } : {}, time: r >= 0.38 && r < 0.5 ? { caffeine: "15:00" } : {}, tracked: ["alcohol", "caffeine", "meal", "stress", "screens", "travel", "ill"], at: d.date + "T21:30:00Z" }; }
   return { plan: { [plan.id]: plan }, journal };
+}
+
+// ---------- v14.3 (v4 round 2): the AI's view of the catalogue, and plan facts for the coach ----------
+// The catalogue as the drafting model sees it: every piece type, its fields with ranges, and his usual. The model may only
+// return these types; everything it returns goes through cleanPlan (Steven 19 Nov: "built through the same configuration").
+export function catalogueForAI(ctx, cats = Object.keys(ACT_CATS)) {
+  return CATALOG.map((D) => {
+    const s = suggestPiece(D.type, ctx), u = D.journal ? null : usualInfo(s, ctx);
+    const fields = D.fields.map((f) => f.journal ? { k: f.k, what: "journal behaviour key (see journalItems)" } : f.cats ? { k: f.k, what: "activity type", options: cats } : { k: f.k, what: f.label, min: f.min, max: f.max, step: f.step, ...(f.k === "t" ? { note: "minutes from midnight of the morning: -60 = 23:00 the evening before, 420 = 07:00" } : {}) });
+    return { type: D.type, section: D.sec, what: D.pick, measured: D.from, fields, ...(u && u.med != null ? { hisUsualPerWeek: Math.round(u.med * 10) / 10, unit: D.kind === "count" ? D.unit : D.type === "act" ? "sessions" : D.unit } : {}) };
+  });
+}
+
+// Plan facts for the coach and pushes. Ember's code decides whether the plan is worth a mention (Steven 19 Nov: "don't over
+// serve it"): credit for progress, or a decision he can still make today. Never a miss, nothing at bedtime but credit,
+// nothing in illness/travel mode, nothing once the week can't be helped. The Worker adds "at most once a day".
+// surface: morning | day | evening | workout; nowMin: minutes since midnight. Returns null or { kind, line, piece, facts }.
+const TODAYISH = new Set(["steps", "stepDays", "exMin", "z45", "z13", "strengthMin", "act", "strainDays", "restDays"]);
+export function planFact(inp, ctx, surface, nowMin = 720) {
+  const plan = currentPlan(inp), d = ctx.byDate[ctx.today]; if (!plan || !d || d.away) return null;
+  const ws = weekStartOf(ctx.today), W = evalWeek(plan, ws, ctx); if (W.status === "paused" || W.status === "off") return null;
+  const y = addD(ctx.today, -1), Wy = y >= ws ? evalWeek(plan, ws, { ...ctx, today: y }) : null;
+  const name = (x) => pieceTitle(x.p, ctx);
+  const facts = (x) => ({ piece: name(x), aim: aimTxt(x.p), thisWeek: paceLine(x, ctx), state: PIECE_STATE[x.r.state] });
+  // 1. credit: a piece met today (it wasn't met as of yesterday), or the whole plan met
+  const metToday = W.pieces.filter((x, k) => x.r.state === "met" && (!Wy || Wy.pieces[k].r.state !== "met"));
+  if (metToday.length) {
+    const all = W.status === "met";
+    return { kind: "credit", piece: name(metToday[0]), line: all ? `Every piece of this week's plan is now met (${W.n} of ${W.n}).` : `${metToday.map(name).join(" and ")}: met for the week today.`, facts: metToday.map(facts), plan: all ? "all met" : `${W.met} of ${W.n} met` };
+  }
+  // 2. progress credit: today added a tick to a count piece (morning: last night's sleep pieces)
+  const tick = W.pieces.find((x) => x.r.state !== "met" && x.r.rows.some((r) => r.isToday && r.val === true) && pieceDef(x.p.type).kind === "count" && (surface === "morning" ? /^(asleepBy|upBy)$/.test(x.p.type) : !/^(asleepBy|upBy)$/.test(x.p.type)));
+  // 3. a decision he can still make today: morning or day, before 18:00, a training/steps piece he can move today
+  if (surface !== "evening" && nowMin < 18 * 60) {
+    const dec = W.pieces.find((x) => TODAYISH.has(x.p.type) && !pieceDef(x.p.type).restLike && (x.r.state === "behind" || (x.r.state === "on" && x.r.need > 0 && x.r.left <= 2)) && x.r.left >= 1);
+    if (dec) return { kind: "decision", piece: name(dec), line: `${name(dec)}: ${paceLine(dec, ctx)} Today can still count.`, facts: [facts(dec)], plan: `${W.onTrack} of ${W.n} on track` };
+  }
+  if (tick) return { kind: "progress", piece: name(tick), line: `${name(tick)}: today counts. ${paceLine(tick, ctx)}`, facts: [facts(tick)], plan: `${W.onTrack} of ${W.n} on track` };
+  return null;
+}
+// The plan in a few facts, for the chat (he asked; no relevance gate there).
+export function planSummary(inp, ctx) {
+  const plan = currentPlan(inp); if (!plan) return null;
+  const W = evalWeek(plan, weekStartOf(ctx.today), ctx);
+  return { since: plan.start, goal: plan.goal || null, week: W.status, pieces: W.pieces.map((x) => ({ piece: pieceTitle(x.p, ctx), section: x.p.sec, aim: aimTxt(x.p), thisWeek: paceLine(x, ctx), state: PIECE_STATE[x.r.state] })) };
 }

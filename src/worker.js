@@ -3,6 +3,8 @@ import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from 
 import { runPush, pushTest, nudgeDry, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
 import { d1Store, aiStatus, enrich, chat, runReports, REPORT_TIMEOUT, CAP_USD } from "./ai.js";
 import { dryRun, surfaceTake, chatCoach, modelFor } from "./coach.js";
+import { draftPlan } from "./plans.js";
+import { planCtx, planFact } from "../public/plan.js";
 import { libraryCron, libList, ensureLog } from "./library.js";
 
 // Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data),
@@ -119,6 +121,11 @@ async function aiApi(req, env, path, ctx) {
     if (r.why === "pending" && ctx) ctx.waitUntil(runReports(env, store, { timeout: REPORT_TIMEOUT.request, max: 1 }).catch(() => {}));
     return json(r);
   }
+  // v14.3: a plan draft without the chat (dry run: one Opus call, nothing saved), and the plan fact each coach surface would get
+  // right now (code only, no AI, ignores the once-a-day mark)
+  if (path === "/api/ai/plan/draft") { const st = await aiStatus(env, store); if (!st.active) return json({ fail: st.why }); const { M, journal, inputs } = await modelFor(env); return json(await draftPlan(env, store, { goal: str(b.goal, 160), M, journal, jconf: inputs.jconf?.me })); }
+  if (path === "/api/ai/plan/facts") { const { M, journal, inputs } = await modelFor(env), C = planCtx(M, journal, inputs.jconf?.me?.custom || []); const now = +str(b.at, 5).replace(":", "") || null, nm = now ? Math.floor(now / 100) * 60 + (now % 100) : 12 * 60;
+    return json({ today: C.today, used: await store.getCache(`planmention|${C.today}`), surfaces: Object.fromEntries(["morning", "day", "evening", "workout"].map((sf) => [sf, planFact(inputs.plan || {}, C, sf, sf === "morning" ? 420 : nm)])) }); }
   if (path === "/api/ai/chat") return json(await chatCoach(env, store, { messages: Array.isArray(b.messages) ? b.messages : [], facts: str(b.facts, 6000), context: str(b.context, 300) }));
   return json({ error: "not found" }, 404);
 }

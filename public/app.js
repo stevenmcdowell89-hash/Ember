@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v14.2 · build 2026-11-20 18:15";
+const BUILD = "v14.3 · build 2026-11-20 18:23";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -378,7 +378,7 @@ function HowTo() {
     ${step("bedtime", "Tonight's bedtime", "Aim for it, ±15 minutes. Regular timing matters as much as length.")}</section>
   <section class="panel"><div class="ex-h">Once a week</div>
     ${step("week", "Weekly review (Sunday)", "Last week against the week before, your best and worst day, and one focus.")}
-    ${step("plan", "Weekly plan", "A few habits you pick (Metrics, Behaviours, Activities), measured from your data. Sunday's review says which you met: keep, step up or edit.")}
+    ${step("plan", "Weekly plan", "A few habits you pick (Metrics, Behaviours, Activities), measured from your data. Sunday's review says which you met: keep, step up or edit. Or ask the coach for a plan towards a goal and it drafts the habits.")}
     ${step("m/hrv", "HRV and resting HR trends", "Several days below your HRV band, or above your resting-HR band, means ease off and sleep more.")}
     ${step("consistency", "Sleep consistency", "A tight window and regularity of 87+ are the goal.")}
     ${step("target", "Target hit rate", "Most days within 1 of the target, and readiness holding up, means the training is working.")}</section>
@@ -1414,7 +1414,7 @@ function Plan() {
   const bySec = SECTIONS.map((s) => [s, W.pieces.map((x, i) => ({ ...x, i })).filter((x) => x.p.sec === s.k)]).filter(([, l]) => l.length);
   view.innerHTML = back() + `<h1 class="ptitle">Weekly plan</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${PLAN_COL}"><div class="row sp"><div><div class="kl">This week · ${wkLbl(ws)}</div><div class="huge">${head}</div>
-      <div class="ks">${W.part ? "Part week: targets scaled to the days in the plan. " : ""}${W.pieces.some((x) => x.r.rows.some((r) => r.away)) ? "Illness/travel days are left out. " : ""}Plan since ${dlong(P.start)}.</div></div>${stPill(W.status)}</div></section>
+      <div class="ks">${W.part ? "Part week: targets scaled to the days in the plan. " : ""}${W.pieces.some((x) => x.r.rows.some((r) => r.away)) ? "Illness/travel days are left out. " : ""}Plan since ${dlong(P.start)}.</div>${P.goal ? `<div class="pgoal">Aiming at: <b>${esc(P.goal)}</b></div>` : ""}</div>${stPill(W.status)}</div></section>
   ${bySec.map(([s, l]) => `${secOpen(s.k)}${secHead(s.k, `<span class="psec-n">${l.filter((x) => x.r.state === "met" || x.r.state === "on").length} of ${l.length} on track</span>`)}${l.map((x) => pTile(x, C)).join("")}</section>`).join("")}
   <section class="panel">${sec("Weeks met", info("Weeks met", "<p>Full Sun–Sat weeks where every piece was met. Weeks you replaced or ended the plan, and weeks paused by illness/travel mode, aren't counted either way.</p>"))}<div class="kv sm">${recent.length ? `${recent.filter((w) => w.status === "met").length}<small> of the last ${recent.length}</small>` : "–"}</div>
     <div class="ks">${recent.length ? "Full weeks scored met or missed. Replaced, ended and paused weeks aren't counted." : "Your first week is scored at the end of Saturday."}</div></section>
@@ -1458,7 +1458,7 @@ function PlanPiece(arg) {
 }
 // The builder. planDraft holds the pieces being edited (memory only) until he starts or confirms the plan.
 let planDraft = null;
-const draftNew = () => ({ pieces: (thePlan()?.pieces || []).map((p) => ({ ...p, v: { ...p.v } })) });
+const draftNew = () => ({ pieces: (thePlan()?.pieces || []).map((p) => ({ ...p, v: { ...p.v } })), goal: thePlan()?.goal || null, source: "picked" });
 function QUICK(C) {
   const s = (t, extra) => suggestPiece(t, C, extra), up = (t, extra) => stepUp(s(t, extra));
   return [
@@ -1491,7 +1491,7 @@ function PlanEdit(step) {
   const same = cur && JSON.stringify(cur.pieces) === JSON.stringify(cleanPlan(D0, C));
   info("Building a plan", `<p>Pick up to ${MAX_PIECES} pieces. Each starts at your usual (the median of your last 8 full weeks); change the value with its picker. A piece above your usual is a new habit: one at a time sticks best, and Ember says so, but never stops you.</p><p>Nothing is saved until you press Start (or Review and replace, then confirm).</p>`);
   view.innerHTML = back() + `<h1 class="ptitle">${cur ? "Edit your plan" : "Build your plan"}</h1><div class="cols">
-  <section class="panel wide pyours" style="--acc:${PLAN_COL}">${sec(`Your plan · ${D0.length} of ${MAX_PIECES} pieces`)}${D0.length ? D0.map(row).join("") : `<div class="ks">Nothing picked yet. Add pieces below, or start from one of the quick starts.</div>`}
+  <section class="panel wide pyours" style="--acc:${PLAN_COL}">${sec(`Your plan · ${D0.length} of ${MAX_PIECES} pieces`)}${planDraft.goal ? `<div class="pgoal">Aiming at: <b>${esc(planDraft.goal)}</b>${planDraft.source === "ai" ? " · drafted by the coach" : ""}</div>` : ""}${D0.length ? D0.map(row).join("") : `<div class="ks">Nothing picked yet. Add pieces below, or start from one of the quick starts.</div>`}
     ${W.length ? `<div class="notice" style="margin-top:10px">${W.map(esc).join("<br>")}</div>` : ""}
     ${newJ.length ? `<div class="ks" style="margin-top:8px">Adds to your evening journal: ${newJ.map(esc).join(", ")}. It stays tracked after the plan ends.</div>` : ""}
     <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="pe-go" ${!D0.length || same ? "disabled" : ""}>${cur ? "Review and replace" : "Start this plan"}</button>${D0.length ? `<button class="btn ghost" id="pe-clear">Clear</button>` : ""}</div>
@@ -1514,7 +1514,7 @@ function PlanEdit(step) {
 // Writes the new plan (and closes the old one as replaced), adds journal behaviours it needs to My journal.
 function commitPlan() {
   const C = pctx(), pieces = cleanPlan(planDraft?.pieces, C); if (!pieces.length) return;
-  for (const [k, v] of startPlan(planInp(), pieces, M.today.date, new Date().toISOString())) saveIn("plan", k, v);
+  for (const [k, v] of startPlan(planInp(), pieces, M.today.date, new Date().toISOString(), { source: planDraft?.source || "picked", goal: planDraft?.goal })) saveIn("plan", k, v);
   const J = jconf(), add = pieces.filter((p) => pieceDef(p.type).journal && !J.tracked.includes(p.v.k)).map((p) => p.v.k);
   if (add.length) saveConf({ tracked: [...J.tracked, ...new Set(add)], custom: J.custom });
   planDraft = null; location.hash = "plan";
@@ -1778,14 +1778,15 @@ function openCoach(page = "", o = {}) {
   ${X.gp ? `<p class="gp">${esc(X.gp)}</p>` : ""}
   ${home || fallback ? "" : `<button class="link ks olink" id="cToday">Today's coach ›</button>`}
   ${fallback ? `<div class="ks">Nothing specific to coach on this page, so here's today.</div>` : ""}
-  <div class="ex-h">Ask</div><div class="chat" id="cChat">${coachState.chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("")}</div>
+  <div class="ex-h">Ask</div><div class="chat" id="cChat">${coachState.chat.map((m, k) => `<div class="msg ${m.role}">${esc(m.content)}</div>${m.draft ? draftCard(m.draft, k) : ""}`).join("")}</div>
   <form class="askrow" id="cAsk"><input id="cQ" placeholder="Ask a question…" autocomplete="off" aria-label="Ask the coach a question"><button class="btn sm">Ask</button></form>
-  <div class="ks">${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers, and can look through your history and run its own comparisons." : "Chat needs AI turned on. Everything above is Ember's own code and works without it."}</div>
+  <div class="ks">${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers, and can look through your history and run its own comparisons. Ask it for a plan (e.g. \"a plan to raise my VO₂ max\") and Opus 5.5 drafts the habits for you to start, edit or set aside." : "Chat needs AI turned on. Everything above is Ember's own code and works without it."}</div>
   <p class="ks cfoot">Written by Ember's code from your data and a small research set. ${live ? `<a class="link" data-go="about">How the coach works</a>` : ""}</p>`;
   s.hidden = false; $("#coachBg").hidden = false; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = true; if (!o.restore) s.scrollTop = 0;
   $("#cMin").onclick = minCoach; $("#cX").onclick = closeCoach;
   const ct = $("#cToday"); if (ct) ct.onclick = () => openCoach("");
   s.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", () => minCoach()));
+  bindDrafts();
   $("#cAsk").onsubmit = (e) => { e.preventDefault(); const q = $("#cQ").value.trim(); if (q) askCoach(q, X); };
   store.set("coachSeen", markSeen(C.seen, (X.look || []).map((l) => l.x), M.today.date));
   // the one AI call, only now that he's tapped (no call on page open)
@@ -1800,8 +1801,41 @@ async function askCoach(q, O) {
   add("user", q); $("#cQ").value = "";
   let ans;
   if (!aiOn()) ans = isSample() ? "Chat needs AI turned on, and this is sample data. Everything above is Ember's own code and works without it." : AI?.why === "budget" ? "Chat is paused: this month's AI budget ($20) is used up. Everything else works as normal." : AI?.why === "off" ? "Chat needs AI, which is switched off in Settings. Everything else in Ember works without it." : "Chat needs AI turned on (your Anthropic key on the Worker). Everything else in Ember works without it.";
-  else { add("assistant pending", "…"); try { const r = await fetch("/api/ai/chat", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ messages: coachState.chat.slice(-12), facts: factsOf(O), context: location.hash }) }); const j = r.ok ? await r.json() : null; ans = j?.text || "The coach couldn't answer just now."; if (j?.unchecked) ans += "\n(Some figures in this answer aren't from your data: treat them as general guidance.)"; } catch { ans = "The coach couldn't answer just now."; } box.querySelector(".pending")?.remove(); }
-  coachState.chat.push({ role: "assistant", content: ans }); add("assistant", ans);
+  let draft = null;
+  if (!aiOn() && isSample() && /\bplan\b/i.test(q)) { draft = sampleDraft(q); ans = draft.summary; }
+  else if (!aiOn()) { /* ans set above */ }
+  else { add("assistant pending", "…"); try { const r = await fetch("/api/ai/chat", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ messages: coachState.chat.slice(-12).map((m) => ({ role: m.role, content: m.content })), facts: factsOf(O), context: location.hash }) }); const j = r.ok ? await r.json() : null; ans = j?.text || "The coach couldn't answer just now."; if (j?.unchecked) ans += "\n(Some figures in this answer aren't from your data: treat them as general guidance.)"; if (j?.draft?.pieces?.length) draft = j.draft; } catch { ans = "The coach couldn't answer just now."; } box.querySelector(".pending")?.remove(); }
+  coachState.chat.push({ role: "assistant", content: ans, ...(draft ? { draft } : {}) }); add("assistant", ans);
+  if (draft) { box.insertAdjacentHTML("beforeend", draftCard(draft, coachState.chat.length - 1)); bindDrafts(); }
+}
+// v14.3 (v4 round 2): a plan the coach drafted, as a card in the chat. Its pieces went through cleanPlan on the Worker and go
+// through it again here; nothing is saved until Start (then it's an ordinary plan, source "ai", with its goal). Start with a
+// plan already running goes through the replace confirm. Edit opens the builder with the draft. Not now saves nothing.
+function draftCard(dr, k) {
+  const C = pctx(), pieces = cleanPlan(dr.pieces || [], C), why = Object.fromEntries((dr.pieces || []).map((p) => [pieceKey(p), p.why || ""]));
+  if (dr.state === "no") return `<div class="dcard done" data-dk="${k}"><span class="ks">Not now: the draft for "${esc(dr.aim || dr.goal)}" wasn't saved.</span></div>`;
+  if (dr.state === "started") return `<div class="dcard done" data-dk="${k}"><span class="ks">Started ✓ <a class="link" data-go="plan">Your plan ›</a></span></div>`;
+  return `<div class="dcard" data-dk="${k}"><div class="eyebrow">Suggested plan${dr.sample ? " · sample example" : ""}</div><div class="dc-aim">${esc(dr.aim || dr.goal)}</div>
+    ${pieces.map((p) => `<div class="dc-p" style="--sc:${SEC_UI[p.sec]?.c}">${secTag(p.sec)}<div class="pt">${esc(pTitle(p))}</div><div class="pa">Aim: ${esc(aimTxt(p))} · your usual ${esc(usualTxt(p, C))}</div>${why[pieceKey(p)] ? `<div class="ks">${esc(why[pieceKey(p)])}</div>` : ""}</div>`).join("")}
+    ${dr.dropped ? `<div class="ks">${dr.dropped} suggested ${dr.dropped === 1 ? "piece wasn't" : "pieces weren't"} in Ember's catalogue, so ${dr.dropped === 1 ? "it was" : "they were"} left out.</div>` : ""}
+    <div class="row wrap" style="gap:8px;margin-top:6px"><button class="btn sm" data-dact="start">${thePlan() ? "Review and replace" : "Start"}</button><button class="btn ghost sm" data-dact="edit">Edit</button><button class="btn ghost sm" data-dact="no">Not now</button></div>
+    <div class="ks">${thePlan() ? "You'll see both plans before anything changes." : "Nothing is saved until you press Start."}</div></div>`;
+}
+function bindDrafts() {
+  document.querySelectorAll("#cChat [data-dact]").forEach((b) => (b.onclick = () => {
+    const box = b.closest(".dcard"), k = +box.dataset.dk, m = coachState.chat[k], dr = m?.draft; if (!dr) return;
+    const act = b.dataset.dact;
+    if (act === "no") { dr.state = "no"; box.outerHTML = draftCard(dr, k); return; }
+    planDraft = { pieces: cleanPlan(dr.pieces, pctx()).map((p) => ({ ...p, v: { ...p.v } })), goal: dr.aim || dr.goal, source: dr.sample ? "picked" : "ai" };
+    if (act === "edit") { minCoach(); location.hash = "planedit"; return; }
+    if (thePlan()) { minCoach(); location.hash = "planedit/confirm"; return; }
+    dr.state = "started"; box.outerHTML = draftCard(dr, k); minCoach(); commitPlan();
+  }));
+}
+// Sample mode has no AI: asking for a plan shows a code-built example, clearly labelled, so the card can be seen.
+function sampleDraft(q) {
+  const C = pctx(), s = (t, e) => suggestPiece(t, C, e), pieces = cleanPlan([stepUp(s("z45")), s("z13"), s("act", { cat: "any" })], C);
+  return { sample: true, goal: q.slice(0, 80), aim: "Example: raise VO₂ max", summary: "Sample mode has no AI, so this is a code-built example of the card. With AI on, the coach drafts the habits for your goal (Opus 5.5), starting from your own last 8 weeks, and you start, edit or set it aside.", pieces: pieces.map((p) => ({ ...p, why: "" })) };
 }
 
 // v13.2: the coach's own take for the day so far, the evening or a session (the same tool loop as the morning coach, run on
