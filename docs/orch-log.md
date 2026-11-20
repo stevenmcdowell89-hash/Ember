@@ -193,3 +193,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 15:47 UTC · quiet; next 16:17 (trig_01AXY5rbFcA4nKdwyhA6uEs2). Orch $4.51, 24%.
 - 20 Nov 16:14 UTC · Check now: Steven 16:07 v3 OK (close; softer wording → v5), 16:08 muscle map completed, 16:08 v4 rundown ask → Opus research worker session_01Rng7AJhyByf36K47zkEmSa (r62). Next 16:17.
 - 20 Nov 16:18 UTC · quiet; r62 worker working (artifact 64fJWABtL15ka3673GTJG7 in progress); next 16:33 (trig_01SeCMVvYn4QL9BUVCibsraT).
+- 20 Nov 16:20 UTC · r62 v4 rundown back (6j3r3MwQFj4M8Q58, Needs me C_Decision, 5 calls); worker retired; Status updated. Next 16:33.
