@@ -230,3 +230,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 22:36 UTC · v16.5 checked; HANDOVER written (61%, $17.16); starting Opus successor (depth 7).
 - 20 Nov 22:36 UTC · handed over to session_01Rng7AHTxYg7j8JdnnxUUPz (Opus, depth 7); workers told; 22:40 wake disabled; Status updated; stopping ($17.16, 61%).
 - 20 Nov 22:36 UTC · new orch session_01Rng7AHTxYg7j8JdnnxUUPz first poll: quiet; Status edited; workers told; next wake 07:05 London
+- 20 Nov 23:38 UTC · 5 Steven items: v4 3 pts → r65 research; nav passed (r66 retired); on-track subtask in v5.0; padel in v5.0; form chart out. Next 23:53.
