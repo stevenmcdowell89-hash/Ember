@@ -174,3 +174,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 11:27 UTC · v13.0 handed back 11:19 (Workers Paid already on); orch check: app clean, 3 dry runs show AI rewording top story (0 checks) + 1/3 rejected → r57 v13.1 relayed to session_01Rng7AFCrPxSVcwSh8BZC7Y; comment 6j3pQxMR452P6wwg; v3 In progress; next 11:42 (trig_01APzTDu71NEB5LQba7iV5PB). Orch $3.52, 21%.
 - 20 Nov 11:29 UTC · v13.1 handed back 11:25; orch check clean; 14-morning replay $0.16, 14/14 takes, run_check on 1/14; comment 6j3pRwf5FVG6j4g8; v3 Needs me C_Test; worker idle 56% $17.88; next 11:42 (trig_01APzTDu71NEB5LQba7iV5PB). Orch $5.34, 25%.
 - 20 Nov 11:44 UTC · Steven 11:37 (6j3pWQh8hmpx3xr8): does C extend to intraday/evening? → answered 6j3pXRc8RFf2Rp7g (morning only now; can extend; 'extend now' starts it); next 11:59. Orch $6.49, 28%.
+- 20 Nov 12:00 UTC · quiet; next 12:15 (trig_019FuDiLiFrQ5nkw5tSJ6836). Orch $7.51, 30%.
