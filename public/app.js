@@ -3,11 +3,11 @@ import { EXERCISES, MUSCLES, MUSCLE_INFO, muscleOf, exMuscles, volZone, recovery
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
 import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, homePhase, homeBrief, chipFor, autoPrompt, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
 import { stories as morningStories, libBehaviours } from "./story.js";
-import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, pieceTitle, aimTxt, pieceKey, cleanPlan, planList, currentPlan, startPlan, evalWeek, planCtx, planHistory, weekValue, usual, suggestPiece, stepUp, planWarnings, usualInfo, paceLine, weekStartOf, samplePlan } from "./plan.js";
+import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, pieceTitle, aimTxt, pieceKey, cleanPlan, planList, currentPlan, startPlan, evalWeek, planCtx, planHistory, weekValue, usual, suggestPiece, stepUp, planWarnings, usualInfo, paceLine, weekStartOf, samplePlan, planFact } from "./plan.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v15.0 · build 2026-11-20 20:18";
+const BUILD = "v15.1 · build 2026-11-20 20:26";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1144,6 +1144,32 @@ const OV_INFO = `<p>Each curve comes from a separate study, and the things they 
 const WEEK_INFO = `<p>The score updates once a week, on Sunday morning, from data up to the end of Saturday (weeks run Sunday to Saturday). That way it doesn't wobble day to day, and you can compare it with last week.</p><p><b>Two time windows.</b> Your <b>longevity age</b> uses your 6-month averages: that's the slow, honest picture. The <b>30-day</b> figures show where your current habits are taking it. If the 30-day value is better than the 6-month one, the factor is <span class="c-green">improving</span> and the 6-month figure will follow.</p>`;
 const LEVER_INFO = `<p>The lever is the <b>one realistic change</b> worth the most years, starting from what you've done in the last 30 days. Each factor has a set step (e.g. +10 min of zone 4–5 a week, +20 min of sleep a night), and the app reads the gain off that factor's curve, after the overlap weight.</p><div class="ex-h">Short or long term?</div><p><b>Long term.</b> The years are what the change is worth once it is your 6-month average. Make the change today and the 30-day figure shows it within about a month, but the headline only moves gradually: about a sixth of the gain after one month, half after three, all of it after six.</p><p><b>Will it stay the lever?</b> Until you reach that factor's target, usually yes, because the curves are steepest below target. Once you're past it the curve flattens and another factor takes over. It's re-ranked every week.</p>`;
 
+// v15.1 Longevity "Make this my plan" (v4.0): the biggest lever becomes habit pieces (never an outcome like VO₂ max or
+// resting HR as a piece), opened in the plan builder with the lever as "Aiming at". Nothing is saved until Start (or
+// Review and replace → confirm). With a plan running, the lever's pieces are added to it (same piece = new value).
+const r5 = (v, st) => Math.round(v / st) * st;
+function leverPieces(top) {
+  const C = pctx(), s = (t, extra) => suggestPiece(t, C, extra), to = top.to;
+  const P = { sleepDur: () => [s("sleepAvg", { x: r5(to * 60, 5) }), s("asleepBy", { n: 5 })], sri: () => [s("sri", { x: Math.round(to) }), s("asleepBy", { n: 5 })],
+    steps: () => [s("steps", { x: r5(to, 500) })], z13: () => [s("z13", { x: r5(to, 10) })], z45: () => [s("z45", { x: r5(to, 5) })],
+    strength: () => [s("strengthMin", { x: r5(to, 5) }), { ...s("act", { cat: "strength" }), v: { cat: "strength", n: 2 } }],
+    vo2: () => [stepUp(s("z45")), s("z13")], rhr: () => [s("z13"), s("steps")], lean: () => [{ ...s("act", { cat: "strength" }), v: { cat: "strength", n: 2 } }, stepUp(s("strengthMin"))] }[top.f.id];
+  return P ? P() : [];
+}
+function leverPlanHtml(top) {
+  if (!top || !leverPieces(top).length) return "";
+  const P = thePlan(), keys = new Set(leverPieces(top).map(pieceKey)), inPlan = P?.pieces.filter((p) => keys.has(pieceKey(p))) || [];
+  let prog = "";
+  if (inPlan.length) { const W = evalWeek(P, weekStartOf(M.today.date), pctx()), xs = W.pieces.filter((x) => keys.has(pieceKey(x.p)));
+    prog = `<div class="lvplan">${xs.map((x) => `<a class="tap" data-go="piece/${x.i}"><span>In your plan: <b>${esc(pTitle(x.p))}</b></span>${stPill(x.r.state)}</a>`).join("")}</div>`; }
+  return `${prog}<div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm" id="lv-plan">${inPlan.length ? "Update my plan with this" : P ? "Add this to my plan" : "Make this my plan"}</button><span class="ks">Opens the plan builder with ${leverPieces(top).map((p) => esc(pTitle(p).toLowerCase())).join(" and ")}. Nothing is saved until you start it.</span></div>`;
+}
+function leverToPlan(top) {
+  const add = cleanPlan(leverPieces(top), pctx()), cur = thePlan(), keys = new Set(add.map(pieceKey));
+  const base = (cur?.pieces || []).filter((p) => !keys.has(pieceKey(p))).map((p) => ({ ...p, v: { ...p.v } }));
+  planDraft = { pieces: cleanPlan([...base, ...add], pctx()), goal: `Longevity: ${top.f.leverTxt}`, source: "longevity" };
+  location.hash = "planedit";
+}
 function Healthspan(pushed = false) {
   const H = healthspan(M), L = healthspan(M, weekEndIdx(M, 1)), lv = levers(M, H), younger = H.hsAge <= H.age, dWk = H.hsAge - L.hsAge;
   const pts = []; for (let w = 51; w >= 0; w--) { const idx = weekEndIdx(M, w); if (idx < 60) continue; const h = healthspan(M, idx); pts.push({ date: M.days[idx].date, hs: h.hsAge, age: h.age }); }
@@ -1160,7 +1186,7 @@ function Healthspan(pushed = false) {
     <div class="fig"><span class="kl">Heading for ${info("Heading for", WEEK_INFO + `<p>“Heading for” is the same score worked out on your last 30 days instead of 6 months: where the headline will drift if the last month is your new normal. <b>Pace of ageing</b> says the same thing as a speed: 1.0× means ageing one year per year; below 1 means your recent habits are pulling the number down. ${esc(F["HS-3"].plain)}</p>`)}</span><span class="kv sm ${H.hsAge30 < H.hsAge - 0.05 ? "c-green" : H.hsAge30 > H.hsAge + 0.05 ? "c-amber" : ""}">${f1(H.hsAge30)}</span><span class="ks">on your last 30 days · pace ${f2(H.pace)}×</span></div></div>
     ${!H.enough ? `<div class="ks c-amber">Only ${M.days.length} days of data; the score wants 6 months.</div>` : ""}</section>
   ${top ? `<section class="panel lever">${sec(`Biggest lever ${badge("Heuristic")}`, info("Biggest lever", LEVER_INFO))}<div class="huge">${top.f.leverTxt}</div><div class="ks">${top.f.name}: from your last 30 days' ${top.f.fmt(top.from)} to ${top.f.fmt(top.to)} is worth <b class="c-green">${yrs(top.gain, 1)}</b> once it's your 6-month average. Long-term: about half of it shows after 3 months.</div>
-    ${lv.length > 1 ? `<div class="ks nexts">Next: ${lv.slice(1, 3).map((l) => `${l.f.leverTxt} (${yrs(l.gain, 1)})`).join(" · ")}</div>` : ""}</section>` : ""}
+    ${lv.length > 1 ? `<div class="ks nexts">Next: ${lv.slice(1, 3).map((l) => `${l.f.leverTxt} (${yrs(l.gain, 1)})`).join(" · ")}</div>` : ""}${leverPlanHtml(top)}</section>` : ""}
   <section class="panel ledger">${sec("What's adding and taking years", info("Reading the list", `<p>Each row is one factor. The number is the years it adds (<span class="c-amber">+</span>) or takes off (<span class="c-green">−</span>) your age, from your 6-month average, after the overlap weight. 0 means you're at its target.</p><p>The arrow is the <b>direction of travel</b>: your last 30 days against your 6-month average. <span class="c-green">↗ improving</span> means the recent month is worth at least 0.1 years more than the 6-month figure, so the number will get better; <span class="c-amber">↘ slipping</span> means the opposite. Tap a row for its charts and the evidence.</p>${OV_INFO}`))}
     ${["Sleep", "Activity", "Fitness"].map((g) => `<div class="lgrp">${g}</div>` + HS_FACTORS.filter((f) => f.group === g).map(row).join("")).join("")}
     <div class="lsum first"><span>Your age</span><span class="num">${f1(H.age)}</span></div><div class="lsum"><span>Sum of the rows</span><span class="num ${yrCls(H.s6.adj)}">${yrs(H.s6.adj, 1)}</span></div><div class="lsum tot"><span>Longevity age</span><span class="num">${f1(H.hsAge)}</span></div></section>
@@ -1168,6 +1194,7 @@ function Healthspan(pushed = false) {
   ${fa ? `<section class="panel">${sec("Garmin fitness age", info("Garmin fitness age", `<p>Garmin's own estimate, from VO₂ max (when it has one), resting heart rate, body fat or BMI, and vigorous-activity days and minutes. It overlaps most of the factors here, so it's shown as a cross-check rather than added in.</p><p>Achievable: what Garmin thinks you'd reach by hitting its targets (body fat ${fa.comps?.bodyFat?.target ?? "–"}%, ${fa.comps?.vigorousDaysAvg?.target ?? "–"} vigorous days and ${fa.comps?.vigorousMinutesAvg?.target ?? "–"} vigorous minutes a week).</p>`))}<div class="figs"><div class="fig"><span class="kv">${f1(fa.fitnessAge)}</span><span class="kl">Garmin</span></div><div class="fig"><span class="kv">${f1(fa.achievable)}</span><span class="kl">achievable</span></div><div class="fig"><span class="kv">${f1(H.hsAge)}</span><span class="kl">longevity</span></div></div></section>` : ""}
   </div>${Footer()}`;
   mount();
+  const lb = $("#lv-plan"); if (lb) lb.onclick = () => leverToPlan(top);
 }
 function Factor(id) {
   const H = healthspan(M), L = healthspan(M, weekEndIdx(M, 1)), f = HS_FACTORS.find((q) => q.id === id); if (!f) { location.hash = "healthspan"; return; }
@@ -1563,7 +1590,7 @@ function PlanEdit(step) {
   const same = cur && JSON.stringify(cur.pieces) === JSON.stringify(cleanPlan(D0, C));
   info("Building a plan", `<p>Pick up to ${MAX_PIECES} pieces. Each starts at your usual (the median of your last 8 full weeks); change the value with its picker. A piece above your usual is a new habit: one at a time sticks best, and Ember says so, but never stops you.</p><p>Nothing is saved until you press Start (or Review and replace, then confirm).</p>`);
   view.innerHTML = back() + `<h1 class="ptitle">${cur ? "Edit your plan" : "Build your plan"}</h1><div class="cols">
-  <section class="panel wide pyours" style="--acc:${PLAN_COL}">${sec(`Your plan · ${D0.length} of ${MAX_PIECES} pieces`)}${planDraft.goal ? `<div class="pgoal">Aiming at: <b>${esc(planDraft.goal)}</b>${planDraft.source === "ai" ? " · drafted by the coach" : ""}</div>` : ""}${D0.length ? D0.map(row).join("") : `<div class="ks">Nothing picked yet. Add pieces below, or start from one of the quick starts.</div>`}
+  <section class="panel wide pyours" style="--acc:${PLAN_COL}">${sec(`Your plan · ${D0.length} of ${MAX_PIECES} pieces`)}${planDraft.goal ? `<div class="pgoal">Aiming at: <b>${esc(planDraft.goal)}</b>${planDraft.source === "ai" ? " · drafted by the coach" : planDraft.source === "longevity" ? " · from your biggest longevity lever" : ""}</div>` : ""}${D0.length ? D0.map(row).join("") : `<div class="ks">Nothing picked yet. Add pieces below, or start from one of the quick starts.</div>`}
     ${W.length ? `<div class="notice" style="margin-top:10px">${W.map(esc).join("<br>")}</div>` : ""}
     ${newJ.length ? `<div class="ks" style="margin-top:8px">Adds to your evening journal: ${newJ.map(esc).join(", ")}. It stays tracked after the plan ends.</div>` : ""}
     <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="pe-go" ${!D0.length || same ? "disabled" : ""}>${cur ? "Review and replace" : "Start this plan"}</button>${D0.length ? `<button class="btn ghost" id="pe-clear">Clear</button>` : ""}</div>
@@ -1776,7 +1803,7 @@ function aiFill(el, kind, text, facts = "", o = {}) {
       if (o.paras) el.innerHTML = r.text.split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join(""); else el.textContent = r.text;
       el.classList.add("by-ai"); if (o.hide) o.hide.hidden = true; if (o.show) o.show.hidden = false; const m = el.parentElement?.querySelector(".ai-mark"); if (m) m.hidden = false; }).catch(() => { clearTimeout(timer); fallback(); });
 }
-const CC = () => { const lv = levers(M)[0]; return { nowMin: isSample() && PH_TEST ? (AT_TEST ?? null) : nowMin(), M, P: planner(M), DEBT, PAT: runPatternsCached(), journal: SRC.inputs.journal || {}, custom: jconf().custom, plan: planFor(eveDate()), seen: store.get("coachSeen", {}), lever: lv ? { name: lv.f.name, txt: `${lv.f.name} is the one realistic change worth the most years on your longevity age right now. The Longevity page shows the step and what it's worth.` } : null }; };
+const CC = () => { const lv = levers(M)[0]; return { nowMin: isSample() && PH_TEST ? (AT_TEST ?? null) : nowMin(), M, P: planner(M), DEBT, PAT: runPatternsCached(), journal: SRC.inputs.journal || {}, custom: jconf().custom, plan: planFor(eveDate()), seen: store.get("coachSeen", {}), hrvPlan: (() => { try { const f = SRC?.inputs?.plan ? planFact(planInp(), pctx(), "morning", 420) : null; return f?.kind === "hrv" ? f.line : null; } catch { return null; } })(), lever: lv ? { name: lv.f.name, txt: `${lv.f.name} is the one realistic change worth the most years on your longevity age right now. The Longevity page shows the step and what it's worth.` } : null }; };
 const TONE_COL = { good: COL.green, ok: COL.amber, poor: COL.red, "": COL.muted };
 const numRows = (rs) => `<table class="kv brows">${rs.map((r) => `<tr ${r.go ? `class="tap" data-go="${r.go}"` : ""}><td><i class="tdot" style="background:${TONE_COL[r.tone || ""]}"></i>${esc(r.l)}</td><td><b>${esc(r.v)}</b></td><td class="ks">${esc(r.ref || "")}</td></tr>`).join("")}</table>`;
 const factsOf = (o) => [o.lead, ...(o.rows || []).map((r) => `${r.l}: ${r.v}${r.ref ? " (" + r.ref + ")" : ""}`), ...(o.why || []), o.move?.txt || ""].join("\n");
@@ -1946,7 +1973,7 @@ function Brief(kind, arg) {
   // v13.0 (r56): the morning brief leads with Ember's story checks (what's different about this morning, from his own
   // history), not the canned research lines; with AI on, the morning coach's take (written when the sleep landed) replaces it
   const morning = kind !== "workout" && kind !== "bedtime" && kind !== "day";
-  if (morning && !B.missing && M.today.ready?.score != null) { const S = morningStories(M, C.PAT, { journal: C.journal, custom: C.custom }); B.lead = S[0].line; B.why = S.slice(1, 3).map((s) => s.line); B.later = []; B.consider = []; }
+  if (morning && !B.missing && M.today.ready?.score != null) { const S = morningStories(M, C.PAT, { journal: C.journal, custom: C.custom }); B.lead = S[0].line; B.why = S.slice(1, 3).map((s) => s.line); B.later = C.hrvPlan ? [{ when: "Your plan", txt: C.hrvPlan }] : []; B.consider = []; }
   const card = B.card ? `<section class="panel bedcard sleepc"><div class="row sp"><div><div class="eyebrow">In bed by</div><div class="huge">${B.card.bed}</div><div class="ks">${esc(B.card.txt)}</div></div><span class="moon" aria-hidden="true">☾</span></div>
     ${B.card.planned ? `<div class="ks c-green">Committed for tonight ✓</div>` : `<button class="btn wide" id="bCommit">+ Commit to ${B.card.bed}</button>`}<a class="link ks" data-go="bedtime">How it's worked out ›</a></section>` : "";
   view.innerHTML = back() + `<h1 class="ptitle">${esc(B.title)}</h1><div class="cols">

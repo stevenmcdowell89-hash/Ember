@@ -54,7 +54,7 @@ Strain or the activity: where a library pattern's note says whether an effect ho
 Numbers: any number about him must appear in a tool result or in HIS DATA exactly as given. Push text carries no numbers at all.
 Clock times: only state a time that appears in HIS DATA or a tool result.
 Plain words: no general filler (e.g. how much sleep most adults need). Don't pad with "research suggests" or "studies show": a research point earns its place only if it is specific and changes what he does next; otherwise leave it out. No Ember labels such as "Build", "Maintain" or "Recover" targets: say "a harder day", "an easy day" or give the strain window.
-Weekly plan: PLAN appears in HIS DATA only when Ember's code judged it worth a mention today (credit for progress, or a decision he can still make today). If it fits your take, give it one short sentence: credit what he did, or name the decision. Never point out a miss or what he hasn't done, and never nag. If it doesn't fit, leave it out. If there is no PLAN, don't mention his plan.
+Weekly plan: PLAN appears in HIS DATA only when Ember's code judged it worth a mention today (credit for progress, a decision he can still make today, or on a low-HRV morning the HRV check: an easy day now, and the named later days still get the hard piece done). If it fits your take, give it one short sentence: credit what he did, name the decision, or for the HRV check say today can be easy and which days still get it done (use PLAN.line's days). Never point out a miss or what he hasn't done, and never nag. If it doesn't fit, leave it out. If there is no PLAN, don't mention his plan.
 Finish by calling publish exactly once.`;
 
 // Each surface: its own question, the same loop. words = the brief's limit; push = which push fields the AI words.
@@ -96,7 +96,7 @@ const bedOf = (M, i) => { try { return hm(planner({ ...M, days: M.days.slice(0, 
 // HIS DATA for a surface. x: { nowMin, bed, mine, act }
 export function hisData(surface, { M, PAT, i, x = {} }) {
   const d = M.days[i], y = M.days[i - 1], bed = x.bed || bedOf(M, i), base = { date: d.date, weekday: weekday(d.date) };
-  const plan = x.plan ? { PLAN: { why: x.plan.kind === "credit" ? "credit: met today" : x.plan.kind === "progress" ? "credit: today counts towards it" : "a decision he can still make today", line: x.plan.line, pieces: x.plan.facts, week: x.plan.plan } } : {};
+  const plan = x.plan ? { PLAN: { why: x.plan.kind === "credit" ? "credit: met today" : x.plan.kind === "progress" ? "credit: today counts towards it" : x.plan.kind === "hrv" ? "HRV check: HRV is low and the week can still carry the hard piece later, so today can be easy" : "a decision he can still make today", line: x.plan.line, pieces: x.plan.facts, week: x.plan.plan } } : {};
   if (surface === "morning") return { morning: d.date, weekday: base.weekday, tonightsSuggestedBedtime: bed, today: dayFacts(d), yesterday: dayFacts(y), patterns: patternsOf(PAT), ...plan };
   const morning = (({ readiness, hrv, restingHR, sleep, asleep, awakeMin, garminSleepScore }) => ({ readiness, hrv, restingHR, sleep, asleep, awakeMin, garminSleepScore }))(dayFacts(d));
   const prior = M.days.slice(Math.max(0, i - 30), i).filter((q) => !q.away), avg = (f) => { const v = prior.map(f).filter((n) => n != null && Number.isFinite(n)); return v.length >= 10 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };

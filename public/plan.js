@@ -374,12 +374,39 @@ export function catalogueForAI(ctx, cats = Object.keys(ACT_CATS)) {
 // nothing in illness/travel mode, nothing once the week can't be helped. The Worker adds "at most once a day".
 // surface: morning | day | evening | workout; nowMin: minutes since midnight. Returns null or { kind, line, piece, facts }.
 const TODAYISH = new Set(["steps", "stepDays", "exMin", "z45", "z13", "strengthMin", "act", "strainDays", "restDays"]);
+// ---------- v15.1 HRV check ----------
+// A "hard" piece: zones 4–5 minutes, strength time, or sessions of a non-walk type. Low HRV = the 7-day average below the
+// normal band (the same band as readiness). "Still fits": the days after today can carry what's left, at most one session
+// (or 30 min of zones 4–5, 90 min of strength) a day. Days are named, e.g. "Thu or Fri".
+const HARD = new Set(["z45", "strengthMin", "act"]);
+export const isHard = (p) => HARD.has(p.type) && !(p.type === "act" && p.v.cat === "walk");
+const PER_DAY = { z45: 30, strengthMin: 90, act: 1 };
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const hrvLow = (d) => !!(d && d.hrvBand && d.hrv7 != null && d.hrv7 < d.hrvBand[0]);
+export function hrvCheck(W, ctx, d) {
+  if (!hrvLow(d)) return null;
+  const hard = W.pieces.filter((x) => isHard(x.p) && x.r.state !== "met" && (x.r.need || 0) > 0);
+  if (!hard.length) return null;
+  const x = hard[0], rest = x.r.rows.filter((r) => r.active && r.future), cap = PER_DAY[x.p.type] * rest.length;
+  if (!rest.length || x.r.need > cap) return { x, line: null };
+  const nm = pieceTitle(x.p, ctx), days = rest.map((r) => WD[new Date(r.date + "T00:00:00Z").getUTCDay()]);
+  const when = days.length === 1 ? days[0] : days.length === 2 ? `${days[0]} or ${days[1]}` : days.length === 3 ? `${days[0]}, ${days[1]} or ${days[2]}` : `any day from ${days[0]} to ${days[days.length - 1]}`;
+  const lift = x.p.type === "strengthMin" || (x.p.type === "act" && x.p.v.cat === "strength");
+  const line = lift ? `HRV is below your normal this week, so a lighter lift today suits it; ${nm.toLowerCase()} still fits ${when}.` : `HRV is below your normal this week, so an easy day suits it; ${when} still gets ${nm.toLowerCase()} done.`;
+  return { x, line, days };
+}
 export function planFact(inp, ctx, surface, nowMin = 720) {
   const plan = currentPlan(inp), d = ctx.byDate[ctx.today]; if (!plan || !d || d.away) return null;
   const ws = weekStartOf(ctx.today), W = evalWeek(plan, ws, ctx); if (W.status === "paused" || W.status === "off") return null;
   const y = addD(ctx.today, -1), Wy = y >= ws ? evalWeek(plan, ws, { ...ctx, today: y }) : null;
   const name = (x) => pieceTitle(x.p, ctx);
   const facts = (x) => ({ piece: name(x), aim: aimTxt(x.p), thisWeek: paceLine(x, ctx), state: PIECE_STATE[x.r.state] });
+  // 0. v15.1 HRV check (morning only, only when the plan has a hard piece still to do): HRV's 7-day average is below his
+  // normal band. If the rest of the week can still carry it, one line: an easy day now, the days that still get it done.
+  // If it can't, say nothing about it (never a miss); other facts can still follow, but not a hard-piece "decision".
+  const hrv = surface === "morning" ? hrvCheck(W, ctx, d) : null;
+  if (hrv?.line) return { kind: "hrv", piece: name(hrv.x), line: hrv.line, facts: [facts(hrv.x)], plan: `${W.onTrack} of ${W.n} on track` };
+  const skipHard = !!hrv; // low HRV and the week can't carry it: no nudge towards the hard piece today
   // 1. credit: a piece met today (it wasn't met as of yesterday), or the whole plan met
   const metToday = W.pieces.filter((x, k) => x.r.state === "met" && (!Wy || Wy.pieces[k].r.state !== "met"));
   if (metToday.length) {
@@ -390,7 +417,7 @@ export function planFact(inp, ctx, surface, nowMin = 720) {
   const tick = W.pieces.find((x) => x.r.state !== "met" && x.r.rows.some((r) => r.isToday && r.val === true) && pieceDef(x.p.type).kind === "count" && (surface === "morning" ? /^(asleepBy|upBy)$/.test(x.p.type) : !/^(asleepBy|upBy)$/.test(x.p.type)));
   // 3. a decision he can still make today: morning or day, before 18:00, a training/steps piece he can move today
   if (surface !== "evening" && nowMin < 18 * 60) {
-    const dec = W.pieces.find((x) => TODAYISH.has(x.p.type) && !pieceDef(x.p.type).restLike && (x.r.state === "behind" || ((x.r.state === "on" || x.r.state === "todo") && x.r.need > 0 && x.r.left <= 2)) && x.r.left >= 1);
+    const dec = W.pieces.find((x) => TODAYISH.has(x.p.type) && !pieceDef(x.p.type).restLike && !(skipHard && isHard(x.p)) && (x.r.state === "behind" || ((x.r.state === "on" || x.r.state === "todo") && x.r.need > 0 && x.r.left <= 2)) && x.r.left >= 1);
     if (dec) return { kind: "decision", piece: name(dec), line: `${name(dec)}: ${paceLine(dec, ctx)} Today can still count.`, facts: [facts(dec)], plan: `${W.onTrack} of ${W.n} on track` };
   }
   if (tick) return { kind: "progress", piece: name(tick), line: `${name(tick)}: today counts. ${paceLine(tick, ctx)}`, facts: [facts(tick)], plan: `${W.onTrack} of ${W.n} on track` };

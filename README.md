@@ -605,3 +605,16 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     use to My journal. Sample mode seeds a demo plan in memory.
   - Tests: `scripts/test/plan.mjs`; screens: `scripts/test/shots140.cjs` (sample mode, asserts no writes).
     `docs/handovers/HANDOVER-r63.md` has rounds 2–4, including the principle-1 change the muscle-map toggle (1B) needs.
+- 2026-11-20 (round 65, **v15.0 + v15.1, v4 rounds 3–4: the muscle map, Longevity "Make this my plan", the HRV check**).
+  Brief and details in `docs/handovers/HANDOVER-r65.md`.
+  - **Principle 1 changes** (CLAUDE.md, About page, here): the in-place controls are the date arrows and, only where one
+    picture has two readings, a view switch: the muscle map's Recovery | Hypertrophy (Steven's 1B, 20 Nov 16:57).
+  - `public/lift.js`: RP's 14 muscles (`MUSCLE_INFO`, RP's current ranges from rpstrength.com, checked 20 Nov), main and
+    supporting muscles per exercise (`exMuscles` also maps old 9-group custom exercises), muscle effort 1–10 (`EFFORT`,
+    `effOf`; old reps-left logs convert 0–1→9, 2–3→8, 4–5→6, 6+→4; no tap = 7), counting (`sessionLift`: sets × credit,
+    main 1 / supporting ½, cap 10 per muscle per session), `volZone`, `recovery` (3 states, 48/72 h +24 h windows, sore
+    override, input kind `sore`). KB fix: strain counts KB sets like any lift (no more kg ÷ reference set).
+  - App: `#muscles` (body map + switch, `hd.musView`), `#muscle/<m>`, effort picker and KB "Timed block" on Log sets,
+    exercise list with main/supporting. Formula log: MUSCLE-1, MUSCLE-2, STRAIN-4 updated.
+  - v15.1: Longevity "Make this my plan" under the biggest lever (habit pieces only, opens the builder, nothing saved until
+    Start); the HRV check in `planFact` (kind `hrv`, morning only, only with a hard piece and when the week still fits).

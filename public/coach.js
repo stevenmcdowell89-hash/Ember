@@ -288,6 +288,7 @@ export function brief(kind, C, arg) {
   }
   // morning
   const O = outlook(C);
+  if (C.hrvPlan) O.later = [{ when: "Your plan", txt: C.hrvPlan }, ...(O.later || [])].slice(0, 3); // v15.1 HRV check (code-gated, no miss language)
   return { kind: "morning", title: "This morning", lead: V.ready.v == null ? "Last night's sleep is in; readiness is still being worked out." : "This morning, " + lc(MEANING[t]), rows: O.rows, why, later: O.later, consider: O.consider, move: O.move, card: null, gp: O.gp, question: O.question };
 }
 
