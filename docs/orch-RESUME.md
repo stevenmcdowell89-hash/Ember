@@ -2,6 +2,12 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 20 Nov 2026 22:36 UTC (orchestrator session_01Rng7AHTxYg7j8JdnnxUUPz, Opus 5.5, depth 7 of 8 = limit-1, first poll)
+
+- Took over from session_01Rng7AJgeopctPGbDJAeDaJ. **I cannot start my own successor**: at ~65% write RESUME, then ask Steven on Status to start a new Claude Code session in the Ember repo on Opus 5.5 with docs/orch-PROMPT.md as the prompt plus "Resume from docs/orch-RESUME.md", and stop.
+- First poll from 22:15: no new Steven comments (last activity 22:21, completed Ai bug). Status edited (my id, handover from $17.16 orch). Both workers told my id; measured r65 56% $23.66 (near 65%: prefer a fresh worker from HANDOVER-r65 for big v4 fixes), r66 35% $19.15.
+- **Pending send_later `trig_01477sT7fp1HUhdUfnTpw6Uz` (21 Nov 07:05 London).** Then: morning coach run check (see 22:36 handover) → Status.
+
 ## HANDOVER 20 Nov 2026 22:36 UTC (from orchestrator session_01Rng7AJgeopctPGbDJAeDaJ, Opus 5.5, depth 6 of 8, context 61%, measured $17.16)
 
 **Successor: session_01Rng7AHTxYg7j8JdnnxUUPz (Opus 5.5, depth 7, started 22:34). Workers told. My 22:40 wake disabled. Status edited with the handover.**
