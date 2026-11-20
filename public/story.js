@@ -4,7 +4,7 @@
 // The AI is never handed those lines (railroading guard, Steven 09:28): it gets the facts and may ignore any story.
 import { mean, strainScale } from "./model.js";
 import { welch, bh } from "./patterns.js";
-import { didOn } from "./coach.js";
+import { didOn, walkFor } from "./coach.js";
 
 const ok = (x) => x != null && Number.isFinite(x);
 const r0 = (x) => (ok(x) ? Math.round(x) : null);
@@ -217,4 +217,37 @@ export function daysLike(M, i, nowMin, { session = null, days = 120 } = {}) {
     nextMorningReadiness: { afterDaysLikeToday: r0(mean(like.map((r) => r.nextReady).filter(ok))), afterAllDays: r0(mean(all.map((r) => r.nextReady).filter(ok))) },
     sleepThatNight: { afterDaysLikeToday: dur(mean(like.map((r) => r.night).filter(ok))), afterAllDays: dur(mean(all.map((r) => r.night).filter(ok))) },
     note: "A description of his own days (counts and averages), not a tested effect: say 'on N of your M days like this', never 'causes'." };
+}
+
+// ---------- the live strain nudge (v13.3) ----------
+// Few, well-timed, never nagging (Steven: no figures in a push; code decides and words it). At most ONE a day, and only when
+// he can still act on it and wouldn't get there anyway:
+//   short: mid-afternoon to early evening, short of today's window by a real margin, a usual rest-of-day wouldn't close it,
+//          he doesn't usually train later on this weekday, and it isn't a recovery day (staying under is fine then);
+//   over:  past the top of the window on a recovery day, with no after-workout push in the last two hours (that brief says it).
+// Never in illness/travel mode (the target is paused), never on stale data. Quiet hours are applied by duePushes.
+export const NUDGE = { from: 15 * 60 + 30, to: 19 * 60, overFrom: 12 * 60, overTo: 20 * 60, minGap: 1, stale: 75 };
+export function nudge(M, i, nowMin, { recentWorkoutPush = false } = {}) {
+  const d = M.days[i], T = d?.target, skip = (why) => ({ skip: why });
+  if (!d || !T) return skip("no target yet");
+  if (T.paused || d.away) return skip("illness/travel mode: targets and nudges are paused");
+  if (!ok(d.strain)) return skip("no strain yet today");
+  if (d.partialAt == null && !(ok(d.hrEnd) && nowMin - d.hrEnd <= NUDGE.stale)) return skip("today's heart-rate data is over an hour old");
+  const F = soFar(M, i, nowMin), url = "/#brief/day", actions = [{ action: "a1", title: "Day so far", url }, { action: "a2", title: "Target", url: "/#target" }];
+  if (d.strain > T.hi) {
+    if (T.step !== 0) return skip("past the window, but not a recovery day");
+    if (recentWorkoutPush) return skip("the after-workout push already covered it");
+    if (nowMin < NUDGE.overFrom || nowMin >= NUDGE.overTo) return skip("outside the nudge hours");
+    return { kind: "over", until: NUDGE.overTo, facts: F, msg: { title: "Enough for a recovery day", body: "You've gone past today's window on a low-recovery day. Keep the rest of it easy. Tap for what tonight needs.", url, actions } };
+  }
+  if (d.strain >= T.lo) return skip("inside today's window");
+  if (nowMin < NUDGE.from || nowMin >= NUDGE.to) return skip("outside the nudge hours");
+  if (T.step === 0) return skip("a recovery day: fine to stay under the window");
+  if (T.lo - d.strain < NUDGE.minGap) return skip("close enough to the window");
+  if (ok(F.finishIfTheRestOfTodayIsLikeAUsualDay) && F.finishIfTheRestOfTodayIsLikeAUsualDay >= T.lo) return skip("on course: a usual rest of the day reaches the window");
+  const wd = weekday(d.date), same = M.days.slice(Math.max(0, i - 70), i).filter((q) => weekday(q.date) === wd && !q.away).slice(-8), later = same.filter((q) => (q.acts || []).some((a) => a.cat !== "walk" && a.start >= nowMin)).length;
+  if (same.length >= 4 && later * 2 >= same.length) return skip(`he usually trains later on ${wd}s (${later} of the last ${same.length})`);
+  const w = walkFor(M, i, T.lo), walk = w && w.minutes <= 60;
+  return { kind: "short", until: NUDGE.to + 30, facts: { ...F, walkMinutesToReachTheWindow: w?.minutes ?? null, laterSessionsOnThisWeekday: `${later} of ${same.length}` },
+    msg: { title: "Room left in today's window", body: walk ? "You're short of today's strain window and a usual evening won't close it. A brisk walk would. Tap for how much." : "You're well short of today's strain window, with time left to use it. Tap for what would get you there.", url, actions } };
 }

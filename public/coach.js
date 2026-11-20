@@ -2,7 +2,7 @@
 // writes the plain version. Nothing in this file calls AI. When AI is on, src/ai.js may only re-word a text that this file
 // wrote, using only the numbers this file put in it (checked one by one), and anything it can't back goes out as written here.
 // Steven's rule (19 Nov 20:04): nothing depends on AI; chat is the only AI-only part.
-import { mean, sd, circMean, circSD, healthspan, weekEndIdx, levers, direction, HS_FACTORS } from "./model.js";
+import { mean, sd, circMean, circSD, healthspan, weekEndIdx, levers, direction, HS_FACTORS, strainScale } from "./model.js";
 import { behaviours } from "./patterns.js";
 
 const ok = (x) => x != null && Number.isFinite(x);
@@ -397,6 +397,16 @@ export function homePhase({ now, wake = null, bed = null, lead = 90 }) {
   if (!ok(wake)) return nowN < 720 ? "recovery" : "day";
   return now < wake + 120 ? "recovery" : "day";
 }
+// v13.3: what closing a strain gap takes, in his own terms. His logged walks give strain units per minute (median of the last
+// 180 days, at least 3 walks); the gap to a strain value is worked back through the strain scale. Minutes rounded up to 5.
+export function walkFor(M, i, toStrain) {
+  const d = M.days[i]; if (!d || !ok(d.strainT) || !ok(toStrain) || d.strain >= toStrain) return null;
+  const rates = M.days.slice(Math.max(0, i - 180), i).flatMap((q) => (q.acts || []).filter((a) => a.cat === "walk" && a.dur >= 10 && ok(a.sT) && a.sT > 0).map((a) => a.sT / a.dur)).sort((a, b) => a - b);
+  if (rates.length < 3) return null;
+  let lo = d.strainT, hi = d.strainT + 5000; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (strainScale(m) < toStrain) lo = m; else hi = m; }
+  const min = Math.ceil((hi - d.strainT) / rates[rates.length >> 1] / 5) * 5;
+  return { minutes: min, walks: rates.length };
+}
 // The day so far (from wake + 2 h): what the day's load means for tonight and tomorrow
 export function dayBrief(C) {
   const { M, P, DEBT } = C, n = M.days.length, d = M.today, T = d.target, V = vsNormal(M, P, DEBT), t = tone(V), bed = C.plan || clk(P.bedtime);
@@ -412,7 +422,7 @@ export function dayBrief(C) {
   const why = []; const did = didOn(M, n - 1, C.journal, C.custom);
   for (const f of [...(C.PAT?.negative || []), ...(C.PAT?.positive || [])]) if (did.has(f.beh) && why.length < 2) why.push(`${daySentence(f, "Today", false)} ${researchFor(f.beh)}`);
   if (!why.length) why.push(acts.length ? "Nothing in today's sessions stands out against your own patterns." : "No session yet today; steps and everyday movement make up the strain so far.");
-  const move = !T || T.paused ? { txt: `Move as you feel and ${bedTo(C, bed)}.`, go: "bedtime" } : sHi ? { txt: `Keep the rest of today easy and ${bedTo(C, bed)}.`, go: "bedtime" } : sIn ? { txt: "Stay inside the window: keep the rest of the day easy.", go: "target" } : { txt: `${r1(T.lo - (d.strain || 0))} strain to reach today's window${t === "low" ? ", and fine to stay under it" : ""}.`, go: "target" };
+  const move = !T || T.paused ? { txt: `Move as you feel and ${bedTo(C, bed)}.`, go: "bedtime" } : sHi ? { txt: `Keep the rest of today easy and ${bedTo(C, bed)}.`, go: "bedtime" } : sIn ? { txt: "Stay inside the window: keep the rest of the day easy.", go: "target" } : { txt: `${r1(T.lo - (d.strain || 0))} strain to reach today's window${t === "low" ? ", and fine to stay under it" : (() => { const w = walkFor(M, n - 1, T.lo); return w && w.minutes <= 60 ? `: about ${w.minutes} minutes of brisk walking at your usual pace` : ""; })()}.`, go: "target" };
   return { kind: "day", title: "Your day so far", lead, rows: rws, why, ...ahead(C, V, "day"), move, look: [], question: "What's still planned for today?" };
 }
 export function homeBrief(phase, C) {

@@ -1,6 +1,6 @@
 import assets from "./assets.js";
 import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from "./sync.js";
-import { runPush, pushTest, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
+import { runPush, pushTest, nudgeDry, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
 import { d1Store, aiStatus, enrich, chat, runReports, REPORT_TIMEOUT, CAP_USD } from "./ai.js";
 import { dryRun, surfaceTake, chatCoach } from "./coach.js";
 
@@ -143,6 +143,8 @@ async function pushApi(req, env, path) {
     return json({ ok: true });
   }
   if (path === "/api/push/cfg") { const c = cleanCfg(b.cfg); await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('push_cfg', ?)").bind(JSON.stringify(c)).run(); return json({ ok: true, cfg: c }); }
+  // v13.3: replay the strain-nudge decision for past days at a time of day (sends nothing, stores nothing)
+  if (path === "/api/push/nudge/dry") { const dates = Array.isArray(b.dates) ? b.dates.map((x) => str(x, 10)) : [str(b.date, 10)]; return json(await nudgeDry(env, dates, /^\d\d:\d\d$/.test(b.at || "") ? b.at : "16:00")); }
   if (path === "/api/push/test") { if (!env.VAPID_PUBLIC) return json({ error: "VAPID keys not set" }, 503); return json({ results: await pushTest(env) }); }
   return json({ error: "not found" }, 404);
 }

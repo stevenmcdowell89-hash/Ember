@@ -6,7 +6,7 @@ import { stories as morningStories } from "./story.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v13.2 · build 2026-11-20 14:25";
+const BUILD = "v13.3 · build 2026-11-20 14:31";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1252,9 +1252,10 @@ const PUSH_TXT = {
   bedtime: "Every night, before your plan for tonight or, if you haven't planned, Ember's suggested bedtime. Opens tonight's brief with the bedtime card.",
   sunday: "Sunday from 09:00, when the weekly review and the Longevity score update. Opens the review, with a Longevity button.",
   monthly: "The 1st of each month from 09:00. Opens the report for the month just ended.",
+  nudge: "Off unless you turn it on. At most one a day: in the afternoon (15:30–19:00) if you're short of today's strain window, a usual evening wouldn't close it and you don't normally train later that day; or if you go past the window on a recovery day. Never in illness or travel mode. Opens your day so far.",
 };
 const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", test: "Test" };
-const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: true, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: false, later: "arrives with the live nudge (v3 round 4)" } }, phones: [], log: [], key: null };
+const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: true, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: true } }, phones: [], log: [], key: null };
 let PUSH = null;
 const pushApi = async (path, body) => { const r = await fetch("/api/push" + path, body ? { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify(body) } : { headers: { "x-view-token": token() } }); if (!r.ok) throw new Error("push " + r.status); return r.json(); };
 const b64uToU8 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -1606,10 +1607,10 @@ function homeChip() {
 
 // ---------- push → its own brief (WHOOP reference, 19 Nov 21:40) ----------
 function Brief(kind, arg) {
-  const C = CC(), B = coachBrief(kind === "workout" || kind === "bedtime" ? kind : "morning", C, arg);
+  const C = CC(), B = kind === "day" ? homeBrief("day", C) : coachBrief(kind === "workout" || kind === "bedtime" ? kind : "morning", C, arg); // v13.3: #brief/day, opened by the strain nudge
   // v13.0 (r56): the morning brief leads with Ember's story checks (what's different about this morning, from his own
   // history), not the canned research lines; with AI on, the morning coach's take (written when the sleep landed) replaces it
-  const morning = kind !== "workout" && kind !== "bedtime";
+  const morning = kind !== "workout" && kind !== "bedtime" && kind !== "day";
   if (morning && !B.missing && M.today.ready?.score != null) { const S = morningStories(M, C.PAT, { journal: C.journal, custom: C.custom }); B.lead = S[0].line; B.why = S.slice(1, 3).map((s) => s.line); B.later = []; B.consider = []; }
   const card = B.card ? `<section class="panel bedcard sleepc"><div class="row sp"><div><div class="eyebrow">In bed by</div><div class="huge">${B.card.bed}</div><div class="ks">${esc(B.card.txt)}</div></div><span class="moon" aria-hidden="true">☾</span></div>
     ${B.card.planned ? `<div class="ks c-green">Committed for tonight ✓</div>` : `<button class="btn wide" id="bCommit">+ Commit to ${B.card.bed}</button>`}<a class="link ks" data-go="bedtime">How it's worked out ›</a></section>` : "";
@@ -1631,6 +1632,7 @@ function Brief(kind, arg) {
   // sleep landed; the evening's and a session's with their push, or now if he's here first. Sessions older than 3 days and
   // a morning the coach hasn't run for keep the single-call take.
   if (kind === "bedtime") return coachTake("evening", null, el, notes);
+  if (kind === "day") return coachTake("day", null, el, notes);
   if (kind === "workout") return B.act && daysApart(B.act.date, M.today.date) <= 3 ? coachTake("workout", String(B.act.id), el, notes) : old();
   coachTake("morning", null, el, notes, old);
 }

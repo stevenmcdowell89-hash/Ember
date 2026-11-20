@@ -4,7 +4,8 @@
 //
 import { plannerB, modePeriods, modeOn } from "../public/model.js";
 import { d1Store, pushLine } from "./ai.js";
-import { morningTake, surfaceTake } from "./coach.js";
+import { morningTake, surfaceTake, modelFor } from "./coach.js";
+import { nudge as nudgeCheck, NUDGE } from "../public/story.js";
 // Secrets (wrangler secret put, never in the repo): VAPID_PUBLIC (base64url raw P-256 point), VAPID_PRIVATE (base64url d).
 // Tables: push_sub (from 0001, one row per phone; never deleted, `off`/`gone` live in its JSON) and push_log (0003).
 
@@ -52,14 +53,14 @@ export async function sendOne(env, sub, msg, ttl) {
 
 // ---------- settings ----------
 // One set of settings for all of his phones (stored in meta 'push_cfg'). Monthly and nudge have no content yet: they
-// are listed so the switches exist, but `ready: false` keeps them off until their rounds build what they open.
+// were listed so the switches existed; both are built now (monthly v12.0, nudge v13.3, which stays off by default).
 export const TYPES = {
   morning: { name: "Morning: recovery ready", ready: true, def: true },
   workout: { name: "After a workout", ready: true, def: true },
   bedtime: { name: "Bedtime reminder", ready: true, def: true },
   sunday: { name: "Sunday review + Longevity", ready: true, def: true },
   monthly: { name: "Monthly report", ready: true, def: true },
-  nudge: { name: "Live strain nudge", ready: false, def: false, later: "arrives with the live nudge (v3 round 4)" },
+  nudge: { name: "Live strain nudge", ready: true, def: false }, // v13.3: unlocked, off until he turns it on
 };
 export const CFG_V = 2; // v2 (v12.0): monthly became ready, so a "false" saved before v12.0 (when it was locked off) is not his choice
 export const DEFAULT_PUSH_CFG = { on: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.def])), lead: 90, quiet: { from: "23:00", to: "07:00" } };
@@ -101,7 +102,7 @@ export const MORNING_UNTIL = 13 * 60, SUNDAY_AT = 9 * 60, SUNDAY_UNTIL = 21 * 60
 // state: "low" | "ok" | "good" | null, from pushState(): last night's HRV and resting HR against his 30-day averages.
 // It only picks the words (no figures in a push: Steven, 18 Nov); the brief the push opens has the numbers.
 const MORNING_BODY = { low: "Your body is still recovering this morning. Tap for today's brief: the likely why and one thing to do.", good: "You've recovered well overnight. Tap for today's brief and what today can take.", ok: "Last night's sleep is in. Tap for this morning's brief: how you've recovered and today's one move." };
-export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set(), state = null }) {
+export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set(), state = null, nudge = null }) {
   const L = london(now), out = [], want = (type, key) => cfg.on[type] && !done.has(type + "|" + key);
   // Morning: last night's sleep has landed (stored on the wake date) and it's still the morning
   if (want("morning", L.date) && today && today.sTotal > 0 && wakeDate(today.sEnd) === L.date && L.min < MORNING_UNTIL)
@@ -128,6 +129,8 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, d
     const ym = addDays(L.date, -1).slice(0, 7), nm = new Date(ym + "-15T12:00:00Z").toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
     out.push({ type: "monthly", key: L.date.slice(0, 7), due: fromLondon(L.date, SUNDAY_AT), until: fromLondon(L.date, SUNDAY_UNTIL), msg: { title: `Your ${nm} report is ready`, body: "The month in one page: VO₂ max, resting HR, HRV, sleep, bedtimes, training and your strongest patterns.", url: "/#month/" + ym, actions: [] } });
   }
+  // Live strain nudge (v13.3): at most one a day; runPush works out whether one is worth sending (public/story.js nudge())
+  if (nudge && !nudge.skip && nudge.msg && want("nudge", L.date)) out.push({ type: "nudge", key: L.date, kind: nudge.kind, due: now, until: fromLondon(L.date, nudge.until), msg: nudge.msg });
   // Quiet hours hold a push back; if its window closes before they end, it is logged as skipped instead
   return out.map((p) => {
     if (!inQuiet(L.min, cfg.quiet)) return p;
@@ -197,7 +200,7 @@ export async function runPush(env, now = Date.now()) {
     env.DB.prepare("SELECT json FROM day WHERE date=?").bind(L.date).first(),
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT key, value FROM input WHERE kind='bedplan' AND key >= ?").bind(addDays(L.date, -1)).all(),
-    env.DB.prepare("SELECT type, key, status FROM push_log WHERE sent_at > ?").bind(now - 3 * 864e5).all(),
+    env.DB.prepare("SELECT type, key, status, sent_at FROM push_log WHERE sent_at > ?").bind(now - 3 * 864e5).all(),
     env.DB.prepare("SELECT date, json_extract(json, '$.sStart') AS sStart, json_extract(json, '$.sEnd') AS sEnd, json_extract(json, '$.sTotal') AS sTotal, json_extract(json, '$.sAwake') AS sAwake, json_extract(json, '$.sNap') AS sNap, json_extract(json, '$.strain') AS strain, json_extract(json, '$.hrv') AS hrv, json_extract(json, '$.rhr') AS rhr FROM day WHERE date BETWEEN ? AND ? ORDER BY date").bind(addDays(L.date, -125), L.date).all(),
     env.DB.prepare("SELECT key, value FROM input WHERE kind='mode'").all(),
   ]);
@@ -219,7 +222,15 @@ export async function runPush(env, now = Date.now()) {
     if (Object.keys(fresh).length) await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('bed_rec', ?)").bind(JSON.stringify(fresh)).run();
   }
   const S = pushState(rows, L.date, modes);
-  const due = duePushes({ now, cfg, today: today ? JSON.parse(today.json) : null, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done, state: S.state });
+  // v13.3: the live strain nudge. Only when it's switched on, none has gone today and it's inside its hours: build the
+  // model (same code as the phone) and let nudge() decide. Any error → no nudge (never blocks the other pushes).
+  let ndg = null;
+  if (cfg.on.nudge && !done.has("nudge|" + L.date) && L.min >= NUDGE.overFrom && L.min < NUDGE.overTo) {
+    try { const { M } = await modelFor(env), i = M.days.length - 1;
+      if (M.days[i]?.date === L.date) ndg = nudgeCheck(M, i, L.min, { recentWorkoutPush: log.results.some((r) => r.type === "workout" && r.status === "sent" && now - r.sent_at < 2 * 3600e3) }); }
+    catch (e) { console.log("nudge", String(e?.message || e)); }
+  }
+  const due = duePushes({ now, cfg, today: today ? JSON.parse(today.json) : null, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done, state: S.state, nudge: ndg });
   const sent = [];
   for (const p of due) {
     if (p.skip) { await env.DB.prepare("INSERT INTO push_log (type, key, status, detail, due_at, sent_at) VALUES (?, ?, 'skipped', ?, ?, ?)").bind(p.type, p.key, p.skip, p.due, now).run(); continue; }
@@ -242,6 +253,14 @@ export async function runPush(env, now = Date.now()) {
     await deliver(env, p); sent.push(p.type + "|" + p.key);
   }
   return { sent };
+}
+
+// Replay the nudge decision for past days at a time of day (no push, nothing stored): what it would have sent, or why not.
+export async function nudgeDry(env, dates, at = "16:00") {
+  const { readAll } = await import("./sync.js"), { asOf } = await import("../public/story.js"), raw = await readAll(env), m = toMin(at), out = [];
+  for (const date of dates.filter((x) => /^\d{4}-\d\d-\d\d$/.test(x)).slice(0, 31)) { const { M } = await modelFor(env, date, raw), i = M.days.length - 1; if (M.days[i]?.date !== date) { out.push({ date, at, skip: "no data for that date" }); continue; }
+    asOf(M, i, m); const r = nudgeCheck(M, i, m), d = M.days[i]; out.push({ date, at, strainThen: d.strain, window: d.target && !d.target.paused ? `${d.target.lo.toFixed(1)}–${d.target.hi.toFixed(1)}` : "paused", ...(r.skip ? { send: false, why: r.skip } : { send: true, kind: r.kind, title: r.msg.title, body: r.msg.body, facts: r.facts }) }); }
+  return { at, would_send: out.filter((o) => o.send).length, of: out.length, days: out };
 }
 
 export const pushTest = (env) => deliver(env, { type: "test", key: String(Date.now()), due: Date.now(), until: Date.now() + 3600e3, msg: { title: "Ember test", body: "Notifications work on this phone. Tap to open Notifications.", url: "/#notify" } });

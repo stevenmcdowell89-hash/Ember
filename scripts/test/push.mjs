@@ -61,8 +61,8 @@ ok(duePushes({ now: T("2026-11-22T08:30:00Z"), cfg }).length === 0, "Sunday revi
 d = duePushes({ now: T("2026-11-22T09:05:00Z"), cfg });
 ok(d.length === 1 && d[0].type === "sunday" && d[0].msg.actions[1].url === "/#hs", "Sunday review with a Longevity button");
 ok(duePushes({ now: T("2026-11-21T09:05:00Z"), cfg }).length === 0, "not on Saturday");
-// Monthly / nudge can't be switched on yet
-ok(cleanCfg({ on: { monthly: true, nudge: true } }).on.nudge === false, "nudge stays off until built");
+// v13.3: the nudge is built: off by default, on only when he switches it on
+ok(cleanCfg({ on: { monthly: true } }).on.nudge === false && cleanCfg({ on: { nudge: true } }).on.nudge === true, "nudge is off by default and on only by his switch");
 ok(cleanCfg({ on: { monthly: false } }).on.monthly === true && cleanCfg({ v: 2, on: { monthly: false } }).on.monthly === false, "monthly: a pre-v12 locked-off false is reset to on; a v2 choice is kept");
 
 // Crypto: decrypt with http_ece (the library web-push uses), verify the JWT with node's crypto

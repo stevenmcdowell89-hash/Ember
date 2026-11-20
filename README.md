@@ -529,3 +529,20 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - Phone: the bedtime and workout briefs and Today's coach chip (day / wind down / recovery) show the stored take; Ember's
     own text if AI is off, late or fails. Tests: `scripts/test/coachday.mjs`.
 
+- 2026-11-20 (round 59, **v13.3: the live strain nudge**). Requirements: "Live strain nudge during the day".
+  - `nudge()` in `public/story.js` (pure, no AI; Ember's code decides and words it, no figures in the push). **At most
+    one a day**, only when he can still act and wouldn't get there anyway:
+    - **short** (15:30–19:00): at least 1.0 short of today's window, a usual rest-of-day (median of the last 28 days from
+      this hour) wouldn't reach it, he doesn't usually train later on this weekday (under half of the last 8), and it
+      isn't a recovery day;
+    - **over** (12:00–20:00): past the top of the window on a recovery day, unless an after-workout push went in the
+      last 2 hours (its brief already says it).
+    Never in illness/travel mode (target paused), never when today's heart-rate data is over 75 minutes old. Quiet hours
+    apply as for every push (skipped, not sent late, if they outlast its window).
+  - `src/push.js`: `TYPES.nudge` unlocked, **off by default** (Settings → Notifications → "Live strain nudge"). When on,
+    the cron builds the model between 12:00 and 20:00 until one has gone that day. Logged in the delivery log as "Strain
+    nudge". `POST /api/push/nudge/dry {dates, at}` replays the decision for past days (sends and stores nothing).
+  - It opens `#brief/day` (new: "Your day so far" as a page, with the coach's day take when AI is on). `walkFor()` in
+    `public/coach.js` turns the gap into minutes of his own walking pace (median strain per minute of his logged walks);
+    the move line uses it when it's an hour or less. Tests: `scripts/test/nudge.mjs`.
+
