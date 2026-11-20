@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v16.1 · build 2026-11-20 21:37";
+const BUILD = "v16.2 · build 2026-11-20 21:40";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -770,7 +770,7 @@ function Training() {
   const list = M.acts.slice().reverse().filter((a) => actFilter === "all" || a.cat === actFilter).slice(0, 40), SS = strengthSummary(), RB = recordBook();
   view.innerHTML = `<h1 class="ptitle">Training</h1><div class="cols">
   <section class="pair wide">
-    <a class="panel tap half" data-go="strength"><div class="row sp"><span class="clbl">Strength</span><span class="more">›</span></div><span class="hv">${SS.nSes}<small>session${SS.nSes === 1 ? "" : "s"} · ${f0(SS.sets)} sets</small></span>${SS.chips}<div class="ks">last 7 days · ${SS.inR} of ${MUSCLES.length} muscles in range</div></a>
+    <a class="panel tap half" data-go="strength"><div class="row sp"><span class="clbl">Strength</span><span class="more">›</span></div><span class="hv">${SS.nSes}<small> session${SS.nSes === 1 ? "" : "s"} · ${f0(SS.sets)} sets</small></span>${SS.chips}<div class="ks">last 7 days · ${SS.inR} of ${MUSCLES.length} muscles in range</div></a>
     <a class="panel tap half" data-go="records"><div class="row sp"><span class="clbl">Records</span><span class="more">›</span></div>${RB.newOnes.length ? `<span class="hv">${RB.newOnes.length}<small>new</small></span><div class="ks">in the last 30 days · latest: ${esc(recLatest(RB))}</div>` : `<span class="hv sm">${esc(recLatest(RB) || "–")}</span><div class="ks">your most recent record</div>`}</a>
   </section>
   <a class="panel tap" data-go="load">${sec("Load ratio", `<span class="row" style="gap:8px">${info("Load ratio", "<p>This week's load against your last month: 1.0× is the same as usual. The green band, 0.8–1.3×, is your normal. Below it you're backing off; above 1.3× you're building faster than usual, and above 1.5× it's a sharp ramp-up.</p><p>Load is TRIMP, from heart rate in each session (plus your rating for lifting). The Load page has the detail.</p>")}${more("›")}</span>`)}<div class="row" style="gap:14px;align-items:baseline"><div class="hero-num sm" style="color:${st(d)}">${f2(d.ratio)}<small>×</small></div><div class="hv sm" style="color:${st(d)}">${d.ratio == null ? "" : d.ratio < 0.8 ? "Backing off" : d.ratio <= 1.3 ? "Normal" : d.ratio <= 1.5 ? "Building" : "Sharp ramp"}</div></div>${slot("ac")}</a>
@@ -951,7 +951,7 @@ function Records(sel) {
 function strengthSummary() {
   // v16.1: the tile counts sets actually done (sessions in the last 7 days), never the per-muscle credits summed
   const { rec, wk, sessions } = muscleData(), now = nowLocalMs(), last7 = (sessions || []).filter((x) => x.end <= now && x.end > now - 7 * 864e5);
-  const nSes = last7.length, sets = last7.reduce((s, x) => s + (x.S.sets || 0), 0), inR = MUSCLES.filter((m) => volZone(m, wk[m] || 0) === "in").length;
+  const nSes = last7.length, sets = last7.reduce((s, x) => s + (x.S.rounds ?? x.S.sets ?? 0), 0), inR = MUSCLES.filter((m) => volZone(m, wk[m] || 0) === "in").length;
   return { rec, wk, nSes, sets, inR, chips: `<div class="mchips14" role="img" aria-label="Recovery of 14 muscles">${MUSCLES.map((m) => `<i style="background:${REC_UI[rec[m].state].c}" title="${esc(muscleOf(m).name)}"></i>`).join("")}</div>` };
 }
 function Strength() {
@@ -963,7 +963,7 @@ function Strength() {
   const tile = (go, l, v, sub, extra = "") => `<a class="panel tap half" data-go="${go}"><div class="row sp"><span class="clbl">${l}</span><span class="more">›</span></div><span class="hv">${v}</span>${extra}<div class="ks">${sub}</div></a>`;
   info("Strength", "<p>Everything about lifting in one place: the muscle map (how recovered each muscle is, and its sets this week against the guideline ranges), your estimated maxes, routines, the exercise list and your lifting records. Only sets you log in Ember count; Garmin's own set data isn't used.</p>", true);
   view.innerHTML = back() + `<h1 class="ptitle">Strength</h1>
-  <a class="panel tap wide mtile" data-go="muscles"><div class="row sp"><span class="clbl">Muscle map</span><span class="more">›</span></div><div class="row" style="gap:14px;align-items:baseline"><span class="hv">${S.nSes}<small>session${S.nSes === 1 ? "" : "s"} · ${f0(S.sets)} sets</small></span><span class="ks">last 7 days · ${S.inR} of ${MUSCLES.length} muscles in their productive range</span></div>${S.chips}<div class="mleg sm">${Object.values(REC_UI).map((u) => `<span><i style="background:${u.c}"></i>${u.t}</span>`).join("")}</div></a>
+  <a class="panel tap wide mtile" data-go="muscles"><div class="row sp"><span class="clbl">Muscle map</span><span class="more">›</span></div><div class="row" style="gap:14px;align-items:baseline"><span class="hv">${S.nSes}<small> session${S.nSes === 1 ? "" : "s"} · ${f0(S.sets)} sets</small></span><span class="ks">last 7 days · ${S.inR} of ${MUSCLES.length} muscles in their productive range</span></div>${S.chips}<div class="mleg sm">${Object.values(REC_UI).map((u) => `<span><i style="background:${u.c}"></i>${u.t}</span>`).join("")}</div></a>
   <section class="pair">
     ${tile("maxes", "Maxes", top ? `${f0(MX[top].used)}<small>kg</small>` : "–", top ? `${exName(EX, top)}, est. 1-rep` : "none yet")}
     ${tile("records/strength", "Lifting records", nStr ? `${nStr}<small>new</small>` : strRec?.ms[0] ? esc(strRec.ms[0].m.fmt(strRec.ms[0].top[0].v)) : "–", nStr ? "in the last 30 days" : strRec?.ms[0] ? esc(strRec.ms[0].m.l.toLowerCase()) : "no lifts yet")}

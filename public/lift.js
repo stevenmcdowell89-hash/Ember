@@ -123,14 +123,15 @@ export function complexGroups(items, EX) {
 // most SESSION_CAP. Each main muscle gets the counted sets, each supporting muscle half; a complex gives each muscle its
 // best role once per round. Then each muscle is capped at SESSION_CAP for the session. Kettlebell density blocks count
 // the same way: the sets you did, rated once by the block's effort. byM = counted sets per muscle.
+// rounds (v16.2) = sets as you'd count them: a complex round is one set.
 // hard = the session's counted sets (one per exercise or complex), the "sets counted" figure on the session page.
 export function sessionLift(log, EX) {
   if (!log || !log.items) return null;
-  let vol = 0, sets = 0, hard = 0; const raw = {}, items = [], groups = complexGroups(log.items, EX);
+  let vol = 0, sets = 0, rounds = 0, hard = 0; const raw = {}, items = [], groups = complexGroups(log.items, EX);
   for (const [gi, grp] of groups.entries()) {
     const parts = grp.map((i) => { const it = log.items[i], ex = EX[it.ex], ok = (it.sets || []).filter((s) => +s.reps > 0), e = effOf(it);
       vol += ok.reduce((t, s) => t + load(it, s) * +s.reps, 0); sets += ok.length; return { it, n: ok.length, e, eu: e ?? DEFAULT_EFF, mm: exMuscles(ex) }; });
-    const n = Math.min(...parts.map((p) => p.n)), eu = Math.max(...parts.map((p) => p.eu)), credit = effCredit(eu), counted = Math.min(SESSION_CAP, n * credit);
+    const n = Math.min(...parts.map((p) => p.n)); rounds += grp.length > 1 ? n : parts[0].n; const eu = Math.max(...parts.map((p) => p.eu)), credit = effCredit(eu), counted = Math.min(SESSION_CAP, n * credit);
     const role = {}; for (const p of parts) { for (const m of p.mm.sup) role[m] ||= 0.5; for (const m of p.mm.main) role[m] = 1; }
     for (const [m, r] of Object.entries(role)) raw[m] = (raw[m] || 0) + counted * r;
     hard += counted;
@@ -139,7 +140,7 @@ export function sessionLift(log, EX) {
   }
   const byM = {}, capped = [];
   for (const [m, v] of Object.entries(raw)) { byM[m] = Math.min(SESSION_CAP, v); if (v > SESSION_CAP + 1e-9) capped.push(m); }
-  return { vol: Math.round(vol), sets, hard: Math.round(hard * 10) / 10, byM, capped, items, groups, defaultEff: log.items.some((it) => effOf(it) == null) };
+  return { vol: Math.round(vol), sets, rounds, hard: Math.round(hard * 10) / 10, byM, capped, items, groups, defaultEff: log.items.some((it) => effOf(it) == null) };
 }
 // Muscle part of strain (F-STRAIN-4, Heuristic; v15.0 KB fix). Per exercise: sets done × the strain effort share
 // (9–10 = 1.0, 7–8 = 0.75, 5–6 = 0.4, ≤ 4 = 0.15; no tap = 7), at most SESSION_CAP. Kettlebells now count like

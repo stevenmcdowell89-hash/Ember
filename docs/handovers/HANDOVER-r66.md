@@ -134,3 +134,4 @@ at peek; date arrows ×2 → night → Back = the day; routine Save → routines
 - v16.1 (21:37, version d207d63e): Strength tile on Training and the Strength page's muscle-map tile now read
   "N sessions · M sets" (sets actually done, `S.sets` from sessionLift, last 7 days) instead of the summed per-muscle credits
   (orchestrator caught "110 hard sets"). Per-muscle numbers stay on the map only.
+- v16.2 (21:40, version 978937bf): sessionLift returns `rounds` (a complex round = 1 set); the Strength tiles count rounds, and there is now a space before "session".
