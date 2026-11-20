@@ -76,3 +76,15 @@ that hit quads … you have 15 counted?".
   edit main/supporting on any exercise including built-ins (an `exercise` input override with the same key); B switch to
   ExRx roles once someone verifies the pages in a browser; C A plus the rows he names. Wait for the orchestrator's OK
   before deploying anything (the nav worker is building v16.0).
+
+## 21:09 "Try the search again with tavily plugin" (answered 21:18, comment 6j3vX9fJvwh5gQH8)
+- Tavily: the connector is connected on his claude.ai org but not enabled in Claude Code sessions (ListConnectors
+  enabledInChat=false); no Tavily plugin/skill. Told him to enable it for sessions.
+- Fallback: **StrengthLog** per-exercise pages (https://www.strengthlog.com/<exercise>/, "Primary/Secondary muscles
+  worked") fetched and read for 30 of 31 exercises (split squat: no page). KB clean/swing/snatch/C&P list no quads;
+  Lyons et al. 2017 (JSCR 31(9):2363–70, PMID 28394829) found vastus lateralis lower in the KB clean than the swing.
+  McGill & Marshall 2012 (PMID 21997449): swing glutes ~80% MVC, low back ~50%.
+- Translation: primary → main, secondary → ½; StrengthLog's lower back and adductors are not in RP's 14 (dropped);
+  obliques → abs; forearm flexors → forearms; lateral deltoid → side delts. Full change table is in the task comment.
+- Options put to him: A switch to StrengthLog; B (rec) A + he can edit any exercise's muscles (override via `exercise`
+  input with the built-in key); C keep. **Nothing changed or deployed.** Deploy only after the orchestrator's OK.
