@@ -10,7 +10,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Told worker session_01Rng7AJq64tPEyvA9ZTxRa8 (r60, Opus, working) my id.
 - **Running workers:** session_01Rng7AJq64tPEyvA9ZTxRa8 (r60). **Pending send_later:** `trig_01MNUSiydkKBzgfkNSTpVFow` (14:57 UTC). Orch context 0%, no $ figure yet. His last comment 14:19.
 - **v13.4 handed back 14:50** (worker message; deploy 074a7deb, 74104b0, hd-v13.4, HANDOVER-r60, artifact 9jLBiXWYoX1LkmbrjZ5NJ4, comment 6j3qWfRj6pr3mGfg; stamp v13.4 · build 2026-11-20 14:42). Orch check 14:50–14:56: live.cjs clean; ✦ day sheet take+move agree, uses library line; nudge off; push_log no new rows. Replays ($0.28; AI now $0.95): morning 14/14, own checks 4/14, 2 rejections retried OK; day 5/5; chat matches library (−13 w/o padel). **Nudge dry 30 days: 16:30 18/30, 18:00 19/30, 14:00 2/30, same "well short" line; windows 12–14 vs usual full day 7.8 → too noisy.** Sent to worker for re-tune (fire rarely, only closable gaps, name the action); it then does B (pattern library, r61). Check comment **6j3qXJx7FXX9g5Mg**; v3 stays In progress. **On next hand-back: re-run nudge dry at 14:00/16:30/18:00 on 10-21..11-19 (free) + whatever it asks.**
-- Orch 14:55: $1.08, 15%.
+- Orch 14:55: $1.08, 15%. 14:58 quiet. **Pending send_later:** `trig_01JLK1toQVqXza7cTYLDXmKE` (15:12 UTC).
 
 ## HANDOVER 20 Nov 2026 14:40 UTC (from orchestrator session_01Rng7AEUp4m75pTzLrEy62p, Fable, depth 4 of 8, context 45%, measured $14.56)
 

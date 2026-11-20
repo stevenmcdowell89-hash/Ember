@@ -185,3 +185,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 14:37 UTC · handed over to session_01Rng7AJH4jnSdbURgQ6bU5Y (Opus 5.5, depth 5); Opus worker session_01Rng7AJq64tPEyvA9ZTxRa8 told; my 14:50 wake disabled; Status updated; stopping ($14.56, 45%).
 - 20 Nov 14:38 UTC · orch session_01Rng7AJH4jnSdbURgQ6bU5Y (Opus) first poll: quiet; Status edited; worker r60 told; next 14:57
 - 20 Nov 14:56 UTC · v13.4 checked on real data (clean; coach fixes good; nudge would fire 18/30 days → back to worker); comment 6j3qXJx7FXX9g5Mg; replays $0.28. Orch $1.08, 15%.
+- 20 Nov 14:58 UTC · quiet (only 🤖 comments); worker r60 working (nudge re-tune); next 15:12 (trig_01JLK1toQVqXza7cTYLDXmKE).
