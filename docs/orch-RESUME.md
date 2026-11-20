@@ -13,6 +13,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   → **r53 v12.4 relayed 07:06** to session_01Rng7AFm3PxZit8bhRC2jmD (34%), + "bed as soon as you can" after bedtime passes (he didn't object). v3 → In progress; reply 6j3m7R6HfgP6JhP8. Hand-back to include before/after wording examples.
   **On hand-back: curl stamp + live.cjs with key + coach sheet/chip on real data (check loading state, wording) + /api/ai.**
 - **Running workers:** session_01Rng7AFm3PxZit8bhRC2jmD (r53). **Pending send_later:** `trig_01NhoaaAJ5rnw9Q2KqRqMS6c` (07:23 UTC). Orch 07:07: $1.19, 13%.
+- **v12.4 handed back 07:14** (deploy abcce5b9, 5cc3bf8/006f96b, hd-v12.4, HANDOVER-r53, artifact Dsv5EqyokP1NvxdDVGHxeW). Orch real-data check 07:16: clean at 412/800/1280; coach dots then AI take (~90 words, no tropes); /api/ai $0.10, 18 calls, no retried/rejected. Check comment 6j3m93J5PjJ8gQW8. v3 Needs me C_Test.
+  **Found + flagged (his call):** Garmin data only to 00:22 → Ember scores un-synced last night as 0 min sleep (readiness 11%, debt 8h26m). Proposed v12.5 "waiting for last night's sleep" (no score; coach + morning push wait). Build only on his "fix it".
+  Worker session_01Rng7AFm3PxZit8bhRC2jmD idle, **41%, $13.57**. After 09:00 UTC: new builds → fresh **Fable** worker (claude-fable-5-2), Opus 5.5 fallback, briefed from HANDOVER-r53.
+- **Running workers:** none. **Pending send_later:** `trig_01NhoaaAJ5rnw9Q2KqRqMS6c` (07:46 UTC). Orch 07:16: $2.94, 21%.
 
 ## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
 
