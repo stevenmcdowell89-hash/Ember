@@ -6,7 +6,7 @@ import { stories as morningStories } from "./story.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v13.0 · build 2026-11-20 11:40";
+const BUILD = "v13.0 · build 2026-11-20 11:55";
 const view = $("#view");
 
 // ---------- persistence ----------

@@ -477,3 +477,27 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - **Style:** the banned-pattern list stays in `SYSTEM_INSIGHT`; the `tropesIn()` post-check and its retry/reject path
     are gone (one call per take). A test-only copy of the list keeps Ember's own text clean (coach.mjs).
 
+- 2026-11-20 (round 56, **v13.0: the morning coach, option C**). Steven 10:46 "Go C" (research r55, HANDOVER-r55/r56).
+  - `public/story.js` (pure, shared): `stories()` works out what's different about a morning from his own history, ranked:
+    - rebound/dip, with how his past low mornings went;
+    - yesterday's session against others of its kind;
+    - a pattern that held or broke (closer to its with-days or without-days mean);
+    - last night against the last two weeks;
+    - today's window against his high-strain pattern;
+    - a quiet morning.
+    Each story is facts plus one code line and a figure-free push. `runCheck()` is an ad-hoc comparison; `guard()` is BH
+    over the morning's checks plus the library's tests (q < 0.1 = "finding").
+  - `src/coach.js`: when the morning push is due, the cron builds the model on the server (~130 ms on his 538 days;
+    Workers Paid has been active on the account since at least 9 Nov). `morningCoach()` is a Sonnet 5.5 tool loop: Ember's
+    stories (optional, facts only), recent days, session history, `run_check`, then `publish` (push title/body without
+    figures, a brief of up to 110 words, an angle). Limits: 7 turns, 55 s. It gets a memory of the last 7 mornings' angles
+    (meta `coach_mem`); its result is stored in meta `coach_am`. Fail soft:
+    - no key, off or over budget → the code's top story is the push;
+    - late, no publish or a number about him not found in any tool result → the code's top story is the push;
+    - figures in the push → the code push line goes out and the AI brief is kept;
+    - a run that died mid-loop is not retried;
+    - an exception → the old plain line.
+  - API: `GET /api/ai/coach` (today's take), `POST /api/ai/coach/dry {date}` (replays any morning; stores only the spend log).
+  - Phone: the morning brief leads with the stored coach take (AI) or the story lines (no canned research lines).
+  - Tests: `node scripts/test/coachai.mjs [export-dir]` covers stories, the guard, the mocked tool loop, the fake-D1 cron
+    path and an optional replay of his real mornings.

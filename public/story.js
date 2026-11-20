@@ -60,6 +60,17 @@ export function stories(M, PAT, { i = M.days.length - 1, journal = {}, custom = 
         : { title: sY ? `${actName(sY)} is still in your system` : "A low morning", body: lowNow ? "Keep today easy: on your data a quiet day usually brings you back. Tap for why." : "Lower than yesterday. Tap for the likely why and today's one move." } });
   }
 
+  // 1b. Low without a big swing: how many low mornings in a row, and how his past runs of low mornings ended
+  if (ok(rT) && rT < 35 && !out.some((s) => s.kind === "dip")) {
+    let run = 0; for (let k = i; k >= 0 && ok(ready(D[k])) && ready(D[k]) < 35; k--) run++;
+    const lows = []; for (let k = Math.max(1, i - 120); k < i - 1; k++) { const q = D[k], nx = D[k + 1]; if (ok(ready(q)) && ready(q) < 35 && ok(ready(nx)) && !(q.acts || []).length) lows.push(ready(nx)); }
+    const back = lows.filter((v) => v >= 50).length, avg = (f) => mean(prior.slice(-30).map(f));
+    add({ kind: "low", weight: 0.6 + Math.min(0.2, run * 0.05),
+      facts: { readiness: rT, lowMorningsInARow: run, hrv: r0(d.hrv), hrv30DayAverage: r0(avg((q) => q.hrv)), restingHR: r0(d.rhr), restingHR30DayAverage: r0(avg((q) => q.rhr)), yesterdaysSession: sY ? actName(sY) : "none", pastLowMorningsWithARestDay: lows.length >= 4 ? { n: lows.length, backAbove50NextMorning: back } : "too few to say" },
+      line: `${run >= 2 ? `${run} low mornings in a row` : "Still low this morning"}: HRV ${r0(d.hrv)} against your usual ${r0(avg((q) => q.hrv))}, resting HR ${r0(d.rhr)} against ${r0(avg((q) => q.rhr))}.${lows.length >= 4 ? ` After ${back} of your last ${lows.length} low mornings, a quiet day had you back above 50 the next morning.` : ""}`,
+      push: { title: run >= 2 ? "Still recovering" : "A low morning", body: "Your body hasn't caught up yet. On your data a quiet day usually turns it round. Tap for why." } });
+  }
+
   // 2. Yesterday's session against others of its kind
   if (sY) {
     const same = D.slice(Math.max(0, i - 180), i - 1).flatMap((q) => (q.acts || []).filter((a) => a.cat === sY.cat));
