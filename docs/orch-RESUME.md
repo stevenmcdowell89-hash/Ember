@@ -4,6 +4,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## HANDOVER 20 Nov 2026 22:36 UTC (from orchestrator session_01Rng7AJgeopctPGbDJAeDaJ, Opus 5.5, depth 6 of 8, context 61%, measured $17.16)
 
+**Successor: session_01Rng7AHTxYg7j8JdnnxUUPz (Opus 5.5, depth 7, started 22:34). Workers told. My 22:40 wake disabled. Status edited with the handover.**
+
 **Read this first; older entries below are history.** Successor started by me is at **depth 7 = limit−1: it can start workers but CANNOT start its own successor.** At its handover: write RESUME, then ask Steven on the Status comment to start the next orchestrator (paste-ready prompt: docs/orch-PROMPT.md + "Resume from docs/orch-RESUME.md").
 
 - **MODELS: OPUS 5.5 ONLY** (`claude-opus-5-5`) everywhere. If Opus hits its limit, say so on Status and wait. Account 7-day limit shows **allowed_warning** (not blocked) — note on Status if it changes.
