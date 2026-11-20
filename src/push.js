@@ -4,7 +4,7 @@
 //
 import { plannerB, modePeriods, modeOn } from "../public/model.js";
 import { d1Store, pushLine } from "./ai.js";
-import { morningTake } from "./coach.js";
+import { morningTake, surfaceTake } from "./coach.js";
 // Secrets (wrangler secret put, never in the repo): VAPID_PUBLIC (base64url raw P-256 point), VAPID_PRIVATE (base64url d).
 // Tables: push_sub (from 0001, one row per phone; never deleted, `off`/`gone` live in its JSON) and push_log (0003).
 
@@ -118,7 +118,7 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, d
   for (const eve of [L.date, addDays(L.date, -1)]) {
     const bed = plans[eve] || recs[eve], mine = !!plans[eve]; if (!bed || !want("bedtime", eve)) continue;
     const bm = toMin(bed), bedTs = fromLondon(bm < 12 * 60 ? addDays(eve, 1) : eve, bm), due = bedTs - cfg.lead * 60e3;
-    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. ${state === "low" ? "Recovery has been low today, so a gentle wind-down now helps you bounce back." : "A good time to start winding down."}`, url: "/#brief/bedtime", actions: [{ action: "a1", title: "Tonight", url: "/#brief/bedtime" }, { action: "a2", title: "Journal", url: "/#journal" }] } });
+    if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, bed, mine, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. ${state === "low" ? "Recovery has been low today, so a gentle wind-down now helps you bounce back." : "A good time to start winding down."}`, url: "/#brief/bedtime", actions: [{ action: "a1", title: "Tonight", url: "/#brief/bedtime" }, { action: "a2", title: "Journal", url: "/#journal" }] } });
   }
   // Sunday: the weekly review (Sun–Sat) and the Longevity score both update on Sunday morning
   if (L.dow === 0 && want("sunday", L.date) && L.min >= SUNDAY_AT && L.min < SUNDAY_UNTIL)
@@ -229,7 +229,15 @@ export async function runPush(env, now = Date.now()) {
       try { const v = await morningTake(env, d1Store(env), p.key, { now }); if (v?.take) p.msg = { ...p.msg, title: v.take.push_title, body: v.take.push_body }; }
       catch (e) { console.log("coach", String(e?.message || e)); }
     }
-    // AI may re-word the body (3 s, no new figures: its facts are words only); anything else and the code's body goes out
+    // v13.2: the bedtime and after-workout pushes carry the coach's line (same tool loop as the morning, written once and
+    // stored, so the brief the push opens is ready). Ember's title stays; a strength push keeps its "log your sets" ask.
+    // AI off, late, failed or figures in the line → the code's body goes out unchanged. Never blocks the push.
+    else if (p.type === "bedtime" || p.type === "workout") {
+      try { const v = await surfaceTake(env, d1Store(env), p.type === "bedtime" ? "evening" : "workout", { id: p.key, eve: p.key, bed: p.bed, mine: p.mine, now });
+        if (v?.take?.push_ai && v.take.push_body && !(p.type === "workout" && /Log your sets/.test(p.msg.body))) p.msg = { ...p.msg, body: v.take.push_body }; }
+      catch (e) { console.log("coach", String(e?.message || e)); }
+    }
+    // Sunday: AI may re-word the body (3 s, no new figures: its facts are words only); anything else and the code's body goes out
     else if (env.ANTHROPIC_API_KEY && p.type !== "monthly") p.msg = { ...p.msg, body: await pushLine(env, d1Store(env), { type: p.type, key: p.key, body: p.msg.body, facts: S.words }) };
     await deliver(env, p); sent.push(p.type + "|" + p.key);
   }

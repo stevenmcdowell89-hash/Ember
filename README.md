@@ -501,3 +501,31 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - Phone: the morning brief leads with the stored coach take (AI) or the story lines (no canned research lines).
   - Tests: `node scripts/test/coachai.mjs [export-dir]` covers stories, the guard, the mocked tool loop, the fake-D1 cron
     path and an optional replay of his real mornings.
+
+- 2026-11-20 (round 57, **v13.1: the coach must look before it publishes**). Publish refused until it has used a look
+  tool; one retry on a failed number check; tonight's bedtime in its data; batch dry-run. `docs/handovers/HANDOVER-r57.md`.
+
+- 2026-11-20 (round 58, **v13.2: the coach engine on the rest of the day + chat checks**). Steven 11:37 / 13:55.
+  - `src/coach.js`: `coachLoop()` is one tool loop for four surfaces (`SURFACES`): morning, **day so far**, **evening**,
+    **after a workout**. Each has its own question and HIS DATA; the rules are shared (publish refused until it has
+    looked, number guard with one retry, no medical wording, $20 cap, fail soft to Ember's own text).
+  - New in the prompt for every surface: a claim about what usually happens to him needs backing (a library pattern,
+    counts from a tool, or a `run_check`: "if you don't run it, don't make the claim"); no "research suggests" padding;
+    a subject that led two of the last three takes shouldn't lead again. **`ember_stories` is withheld until the coach
+    has looked at his data itself** (it then opens as a cross-check), so it forms its own angle first.
+  - `public/story.js`: `soFar()` (strain so far against his usual by this time of day, from each day's hourly strain
+    curve; a projected finish; the window; steps and goal), `daysLike()` (the `days_like_today` tool: past days that
+    stood like today at this time, how they finished, that night and the next morning; counts only), `asOf()` (a replayed
+    day cut to how it stood at a time). Night story wording fixed ("A broken night", not "A most broken night").
+  - **When each runs:** the morning with its push (as before). The evening with the bedtime push and a session with the
+    after-workout push (the push body is the coach's line; Ember's title stays; a strength push keeps "log your sets"),
+    or on first open if he gets there first. The day so far on open. All stored in `ai_cache` (`coach|day|<date>|<3-hour
+    block>|<sessions>`, `coach|evening|<date>`, `coach|workout|<id>`): repeat opens cost nothing; a failed evening or
+    workout run is not retried. Each surface keeps a 7-take memory and sees what he was already told today.
+  - **Chat** (`chatCoach`): the same look tools plus `run_check` (code computes, the AI explains), up to four tool calls;
+    it also gets his library patterns.
+  - API: `POST /api/ai/coach/take {surface, id?}`; `POST /api/ai/coach/dry {surface, date|dates, at?, id?}` replays any
+    surface (stores only the spend log).
+  - Phone: the bedtime and workout briefs and Today's coach chip (day / wind down / recovery) show the stored take; Ember's
+    own text if AI is off, late or fails. Tests: `scripts/test/coachday.mjs`.
+

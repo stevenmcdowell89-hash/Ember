@@ -2,7 +2,7 @@
 // Pure functions shared by the Worker (the morning coach runs them as the AI's tools), the phone (the AI-off brief) and
 // the tests. They return FACTS (numbers, counts, names), plus one plain code-written line per story for the AI-off path.
 // The AI is never handed those lines (railroading guard, Steven 09:28): it gets the facts and may ignore any story.
-import { mean } from "./model.js";
+import { mean, strainScale } from "./model.js";
 import { welch, bh } from "./patterns.js";
 import { didOn } from "./coach.js";
 
@@ -32,6 +32,8 @@ export function dayFacts(d) {
     mode: d.away || null };
 }
 export const recentDays = (M, n = 10, upto = M.days.length - 1) => M.days.slice(Math.max(0, upto - n + 1), upto + 1).map(dayFacts);
+
+export const NIGHT_TITLE = { calmest: "Your calmest night in a while", "most broken": "A broken night", best: "Your best night in a while", worst: "A rough night", "most REM": "More REM than you've had in a while" };
 
 // ---------- the story checks ----------
 // i = the morning being described (default: today). Each story: { kind, weight 0–1, facts, line (code words, AI-off brief),
@@ -119,8 +121,9 @@ export function stories(M, PAT, { i = M.days.length - 1, journal = {}, custom = 
     if (marks.length) { const good = !marks.some(([k]) => k === "most broken" || k === "worst");
       add({ kind: "night", weight: 0.35 + 0.05 * marks.length,
         facts: { asleep: hm(d.onset), sleep: dur(d.total), awakeMin: r0(d.awake), remMin: r0(d.rem), garminSleepScore: d.garminScore, garminSleepFeedback: d.sFeedback || null, previousNightsAwakeMin: nights.slice(-3).map((q) => r0(q.awake)), stood_out: marks.map((m) => m[1]) },
-        line: `Last night was your ${marks[0][1]}: ${r0(d.awake)} min awake${ok(d.garminScore) ? `, Garmin score ${d.garminScore}` : ""}.`,
-        push: { title: good ? `Your ${marks[0][0]} night in a while` : `A ${marks[0][0]} night`, body: good ? "Tap for what it sets up for today." : "Tap for what it means for today and tonight." } }); }
+        // v13.2: "A most broken night" / "Last night was your least time awake…" read badly; each mark has its own title
+        line: `Last night had your ${marks[0][1]}: ${r0(d.awake)} min awake${ok(d.garminScore) ? `, Garmin score ${d.garminScore}` : ""}.`,
+        push: { title: NIGHT_TITLE[marks[0][0]], body: good ? "Tap for what it sets up for today." : "Tap for what it means for today and tonight." } }); }
   }
 
   // 5. Today's window against his own high-strain pattern
@@ -175,4 +178,43 @@ export function guard(checks, libraryTests = 0) {
   const tested = checks.filter((c) => c.p != null), extra = Array(Math.max(0, libraryTests)).fill(1), q = bh([...tested.map((c) => c.p), ...extra]);
   tested.forEach((c, k) => { c.q = Math.round(q[k] * 1000) / 1000; c.verdict = c.q < CHECK_Q ? "finding: you may say 'on your data'" : "not clear: you may only say 'worth testing'"; });
   return checks;
+}
+
+// ---------- the day so far (v13.2): today against his usual by this time of day ----------
+// Each day keeps an hourly running strain total (strainCurve, raw units), so any past day can be read "as it stood at 14:00".
+const median = (v) => { const a = v.filter(ok).sort((x, y) => x - y); return a.length ? (a.length % 2 ? a[a.length >> 1] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2) : null; };
+export const curveAt = (curve, min) => { if (!curve || !ok(min)) return null; const h = min / 60 - 1, a = Math.floor(h), f = h - a, v = (k) => (k < 0 ? 0 : curve[Math.min(23, k)]); return v(a) + (v(a + 1) - v(a)) * f; };
+// A replay's view of day i as it stood at nowMin: strain from the curve, only the sessions finished by then, steps unknown.
+export function asOf(M, i, nowMin) {
+  const d = M.days[i]; if (!d || !d.strainCurve || !ok(nowMin)) return M;
+  const T = curveAt(d.strainCurve, nowMin), p = { ...d, strainT: T, strain: r1(strainScale(T)), acts: (d.acts || []).filter((a) => a.start + a.dur <= nowMin), steps: null, partialAt: nowMin };
+  M.days[i] = p; if (M.today === d) M.today = p; if (M.byDate) M.byDate[d.date] = p; return M;
+}
+const win = (q) => (q.target && !q.target.paused && ok(q.strain) ? (q.strain > q.target.hi ? "over" : q.strain >= q.target.lo ? "inside" : "under") : null);
+export function soFar(M, i, nowMin) {
+  const D = M.days, d = D[i], T = d.target, past = D.slice(Math.max(0, i - 28), i).filter((q) => q.strainCurve && !q.away && ok(q.strainT));
+  const byNow = past.map((q) => strainScale(curveAt(q.strainCurve, nowMin))), rest = past.map((q) => Math.max(0, q.strainT - curveAt(q.strainCurve, nowMin)));
+  const sNow = d.strain, tNow = d.strainT ?? null, proj = ok(tNow) && past.length >= 7 ? r1(strainScale(tNow + median(rest))) : null;
+  return { timeNow: hm(nowMin), strainSoFar: r1(sNow), usualStrainByThisTime: past.length >= 7 ? r1(median(byNow)) : null, usualFullDayStrain: past.length >= 7 ? r1(median(past.map((q) => q.strain))) : null,
+    finishIfTheRestOfTodayIsLikeAUsualDay: proj, basedOnDays: past.length,
+    target: T && !T.paused ? { window: `${r1(T.lo)}–${r1(T.hi)}`, kind: T.step === 0 ? "an easy day" : T.step === 2 ? "a harder day" : "a normal day", status: ok(sNow) ? (sNow > T.hi ? "past the top of the window" : sNow >= T.lo ? "inside the window" : `${r1(T.lo - sNow)} short of the window`) : null } : T?.paused ? "paused (illness/travel mode)" : null,
+    steps: d.steps ?? "not known for this time", stepGoal: d.stepGoal ?? null,
+    sessionsSoFar: (d.acts || []).map((a) => ({ name: actName(a), start: hm(a.start), minutes: r0(a.dur), zone45Min: r0(a.z45), strain: r1(a.wStrain) })) };
+}
+// Past days that stood where today stands at this time: how they finished, the night after and the next morning.
+// Counts only; this is a description of his own days, not a tested effect.
+export function daysLike(M, i, nowMin, { session = null, days = 120 } = {}) {
+  const D = M.days, d = D[i], sNow = d.strain; if (!ok(sNow) || !ok(nowMin)) return "today's strain so far isn't known yet";
+  const tol = Math.max(1.5, 0.2 * sNow), like = [], all = [];
+  for (let k = Math.max(0, i - days); k < i; k++) { const q = D[k], nx = D[k + 1]; if (!q.strainCurve || q.away || !ok(q.strain)) continue;
+    const at = strainScale(curveAt(q.strainCurve, nowMin)), had = (q.acts || []).some((a) => a.start + a.dur <= nowMin);
+    const row = { fin: q.strain, win: win(q), nextReady: k + 1 < i ? ready(nx) : null, night: k + 1 <= i ? nx?.total ?? null : null }; all.push(row);
+    if (Math.abs(at - sNow) <= tol && (session == null || had === session)) like.push(row); }
+  const n = like.length, cnt = (w) => like.filter((r) => r.win === w).length;
+  if (n < 6) return { daysLikeToday: n, note: "too few days like this to say how they usually end" };
+  return { strainSoFar: r1(sNow), matchedOn: `strain within ${r1(tol)} of today's at ${hm(nowMin)}${session == null ? "" : session ? ", with a session done by then" : ", with no session by then"}`, daysLikeToday: n, outOfDays: all.length,
+    theirUsualFinalStrain: r1(median(like.map((r) => r.fin))), endedInsideTheirWindow: cnt("inside"), endedOverIt: cnt("over"), endedUnderIt: cnt("under"),
+    nextMorningReadiness: { afterDaysLikeToday: r0(mean(like.map((r) => r.nextReady).filter(ok))), afterAllDays: r0(mean(all.map((r) => r.nextReady).filter(ok))) },
+    sleepThatNight: { afterDaysLikeToday: dur(mean(like.map((r) => r.night).filter(ok))), afterAllDays: dur(mean(all.map((r) => r.night).filter(ok))) },
+    note: "A description of his own days (counts and averages), not a tested effect: say 'on N of your M days like this', never 'causes'." };
 }

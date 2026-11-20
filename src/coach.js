@@ -7,9 +7,9 @@
 // result (meta 'coach_am') and its 7-morning memory (meta 'coach_mem').
 import { buildModel, DEFAULT_CONFIG, fromGarmin, planner } from "../public/model.js";
 import { runPatterns } from "../public/patterns.js";
-import { stories, recentDays, runCheck, guard, mainAct, dayFacts, weekday, hm } from "../public/story.js";
+import { stories, recentDays, runCheck, guard, dayFacts, weekday, hm, soFar, daysLike, asOf } from "../public/story.js";
 import { readAll } from "./sync.js";
-import { call, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, aiStatus, month } from "./ai.js";
+import { call, chat, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, aiStatus, month } from "./ai.js";
 
 export const COACH = { deadline: 55000, maxTurns: 7, words: 110 };
 const NUM = /\d/;
@@ -28,77 +28,199 @@ export function codeTake(S) {
   return { push_title: top.push.title, push_body: top.push.body, brief: S.slice(0, 2).map((s) => s.line).join("\n\n"), angle: top.kind, ai: false };
 }
 
-const TOOLS = [
-  { name: "ember_stories", description: "Ember's own candidate stories for this morning, ranked, as facts (no wording). Optional: use, combine or ignore them. Each has kind, weight and facts.", input_schema: { type: "object", properties: {} } },
-  { name: "recent_days", description: "One line of facts per day for the last N days (readiness, HRV, resting HR, sleep, sleep timing and stages, Garmin's sleep score and feedback, strain, the day's main session, steps).", input_schema: { type: "object", properties: { days: { type: "integer", minimum: 3, maximum: 21 } } } },
-  { name: "session_history", description: "Every session of one activity type in the last 180 days, with the next morning's readiness. Use it to compare yesterday's session with others of its kind.", input_schema: { type: "object", properties: { activity: { type: "string", description: "padel, run, ride, walk, strength, other" } }, required: ["activity"] } },
-  { name: "run_check", description: "Run a comparison over his last 180 days: days matching 'when' against all other days, on one outcome. Ember applies the same fluke guard as its Patterns page across every check you run this morning. Only a result whose verdict starts with 'finding' may be told to him as 'on your data'; 'not clear' or 'too few days' may only be 'worth testing' or left out.",
-    input_schema: { type: "object", properties: {
-      when: { type: "object", properties: { activity: { type: "string" }, rest: { type: "boolean" }, startAfter: { type: "string", description: "HH:MM" }, startBefore: { type: "string", description: "HH:MM" }, minZone45: { type: "number" }, minStrain: { type: "number" }, maxStrain: { type: "number" }, minSteps: { type: "number" }, asleepAfter: { type: "string", description: "HH:MM" }, weekday: { type: "string" } } },
-      outcome: { type: "string", enum: ["readiness", "hrv", "restingHR", "sleep", "awake", "rem", "deep", "garminScore"] } }, required: ["when", "outcome"] } },
-  { name: "publish", description: "Publish this morning's push and brief. Call once, last.", input_schema: { type: "object", properties: {
-    push_title: { type: "string", description: "At most 45 characters, no numbers" }, push_body: { type: "string", description: "At most 130 characters, no numbers. The one thing worth knowing, so he wants to tap." },
-    brief: { type: "string", description: "Two short paragraphs, at most 110 words: the insight (why this morning looks like this, what's different, a pattern only if the data backs it), then what to do today and what it sets up." },
-    angle: { type: "string", description: "A few words naming today's angle, for the memory of recent mornings" } }, required: ["push_title", "push_body", "brief", "angle"] } },
-];
+// ---------- tools (v13.2: one loop for every surface: morning, day so far, evening, after a workout; and the chat) ----------
+const T_STORIES = { name: "ember_stories", description: "Ember's own candidate angles for this morning, ranked, as facts (no wording). Only available AFTER you have looked at his data yourself and have your own angle: it is a cross-check that you haven't missed something, not a starting point.", input_schema: { type: "object", properties: {} } };
+const T_RECENT = { name: "recent_days", description: "One line of facts per day for the last N days (readiness, HRV, resting HR, sleep, sleep timing and stages, Garmin's sleep score and feedback, strain, the day's main session, steps).", input_schema: { type: "object", properties: { days: { type: "integer", minimum: 3, maximum: 21 } } } };
+const T_SESSIONS = { name: "session_history", description: "Every session of one activity type in the last 180 days (date, start, minutes, zone 4–5 minutes, strain) with the next morning's readiness. Use it to compare a session with others of its kind.", input_schema: { type: "object", properties: { activity: { type: "string", description: "padel, run, ride, walk, strength, other" } }, required: ["activity"] } };
+const T_CHECK = { name: "run_check", description: "Run a comparison over his last 180 days: days matching 'when' against all other days, on one outcome (read the next morning, or that night for sleep outcomes). Ember applies the same fluke guard as its Patterns page across every check you run. Only a result whose verdict starts with 'finding' may be told to him as 'on your data'; 'not clear' or 'too few days' may only be 'worth testing' or left out.",
+  input_schema: { type: "object", properties: {
+    when: { type: "object", properties: { activity: { type: "string" }, rest: { type: "boolean" }, startAfter: { type: "string", description: "HH:MM" }, startBefore: { type: "string", description: "HH:MM" }, minZone45: { type: "number" }, minStrain: { type: "number" }, maxStrain: { type: "number" }, minSteps: { type: "number" }, asleepAfter: { type: "string", description: "HH:MM" }, weekday: { type: "string" } } },
+    outcome: { type: "string", enum: ["readiness", "hrv", "restingHR", "sleep", "awake", "rem", "deep", "garminScore"] } }, required: ["when", "outcome"] } };
+const T_LIKE = { name: "days_like_today", description: "His past days (last 120) that stood where today stands at this time of day (similar strain so far): how they finished against their target window, how he slept that night and his readiness the next morning, next to all days. Counts and averages only, not a tested effect. Optional 'session': true = only days with a session done by this time, false = only days without.", input_schema: { type: "object", properties: { session: { type: "boolean" } } } };
+const PUB = (props, required) => ({ name: "publish", description: "Publish. Call once, last.", input_schema: { type: "object", properties: { ...props, angle: { type: "string", description: "A few words naming the angle, for the memory of recent takes" } }, required: [...required, "angle"] } });
+const P_BODY = { type: "string", description: "At most 130 characters, no numbers. The one thing worth knowing, so he wants to tap." };
 
-export const SYSTEM_COACH = `${SYSTEM_INSIGHT}
-
-THIS JOB: Steven's morning push and brief, written once when last night's sleep lands. His numbers are already in a table on the brief, so the words are for insight, not a read-back.
-How to work: look before you write. Ember's candidate stories are Ember's angle, not yours: before you publish, check yours against his data with at least one of recent_days, session_history or run_check (publish is refused until you have). When your angle is testable (a session's timing or intensity, a bedtime, a run of days), test it with run_check. A "not clear" result is a fine answer: say it's worth testing, or drop it. Never force a finding. Use the tools to find what is actually interesting about THIS morning: why it looks like this, what is different from his usual, what his own history says happens next. Ember's candidate stories are only a starting point; ignore them if something else matters more, and never copy their framing. Run your own checks when a question comes up (e.g. does the time of day of a session matter?). Two or three tool calls is usually enough; at most five.
-Evidence: say "on your data" only for Ember's pattern findings or a run_check whose verdict starts with "finding". Anything weaker is "worth testing" or left out. If nothing stands out, say so in a sentence and keep it short: a quiet morning is fine.
-Variety: RECENT MORNINGS lists what the last mornings led with. Don't lead with the same angle two mornings running unless it is clearly the most important thing.
-Numbers: any number about him must appear in a tool result or in HIS DATA exactly as given. The push title and body carry no numbers at all.
-Clock times: only state a time that appears in HIS DATA or a tool result (tonight's suggested bedtime is in HIS DATA).
-Plain words: no general filler (e.g. how much sleep most adults need) unless it changes what he should do today; no Ember labels such as "Build", "Maintain" or "Recover" targets: say "a harder day", "an easy day" or give the strain window.
+const COMMON = `How to work: look before you write. Before you publish, check your angle against his data with at least one of the look tools (publish is refused until you have). A "not clear" result is a fine answer: say it's worth testing, or drop it. Never force a finding. Two or three tool calls is usually enough; at most five.
+Backing: a claim about what usually happens to HIM ("evening games cost you", "you sleep worse after days like this", "that usually means…") needs backing you can point to: a pattern listed in HIS DATA, counts you read off session_history or days_like_today, or a run_check. If you want to make such a claim and have no backing, run the check. If you don't run it, don't make the claim.
+Evidence: say "on your data" only for Ember's pattern findings or a run_check whose verdict starts with "finding". Counts are stated as counts ("on 9 of your 14 days like this"). Anything weaker is "worth testing" or left out. If nothing stands out, say so in a sentence and keep it short: a quiet day is fine.
+Variety: the memory lists what recent takes led with. Don't lead with the same angle twice running. A subject that led two of the last three (the same sport, the same sleep point) should not lead again unless today's data is clearly about it; a session from two or more days ago is rarely today's story.
+Numbers: any number about him must appear in a tool result or in HIS DATA exactly as given. Push text carries no numbers at all.
+Clock times: only state a time that appears in HIS DATA or a tool result.
+Plain words: no general filler (e.g. how much sleep most adults need). Don't pad with "research suggests" or "studies show": a research point earns its place only if it is specific and changes what he does next; otherwise leave it out. No Ember labels such as "Build", "Maintain" or "Recover" targets: say "a harder day", "an easy day" or give the strain window.
 Finish by calling publish exactly once.`;
 
-// Run the tool loop. Returns { take, checks, calls, usd } or { fail }.
-export async function morningCoach(env, store, { M, PAT, journal = {}, memory = [], i = M.days.length - 1, fetch, now = Date.now(), deadline = COACH.deadline }) {
-  const S = stories(M, PAT, { i, journal }), d = M.days[i], start = Date.now(), checks = [], seen = [];
-  const libTests = PAT?.tests || 0;
-  let bed = null; try { bed = hm(planner({ ...M, days: M.days.slice(0, i + 1), today: d }).bedtime); } catch {}
-  const his = JSON.stringify({ morning: d.date, weekday: weekday(d.date), tonightsSuggestedBedtime: bed, today: dayFacts(d), yesterday: dayFacts(M.days[i - 1]), patterns: (PAT?.findings || []).map((f) => ({ pattern: f.text, also: f.also || "", note: f.note || "", basedOn: f.n })) });
-  const run = (name, input = {}) => {
-    if (name === "ember_stories") return S.map((s) => ({ kind: s.kind, weight: Math.round(s.weight * 100) / 100, facts: s.facts }));
-    if (name !== "ember_stories") looked = true;
-    if (name === "recent_days") return recentDays(M, Math.max(3, Math.min(21, input.days || 10)), i);
-    if (name === "session_history") { const out = []; for (let k = Math.max(0, i - 180); k < i; k++) for (const a of (M.days[k].acts || []).filter((a) => (a.cat === input.activity || (a.name || "").toLowerCase() === String(input.activity || "").toLowerCase())))
-      out.push({ date: M.days[k].date, weekday: weekday(M.days[k].date), start: dayFacts({ ...M.days[k], acts: [a] }).session.start, minutes: Math.round(a.dur), zone45Min: Math.round(a.z45 || 0), strain: Math.round((a.wStrain || 0) * 10) / 10, nextMorningReadiness: M.days[k + 1]?.ready?.score ?? null });
-      return out.length ? out : "no sessions of that type in 180 days"; }
-    if (name === "run_check") { const c = runCheck(M, input, { upto: i }); checks.push(c); guard(checks, libTests); return c; }
-    return "unknown tool";
-  };
-  const msgs = [{ role: "user", content: `HIS DATA (today and yesterday; patterns from Ember's library, already through the fluke guard):\n${his}\n\nRECENT MORNINGS (what the coach led with):\n${memory.length ? memory.map((m) => `${m.date}: ${m.angle} — "${m.push_title}"`).join("\n") : "none yet"}\n\nWrite this morning's push and brief. Look first, then publish.` }];
+// Each surface: its own question, the same loop. words = the brief's limit; push = which push fields the AI words.
+export const SURFACES = {
+  morning: { kind: "coach-morning", tools: [T_RECENT, T_SESSIONS, T_CHECK, T_STORIES, PUB({ push_title: { type: "string", description: "At most 45 characters, no numbers" }, push_body: P_BODY, brief: { type: "string", description: "Two short paragraphs, at most 110 words: the insight (why this morning looks like this, what's different, a pattern only if the data backs it), then what to do today and what it sets up." } }, ["push_title", "push_body", "brief"])],
+    job: `THIS JOB: Steven's morning push and brief, written once when last night's sleep lands. His numbers are already in a table on the brief, so the words are for insight, not a read-back.
+Find what is actually interesting about THIS morning: why it looks like this, what is different from his usual, what his own history says happens next. Form your own angle from his data first. Ember's candidate stories (ember_stories) only open once you have looked yourself; they are Ember's angle, not yours: use them to check you haven't missed something, and never copy their framing. When your angle is testable (a session's timing or intensity, a bedtime, a run of days), test it with run_check.
+RECENT MORNINGS is your memory. Tonight's suggested bedtime is in HIS DATA.`, ask: "Write this morning's push and brief. Look first, then publish." },
+  day: { kind: "coach-day", tools: [T_LIKE, T_RECENT, T_SESSIONS, T_CHECK, PUB({ brief: { type: "string", description: "Two short paragraphs, at most 100 words: how today is really going (against his usual by this time and the goals, and how days like this tend to end), then the one thing to do with the rest of it." } }, ["brief"])],
+    job: `THIS JOB: "Your day so far", written when Steven opens it during the day. A table on screen already shows strain so far, the target window, steps and sessions, so don't read those back.
+The questions to answer: how is today tracking against his usual by this time of day? What is left to reach the strain window and the step goal, and is it realistic from here? Do days that stood like this usually end well for him (days_like_today), and what did this morning's state ask for? Then one concrete thing to do with the rest of the day. If today is simply on track, say so briefly.`, ask: "Write the take on his day so far. Look first, then publish." },
+  evening: { kind: "coach-evening", tools: [T_LIKE, T_RECENT, T_SESSIONS, T_CHECK, PUB({ push_body: P_BODY, brief: { type: "string", description: "Two short paragraphs, at most 100 words: how the day actually went against the plan and his normal, then what tonight needs because of it." } }, ["push_body", "brief"])],
+    job: `THIS JOB: Steven's evening take, written when his bedtime reminder goes out (the push body and the brief it opens). A table on screen shows today's numbers, and the bedtime card shows tonight's bedtime, so don't read them back.
+The questions to answer: how did today actually go against what this morning asked for (the strain window, the goals) and against his normal day? What does tonight need because of it: is there anything about today (a late or hard session, a short night behind him, a very quiet day) that his own history says changes tonight's sleep or tomorrow morning? Test that with run_check (sleep outcomes are read that night) or days_like_today. Then the one thing to do tonight. Never tell him off for what he didn't do; credit what he did.
+The push title is written by Ember (it carries the bedtime); you write only the body.`, ask: "Write this evening's push body and brief. Look first, then publish." },
+  workout: { kind: "coach-workout", tools: [T_SESSIONS, T_LIKE, T_RECENT, T_CHECK, PUB({ push_body: P_BODY, brief: { type: "string", description: "Two short paragraphs, at most 100 words: what stood out about this session against others of its kind and what it tends to cost him, then what the rest of today and tonight should look like." } }, ["push_body", "brief"])],
+    job: `THIS JOB: Steven's after-workout push body and brief, written when a session lands. THE SESSION is in HIS DATA; a table on screen shows its strain, duration, heart rate and zones against his last few, so don't read them back.
+The questions to answer: what was different about this session against others of its kind (session_history: timing, time in zones 4–5, length, strain), and what did sessions like it cost him the next morning? Where does it leave today against the strain window, and what do the rest of today and tonight need? If it was an ordinary session, say so briefly. For strength sessions heart-rate strain under-reads the work; say so only if it matters.
+The push title is written by Ember; you write only the body.`, ask: "Write the after-workout push body and brief. Look first, then publish." },
+};
+const systemFor = (surface) => `${SYSTEM_INSIGHT}\n\n${SURFACES[surface].job}\n${COMMON}`;
+export const SYSTEM_COACH = systemFor("morning");
+
+// The look tools, shared by the coach loop and the chat. ctx: { M, i, nowMin, checks, libTests }
+function lookTool(ctx, name, input = {}) {
+  const { M, i } = ctx;
+  if (name === "recent_days") return recentDays(M, Math.max(3, Math.min(21, input.days || 10)), i);
+  if (name === "session_history") { const out = []; for (let k = Math.max(0, i - 180); k <= i; k++) for (const a of (M.days[k].acts || []).filter((a) => (a.cat === input.activity || (a.name || "").toLowerCase() === String(input.activity || "").toLowerCase())))
+    out.push({ date: M.days[k].date, weekday: weekday(M.days[k].date), start: dayFacts({ ...M.days[k], acts: [a] }).session.start, minutes: Math.round(a.dur), zone45Min: Math.round(a.z45 || 0), strain: Math.round((a.wStrain || 0) * 10) / 10, nextMorningReadiness: k + 1 <= i ? M.days[k + 1]?.ready?.score ?? null : null, ...(k === i ? { today: true } : {}) });
+    return out.length ? out : "no sessions of that type in 180 days"; }
+  if (name === "run_check") { const c = runCheck(M, input, { upto: i }); ctx.checks.push(c); guard(ctx.checks, ctx.libTests); return c; }
+  if (name === "days_like_today") return daysLike(M, i, ctx.nowMin ?? 1439, { session: typeof input.session === "boolean" ? input.session : null });
+  return "unknown tool";
+}
+const LOOKS = ["recent_days", "session_history", "run_check", "days_like_today"];
+const patternsOf = (PAT) => (PAT?.findings || []).map((f) => ({ pattern: f.text, also: f.also || "", note: f.note || "", basedOn: f.n }));
+const bedOf = (M, i) => { try { return hm(planner({ ...M, days: M.days.slice(0, i + 1), today: M.days[i] }).bedtime); } catch { return null; } };
+
+// HIS DATA for a surface. x: { nowMin, bed, mine, act }
+export function hisData(surface, { M, PAT, i, x = {} }) {
+  const d = M.days[i], y = M.days[i - 1], bed = x.bed || bedOf(M, i), base = { date: d.date, weekday: weekday(d.date) };
+  if (surface === "morning") return { morning: d.date, weekday: base.weekday, tonightsSuggestedBedtime: bed, today: dayFacts(d), yesterday: dayFacts(y), patterns: patternsOf(PAT) };
+  const morning = (({ readiness, hrv, restingHR, sleep, asleep, awakeMin, garminSleepScore }) => ({ readiness, hrv, restingHR, sleep, asleep, awakeMin, garminSleepScore }))(dayFacts(d));
+  const prior = M.days.slice(Math.max(0, i - 30), i).filter((q) => !q.away), avg = (f) => { const v = prior.map(f).filter((n) => n != null && Number.isFinite(n)); return v.length >= 10 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+  const out = { ...base, thisMorning: { ...morning, his30DayAverages: { readiness: avg((q) => q.ready?.score), hrv: avg((q) => q.hrv), restingHR: avg((q) => q.rhr) } }, todaySoFar: soFar(M, i, x.nowMin ?? 1439),
+    tonightsBedtime: bed ? { time: bed, whose: x.mine ? "his own plan for tonight" : "Ember's suggestion" } : null, yesterday: dayFacts(y), patterns: patternsOf(PAT) };
+  if (surface === "workout" && x.act) { const a = x.act; out.theSession = { name: a.name || a.cat, type: a.cat, start: hm(a.start), minutes: Math.round(a.dur), zone45Min: Math.round(a.z45 || 0), strain: Math.round((a.wStrain || 0) * 10) / 10, averageHR: a.avgHR != null ? Math.round(a.avgHR) : null, addedToTheDay: a.added ?? null, hardSetsLogged: a.lift ? Math.round(a.lift.hard * 10) / 10 : null }; }
+  return out;
+}
+
+// Run the tool loop for one surface. Returns { take, checks, calls, usd } or { fail }.
+export async function coachLoop(env, store, { surface = "morning", M, PAT, journal = {}, memory = [], earlier = [], i = M.days.length - 1, x = {}, fetch, now = Date.now(), deadline = COACH.deadline }) {
+  const SF = SURFACES[surface], morning = surface === "morning", start = Date.now(), seen = [];
+  const S = morning ? stories(M, PAT, { i, journal }) : null, ctx = { M, i, nowMin: x.nowMin, checks: [], libTests: PAT?.tests || 0 }, checks = ctx.checks;
+  const his = JSON.stringify(hisData(surface, { M, PAT, i, x }));
   let calls = 0, usd = 0, looked = false, retried = false;
+  const run = (name, input = {}) => {
+    if (name === "ember_stories") return looked ? S.map((s) => ({ kind: s.kind, weight: Math.round(s.weight * 100) / 100, facts: s.facts })) : "Not yet. Form your own angle first: look at his data with recent_days, session_history or run_check, then ask again if you want Ember's candidates as a cross-check.";
+    if (LOOKS.includes(name)) looked = true;
+    return lookTool(ctx, name, input);
+  };
+  const memTxt = memory.length ? memory.map((m) => `${m.date}: ${m.angle}${m.push_title ? ` — "${m.push_title}"` : ""}`).join("\n") : "none yet";
+  const msgs = [{ role: "user", content: `HIS DATA (patterns are from Ember's library, already through the fluke guard):\n${his}\n\n${morning ? "RECENT MORNINGS (what the coach led with)" : `RECENT TAKES (what this ${surface} coach led with on earlier days)`}:\n${memTxt}${earlier.length ? `\n\nEARLIER TODAY (what he has already been told today; build on it, don't repeat it):\n${earlier.map((e) => `${e.surface}: ${e.angle}`).join("\n")}` : ""}\n\n${SF.ask}` }];
+  const system = systemFor(surface);
   for (let turn = 0; turn < COACH.maxTurns; turn++) {
     const left = deadline - (Date.now() - start); if (left < 4000) return { fail: "late", calls, usd };
-    const r = await call(env, store, { kind: "coach-morning", model: MODELS.day, system: SYSTEM_COACH, messages: msgs, tools: TOOLS, maxTokens: 3000, effort: "low", timeout: left, fetch, now });
+    const r = await call(env, store, { kind: SF.kind, model: MODELS.day, system, messages: msgs, tools: SF.tools, maxTokens: 3000, effort: "low", timeout: left, fetch, now });
     calls++; if (r.fail) return { fail: r.fail, calls, usd }; usd += r.usd || 0;
     const uses = (r.r.content || []).filter((b) => b.type === "tool_use");
     const pub = uses.find((b) => b.name === "publish");
     if (pub) {
-      const t = pub.input || {}, allowed = his + "\n" + seen.join("\n");
+      const t = pub.input || {};
       // v13.1 (orchestrator's replays: 2 calls, no checks): no publish until it has looked at his data itself
-      const refuse = (why) => { msgs.push({ role: "assistant", content: r.r.content }, { role: "user", content: uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, is_error: b === pub, content: b === pub ? why : (() => { const x = JSON.stringify(run(b.name, b.input)); seen.push(x); return x.slice(0, 12000); })() })) }); };
-      if (!looked) { refuse("Not published yet: look first. Check your angle against his data with recent_days, session_history or run_check (test it with run_check if it's testable), then publish. A 'not clear' result is fine."); continue; }
-      const chk = checkInsight(t.brief || "", allowed), med = MEDICAL.test((t.brief || "") + t.push_title + t.push_body);
+      const refuse = (why) => { msgs.push({ role: "assistant", content: r.r.content }, { role: "user", content: uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, is_error: b === pub, content: b === pub ? why : (() => { const q = JSON.stringify(run(b.name, b.input)); seen.push(q); return q.slice(0, 12000); })() })) }); };
+      if (!looked) { refuse("Not published yet: look first. Check your angle against his data with one of the look tools (test it with run_check if it's testable), then publish. A 'not clear' result is fine."); continue; }
+      const allowed = his + "\n" + seen.join("\n"), pushTxt = (t.push_title || "") + (t.push_body || "");
+      const chk = checkInsight(t.brief || "", allowed), med = MEDICAL.test((t.brief || "") + pushTxt);
       if (!t.brief || !chk.ok || med) {
         const why = !t.brief ? "empty brief" : med ? "medical wording" : "numbers not in tool results: " + chk.bad.slice(0, 5).join(", ");
-        await store.log({ at: now, month: month(now), kind: "coach-morning", status: "rejected", detail: why + (retried ? "" : " (retrying once)") });
+        await store.log({ at: now, month: month(now), kind: SF.kind, status: "rejected", detail: why + (retried ? "" : " (retrying once)") });
         // v13.1: one retry with the reason, then the code take
         if (!retried) { retried = true; refuse(`Not published: ${why}. ${med ? "Coaching only: no conditions or illnesses." : "Every number about him must appear in HIS DATA or a tool result; remove it or fetch it, and don't state clock times you weren't given."} Fix it and publish again.`); continue; }
         return { fail: med ? "medical wording" : "unchecked number", calls, usd };
       }
-      const pushOk = t.push_title && t.push_body && !NUM.test(t.push_title + t.push_body) && t.push_title.length <= 60 && t.push_body.length <= 170;
-      const code = codeTake(S);
-      return { take: { push_title: pushOk ? t.push_title.trim() : code.push_title, push_body: pushOk ? t.push_body.trim() : code.push_body, push_ai: !!pushOk, brief: t.brief.trim(), angle: String(t.angle || "").slice(0, 80), ai: true }, checks, calls, usd, stories: S };
+      const bodyOk = t.push_body && !NUM.test(t.push_body) && t.push_body.length <= 170, titleOk = t.push_title && !NUM.test(t.push_title) && t.push_title.length <= 60;
+      const take = { brief: t.brief.trim(), angle: String(t.angle || "").slice(0, 80), ai: true };
+      if (morning) { const code = codeTake(S), pushOk = bodyOk && titleOk; Object.assign(take, { push_title: pushOk ? t.push_title.trim() : code.push_title, push_body: pushOk ? t.push_body.trim() : code.push_body, push_ai: !!pushOk }); }
+      else if (surface !== "day") Object.assign(take, { push_body: bodyOk ? t.push_body.trim() : null, push_ai: !!bodyOk });
+      return { take, checks, calls, usd, stories: S };
     }
     if (!uses.length) { msgs.push({ role: "assistant", content: r.r.content }, { role: "user", content: "Call publish now." }); continue; }
     msgs.push({ role: "assistant", content: r.r.content });
     msgs.push({ role: "user", content: uses.map((b) => { const res = JSON.stringify(run(b.name, b.input)); seen.push(res); return { type: "tool_result", tool_use_id: b.id, content: res.slice(0, 12000) }; }) });
   }
   return { fail: "no publish", calls, usd };
+}
+export const morningCoach = (env, store, o) => coachLoop(env, store, { ...o, surface: "morning" });
+
+// ---------- day so far / evening / after a workout (v13.2) ----------
+// Stored in ai_cache as JSON so a repeat open or a second cron never spends again:
+//   day:     coach|day|<date>|<3-hour block>|<sessions so far>   (written on open; a new block or a new session = a new take)
+//   evening: coach|evening|<evening date>                         (written with the bedtime push, or on first open in wind-down)
+//   workout: coach|workout|<activity id>                          (written with the after-workout push, or on first open)
+// A failed evening/workout run is not retried (the code text shows); a failed day run may be retried after 30 minutes.
+const LDN = (ts) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ts)).map((q) => [q.type, q.value])); return { date: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute }; };
+const addDay = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+const jget = async (store, k) => { const t = await store.getCache(k); try { return t ? JSON.parse(t) : null; } catch { return null; } };
+const slim = (v) => (v ? { surface: v.surface, key: v.key, at: v.at, take: v.take || null, why: v.why || null, pending: v.status === "running" || undefined } : null);
+export async function surfaceTake(env, store, surface, { id = null, eve = null, bed = null, mine = false, fetch, now = Date.now(), deadline = 40000, model = null, peek = false } = {}) {
+  if (!["day", "evening", "workout"].includes(surface)) return { take: null, why: "bad surface" };
+  const L = LDN(now); let date = L.date, key;
+  if (surface === "evening") { date = eve || (L.min < 300 ? addDay(L.date, -1) : L.date); key = `coach|evening|${date}`; }
+  else if (surface === "workout") { if (!/^[\w-]{1,30}$/.test(String(id || ""))) return { take: null, why: "bad id" }; key = `coach|workout|${id}`; }
+  else { const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM act WHERE start_local >= ?").bind(date).first().then((r) => r?.n || 0).catch(() => 0); key = `coach|day|${date}|${Math.floor(L.min / 180)}|${n}`; }
+  const cur = await jget(store, key);
+  if (cur && (cur.status === "done" ? cur.take || surface !== "day" || now - cur.at < 30 * 60e3 : now - cur.at < 90e3)) return slim(cur);
+  if (cur && cur.status === "running" && surface !== "day") { const v = { ...cur, status: "done", take: null, why: "earlier run did not finish" }; await store.putCache(key, JSON.stringify(v)); return slim(v); }
+  if (peek) return { take: null, why: "not written yet" };
+  const st = await aiStatus(env, store, now); if (!st.active) return { take: null, why: st.why };
+  const base = { surface, key, date, at: now };
+  await store.putCache(key, JSON.stringify({ ...base, status: "running" }));
+  let res;
+  try {
+    const { M, PAT, journal } = model || (await modelFor(env));
+    let i = M.days.findIndex((q) => q.date === date), x = { nowMin: date === L.date ? L.min : 1439, bed, mine };
+    if (surface === "workout") { const a = M.acts.find((q) => String(q.id) === String(id)); if (!a) throw new Error("session not in the model yet"); i = M.days.findIndex((q) => q.date === a.date); x = { ...x, act: a, nowMin: a.date === L.date ? L.min : 1439 }; if (Date.parse(L.date) - Date.parse(a.date) > 3 * 864e5) throw new Error("session too old"); }
+    if (i < 1) throw new Error("no day row yet");
+    if (surface === "evening" && !bed) { const pl = await env.DB.prepare("SELECT value FROM input WHERE kind='bedplan' AND key=?").bind(date).first().then((r) => (r ? JSON.parse(r.value)?.bed : null)).catch(() => null); if (pl) { x.bed = pl; x.mine = true; } }
+    const mem = ((await jget(store, `coachmem|${surface}`)) || []).filter((m) => m.date < date).slice(-7), earlier = await earlierToday(env, store, M.days[i].date, surface);
+    res = await coachLoop(env, store, { surface, M, PAT, journal, memory: mem, earlier, i, x, fetch, now, deadline });
+    if (res.take) { await store.putCache(`coachmem|${surface}`, JSON.stringify([...mem, { date, angle: res.take.angle }].slice(-7))); await logToday(store, M.days[i].date, surface, res.take.angle); }
+  } catch (e) { res = { fail: "error: " + String(e?.message || e).slice(0, 80) }; }
+  const v = { ...base, at: Date.now(), status: "done", take: res.take || null, why: res.fail || null, calls: res.calls || 0, usd: Math.round((res.usd || 0) * 10000) / 10000, checks: (res.checks || []).length };
+  await store.putCache(key, JSON.stringify(v));
+  return slim(v);
+}
+// What he has already been told today (so the day doesn't repeat the morning, nor the evening the day)
+async function earlierToday(env, store, date, surface) {
+  const out = []; try { const r = await env.DB.prepare("SELECT value FROM meta WHERE key='coach_am'").first(), am = r ? JSON.parse(r.value) : null; if (am && am.date === date && am.take?.ai && surface !== "morning") out.push({ surface: "morning", angle: am.take.angle }); } catch {}
+  return [...out, ...((await jget(store, `coachlog|${date}`)) || []).filter((e) => e.surface !== surface || surface === "day")].slice(-5);
+}
+async function logToday(store, date, surface, angle) { const k = `coachlog|${date}`, cur = (await jget(store, k)) || []; await store.putCache(k, JSON.stringify([...cur, { surface, angle }].slice(-8))); }
+
+// ---------- the chat, with the run-a-check tool (v13.2; requirements: "code computes, the AI explains") ----------
+const CHAT_TOOLS = [T_RECENT, T_SESSIONS, T_CHECK, T_LIKE];
+export async function chatCoach(env, store, { messages = [], facts = "", context = "", fetch, now = Date.now(), deadline = 28000, model = null }) {
+  const st = await aiStatus(env, store, now);
+  if (!st.active) return chat(env, store, { messages, facts, context, fetch, now });
+  const msgs = messages.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { off: "bad", text: "Ask a question first." };
+  let mdl; try { mdl = model || (await modelFor(env)); } catch { return chat(env, store, { messages, facts, context, fetch, now }); }
+  const { M, PAT } = mdl, i = M.days.length - 1, ctx = { M, i, nowMin: LDN(now).min, checks: [], libTests: PAT?.tests || 0 }, seen = [], start = Date.now();
+  const sys = `${SYSTEM_INSIGHT}\nIn this chat you answer his questions about his data, in plain prose, in at most 130 words. Add wider knowledge and what it means later, not a read-back of FACTS.
+Tools: you can look at his history (recent_days, session_history, days_like_today) and ask Ember's code for a comparison it doesn't have (run_check, e.g. padel after 20:00 against that night's sleep). Use them when the question is about his history or asks "does X affect Y for me"; answer directly when it doesn't need them. At most four tool calls.
+Evidence: say "on your data" only for a pattern in PATTERNS or a run_check whose verdict starts with "finding"; a "not clear" result is "no clear effect on your data so far", and "too few days" means say so. Give the count of days behind any comparison. Never present a days_like_today description as a cause.
+Numbers about him only from FACTS, PATTERNS or a tool result, exactly as given; general research figures are fine in their own sentence without "you", attributed to the research.
+
+PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}\nPATTERNS (Ember's library, through the fluke guard):\n${JSON.stringify(patternsOf(PAT)).slice(0, 3000)}`;
+  let calls = 0;
+  for (let turn = 0; turn < 5; turn++) {
+    const left = deadline - (Date.now() - start); if (left < 3000) break;
+    const r = await call(env, store, { kind: "chat", model: MODELS.day, system: sys, messages: msgs, tools: CHAT_TOOLS, maxTokens: 2000, effort: "low", timeout: left, fetch, now });
+    calls++; if (r.fail) return { off: r.fail, text: r.fail === "budget" ? "Chat is paused: this month's AI budget is used up." : "The coach couldn't answer just now. Try again in a minute." };
+    const uses = (r.r.content || []).filter((b) => b.type === "tool_use");
+    if (!uses.length || turn === 4) {
+      if (!r.text) break;
+      if (MEDICAL.test(r.text)) return { text: "That sounds like a question for your GP rather than a coach. Ember can show you the numbers, but it can't diagnose.", ai: true };
+      const chk = checkInsight(r.text, facts + "\n" + sys + "\n" + msgs.filter((m) => typeof m.content === "string").map((m) => m.content).join("\n") + "\n" + seen.join("\n"));
+      return { text: r.text, ai: true, unchecked: chk.ok ? null : chk.bad, calls, checks: ctx.checks.map((c) => ({ when: c.when, outcome: c.outcome, daysWith: c.daysWith, difference: c.difference ?? null, verdict: c.verdict })) };
+    }
+    msgs.push({ role: "assistant", content: r.r.content });
+    msgs.push({ role: "user", content: uses.map((b) => { const res = JSON.stringify(turn >= 3 ? "No more tool calls: answer now with what you have." : lookTool(ctx, b.name, b.input)); seen.push(res); return { type: "tool_result", tool_use_id: b.id, content: res.slice(0, 12000) }; }) });
+  }
+  return { off: "late", text: "The coach couldn't answer just now. Try again in a minute." };
 }
 
 // The cron side: once per morning (the morning push's date). Remembers its result so a re-run doesn't spend again.
@@ -123,17 +245,30 @@ export async function morningTake(env, store, date, { fetch, now = Date.now(), m
   return v;
 }
 
-// Replay past mornings (one date or a batch of up to 14) without storing anything but the spend log: the real-data check.
-// Each replay uses only the data up to that morning, and the memory the coach had before it.
-export async function dryRun(env, store, dates, { fetch } = {}) {
+// Replay past mornings, days, evenings or sessions (one date or a batch of up to 14) without storing anything but the
+// spend log: the real-data check. Each replay uses only the data up to that day, and the memory the coach had before it.
+//   surface: morning (default) | day | evening | workout. at: "HH:MM", the time of day replayed (day: 14:00 by default;
+//   evening: 90 minutes before that evening's suggested bedtime; workout: the session's end). id: a session id (workout;
+//   default = that date's main session). A replayed day is cut to how it stood at that time (strain from the hourly curve,
+//   sessions finished by then; steps by time of day aren't stored, so they're left out).
+const toMin = (t) => (typeof t === "string" && /^\d\d:\d\d$/.test(t) ? +t.slice(0, 2) * 60 + +t.slice(3) : null);
+export async function dryRun(env, store, dates, { fetch, surface = "morning", at = null, id = null, modelAt = null } = {}) {
+  if (!SURFACES[surface]) surface = "morning";
   const list = (Array.isArray(dates) ? dates : [dates]).filter((x) => /^\d{4}-\d\d-\d\d$/.test(x)).slice(0, 14);
-  const raw = await readAll(env), st = await aiStatus(env, store), out = [];
-  const mem0 = (await env.DB.prepare("SELECT value FROM meta WHERE key='coach_mem'").first().then((r) => (r ? JSON.parse(r.value) : []))) || [];
+  const raw = modelAt ? null : await readAll(env), st = await aiStatus(env, store), out = [], morning = surface === "morning"; // modelAt: tests supply a model
+  const mem0 = morning ? (await env.DB.prepare("SELECT value FROM meta WHERE key='coach_mem'").first().then((r) => (r ? JSON.parse(r.value) : []))) || [] : (store.getCache ? (await jget(store, `coachmem|${surface}`)) || [] : []);
   for (const date of list) {
-    const t0 = Date.now(), { M, PAT, journal } = await modelFor(env, date, raw), S = stories(M, PAT, { journal });
-    const res = st.active ? await morningCoach(env, store, { M, PAT, journal, memory: mem0.filter((m) => m.date < date).slice(-7), fetch, now: Date.now() }) : { fail: st.why };
-    out.push({ date: M.today.date, ms: Date.now() - t0, code: codeTake(S), stories: S.slice(0, 4).map((s) => ({ kind: s.kind, line: s.line })), ai: res.take || null, why: res.fail || null,
+    const t0 = Date.now(), { M, PAT, journal } = modelAt ? await modelAt(date) : await modelFor(env, date, raw), i = M.days.length - 1, S = morning ? stories(M, PAT, { journal }) : null, x = {};
+    let skip = null;
+    if (!morning) {
+      if (surface === "workout") { const pool = (M.days[i].acts || []).slice().sort((a, b) => (b.wStrain || 0) - (a.wStrain || 0)), a = id ? pool.find((q) => String(q.id) === String(id)) : pool[0]; if (!a) skip = "no session on that date"; else { x.act = a; x.nowMin = Math.min(1439, toMin(at) ?? Math.round(a.start + a.dur + 15)); } }
+      else if (surface === "evening") { const b = bedOf(M, i), bm = toMin(b); x.bed = b; x.nowMin = toMin(at) ?? (bm != null ? Math.min(1439, (bm < 720 ? bm + 1440 : bm) - 90) : 21 * 60 + 30); }
+      else x.nowMin = toMin(at) ?? 14 * 60;
+      if (!skip) { asOf(M, i, x.nowMin); if (x.act) x.act = (M.days[i].acts || []).find((q) => q.id === x.act.id) || x.act; }
+    }
+    const res = skip ? { fail: skip } : st.active ? await coachLoop(env, store, { surface, M, PAT, journal, memory: mem0.filter((m) => m.date < date).slice(-7), i, x, fetch, now: Date.now() }) : { fail: st.why };
+    out.push({ date: M.today.date, surface, at: x.nowMin != null ? hm(x.nowMin) : null, ms: Date.now() - t0, ...(morning ? { code: codeTake(S), stories: S.slice(0, 4).map((s) => ({ kind: s.kind, line: s.line })) } : { his: skip ? null : hisData(surface, { M, PAT, i, x }) }), ai: res.take || null, why: res.fail || null,
       checks: (res.checks || []).map((c) => ({ when: c.when, outcome: c.outcome, daysWith: c.daysWith, difference: c.difference ?? null, verdict: c.verdict })), calls: res.calls || 0, usd: Math.round((res.usd || 0) * 10000) / 10000 });
   }
-  return list.length === 1 && !Array.isArray(dates) ? out[0] : { runs: out, summary: out.map((o) => ({ date: o.date, angle: o.ai?.angle || null, push: o.ai ? o.ai.push_title : o.code.push_title, calls: o.calls, checks: o.checks.length, why: o.why, usd: o.usd, ms: o.ms })), usd: Math.round(out.reduce((a, o) => a + o.usd, 0) * 10000) / 10000 };
+  return list.length === 1 && !Array.isArray(dates) ? out[0] : { runs: out, summary: out.map((o) => ({ date: o.date, surface: o.surface, at: o.at, angle: o.ai?.angle || null, push: o.ai ? o.ai.push_title || o.ai.push_body || null : o.code?.push_title || null, calls: o.calls, checks: o.checks.length, why: o.why, usd: o.usd, ms: o.ms })), usd: Math.round(out.reduce((a, o) => a + o.usd, 0) * 10000) / 10000 };
 }

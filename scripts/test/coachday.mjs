@@ -1,0 +1,106 @@
+// v13.2 tests: the coach on the rest of the day (day so far, evening, after a workout), stored takes, the chat's
+// run-a-check tool and the replay, all against a mocked Anthropic API and a fake D1 (no key, no real calls, no pushes).
+// Run: node scripts/test/coachday.mjs
+import { sampleData, buildModel, DEFAULT_CONFIG, dayNum, strainScale } from "../../public/model.js";
+import { runPatterns } from "../../public/patterns.js";
+import { stories, soFar, daysLike, asOf, curveAt, NIGHT_TITLE } from "../../public/story.js";
+import { coachLoop, surfaceTake, chatCoach, dryRun, hisData, SURFACES, SYSTEM_COACH } from "../../src/coach.js";
+import { d1Store } from "../../src/ai.js";
+import { duePushes, DEFAULT_PUSH_CFG, fromLondon } from "../../src/push.js";
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
+const fresh = () => { const src = sampleData(dayNum(new Date("2026-11-19T12:00:00Z"))); const M = buildModel(src, DEFAULT_CONFIG, { rpe: {}, checkin: {} }); return { src, M, PAT: runPatterns(M.days, {}) }; };
+const { src, M, PAT } = fresh(), i = M.days.length - 1;
+
+// ---------- wording (the AI-off push that read "A most broken night") ----------
+ok(Object.values(NIGHT_TITLE).every((t) => !/^A (most|worst|best)|Your most /.test(t)) && NIGHT_TITLE["most broken"] === "A broken night", "night push titles read as English for every mark");
+{ let bad = 0, n = 0; for (let k = 40; k <= i; k++) for (const s of stories(M, PAT, { i: k })) { n++; if (/^(a|your) (most|worst|least)\b/i.test(s.push.title) || /was your (least|most|best|worst)/i.test(s.line)) bad++; } ok(bad === 0 && n > 0, "no story line or push title with a broken superlative over the sample mornings"); }
+
+// ---------- the day so far ----------
+const d = M.days[i]; ok(Math.abs(strainScale(curveAt(d.strainCurve, 1440)) - strainScale(d.strainCurve[23])) < 0.01 && curveAt(d.strainCurve, 0) === 0, "curveAt: 0 at midnight, the day's total at 24:00");
+{ const { M: P } = fresh(), full = P.days[i].strain; asOf(P, i, 14 * 60);
+  ok(P.days[i].strain < full && P.today === P.days[i] && P.days[i].steps == null && P.days[i].acts.every((a) => a.start + a.dur <= 840), "asOf: a replayed day is cut to how it stood at 14:00 (strain, sessions; steps unknown)");
+  const F = soFar(P, i, 840); ok(F.timeNow === "14:00" && F.strainSoFar === P.days[i].strain && F.usualStrainByThisTime != null && F.finishIfTheRestOfTodayIsLikeAUsualDay >= F.strainSoFar && F.target && !/undefined|NaN/.test(JSON.stringify(F)), "soFar: strain by now, his usual by this time, a projected finish and the window");
+  const L = daysLike(P, i, 840); ok(L.daysLikeToday >= 6 && L.endedInsideTheirWindow + L.endedOverIt + L.endedUnderIt <= L.daysLikeToday && L.nextMorningReadiness.afterAllDays != null && /not a tested effect/.test(L.note), "days_like_today: counts of how similar days finished, the night and the next morning");
+  const H = hisData("day", { M: P, PAT, i, x: { nowMin: 840 } }); ok(H.todaySoFar && H.thisMorning.readiness != null && !("strain" in H.thisMorning) && H.tonightsBedtime?.time, "HIS DATA (day): this morning, today so far, tonight's bedtime; no full-day strain leaks in"); }
+
+// ---------- the loop on each surface, mocked ----------
+const memStore = () => { const rows = [], cache = {}; return { rows, cache, async spent(m) { const r = rows.filter((x) => x.month === m && x.usd > 0); return { usd: r.reduce((s, x) => s + x.usd, 0), calls: r.length }; }, async log(r) { rows.push(r); }, async cfg() { return { on: true }; }, async getCache(k) { return cache[k] ?? null; }, async putCache(k, t) { cache[k] = t; } }; };
+const msg = (content, stop = "tool_use") => ({ id: "m", type: "message", role: "assistant", model: "claude-sonnet-5-5", content, stop_reason: stop, usage: { input_tokens: 3000, output_tokens: 300 } });
+const res = (o) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json", "request-id": "r" } });
+const mock = (fn) => { const f = async (url, init) => { f.calls.push(JSON.parse(init.body)); return fn(f.calls.length, f.calls[f.calls.length - 1]); }; f.calls = []; return f; };
+const env = { ANTHROPIC_API_KEY: "sk-test-placeholder" };
+const use = (name, input = {}, id = name) => msg([{ type: "tool_use", id, name, input }]);
+const pub = (input) => use("publish", input, "p");
+const dayTake = { brief: "Today is tracking like one of your ordinary days.\n\nA walk this afternoon would bring you into the window.", angle: "on track" };
+{ const f = mock((n) => res(n === 1 ? use("days_like_today") : pub(dayTake))), s = memStore(); const r = await coachLoop(env, s, { surface: "day", M, PAT, x: { nowMin: 840 }, fetch: f, earlier: [{ surface: "morning", angle: "rebound after padel" }] });
+  ok(r.take?.ai && r.take.brief === dayTake.brief && !("push_body" in r.take) && f.calls.length === 2, "day: looks (days_like_today), then publishes a brief; no push fields");
+  ok(/Your day so far/.test(f.calls[0].system[0].text) && /todaySoFar/.test(f.calls[0].messages[0].content) && /EARLIER TODAY[\s\S]*rebound after padel/.test(f.calls[0].messages[0].content), "day: its own question, today-so-far in HIS DATA, and what he was already told this morning");
+  ok(!f.calls[0].tools.some((t) => t.name === "ember_stories") && f.calls[0].tools.some((t) => t.name === "run_check"), "day: tools are the look tools + run_check (no Ember stories)");
+  ok(s.rows.every((x) => x.kind === "coach-day"), "day: spend logged under its own kind"); }
+{ const f = mock(() => res(pub(dayTake))); const r = await coachLoop(env, memStore(), { surface: "day", M, PAT, x: { nowMin: 840 }, fetch: f, deadline: 60000 });
+  ok(!r.take && r.fail === "no publish" && f.calls[1].messages.at(-1).content.some((c) => c.is_error && /look first/.test(c.content)), "day: publish without looking is refused every time → no take"); }
+{ const eve = { push_body: "A solid day behind you. Tonight is about keeping it regular.", brief: "You did what the morning asked.\n\nKeep tonight regular.", angle: "day on plan" };
+  const f = mock((n) => res(n === 1 ? use("run_check", { when: { minStrain: 12 }, outcome: "sleep" }) : pub(eve))); const r = await coachLoop(env, memStore(), { surface: "evening", M, PAT, x: { nowMin: 1290, bed: "23:15", mine: true }, fetch: f });
+  ok(r.take?.push_ai && r.take.push_body === eve.push_body && r.checks.length === 1 && r.checks[0].timing === "that night", "evening: a run_check on that night's sleep, then push body + brief");
+  ok(/"time":"23:15","whose":"his own plan/.test(f.calls[0].messages[0].content), "evening: tonight's bedtime (his plan) is in HIS DATA");
+  const f2 = mock((n) => res(n === 1 ? use("recent_days") : pub({ ...eve, push_body: "Bed by 23:15 tonight." }))); const r2 = await coachLoop(env, memStore(), { surface: "evening", M, PAT, x: { nowMin: 1290, bed: "23:15" }, fetch: f2 });
+  ok(r2.take && !r2.take.push_ai && r2.take.push_body == null && r2.take.brief, "evening: figures in the push body → the code's body goes out, the brief is kept"); }
+const act = M.acts[M.acts.length - 1];
+{ const wo = { push_body: "An ordinary session by your standards. Tap for what tonight needs.", brief: "About your usual.\n\nKeep the rest of today easy.", angle: "ordinary session" };
+  const f = mock((n) => res(n === 1 ? use("session_history", { activity: act.cat }) : pub(wo))); const r = await coachLoop(env, memStore(), { surface: "workout", M, PAT, i: M.days.findIndex((q) => q.date === act.date), x: { nowMin: 1300, act }, fetch: f });
+  ok(r.take?.push_ai && /theSession/.test(f.calls[0].messages[0].content) && f.calls[0].tools[0].name === "session_history", "workout: THE SESSION in HIS DATA, session history first, push body + brief"); }
+// morning: Ember's stories only open after it has looked itself
+{ const good = { push_title: "A steady one", push_body: "Nothing unusual. Tap for today.", brief: "A quiet morning.\n\nTrain as planned.", angle: "quiet" };
+  const f = mock((n) => res(n === 1 ? use("ember_stories") : n === 2 ? use("recent_days") : n === 3 ? use("ember_stories") : pub(good))); const r = await coachLoop(env, memStore(), { surface: "morning", M, PAT, fetch: f });
+  const first = f.calls[1].messages.at(-1).content[0].content, later = f.calls[3].messages.at(-1).content[0].content;
+  ok(r.take && /Not yet/.test(first) && /"kind"/.test(later), "morning: ember_stories is withheld until the coach has looked at his data itself, then opens as a cross-check");
+  ok(/needs backing/.test(SYSTEM_COACH) && /research suggests/.test(SYSTEM_COACH) && /two of the last three/.test(SYSTEM_COACH), "prompt: claims need backing (run the check), no research padding, subject variety"); }
+
+// ---------- stored takes (surfaceTake) on a fake D1 ----------
+const fakeDB = (acts = 1) => { const meta = {}, cache = {}, log = [];
+  const st = (sql, args = []) => ({ bind: (...a) => st(sql, a), async first() { if (/FROM ai_cache/.test(sql)) return cache[args[0]] != null ? { text: cache[args[0]] } : null; if (/FROM meta WHERE key/.test(sql)) { const k = (sql.match(/key='(\w+)'/) || [])[1] || args[0]; return meta[k] ? { value: meta[k] } : null; } if (/SUM\(usd\)/.test(sql)) return { s: log.reduce((a, r) => a + (r[6] || 0), 0), n: log.length }; if (/COUNT\(\*\) AS n FROM act/.test(sql)) return { n: acts }; return null; },
+    async run() { if (/INTO ai_cache/.test(sql)) cache[args[0]] = args[1]; if (/INSERT OR REPLACE INTO meta/.test(sql)) meta[args[0]] = args[1]; if (/INSERT INTO ai_log/.test(sql)) log.push(args); return {}; }, async all() { return { results: [] }; } });
+  return { meta, cache, log, prepare: (sql) => st(sql), batch: async () => [] }; };
+const now = fromLondon(M.today.date, 14 * 60 + 10), model = { M, PAT, journal: {} };
+{ const DB = fakeDB(), e = { DB, ANTHROPIC_API_KEY: "sk-test-placeholder" }, f = mock((n) => res(n % 2 ? use("days_like_today") : pub(dayTake)));
+  const v = await surfaceTake(e, d1Store(e), "day", { fetch: f, now, model });
+  ok(v.take?.ai && v.take.brief === dayTake.brief && Object.keys(DB.cache).some((k) => k.startsWith(`coach|day|${M.today.date}|4|1`)), "day take: written on open and stored under date | 3-hour block | sessions so far");
+  const again = await surfaceTake(e, d1Store(e), "day", { fetch: f, now: now + 20 * 60e3, model }); ok(again.take?.brief === dayTake.brief && f.calls.length === 2, "a repeat open in the same block reuses it (no spend)");
+  const later = await surfaceTake(e, d1Store(e), "day", { fetch: f, now: now + 3 * 3600e3, model }); ok(later.take && f.calls.length === 4, "a later block is a new take");
+  ok(JSON.parse(DB.cache[`coachlog|${M.today.date}`]).length === 2 && JSON.parse(DB.cache["coachmem|day"]).length >= 1, "takes are remembered for later surfaces today and for coming days");
+  const DBn = fakeDB(), en = { DB: DBn }; const off = await surfaceTake(en, d1Store(en), "day", { now, model }); ok(!off.take && off.why === "no key" && !Object.keys(DBn.cache).length, "no key → no take, nothing stored: the phone shows Ember's own text"); }
+{ const DB = fakeDB(), e = { DB, ANTHROPIC_API_KEY: "sk-test-placeholder" }, f = mock(() => res(pub(dayTake))), nowE = fromLondon(M.today.date, 21 * 60 + 45);
+  const v = await surfaceTake(e, d1Store(e), "evening", { eve: M.today.date, bed: "23:15", fetch: f, now: nowE, model, deadline: 30000 });
+  const n1 = f.calls.length, v2 = await surfaceTake(e, d1Store(e), "evening", { fetch: f, now: nowE + 600e3, model });
+  ok(!v.take && v.why === "no publish" && !v2.take && f.calls.length === n1, "evening: a failed run is stored and not retried (the code text and push go out)");
+  DB.cache[`coach|workout|${act.id}`] = JSON.stringify({ status: "running", at: nowE - 600e3 }); const w = await surfaceTake(e, d1Store(e), "workout", { id: act.id, fetch: f, now: nowE, model });
+  ok(!w.take && /did not finish/.test(w.why) && f.calls.length === n1, "workout: a run that died mid-loop is not retried");
+  const p = await surfaceTake(e, d1Store(e), "nudge", { now: nowE, model }); ok(p.why === "bad surface", "unknown surface refused"); }
+
+// ---------- pushes carry what the take needs ----------
+{ const nowB = fromLondon("2026-11-19", 21 * 60 + 50), due = duePushes({ now: nowB, cfg: { ...DEFAULT_PUSH_CFG, quiet: { from: "23:30", to: "07:00" } }, today: null, plans: { "2026-11-19": "23:15" } });
+  const b = due.find((x) => x.type === "bedtime"); ok(b && b.bed === "23:15" && b.mine === true && /Bed at 23:15/.test(b.msg.title), "bedtime push: Ember's title with the time; bed and whose plan passed to the evening coach"); }
+
+// ---------- chat with the run-a-check tool ----------
+{ const e = { DB: fakeDB(), ANTHROPIC_API_KEY: "sk-test-placeholder" }, s = memStore();
+  const f = mock((n, body) => { if (n === 1) return res(use("run_check", { when: { minStrain: 12 }, outcome: "readiness" })); const c = JSON.parse(body.messages.at(-1).content[0].content); return res(msg([{ type: "text", text: `After your bigger days your readiness averages ${c.averageWith} against ${c.averageWithout} otherwise, over ${c.daysWith} days.` }], "end_turn")); });
+  const r = await chatCoach(e, s, { messages: [{ role: "user", content: "Do big days cost me the next morning?" }], facts: "Readiness 68", fetch: f, model });
+  ok(r.ai && r.checks.length === 1 && /^(finding|not clear)/.test(r.checks[0].verdict) && r.unchecked == null && r.calls === 2, "chat: asks Ember's code for a comparison, then explains it; numbers from the check pass the guard");
+  ok(f.calls[0].tools.map((t) => t.name).join() === "recent_days,session_history,run_check,days_like_today" && /PATTERNS/.test(f.calls[0].system[0].text), "chat: the look tools and run_check are offered (no publish), with his patterns");
+  const f2 = mock(() => res(msg([{ type: "text", text: "Your readiness will be 97 tomorrow." }], "end_turn"))); const r2 = await chatCoach(e, memStore(), { messages: [{ role: "user", content: "Tomorrow?" }], facts: "Readiness 68", fetch: f2, model });
+  ok(r2.unchecked?.includes("97"), "chat: a figure from nowhere is still flagged");
+  const r3 = await chatCoach({ DB: fakeDB() }, { ...memStore(), async cfg() { return { on: true }; } }, { messages: [{ role: "user", content: "Hi" }], model }); ok(r3.off === "no key" && /needs AI/.test(r3.text), "chat without AI says so plainly"); }
+
+// ---------- replay (dry run) of a day, an evening and a session ----------
+{ const e = { DB: fakeDB(), ANTHROPIC_API_KEY: "sk-test-placeholder" }, modelAt = () => { const { M: P, PAT: PP } = fresh(); return { M: P, PAT: PP, journal: {} }; }, date = M.today.date;
+  const f = mock((n) => res(n % 2 ? use("days_like_today", { session: false }) : pub(dayTake)));
+  const r = await dryRun(e, d1Store(e), date, { surface: "day", at: "14:00", fetch: f, modelAt });
+  ok(r.ai?.brief === dayTake.brief && r.at === "14:00" && r.his.todaySoFar.timeNow === "14:00" && r.his.todaySoFar.strainSoFar < M.today.strain && JSON.parse(f.calls[1].messages.at(-1).content[0].content).matchedOn?.includes("14:00"), "replay of a day at 14:00: the coach sees the day as it stood then");
+  const ev = await dryRun(e, d1Store(e), [date], { surface: "evening", fetch: f, modelAt });
+  ok(ev.runs[0].ai && /^\d\d:\d\d$/.test(ev.runs[0].at) && ev.runs[0].his.tonightsBedtime.time && ev.summary[0].surface === "evening" && ev.usd > 0, "replay of an evening: 90 minutes before that evening's suggested bedtime, with a batch summary and cost");
+  const withAct = M.days.slice().reverse().find((q) => (q.acts || []).length), modelW = () => { const { M: P, PAT: PP } = fresh(); const k = P.days.findIndex((q) => q.date === withAct.date); P.days = P.days.slice(0, k + 1); P.today = P.days[k]; return { M: P, PAT: PP, journal: {} }; };
+  const wo = await dryRun(e, d1Store(e), withAct.date, { surface: "workout", fetch: mock((n) => res(n % 2 ? use("session_history", { activity: withAct.acts[0].cat }) : pub({ ...dayTake, push_body: "Tap for what tonight needs." }))), modelAt: modelW });
+  ok(wo.ai?.push_ai && wo.his.theSession && wo.his.todaySoFar.sessionsSoFar.length >= 1, "replay of a session: as the day stood when it ended, THE SESSION in HIS DATA");
+  const none = await dryRun(e, d1Store(e), date, { surface: "workout", id: "nope", fetch: f, modelAt }); ok(none.why === "no session on that date" && !none.ai && none.calls === 0, "replay of a session that isn't there: says so, no spend");
+  ok(!Object.keys(e.DB.cache).some((k) => k.startsWith("coach|")) && Object.keys(SURFACES).join() === "morning,day,evening,workout", "dry runs store no takes; they cover morning, day, evening and workout"); }
+console.log(fails ? `\n${fails} FAILED` : "\nall v13.2 coach checks passed"); process.exit(fails ? 1 : 0);

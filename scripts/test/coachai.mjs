@@ -57,7 +57,7 @@ const good = { push_title: "Yesterday's big day is still showing", push_body: "Y
   const f = mock((n) => res(n === 1 ? onlyStories : n === 2 ? pub(good) : n === 3 ? look : pub(good))); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });
   ok(r.take && f.calls.length === 4 && f.calls[2].messages.at(-1).content.some((c) => c.is_error && /look first/.test(c.content)), "stories → publish straight away is refused until it looks at his data itself");
   ok(/tonightsSuggestedBedtime":"\d\d:\d\d"/.test(f.calls[0].messages[0].content), "tonight's suggested bedtime is in HIS DATA, so it can be checked");
-  ok(/no Ember labels/.test(SYSTEM_COACH) && /Clock times/.test(SYSTEM_COACH) && /publish is refused until/.test(SYSTEM_COACH), "prompt: look first, clock times, no filler or internal labels"); }
+  ok(/No Ember labels/.test(SYSTEM_COACH) && /Clock times/.test(SYSTEM_COACH) && /publish is refused until/.test(SYSTEM_COACH), "prompt: look first, clock times, no filler or internal labels"); }
 { const f = mock((n) => res(n === 1 ? look : pub({ ...good, push_body: "Readiness 31 again. Tap." }))); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });
   ok(r.take && !r.take.push_ai && r.take.push_title === codeTake(stories(M, PAT)).push_title && r.take.brief === good.brief, "figures in the push → code push line, AI brief kept"); }
 { const f = mock(() => res(look)); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });

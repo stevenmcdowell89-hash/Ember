@@ -2,7 +2,7 @@ import assets from "./assets.js";
 import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from "./sync.js";
 import { runPush, pushTest, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
 import { d1Store, aiStatus, enrich, chat, runReports, REPORT_TIMEOUT, CAP_USD } from "./ai.js";
-import { dryRun } from "./coach.js";
+import { dryRun, surfaceTake, chatCoach } from "./coach.js";
 
 // Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data),
 // VAPID_PUBLIC / VAPID_PRIVATE (Web Push key pair, v10.0; see src/push.js), ANTHROPIC_API_KEY (optional, v12.0: the AI
@@ -101,7 +101,10 @@ async function aiApi(req, env, path, ctx) {
   // v13.0: this morning's coach take (written by the cron when the sleep lands), and a dry-run replay of any morning that
   // stores nothing but the spend log (the orchestrator's real-data check; it never sends a push)
   if (path === "/api/ai/coach" && req.method === "GET") { const r = await env.DB.prepare("SELECT value FROM meta WHERE key='coach_am'").first(); return json(r ? JSON.parse(r.value) : {}); }
-  if (path === "/api/ai/coach/dry" && req.method === "POST") { const b = await req.json().catch(() => ({})); const dates = Array.isArray(b.dates) ? b.dates.map((x) => str(x, 10)) : str(b.date, 10); if (!(Array.isArray(dates) ? dates.length : /^\d{4}-\d\d-\d\d$/.test(dates))) return json({ error: "bad date(s)" }, 400); return json(await dryRun(env, store, dates)); }
+  // v13.2: {surface: "morning"|"day"|"evening"|"workout", date | dates, at?: "HH:MM", id?} (see dryRun in src/coach.js)
+  if (path === "/api/ai/coach/dry" && req.method === "POST") { const b = await req.json().catch(() => ({})); const dates = Array.isArray(b.dates) ? b.dates.map((x) => str(x, 10)) : str(b.date, 10); if (!(Array.isArray(dates) ? dates.length : /^\d{4}-\d\d-\d\d$/.test(dates))) return json({ error: "bad date(s)" }, 400); return json(await dryRun(env, store, dates, { surface: str(b.surface, 10) || "morning", at: str(b.at, 5) || null, id: str(b.id, 30) || null })); }
+  // v13.2: the coach's take for the day so far, the evening or a session: the stored one, or written now (once) and stored
+  if (path === "/api/ai/coach/take" && req.method === "POST") { const b = await req.json().catch(() => ({})); return json(await surfaceTake(env, store, str(b.surface, 10), { id: str(b.id, 30) || null, deadline: 30000 })); }
   if (req.method !== "POST") return json({ error: "not found" }, 404);
   const b = await req.json().catch(() => ({}));
   if (path === "/api/ai/cfg") { await store.setCfg({ on: !!b.on }); return json(await aiStatus(env, store)); }
@@ -113,7 +116,7 @@ async function aiApi(req, env, path, ctx) {
     if (r.why === "pending" && ctx) ctx.waitUntil(runReports(env, store, { timeout: REPORT_TIMEOUT.request, max: 1 }).catch(() => {}));
     return json(r);
   }
-  if (path === "/api/ai/chat") return json(await chat(env, store, { messages: Array.isArray(b.messages) ? b.messages : [], facts: str(b.facts, 6000), context: str(b.context, 300) }));
+  if (path === "/api/ai/chat") return json(await chatCoach(env, store, { messages: Array.isArray(b.messages) ? b.messages : [], facts: str(b.facts, 6000), context: str(b.context, 300) }));
   return json({ error: "not found" }, 404);
 }
 

@@ -6,7 +6,7 @@ import { stories as morningStories } from "./story.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v13.1 · build 2026-11-20 11:22";
+const BUILD = "v13.2 · build 2026-11-20 14:25";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1235,7 +1235,7 @@ function About() {
     <ol class="rules"><li><b>One navigation rule.</b> The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens that thing's own page, with Back to return. Nothing switches tab or expands in place. The one control that changes a page in place is the date: the ‹ › arrows at the top of Today (and on day, night and metric pages) step through dates like a date picker, and Back steps back through the dates you visited. Pop-up sheets are used for three things only: Settings, the <span class="info static">i</span> explainers, and the coach (✦), which you can minimise to check the page underneath and bring back to ask.</li>
     <li><b>Explanations on tap.</b> Your values, targets, normal bands and charts are always on the page, with your value placed on a good / ok / poor scale. The explanation (what it is, what to do about it, how it's calculated) sits behind the <span class="info static">i</span> next to a title, so pages stay light.</li>
     <li><b>Readable charts.</b> Every chart has a labelled axis with units, gridlines you can follow across, a ring on today and a caption saying how to read it. Each chart has one reference: where there's a shaded band (your normal or a good range), that band is it, with no average line on top. Charts without a band get a dashed "avg" line instead. Any other line has its own colour and is named in the caption.</li></ol></section>
-  <section class="panel wide"><div class="ex-h">The coach ✦</div><p class="ks">On Today, the ✦ chip in the date row follows your day: from waking until two hours after, your recovery and last night; then your day so far; and from your bedtime reminder, winding down and tonight's sleep need. Tap it to open the coach. Elsewhere the ✦ button stays small and nothing is worked out until you tap it, except on a workout, the first time you open Longevity after its weekly refresh, and the Health monitor when a signal is off, where it shows a one-line prompt. The weekly and monthly reports have their own summary. Each coach page puts your numbers in a table once, against your 30-day normal, and the words go on what they mean: the likely why, what it means for tonight, tomorrow and this week, and one thing worth considering, from a small set of research notes and the patterns in your own data. None of that needs AI. With AI on (your own Anthropic key on the Worker; Sonnet 5.5, Opus 5.5 for the reports), the coach writes its own take with wider knowledge: any number it gives about you is checked against your data, and research figures are allowed only as general statements, attributed to the research. Anything that fails the check, times out or hits the $20 monthly cap falls back to Ember's own notes. Chat is the one part that only works with AI. Coaching, not diagnosis.</p></section>
+  <section class="panel wide"><div class="ex-h">The coach ✦</div><p class="ks">On Today, the ✦ chip in the date row follows your day: from waking until two hours after, your recovery and last night; then your day so far; and from your bedtime reminder, winding down and tonight's sleep need. Tap it to open the coach. Elsewhere the ✦ button stays small and nothing is worked out until you tap it, except on a workout, the first time you open Longevity after its weekly refresh, and the Health monitor when a signal is off, where it shows a one-line prompt. The weekly and monthly reports have their own summary. Each coach page puts your numbers in a table once, against your 30-day normal, and the words go on what they mean: the likely why, what it means for tonight, tomorrow and this week, and one thing worth considering, from a small set of research notes and the patterns in your own data. None of that needs AI. With AI on (your own Anthropic key on the Worker; Sonnet 5.5, Opus 5.5 for the reports), the coach writes its own take with wider knowledge: any number it gives about you is checked against your data, and research figures are allowed only as general statements, attributed to the research. For the morning, your day so far, the evening and each workout it first looks through your history itself (recent days, sessions of the same kind, days that stood like today, and comparisons it asks Ember's code to run, which go through the same fluke guard as Patterns), and each of those is written once and stored. Anything that fails the check, times out or hits the $20 monthly cap falls back to Ember's own notes. Chat is the one part that only works with AI; it can run the same comparisons when you ask ("does padel after 8pm cost me sleep?"). Coaching, not diagnosis.</p></section>
   <section class="panel"><div class="ex-h">Colours</div><table class="kv"><tr><td><i class="sw" style="background:${COL.green}"></i>Readiness good</td><td>67+</td></tr><tr><td><i class="sw" style="background:${COL.amber}"></i>Readiness moderate</td><td>34–66</td></tr><tr><td><i class="sw" style="background:${COL.red}"></i>Readiness poor</td><td>below 34</td></tr><tr><td><i class="sw" style="background:${DOM.strain}"></i>Strain</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.sleep}"></i>Sleep</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hr}"></i>Heart rate</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.hrv}"></i>HRV</td><td></td></tr><tr><td><i class="sw" style="background:${DOM.bb}"></i>Body Battery</td><td></td></tr></table></section>
   <section class="panel"><div class="ex-h">Evidence badges</div><p>${badge("Established")} a published method used as published.</p><p>${badge("Adapted")} a published method with our inputs or thresholds.</p><p>${badge("Heuristic")} my own construction, no published validation: treat as a guide.</p><p>${badge("Presentation")} Garmin's number shown as is.</p><p class="ks">Every formula is in the <a class="link" data-go="formulas">formula log</a>.</p></section>
   <section class="panel wide"><div class="ex-h">Where the data comes from</div><p class="ks">Your Garmin data is pulled every 15 minutes, and again when you open the app if the last pull is over 10 minutes old. Garmin only has what your watch has synced to your phone, so "data up to" can lag by a few minutes to an hour. Heart rate outside workouts is every 2 minutes; Body Battery comes as about six turning points a day; Garmin shares no stress or sleep-stage timeline.</p></section>
@@ -1553,7 +1553,7 @@ function openCoach(page = "", o = {}) {
   ${fallback ? `<div class="ks">Nothing specific to coach on this page, so here's today.</div>` : ""}
   <div class="ex-h">Ask</div><div class="chat" id="cChat">${coachState.chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("")}</div>
   <form class="askrow" id="cAsk"><input id="cQ" placeholder="Ask a question…" autocomplete="off" aria-label="Ask the coach a question"><button class="btn sm">Ask</button></form>
-  <div class="ks">${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers." : "Chat needs AI turned on. Everything above is Ember's own code and works without it."}</div>
+  <div class="ks">${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers, and can look through your history and run its own comparisons." : "Chat needs AI turned on. Everything above is Ember's own code and works without it."}</div>
   <p class="ks cfoot">Written by Ember's code from your data and a small research set. ${live ? `<a class="link" data-go="about">How the coach works</a>` : ""}</p>`;
   s.hidden = false; $("#coachBg").hidden = false; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = true; if (!o.restore) s.scrollTop = 0;
   $("#cMin").onclick = minCoach; $("#cX").onclick = closeCoach;
@@ -1562,7 +1562,11 @@ function openCoach(page = "", o = {}) {
   $("#cAsk").onsubmit = (e) => { e.preventDefault(); const q = $("#cQ").value.trim(); if (q) askCoach(q, X); };
   store.set("coachSeen", markSeen(C.seen, (X.look || []).map((l) => l.x), M.today.date));
   // the one AI call, only now that he's tapped (no call on page open)
-  if (!o.restore) aiFill($("#cLead"), "page-" + (home || fallback ? X.kind || "today" : k), takeText(X), rowFacts(X), { words: 100, paras: true, wait: true, hide: $("#cNotes") });
+  // v13.2: Today's coach (the chip) is the coach's own take for the phase: this morning's stored take, the day so far, or the evening
+  if (o.restore) return;
+  const fill = () => aiFill($("#cLead"), "page-" + (home || fallback ? X.kind || "today" : k), takeText(X), rowFacts(X), { words: 100, paras: true, wait: true, hide: $("#cNotes") });
+  if (home || fallback) { const sf = X.kind === "day" ? "day" : X.kind === "bedtime" ? "evening" : X.kind === "morning" ? "morning" : null; if (sf && coachTake(sf, null, $("#cLead"), $("#cNotes"), sf === "morning" ? fill : null)) return; }
+  fill();
 }
 async function askCoach(q, O) {
   coachState.chat.push({ role: "user", content: q }); const box = $("#cChat"); const add = (role, t) => { box.insertAdjacentHTML("beforeend", `<div class="msg ${role}">${esc(t)}</div>`); };
@@ -1571,6 +1575,26 @@ async function askCoach(q, O) {
   if (!aiOn()) ans = isSample() ? "Chat needs AI turned on, and this is sample data. Everything above is Ember's own code and works without it." : AI?.why === "budget" ? "Chat is paused: this month's AI budget ($20) is used up. Everything else works as normal." : AI?.why === "off" ? "Chat needs AI, which is switched off in Settings. Everything else in Ember works without it." : "Chat needs AI turned on (your Anthropic key on the Worker). Everything else in Ember works without it.";
   else { add("assistant pending", "…"); try { const r = await fetch("/api/ai/chat", { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify({ messages: coachState.chat.slice(-12), facts: factsOf(O), context: location.hash }) }); const j = r.ok ? await r.json() : null; ans = j?.text || "The coach couldn't answer just now."; if (j?.unchecked) ans += "\n(Some figures in this answer aren't from your data: treat them as general guidance.)"; } catch { ans = "The coach couldn't answer just now."; } box.querySelector(".pending")?.remove(); }
   coachState.chat.push({ role: "assistant", content: ans }); add("assistant", ans);
+}
+
+// v13.2: the coach's own take for the day so far, the evening or a session (the same tool loop as the morning coach, run on
+// the Worker: stored once, so a repeat open costs nothing). Dots while it's written; Ember's own text if AI is off, late
+// or fails a check. surface: "day" | "evening" | "workout" (id) | "morning" (reads this morning's stored take only).
+const TAKE_WAIT = 32000;
+function coachTake(surface, id, el, notes, orElse) {
+  if (!el || !aiOn()) return false;
+  const plain = el.innerHTML; let done = false; el.innerHTML = dotsHtml; el.classList.add("waiting"); if (notes) notes.hidden = true;
+  const back = () => { if (done || !el.isConnected) return; done = true; el.innerHTML = plain; el.classList.remove("waiting"); if (notes) notes.hidden = false; if (orElse) orElse(); };
+  const ac = new AbortController(), t = setTimeout(() => { ac.abort(); back(); }, surface === "morning" ? 6000 : TAKE_WAIT), h = { "x-view-token": token(), "content-type": "application/json" };
+  (surface === "morning" ? fetch("/api/ai/coach", { signal: ac.signal, headers: h }) : fetch("/api/ai/coach/take", { method: "POST", signal: ac.signal, headers: h, body: JSON.stringify({ surface, id }) }))
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null).then((v) => {
+      clearTimeout(t); if (done || !el.isConnected) return;
+      if (!(v && v.take?.ai && v.take.brief && (surface !== "morning" || v.date === M.today.date))) return back();
+      done = true; el.classList.remove("waiting"); el.innerHTML = v.take.brief.split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join(""); el.classList.add("by-ai");
+      const m = el.parentElement?.querySelector(".ai-mark"); if (m) { m.textContent = surface === "morning" ? "✦ The morning coach (AI, Sonnet 5.5) looked through your history when last night's sleep landed; the table below is Ember's own." : "✦ The coach (AI, Sonnet 5.5) looked through your history for this; the table below is Ember's own."; m.hidden = false; }
+      if (notes) notes.hidden = true;
+    });
+  return true;
 }
 
 // Today's coach chip (v12.3, replaces the always-on Daily outlook block): one slim line whose label follows the time of day
@@ -1601,20 +1625,16 @@ function Brief(kind, arg) {
   const cb = $("#bCommit"); if (cb) cb.onclick = () => { savePlan(eveDate(), B.card.bed); render(); };
   const qa = $("#bAsk"); if (qa) qa.onclick = () => openCoach("", { ask: B.question });
   if (B.missing) return;
-  if (!morning || !aiOn()) return aiFill($("#bLead"), "brief-" + kind, takeText(B), rowFacts(B), { words: 100, paras: true, wait: true, hide: $("#bNotes") });
-  // the morning coach's stored take for today; if it isn't there (AI off, late or failed), the usual single-call take
-  const el = $("#bLead"), plain = el.innerHTML, notes = $("#bNotes"); el.innerHTML = dotsHtml; el.classList.add("waiting"); if (notes) notes.hidden = true;
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000);
-  fetch("/api/ai/coach", { signal: ac.signal, headers: { "x-view-token": token() } }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((v) => {
-    clearTimeout(t); if (!el.isConnected) return;
-    if (v && v.date === M.today.date && v.take?.ai && v.take.brief) {
-      el.classList.remove("waiting"); el.innerHTML = v.take.brief.split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join(""); el.classList.add("by-ai");
-      const m = el.parentElement?.querySelector(".ai-mark"); if (m) { m.textContent = "✦ The morning coach (AI, Sonnet 5.5) looked through your history when last night's sleep landed; the table below is Ember's own."; m.hidden = false; }
-      if (notes) notes.hidden = true; return; }
-    el.innerHTML = plain; el.classList.remove("waiting"); if (notes) notes.hidden = false;
-    aiFill(el, "brief-morning", takeText(B), rowFacts(B), { words: 100, paras: true, wait: true, hide: notes });
-  });
+  if (!aiOn()) return;
+  const el = $("#bLead"), notes = $("#bNotes"), old = () => aiFill(el, "brief-" + kind, takeText(B), rowFacts(B), { words: 100, paras: true, wait: true, hide: notes });
+  // v13.2: each brief is the coach's own take (looked up in his history on the Worker). The morning's was written when the
+  // sleep landed; the evening's and a session's with their push, or now if he's here first. Sessions older than 3 days and
+  // a morning the coach hasn't run for keep the single-call take.
+  if (kind === "bedtime") return coachTake("evening", null, el, notes);
+  if (kind === "workout") return B.act && daysApart(B.act.date, M.today.date) <= 3 ? coachTake("workout", String(B.act.id), el, notes) : old();
+  coachTake("morning", null, el, notes, old);
 }
+const daysApart = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
 // ---------- monthly deep dive (v12.0) ----------
 function Month(ym) {
