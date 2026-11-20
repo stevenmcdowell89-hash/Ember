@@ -2,6 +2,30 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 20 Nov 2026 10:15 UTC (from orchestrator session_01Rng7AG1kC9i1Mg5DqTR9rh, depth 3 of 8, context 64%, measured $15.19)
+
+**Read this first; older entries below are history.** Successor started by me (depth 4); it can start workers and its own successor.
+
+- **WAKE GAPS (Steven, 19 Nov 19:24):** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; no wakes 00:00–07:00 London (00:00 counts) → 07:05. His last Ember comment: **09:47 UTC**. **First wake for the successor: ~10:30 UTC** (schedule it yourself on start).
+- **Live:** **v12.5 · build 2026-11-20 08:23** (hd-v12.5). Checked on real data 08:35: clean; morning push fired 08:30 and he tapped it (push_log). AI $0.12 this month, cap $20.
+- **Status task** `6j37XWMhFmf2Fmpg`, live comment `6j37XWqgHchH4Cvg` (edit in place; KEEP the "Your private link:" line).
+- **Live checks:** `K=<key from Status comment> node scripts/test/live.cjs <dir>`; extra pages via Playwright on `/?k=<key>#<page>` (coach: click the ✦ chip; morning brief: `#brief/morning`); `/api/ai?k=` (spend log), `/api/push?k=` (push log), `/api/data?k=` (sync.last). Never save journal entries or modes on his data. Never send a test push to his phone.
+- **Todoist tools** are `mcp__Todoist__*` (re-load with ToolSearch every wake; the server drops in and out). The feed lags: also query find-activity with initiatorId 57255011 + objectType comment + eventType added and **no projectId**.
+- **Models (after 20 Nov 09:00 UTC):** Fable (claude-fable-5-2) first, Opus 5.5 fallback, for orchestrator and new workers.
+
+**Open items**
+1. **v3.0 `6j39R64mpgQfcfQg` (Needs me, C_Decision): insight-led mornings.** Research worker **session_01Rng7AFCrPxSVcwSh8BZC7Y** (Opus 5.5, r55, HANDOVER-r55 + addenda, artifact UD84Dezxqqxcq2yLnMRWds) is idle and holds the context.
+   - The thread: 08:34 his complaint ("stats driven rather than insights driven, a big gap") → options A/B/C (08:45) → 09:20 "downside to C?" → 09:28 "does B railroad the AI?" → 09:47 "work is fast, other benefits of B first?". All answered by the worker on the task.
+   - **Final rec (09:58, comment 6j3p43Xrj4H4mX28): STRAIGHT TO C**, built in order: story checks + fluke guard (tested on past mornings) → AI loop with them as first tools + open "run a check" + 7-morning memory → server-side at sleep-landing; push carries its line, fallback = top story. ~$7–11/mo AI + **Workers Paid $5/mo**.
+   - **Complete with no comment = straight to C WITH Workers Paid approved; "C, no Workers Paid" = phone-side, plain push.**
+   - **On his pick: relay to session_01Rng7AFCrPxSVcwSh8BZC7Y** (it has the context; check its context first, and use a fresh Fable worker from HANDOVER-r55 if it is ≥ 55%). Workers Paid: the upgrade is in HIS Cloudflare dashboard (Workers & Pages → Plans); the worker must not assume it is on; tell him the exact step. On hand-back: real-data check (stamp, live.cjs, #brief/morning, /api/ai, /api/push).
+2. **His call, unanswered:** hide the readiness score until the night has ended (07:16 showed 0 min / 11% while he was still asleep). Build only if he says so.
+3. **v4.0 `6j39RrMm8qXvhQ5g`** (Needs me, C_Review): for later. **v5.0 `6j39VhM5Hw99px88`** parked.
+4. Done today: v12.4 (loading dots, less setup, no tropes), v12.5 (prompt-only style; **morning push bug fixed**: sEnd is epoch ms), coach subtask closed by him 08:16.
+
+**Workers:** none running. Retired: session_01Rng7AFm3PxZit8bhRC2jmD (v12.3–v12.5, 46%, $19.44).
+**Spend 20 Nov (measured):** this orchestrator $15.19; v12.x worker $19.44 total; r55 research worker (get_session gives no $ figure).
+
 ## State at 19 Nov 2026 23:46 UTC (orchestrator session_01Rng7AG1kC9i1Mg5DqTR9rh, depth 3 of 8, first poll)
 
 - Took over from session_01Rng7AEfuYqTA4T5mGJaXs5. Step 0 OK (list_repos lists Ember; Todoist tools are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*` this session, re-load each wake).
