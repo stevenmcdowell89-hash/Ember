@@ -131,3 +131,6 @@ at peek; date arrows ×2 → night → Back = the day; routine Save → routines
 - After the subagent: push bodies no longer say "brief"/"one move"; whole hard-set records shown as integers.
 - Hand-back comment 6j3vfrx6PgvfMGJ8; task in Needs me with C_Decision + C_Test (point 1 still open; todoTiles behind
   TODO_TILES=false in app.js: flip it and remove the old rows when he picks revised A).
+- v16.1 (21:37, version d207d63e): Strength tile on Training and the Strength page's muscle-map tile now read
+  "N sessions · M sets" (sets actually done, `S.sets` from sessionLift, last 7 days) instead of the summed per-muscle credits
+  (orchestrator caught "110 hard sets"). Per-muscle numbers stay on the map only.
