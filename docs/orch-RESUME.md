@@ -9,6 +9,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Status comment 6j37XWqgHchH4Cvg edited (new orch id, private link kept, next check 07:05).
 - v12.3 worker session_01Rng7AFm3PxZit8bhRC2jmD idle, **34%, $7.76 measured** → reuse for v12.4 small fixes.
 - **Running workers:** none. **Pending send_later:** `trig_01SKHBZicff41QB4dPsGvYYS` (07:05 London 20 Nov). Open items as in the handover below.
+- **20 Nov 07:06 poll:** found **Steven 23:50 (v3, not completed, comment 6j3grmR5Q49mGF8g)**: looks better; (1) with AI on, show a loading animation, no static→AI swap; (2) less verbose setup (tonight piece 3/4 page of bad stats before the point); (3) remove AI tropes, more human style.
+  → **r53 v12.4 relayed 07:06** to session_01Rng7AFm3PxZit8bhRC2jmD (34%), + "bed as soon as you can" after bedtime passes (he didn't object). v3 → In progress; reply 6j3m7R6HfgP6JhP8. Hand-back to include before/after wording examples.
+  **On hand-back: curl stamp + live.cjs with key + coach sheet/chip on real data (check loading state, wording) + /api/ai.**
+- **Running workers:** session_01Rng7AFm3PxZit8bhRC2jmD (r53). **Pending send_later:** `trig_01NhoaaAJ5rnw9Q2KqRqMS6c` (07:23 UTC). Orch 07:07: $1.19, 13%.
 
 ## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
 
