@@ -219,3 +219,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 20:42 UTC · Steven 20:29 v4: graphic terrible + ABC quads count wrong → r65 on v15.2. Next 20:58.
 - 20 Nov 20:52 UTC · v15.2 checked; Steven 20:46 nav 2A/3A (1 open) → r66 build v16.0; 20:47 mapping source question → r65 research. Deploy lock on. Next 20:58.
 - 20 Nov 20:59 UTC · quiet; r66 building v16.0; nav point 1 + v4 mapping A/B/C with Steven. Next 21:14.
+- 20 Nov 21:15 UTC · Steven 21:09 'try tavily' → r65. r66 building v16.0. Next 21:30 (bedtime push check).
