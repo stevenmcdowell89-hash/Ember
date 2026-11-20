@@ -108,7 +108,7 @@ export const entryTracked = (e) => (Array.isArray(e?.tracked) ? e.tracked : DEFA
 
 // ---------- behaviours ----------
 const CAT = { padel: "Padel days", strength: "Strength days", run: "Run days", ride: "Ride days", walk: "Days with a 30+ min walk" };
-export function behaviours(days, journal = {}, custom = []) {
+export function behaviours(days, journal = {}, custom = [], extra = []) {
   const B = [], cats = new Set(); for (const d of days) for (const a of d.acts || []) cats.add(a.cat);
   for (const c of cats) if (CAT[c]) B.push({ k: "cat:" + c, label: CAT[c], f: (d) => (d.acts || []).some((a) => a.cat === c && (c !== "walk" || a.dur >= 30)) });
   B.push({ k: "evening", label: "Evening training (a session starting after 7 pm)", f: (d) => (d.acts || []).some((a) => a.start >= 19 * 60) });
@@ -129,6 +129,9 @@ export function behaviours(days, journal = {}, custom = []) {
     B.push({ k: "j:" + k, label: it.txt || it.name, journal: true, f: ans });
     if (k === "alcohol") B.push({ k: "j:alcohol3", label: "Evenings with 3+ units of alcohol", journal: true, f: (d) => { const v = ans(d); if (v !== true) return v; const u = journal[d.date]?.amt?.alcohol; return ok(u) ? u >= 3 : null; } });
   }
+  // v13.5: the checks the library has grown (src/library.js): promoted from the coach's own findings or proposed by Opus.
+  // extra: [{ k: "x:<id>", label, f }] (built by libBehaviours() in story.js); tested exactly like the built-in ones.
+  for (const x of extra) if (x && x.k && x.f && !B.some((b) => b.k === x.k)) B.push({ k: x.k, label: x.label, lib: true, f: x.f });
   return B;
 }
 
@@ -178,7 +181,7 @@ function summarise(tests, DMIN, Q) {
 // days: model days oldest first (with .away). journal: { date: { tags, tracked?, amt?, time? } }. custom: his own behaviours.
 export function runPatterns(days, journal = {}, opt = {}) {
   const N = opt.window ?? WINDOW, Q = opt.q ?? 0.1, DMIN = opt.dmin ?? 0.35, NMIN = opt.nmin ?? 6, custom = opt.custom || [], last = days.length - 1;
-  const B = behaviours(days.slice(Math.max(0, last - 2 * N)), journal, custom);
+  const B = behaviours(days.slice(Math.max(0, last - 2 * N)), journal, custom, opt.extra || []);
   const now = testWindow(days, B, last - N, last - 1, NMIN), before = testWindow(days, B, last - 2 * N, last - N - 1, NMIN);
   const S = summarise(now, DMIN, Q), P = summarise(before, DMIN, Q), testedBefore = new Set(before.map((t) => t.b.k));
   // the days each behaviour happened in the window, to fold twins together (padel is usually also the evening session)
@@ -232,6 +235,6 @@ export function runPatterns(days, journal = {}, opt = {}) {
   const emerging = live.filter((f) => f.emerging).slice(0, 3);
   // why fewer than 5: behaviours that had enough nights to test at all
   const tested = new Set(now.map((t) => t.b.k)).size;
-  return { v: PATTERNS_V, date: days[last].date, window: N, tests: now.length, tested, behaviours: B.length, positive, negative, emerging, findings: live };
+  return { v: PATTERNS_V, date: days[last].date, window: N, tests: now.length, tested, behaviours: B.length, labels: B.map((b) => b.label), extra: B.filter((b) => b.lib).map((b) => b.k), positive, negative, emerging, findings: live };
 }
 const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100, r4 = (x) => Math.round(x * 1e4) / 1e4;

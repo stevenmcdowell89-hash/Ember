@@ -147,6 +147,12 @@ const toMin = (s) => (typeof s === "string" && /^\d\d:\d\d$/.test(s) ? +s.slice(
 const OUT = { readiness: (q) => ready(q), hrv: (q) => q.hrv, restingHR: (q) => q.rhr, sleep: (q) => q.total, awake: (q) => q.awake, rem: (q) => q.rem, deep: (q) => q.deep, garminScore: (q) => q.garminScore };
 export const CHECK_DAYS = 180, CHECK_MIN = 6, CHECK_Q = 0.1;
 const hasAct = (d, x) => (d.acts || []).some((a) => a.cat === x || (a.name || "").toLowerCase() === String(x).toLowerCase());
+// v13.5: the library's grown checks as behaviours for runPatterns (input rows kind 'libcheck', from src/library.js).
+// A day with the 'without' activity counts on neither side (null), the same as run_check.
+export function libBehaviours(rows = {}) {
+  return Object.entries(rows || {}).filter(([, v]) => v && v.when && (v.status === "promoted" || v.status === "trial"))
+    .map(([id, v]) => ({ k: "x:" + id, label: v.label, f: (d) => (v.when.without && hasAct(d, v.when.without) ? null : matches(d, v.when)) }));
+}
 export function matches(d, w = {}) {
   const acts = (d.acts || []), sel = w.activity ? acts.filter((a) => a.cat === w.activity || (a.name || "").toLowerCase() === String(w.activity).toLowerCase()) : acts;
   if (w.rest === true && acts.length) return false;

@@ -565,3 +565,19 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     now has the coach's "no research padding" line.
   - Dry runs (`/api/ai/coach/dry`) now return each take's `move`, the checks it ran (`checked`) and `library`: the
     strain/padel lines of the pattern library as of each date.
+- 2026-11-20 (round 61, **v13.5: the pattern library grows over time**). Requirements: "checks that prove useful are
+  promoted into the library as configuration, and Opus proposes new checks monthly". `src/library.js`:
+  - **Log:** every `run_check` the coach (morning, day, evening, workout) or the chat runs on live data goes into D1
+    `check_log` (spec, outcome, n, difference, q, verdict). Dry runs are not logged.
+  - **Promotion (code, daily after 04:00 London):** a check whose verdict was "finding" on 2+ separate days in the last
+    60 days becomes configuration: an `input` row kind `libcheck` (`{when, label, status: promoted, source: coach}`),
+    never deleted. A single activity or rest days alone are already built in and never promoted.
+  - **Monthly proposal (Opus, the 1st from 09:30 London, one call ≈ $0.02–0.05):** Opus sees the library, what passes
+    and last month's checks, and proposes up to 3; code validates each spec (known fields, no built-ins, no duplicates)
+    and adds it **on trial**. A trial not passing after 90 days is retired (kept, marked, no longer tested).
+  - **The library:** `runPatterns(…, { extra })` tests every promoted/trial check exactly like a built-in behaviour,
+    against every outcome, inside the same fluke guard (so it shows only if it passes; each extra check adds tests to
+    the guard, hence at most 10 active). Phone (`libBehaviours()` in `public/story.js`) and Worker (`modelFor`) agree.
+  - **Patterns page:** a "Checks the library has added" panel (what, when, why, and whether it's showing).
+  - `GET /api/ai/library` (view token): the configuration plus the last 60 days of logged checks, grouped.
+    Tests: `scripts/test/library.mjs` (node:sqlite stands in for D1; the Opus call is mocked).

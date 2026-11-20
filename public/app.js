@@ -2,11 +2,11 @@ import { modePeriods, modeOn, PLAN_B, debtAt, fromGarmin, sampleData, sampleIntr
 import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, slug, sessionLift, maxes, lastLog, prefill, testE1rm, TEST_CAP, weeklyHard, HS_UNITS, KB_HR_SHARE, NOVELTY_CAP, KB_REF_E1RM, KB_REF_REPS, MAX_HS_PER_SET } from "./lift.js";
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
 import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, homePhase, homeBrief, chipFor, autoPrompt, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
-import { stories as morningStories } from "./story.js";
+import { stories as morningStories, libBehaviours } from "./story.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v13.4 · build 2026-11-20 14:42";
+const BUILD = "v13.5 · build 2026-11-20 14:54";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1427,7 +1427,7 @@ function Mode() {
 // Patterns: run on the phone (the Worker's free CPU budget is too small for ~500 checks), once per day of data, and
 // stored in D1 so the AI round can read them (findings get first-seen / last-seen dates there).
 let PAT = null;
-function runPatternsCached() { if (!PAT || PAT.date !== M.today.date || PAT.n !== M.days.length) PAT = { ...runPatterns(M.days, SRC.inputs.journal || {}, { custom: jconf().custom }), n: M.days.length }; return PAT; }
+function runPatternsCached() { if (!PAT || PAT.date !== M.today.date || PAT.n !== M.days.length) PAT = { ...runPatterns(M.days, SRC.inputs.journal || {}, { custom: jconf().custom, extra: libBehaviours(SRC.inputs?.libcheck) }), n: M.days.length }; return PAT; }
 function storePatterns() {
   if (isSample() || !token()) return; const P = runPatternsCached(), key = P.v + "|" + P.date + "|" + P.findings.length + "|" + Object.keys(SRC.inputs.journal || {}).length;
   if (store.get("patSent", "") === key) return;
@@ -1443,8 +1443,18 @@ function Patterns() {
   <section class="panel"><div class="sec"><span>Top 5 for the better</span></div>${P.positive.map(card).join("")}${why(P.positive.length, true)}</section>
   <section class="panel"><div class="sec"><span>Top 5 for the worse</span></div>${P.negative.map(card).join("")}${why(P.negative.length, false)}</section>
   <section class="panel wide"><div class="sec"><span>New or emerging</span></div>${P.emerging.map(card).join("") || `<div class="ks">Nothing new compared with the 90 days before.</div>`}</section>
+  ${libPanel(P)}
   <a class="panel tap wide" data-go="journal">${sec("Evening journal", more("open ›"))}<div class="ks">Log alcohol, caffeine, stress, sauna and more so Patterns can test them too.</div></a>
   </div>${Footer()}`;
+}
+// v13.5: the checks the library has grown (src/library.js). Each is tested like every built-in behaviour and shows in the
+// lists above only when it passes the fluke guard; this panel just says what was added, when and why.
+function libPanel(P) {
+  const L = Object.entries(SRC.inputs?.libcheck || {}).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.added || "").localeCompare(a.added || ""));
+  const showing = new Set((P.findings || []).map((f) => f.beh)), st = (x) => x.status === "retired" ? `retired ${x.retired ? short(x.retired) : ""}` : showing.has("x:" + x.id) ? "showing above" : x.status === "trial" ? "on trial: not passing yet" : "tested: not passing now";
+  const src = (x) => x.source === "opus" ? `Proposed by Opus (${short(x.added)})` : `Promoted from the coach's own checks (${short(x.added)})`;
+  return `<section class="panel wide">${sec("Checks the library has added")}${L.length ? L.map((x) => `<div class="pf ${x.status === "retired" ? "" : "good"} lib"><i aria-hidden="true"></i><div><div class="pt">${esc(x.label)} <span class="tag">${esc(st(x))}</span></div><div class="ks">${esc(src(x))}. ${esc(x.why || "")}</div></div></div>`).join("")
+    : `<div class="ks">None yet. A check the coach runs that comes out as a finding on two separate days joins the library here, and once a month Opus may propose up to three new ones. Each is tested like the built-in behaviours and shows above only when it passes the fluke guard.</div>`}</section>`;
 }
 
 

@@ -7,7 +7,8 @@
 // result (meta 'coach_am') and its 7-morning memory (meta 'coach_mem').
 import { buildModel, DEFAULT_CONFIG, fromGarmin, planner } from "../public/model.js";
 import { runPatterns } from "../public/patterns.js";
-import { stories, recentDays, runCheck, guard, dayFacts, weekday, hm, soFar, daysLike, asOf } from "../public/story.js";
+import { stories, recentDays, runCheck, guard, dayFacts, weekday, hm, soFar, daysLike, asOf, libBehaviours } from "../public/story.js";
+import { logChecks } from "./library.js";
 import { readAll } from "./sync.js";
 import { call, chat, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, aiStatus, month } from "./ai.js";
 
@@ -19,7 +20,7 @@ export async function modelFor(env, upto = null, raw0 = null) {
   const raw = raw0 ? { ...raw0, days: raw0.days.map((d) => ({ ...d })), acts: raw0.acts.map((a) => ({ ...a })) } : await readAll(env);
   if (upto) { raw.days = raw.days.filter((d) => d.date <= upto); raw.acts = raw.acts.filter((a) => String(a.startLocal || "").slice(0, 10) <= upto); }
   const M = buildModel(fromGarmin(raw), DEFAULT_CONFIG, { rpe: {}, checkin: {} });
-  return { M, PAT: runPatterns(M.days, raw.inputs.journal || {}), journal: raw.inputs.journal || {} };
+  return { M, PAT: runPatterns(M.days, raw.inputs.journal || {}, { extra: libBehaviours(raw.inputs.libcheck) }), journal: raw.inputs.journal || {} };
 }
 
 // What the code says on its own (AI off, late or failed): the top story's push and the top lines for the brief
@@ -181,6 +182,7 @@ export async function surfaceTake(env, store, surface, { id = null, eve = null, 
     if (surface === "evening" && !bed) { const pl = await env.DB.prepare("SELECT value FROM input WHERE kind='bedplan' AND key=?").bind(date).first().then((r) => (r ? JSON.parse(r.value)?.bed : null)).catch(() => null); if (pl) { x.bed = pl; x.mine = true; } }
     const mem = ((await jget(store, `coachmem|${surface}`)) || []).filter((m) => m.date < date).slice(-7), earlier = await earlierToday(env, store, M.days[i].date, surface);
     res = await coachLoop(env, store, { surface, M, PAT, journal, memory: mem, earlier, i, x, fetch, now, deadline });
+    await logChecks(env, surface, M.days[i].date, res.checks || [], now); // v13.5: the library grows from these
     if (res.take) { await store.putCache(`coachmem|${surface}`, JSON.stringify([...mem, { date, angle: res.take.angle }].slice(-7))); await logToday(store, M.days[i].date, surface, res.take.angle); }
   } catch (e) { res = { fail: "error: " + String(e?.message || e).slice(0, 80) }; }
   const v = { ...base, at: Date.now(), status: "done", take: res.take || null, why: res.fail || null, calls: res.calls || 0, usd: Math.round((res.usd || 0) * 10000) / 10000, checks: (res.checks || []).length };
@@ -221,6 +223,7 @@ PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${fa
       if (!r.text) break;
       if (MEDICAL.test(r.text)) return { text: "That sounds like a question for your GP rather than a coach. Ember can show you the numbers, but it can't diagnose.", ai: true };
       const chk = checkInsight(r.text, facts + "\n" + sys + "\n" + msgs.filter((m) => typeof m.content === "string").map((m) => m.content).join("\n") + "\n" + seen.join("\n"));
+      await logChecks(env, "chat", M.days[i].date, ctx.checks, now);
       return { text: r.text, ai: true, unchecked: chk.ok ? null : chk.bad, calls, checks: ctx.checks.map((c) => ({ when: c.when, outcome: c.outcome, daysWith: c.daysWith, difference: c.difference ?? null, verdict: c.verdict })) };
     }
     msgs.push({ role: "assistant", content: r.r.content });
@@ -246,7 +249,7 @@ export async function morningTake(env, store, date, { fetch, now = Date.now(), m
   const mem = (await get("coach_mem")) || [];
   let res; try { res = await morningCoach(env, store, { M, PAT, journal, memory: mem.filter((m) => m.date < date).slice(-7), fetch, now }); } catch (e) { res = { fail: "error: " + String(e?.message || e).slice(0, 80) }; }
   const v = res.take ? { ...base, status: "done", take: res.take, checks: res.checks, calls: res.calls, usd: Math.round(res.usd * 10000) / 10000 } : { ...base, status: "done", take: code, why: res.fail, calls: res.calls || 0 };
-  await put("coach_am", v);
+  await put("coach_am", v); await logChecks(env, "morning", date, res.checks || [], now);
   if (res.take) await put("coach_mem", [...mem.filter((m) => m.date !== date), { date, angle: res.take.angle, push_title: res.take.push_title }].slice(-7));
   return v;
 }

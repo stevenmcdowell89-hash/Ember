@@ -2,7 +2,8 @@ import assets from "./assets.js";
 import { runSync, readAll, getMeta, actStream, exerciseSets, dailyEvents } from "./sync.js";
 import { runPush, pushTest, nudgeDry, ensureTables, getCfg, cleanCfg, subId, TYPES, LEADS } from "./push.js";
 import { d1Store, aiStatus, enrich, chat, runReports, REPORT_TIMEOUT, CAP_USD } from "./ai.js";
-import { dryRun, surfaceTake, chatCoach } from "./coach.js";
+import { dryRun, surfaceTake, chatCoach, modelFor } from "./coach.js";
+import { libraryCron, libList, ensureLog } from "./library.js";
 
 // Secrets (wrangler secret put): GARMIN_KEY (Garmin Personal API key), VIEW_TOKEN (link token for real data),
 // VAPID_PUBLIC / VAPID_PRIVATE (Web Push key pair, v10.0; see src/push.js), ANTHROPIC_API_KEY (optional, v12.0: the AI
@@ -104,6 +105,8 @@ async function aiApi(req, env, path, ctx) {
   // v13.2: {surface: "morning"|"day"|"evening"|"workout", date | dates, at?: "HH:MM", id?} (see dryRun in src/coach.js)
   if (path === "/api/ai/coach/dry" && req.method === "POST") { const b = await req.json().catch(() => ({})); const dates = Array.isArray(b.dates) ? b.dates.map((x) => str(x, 10)) : str(b.date, 10); if (!(Array.isArray(dates) ? dates.length : /^\d{4}-\d\d-\d\d$/.test(dates))) return json({ error: "bad date(s)" }, 400); return json(await dryRun(env, store, dates, { surface: str(b.surface, 10) || "morning", at: str(b.at, 5) || null, id: str(b.id, 30) || null })); }
   // v13.2: the coach's take for the day so far, the evening or a session: the stored one, or written now (once) and stored
+  // v13.5: the grown library (configuration) and the last 60 days of logged checks, summarised (read-only)
+  if (path === "/api/ai/library" && req.method === "GET") { await ensureLog(env); const log = (await env.DB.prepare("SELECT surface, wkey, outcome, verdict, COUNT(*) AS n, COUNT(DISTINCT date) AS days FROM check_log WHERE at > ? GROUP BY surface, wkey, outcome, verdict ORDER BY n DESC LIMIT 100").bind(Date.now() - 60 * 864e5).all()).results; return json({ library: await libList(env), checks: log }); }
   if (path === "/api/ai/coach/take" && req.method === "POST") { const b = await req.json().catch(() => ({})); return json(await surfaceTake(env, store, str(b.surface, 10), { id: str(b.id, 30) || null, deadline: 30000 })); }
   if (req.method !== "POST") return json({ error: "not found" }, 404);
   const b = await req.json().catch(() => ({}));
@@ -164,6 +167,7 @@ export default {
       try { await runSync(env, { reason: "cron" }); } catch (e) { console.log("sync", String(e.message || e)); }
       try { await runPush(env); } catch (e) { console.log("push", String(e.message || e)); }
       try { await runReports(env, d1Store(env)); } catch (e) { console.log("reports", String(e.message || e)); } // v12.1: Opus paragraphs
+      try { await libraryCron(env, d1Store(env), { modelFor }); } catch (e) { console.log("library", String(e.message || e)); } // v13.5: the library grows
     })());
   },
 };

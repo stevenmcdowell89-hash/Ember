@@ -285,7 +285,7 @@ export async function readAll(env) {
     env.DB.prepare("SELECT kind, key, value FROM input").all(),
   ]);
   const m = Object.fromEntries(metas.results.map((r) => [r.key, JSON.parse(r.value)]));
-  const inp = { checkin: {}, rpe: {}, sets: {}, routine: {}, exercise: {}, tm: {}, rmtest: {}, bedplan: {}, journal: {}, mode: {}, jconf: {} }; for (const r of inputs.results) if (inp[r.kind]) inp[r.kind][r.key] = JSON.parse(r.value);
+  const inp = { checkin: {}, rpe: {}, sets: {}, routine: {}, exercise: {}, tm: {}, rmtest: {}, bedplan: {}, journal: {}, mode: {}, jconf: {}, libcheck: {} }; for (const r of inputs.results) if (inp[r.kind]) inp[r.kind][r.key] = JSON.parse(r.value);
   return { source: "garmin", generated: m.last_sync?.at || null, sync: { last: m.last_sync || null, bfDay: m.bf_day, bfHr: m.bf_hr, hrUpto: m.hr_upto || null },
     days: days.results.map((r) => JSON.parse(r.json)), acts: acts.results.map((r) => { const a = JSON.parse(r.json); if (m.act_sx?.[a.id]) a.sx = m.act_sx[a.id]; return a; }), weight: m.weight || [], fitage: m.fitage || null, fitageHist: m.fitage_hist || [],
     zones: m.zones || null, sleepNeed: m.sleepNeed || null, vo2: m.vo2 || null, vo2Hist: m.vo2_hist || [], inputs: inp };
