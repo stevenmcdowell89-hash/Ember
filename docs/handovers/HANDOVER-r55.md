@@ -59,3 +59,14 @@ Answered in comment 6j3mrVfrf9CfmFh8. C's remaining downsides:
 
 Revised pick: **hybrid**. Round 1 = B (story checks, free plan, same cost). Round 2 = C on top, with B's checks as its first
 tools plus guarded run-a-check and memory. Needs Workers Paid if he agrees. Default on complete-without-comment: hybrid with Workers Paid.
+
+## Follow-up (09:42): "Is there a chance B railroads the AI answers again?" (09:28)
+Answered in comment posted ~09:42. Yes, moderate. Guards in B:
+- facts/evidence only, no sentences, and the KNOW lines are removed from the AI input;
+- the stories are candidates the AI may pick, combine or ignore;
+- the wider context goes in too;
+- a replay of past mornings checks for restatement before ship.
+
+Remaining risk: it will usually lead with the top story, and with ~6 story types it can feel samey after weeks. The hybrid
+cuts this further: in round 2 the stories become optional tools, plus its own checks and a 7-morning memory. Recommendation
+unchanged (hybrid). Alternative offered: straight to C, same 2 rounds and cost, nothing visible until the end.
