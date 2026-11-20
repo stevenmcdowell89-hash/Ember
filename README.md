@@ -90,7 +90,8 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
 - Push notifications: built in v10.0 (round 44, below).
 - 2026-11-16 (round 4): **three principles**, applied across the app and written on its "How to read this app" page:
   1. *One navigation rule*: tabs are places; tapping any number, tile or chart opens that thing's detail page (with Back).
-     Nothing switches tab or expands in place. Sheets only for settings.
+     Nothing switches tab or expands in place. Sheets only for settings. (v15.0: the date arrows and, only where one
+     picture has two readings, a view switch, the muscle map's Recovery | Hypertrophy, are the in-place controls.)
   2. *Explanation first*: each detail page opens with what it is, what good looks like (your value placed on a
      good/ok/poor scale) and what to do; the formula and inputs are folded under "How it's calculated".
   3. *Readable charts*: labelled y-axis with units, gridlines both ways, a ring on today, a one-line caption on every

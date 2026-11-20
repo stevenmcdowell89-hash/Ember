@@ -2,98 +2,156 @@
 // Stored in D1 `input` rows (no migration): kind "sets" (key = activity id), "routine" (key = routine id),
 // "exercise" (key = custom exercise id), "tm" (key = exercise id → training max in kg). Routines are archived, never deleted.
 
-// Starter exercise list. muscles: primary groups only (what "hard sets per muscle group" counts).
+// Starter exercise list (v15.0, round 65). main / sup: the muscles each exercise trains (RP's 14, keys in MUSCLES).
+// A main muscle gets 1 set per set done, a supporting muscle ½ (Pelland et al. 2024: indirect sets fit best at half).
 // size: compound (big, multi-joint) or isolation. type: barbell / dumbbell / kb / bodyweight / machine.
 // kb exercises take a bell count (1 or 2); volume and maxes use the total weight (kg × bells).
 // ballistic: swings, cleans, snatches and clean & press, where heart rate already sees much of the cost (STRAIN-4 discount).
-const E = (name, muscles, size, type, ballistic = false) => ({ name, muscles, size, type, ballistic });
+const E = (name, main, sup, size, type, ballistic = false) => ({ name, main, sup, size, type, ballistic });
 export const EXERCISES = {
-  "back-squat": E("Back squat", ["quads", "glutes"], "compound", "barbell"),
-  "front-squat": E("Front squat", ["quads", "glutes"], "compound", "barbell"),
-  "deadlift": E("Deadlift", ["hamstrings", "glutes", "back"], "compound", "barbell"),
-  "rdl": E("Romanian deadlift", ["hamstrings", "glutes"], "compound", "barbell"),
-  "bench": E("Bench press", ["chest", "triceps", "shoulders"], "compound", "barbell"),
-  "ohp": E("Overhead press", ["shoulders", "triceps"], "compound", "barbell"),
-  "bb-row": E("Barbell row", ["back", "biceps"], "compound", "barbell"),
-  "db-bench": E("Dumbbell bench press", ["chest", "triceps", "shoulders"], "compound", "dumbbell"),
-  "db-row": E("Dumbbell row", ["back", "biceps"], "compound", "dumbbell"),
-  "db-press": E("Dumbbell shoulder press", ["shoulders", "triceps"], "compound", "dumbbell"),
-  "split-squat": E("Split squat", ["quads", "glutes"], "compound", "dumbbell"),
-  "db-curl": E("Dumbbell curl", ["biceps"], "isolation", "dumbbell"),
-  "lat-raise": E("Lateral raise", ["shoulders"], "isolation", "dumbbell"),
-  "tri-ext": E("Triceps extension", ["triceps"], "isolation", "dumbbell"),
-  "pull-up": E("Pull-up", ["back", "biceps"], "compound", "bodyweight"),
-  "chin-up": E("Chin-up", ["back", "biceps"], "compound", "bodyweight"),
-  "dip": E("Dip", ["chest", "triceps"], "compound", "bodyweight"),
-  "push-up": E("Push-up", ["chest", "triceps"], "compound", "bodyweight"),
-  "plank": E("Plank (reps = seconds)", ["core"], "isolation", "bodyweight"),
-  "lat-pulldown": E("Lat pulldown", ["back", "biceps"], "compound", "machine"),
-  "leg-press": E("Leg press", ["quads", "glutes"], "compound", "machine"),
-  "kb-swing": E("KB swing", ["glutes", "hamstrings"], "compound", "kb", true),
-  "kb-clean-press": E("KB clean & press", ["shoulders", "glutes", "triceps"], "compound", "kb", true),
-  "kb-clean": E("KB clean", ["glutes", "hamstrings", "back"], "compound", "kb", true),
-  "kb-snatch": E("KB snatch", ["glutes", "shoulders", "back"], "compound", "kb", true),
-  "kb-goblet": E("KB goblet squat", ["quads", "glutes"], "compound", "kb"),
-  "kb-front-squat": E("KB front squat", ["quads", "glutes"], "compound", "kb"),
-  "kb-press": E("KB press", ["shoulders", "triceps"], "compound", "kb"),
-  "kb-row": E("KB row", ["back", "biceps"], "compound", "kb"),
-  "kb-tgu": E("KB Turkish get-up", ["shoulders", "core"], "compound", "kb"),
-  "kb-carry": E("KB farmer's carry (reps = metres)", ["back", "core"], "compound", "kb"),
+  "back-squat": E("Back squat", ["quads", "glutes"], ["hamstrings", "abs"], "compound", "barbell"),
+  "front-squat": E("Front squat", ["quads", "glutes"], ["abs", "back"], "compound", "barbell"),
+  "deadlift": E("Deadlift", ["hamstrings", "glutes", "back"], ["traps", "forearms", "quads"], "compound", "barbell"),
+  "rdl": E("Romanian deadlift", ["hamstrings", "glutes"], ["back", "forearms"], "compound", "barbell"),
+  "bench": E("Bench press", ["chest"], ["triceps", "front-delts"], "compound", "barbell"),
+  "ohp": E("Overhead press", ["front-delts", "triceps"], ["side-delts", "traps", "abs"], "compound", "barbell"),
+  "bb-row": E("Barbell row", ["back"], ["biceps", "rear-delts", "traps", "forearms"], "compound", "barbell"),
+  "db-bench": E("Dumbbell bench press", ["chest"], ["triceps", "front-delts"], "compound", "dumbbell"),
+  "db-row": E("Dumbbell row", ["back"], ["biceps", "rear-delts"], "compound", "dumbbell"),
+  "db-press": E("Dumbbell shoulder press", ["front-delts", "triceps"], ["side-delts"], "compound", "dumbbell"),
+  "split-squat": E("Split squat", ["quads", "glutes"], ["hamstrings"], "compound", "dumbbell"),
+  "db-curl": E("Dumbbell curl", ["biceps"], ["forearms"], "isolation", "dumbbell"),
+  "lat-raise": E("Lateral raise", ["side-delts"], ["traps"], "isolation", "dumbbell"),
+  "tri-ext": E("Triceps extension", ["triceps"], [], "isolation", "dumbbell"),
+  "pull-up": E("Pull-up", ["back"], ["biceps", "rear-delts", "forearms"], "compound", "bodyweight"),
+  "chin-up": E("Chin-up", ["back", "biceps"], ["forearms", "rear-delts"], "compound", "bodyweight"),
+  "dip": E("Dip", ["chest", "triceps"], ["front-delts"], "compound", "bodyweight"),
+  "push-up": E("Push-up", ["chest"], ["triceps", "front-delts", "abs"], "compound", "bodyweight"),
+  "plank": E("Plank (reps = seconds)", ["abs"], [], "isolation", "bodyweight"),
+  "lat-pulldown": E("Lat pulldown", ["back"], ["biceps", "rear-delts"], "compound", "machine"),
+  "leg-press": E("Leg press", ["quads"], ["glutes"], "compound", "machine"),
+  "kb-swing": E("KB swing", ["glutes", "hamstrings"], ["back", "forearms", "abs"], "compound", "kb", true),
+  "kb-clean-press": E("KB clean & press", ["front-delts", "triceps", "glutes"], ["hamstrings", "quads", "traps", "side-delts", "abs"], "compound", "kb", true),
+  "kb-clean": E("KB clean", ["glutes", "hamstrings"], ["traps", "back", "forearms", "quads"], "compound", "kb", true),
+  "kb-snatch": E("KB snatch", ["glutes", "hamstrings"], ["front-delts", "traps", "back", "forearms"], "compound", "kb", true),
+  "kb-goblet": E("KB goblet squat", ["quads", "glutes"], ["abs"], "compound", "kb"),
+  "kb-front-squat": E("KB front squat", ["quads", "glutes"], ["abs", "back"], "compound", "kb"),
+  "kb-press": E("KB press", ["front-delts", "triceps"], ["side-delts", "abs"], "compound", "kb"),
+  "kb-row": E("KB row", ["back"], ["biceps", "rear-delts"], "compound", "kb"),
+  "kb-tgu": E("KB Turkish get-up", ["abs", "front-delts"], ["glutes", "triceps", "side-delts"], "compound", "kb"),
+  "kb-carry": E("KB farmer's carry (reps = metres)", ["forearms", "traps"], ["abs", "glutes"], "compound", "kb"),
 };
-export const MUSCLES = ["chest", "back", "shoulders", "biceps", "triceps", "quads", "hamstrings", "glutes", "core"];
+// RP's 14 muscles: Renaissance Periodization's volume landmarks, direct working sets a week, as published on each muscle's
+// "hypertrophy training tips" page at rpstrength.com (checked 20 Nov 2026; every landmark is a range there). Coaching
+// guidelines for intermediate lifters, not tested muscle by muscle, so the app shows them as guideline ranges.
+// mv maintenance · mev minimum effective · mav maximum adaptive (the productive middle; the shaded band) · mrv maximum
+// recoverable. big: 72 h recovery window, else 48 h. view: where it sits on the body map.
+const MU = (k, name, mv, mev, mav, mrv, big, view) => ({ k, name, mv, mev, mav, mrv, big, view });
+export const MUSCLE_INFO = [
+  MU("chest", "Chest", [2, 4], [4, 6], [6, 16], [16, 24], true, "front"),
+  MU("back", "Back", [2, 6], [6, 8], [8, 20], [20, 26], true, "back"),
+  MU("traps", "Traps", [0, 4], [0, 4], [4, 12], [12, 20], false, "back"),
+  MU("front-delts", "Front delts", [0, 2], [0, 2], [4, 8], [8, 12], false, "front"),
+  MU("side-delts", "Side delts", [2, 6], [6, 8], [8, 24], [24, 30], false, "front"),
+  MU("rear-delts", "Rear delts", [0, 4], [0, 4], [4, 12], [12, 20], false, "back"),
+  MU("biceps", "Biceps", [6, 8], [8, 10], [14, 20], [20, 26], false, "front"),
+  MU("triceps", "Triceps", [0, 4], [4, 6], [6, 16], [16, 20], false, "back"),
+  MU("forearms", "Forearms", [0, 4], [0, 8], [8, 24], [24, 30], false, "front"),
+  MU("abs", "Abs", [0, 4], [0, 4], [4, 12], [12, 20], false, "front"),
+  MU("glutes", "Glutes", [2, 6], [6, 8], [8, 24], [24, 30], true, "back"),
+  MU("quads", "Quads", [2, 4], [4, 6], [6, 14], [14, 18], true, "front"),
+  MU("hamstrings", "Hamstrings", [0, 2], [2, 4], [2, 8], [8, 14], true, "back"),
+  MU("calves", "Calves", [2, 4], [4, 6], [6, 16], [16, 24], false, "back"),
+];
+// Where a week's sets sit on the guideline scale. under: below MEV · building: MEV reached, below MAV · in: inside MAV
+// (good) · high: past MAV, inside MRV · over: past the top of MRV.
+export function volZone(m, v) {
+  const M = typeof m === "string" ? muscleOf(m) : m; if (!M) return null;
+  return v < M.mev[0] ? "under" : v < M.mav[0] ? "building" : v <= M.mav[1] ? "in" : v <= M.mrv[1] ? "high" : "over";
+}
+export const MUSCLES = MUSCLE_INFO.map((m) => m.k);
+export const muscleOf = (k) => MUSCLE_INFO.find((m) => m.k === k) || null;
+// Exercises saved before v15.0 (yours, from the exercise list) used 9 groups and no supporting muscles.
+const OLD9 = { chest: ["chest"], back: ["back"], shoulders: ["front-delts", "side-delts"], biceps: ["biceps"], triceps: ["triceps"], quads: ["quads"], hamstrings: ["hamstrings"], glutes: ["glutes"], core: ["abs"] };
+export function exMuscles(ex) {
+  if (!ex) return { main: [], sup: [] };
+  if (ex.main) return { main: ex.main.filter((m) => MUSCLES.includes(m)), sup: (ex.sup || []).filter((m) => MUSCLES.includes(m)) };
+  const main = [], sup = [];
+  for (const g of ex.muscles || []) { const to = OLD9[g] || (MUSCLES.includes(g) ? [g] : []); if (to[0] && !main.includes(to[0])) main.push(to[0]); for (const x of to.slice(1)) if (!sup.includes(x)) sup.push(x); }
+  return { main, sup: sup.filter((m) => !main.includes(m)) };
+}
 export const TYPES = ["barbell", "dumbbell", "kb", "bodyweight", "machine"];
-// "Reps left in the tank" per exercise: label, share of a hard set, reps-in-reserve used for the max estimate.
-export const RIR = [{ k: "0-1", label: "0–1", eff: 1.0, rir: 0.5 }, { k: "2-3", label: "2–3", eff: 0.75, rir: 2.5 }, { k: "4-5", label: "4–5", eff: 0.4, rir: 4.5 }, { k: "6+", label: "6+", eff: 0.15, rir: 6 }];
-export const rirOf = (k) => RIR.find((r) => r.k === k) || null;
+// Muscle effort (v15.0, replaces "reps left in the tank"): "How hard did the working muscles get, ignoring breathing and
+// heart rate?" Rated per exercise, or per block (how the muscles felt in its last 5 minutes).
+export const EFFORT = [
+  { v: 10, label: "10", txt: "couldn't do another rep" }, { v: 9, label: "9", txt: "1 rep left" }, { v: 8, label: "8", txt: "2 left, reps slowing" },
+  { v: 7, label: "7", txt: "3 left, working hard late in the set" }, { v: 6, label: "5–6", txt: "working, could keep going" },
+  { v: 4, label: "3–4", txt: "light" }, { v: 2, label: "1–2", txt: "barely any effort" }];
+export const effLabel = (v) => EFFORT.find((e) => e.v === v)?.label ?? String(v);
+// Old logs: reps left → effort (0–1 → 9, 2–3 → 8, 4–5 → 6, 6+ → 4). No tap at all counts as 7.
+export const RIR_EFF = { "0-1": 9, "2-3": 8, "4-5": 6, "6+": 4 };
+export const DEFAULT_EFF = 7;
+export const effOf = (it) => (+it?.eff > 0 ? +it.eff : RIR_EFF[it?.rir] ?? null);
+// Muscle-map credit per set (Robinson 2024: closer to failure helps, gently): 8–10 = 1.0, 7 = 0.9, 5–6 = 0.7, ≤ 4 = 0.5.
+export const effCredit = (e) => (e >= 8 ? 1 : e >= 7 ? 0.9 : e >= 5 ? 0.7 : 0.5);
+// Strain keeps its own, steeper share (unchanged from the reps-left version): 9–10 = 1.0, 7–8 = 0.75, 5–6 = 0.4, ≤ 4 = 0.15.
+export const effStrain = (e) => (e >= 9 ? 1 : e >= 7 ? 0.75 : e >= 5 ? 0.4 : 0.15);
+// Kept for old code paths and the max estimate: effort → reps in reserve.
+export const effRir = (e) => Math.max(0, 10 - e);
+// At most this many counted sets per muscle per session (a heuristic for diminishing returns within a session).
+export const SESSION_CAP = 10;
 export const TM_SHARE = 0.9; // a training max ≈ 90% of the estimated 1-rep max (5/3/1 convention)
 
-const empty = () => ({ sets: {}, routine: {}, exercise: {}, tm: {}, rmtest: {} });
+const empty = () => ({ sets: {}, routine: {}, exercise: {}, tm: {}, rmtest: {}, sore: {} });
 export const liftInputs = (inp) => ({ ...empty(), ...Object.fromEntries(Object.entries(inp || {}).filter(([k]) => k in empty())) });
 export const exList = (L) => ({ ...EXERCISES, ...Object.fromEntries(Object.entries(L.exercise || {}).filter(([, v]) => v && v.name)) });
 export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "x";
 const load = (it, s) => (+s.kg || 0) * (it.bells || 1);
 
-// Volume (kg moved) and hard sets per muscle group for one logged session. Bodyweight counts as 0 kg (added load only).
-// Round 17: hard sets come from itemHard() (per set for barbell/dumbbell/bodyweight/machine, by load for kettlebells).
-export function sessionLift(log, EX, MX = {}) {
+// One logged session (v15.0). Per exercise: sets done (reps > 0) × the effort credit = counted sets, at most SESSION_CAP.
+// Each main muscle gets the counted sets, each supporting muscle half; then each muscle is capped at SESSION_CAP for the
+// session. Kettlebell density blocks count the same way: the sets you did, rated once by the block's effort (the old
+// "kg moved ÷ a reference set" conversion is gone; it undercounted autoregulated KB work). byM = counted sets per muscle.
+// hard = the session's counted sets (sum over exercises), the "sets that counted" figure on the session page.
+export function sessionLift(log, EX) {
   if (!log || !log.items) return null;
-  let vol = 0, sets = 0, hard = 0; const byM = {};
+  let vol = 0, sets = 0, hard = 0; const raw = {}, items = [];
   for (const it of log.items) {
-    const ex = EX[it.ex], h = itemHard(it, ex, MX[it.ex]);
-    vol += h.vol; sets += h.n; hard += h.hs; for (const m of ex?.muscles || []) byM[m] = (byM[m] || 0) + h.hs;
+    const ex = EX[it.ex], ok = (it.sets || []).filter((s) => +s.reps > 0), n = ok.length, e = effOf(it), eu = e ?? DEFAULT_EFF;
+    const credit = effCredit(eu), counted = Math.min(SESSION_CAP, n * credit), mm = exMuscles(ex);
+    vol += ok.reduce((t, s) => t + load(it, s) * +s.reps, 0); sets += n; hard += counted;
+    for (const m of mm.main) raw[m] = (raw[m] || 0) + counted;
+    for (const m of mm.sup) raw[m] = (raw[m] || 0) + counted / 2;
+    items.push({ ex: it.ex, n, eff: e, effUsed: eu, credit, counted, block: it.block || null, main: mm.main, sup: mm.sup });
   }
-  return { vol: Math.round(vol), sets, hard: Math.round(hard * 10) / 10, byM, defaultRir: log.items.some((it) => !it.rir) };
+  const byM = {}, capped = [];
+  for (const [m, v] of Object.entries(raw)) { byM[m] = Math.min(SESSION_CAP, v); if (v > SESSION_CAP + 1e-9) capped.push(m); }
+  return { vol: Math.round(vol), sets, hard: Math.round(hard * 10) / 10, byM, capped, items, defaultEff: log.items.some((it) => effOf(it) == null) };
 }
-// Muscle part of strain (F-STRAIN-4, Heuristic). One "hard set" = a set taken to 0–1 reps left.
-//  · Barbell, dumbbell, bodyweight, machine: each set counts its reps-left share (RIR above).
-//  · Kettlebells, by load: kg moved (reps × bell kg × bells) against a reference hard set of 6 × your estimated 1-rep
-//    max for that lift in the same units (≈ 8 reps at 75% of max, 2 left). No max yet (all sets over 12 reps): 8 reps
-//    at the working weight. At most 2 hard sets per set (long sets are endurance), then × reps-left share.
+// Muscle part of strain (F-STRAIN-4, Heuristic; v15.0 KB fix). Per exercise: sets done × the strain effort share
+// (9–10 = 1.0, 7–8 = 0.75, 5–6 = 0.4, ≤ 4 = 0.15; no tap = 7), at most SESSION_CAP. Kettlebells now count like
+// every other lift (the sets you did), instead of kg moved against a reference set.
 //  · Strain only: × movement size (compound 1, isolation 0.5), × 0.7 for ballistic KB moves (heart rate already counts
-//    ~30% of their cost), × novelty (hard sets per muscle vs your 6-month median per session, 1–1.2×), × 4 units per
-//    hard set, the same Banister units as heart rate. 4 units ≈ a hard 20-set lift scores like your median padel session.
-export const HS_UNITS = 9, KB_HR_SHARE = 0.3, NOVELTY_CAP = 1.2, KB_REF_E1RM = 6, KB_REF_REPS = 8, MAX_HS_PER_SET = 2;
+//    ~30% of their cost), × novelty (sets per muscle vs your 6-month median per session, 1–1.2×), × 9 units per
+//    hard set, the same Banister units as heart rate.
+export const HS_UNITS = 9, KB_HR_SHARE = 0.3, NOVELTY_CAP = 1.2;
 const SIZE = { compound: 1, isolation: 0.5 };
-export function itemHard(it, ex, mx) {
-  const eff = rirOf(it.rir)?.eff ?? 0.75, ok = (it.sets || []).filter((s) => +s.reps > 0), n = ok.length;
+export function itemHard(it) {
+  const e = effOf(it) ?? DEFAULT_EFF, eff = effStrain(e), ok = (it.sets || []).filter((s) => +s.reps > 0), n = ok.length;
   const vol = ok.reduce((t, s) => t + load(it, s) * +s.reps, 0);
-  if (ex?.type !== "kb") return { n, vol, eff, raw: n, hs: n * eff, method: "sets" };
-  const work = ok.map((s) => load(it, s)).filter((v) => v > 0).sort((a, b) => a - b);
-  const ref = mx?.used ? KB_REF_E1RM * mx.used : work.length ? KB_REF_REPS * work[work.length >> 1] : 0;
-  const raw = ref ? ok.reduce((t, s) => t + Math.min(MAX_HS_PER_SET, (load(it, s) * +s.reps) / ref), 0) : n;
-  return { n, vol, eff, raw, ref, hs: raw * eff, method: ref ? "load" : "sets" };
+  return { n, vol, eff, e, raw: n, hs: Math.min(SESSION_CAP, n * eff), method: "sets" };
 }
 // hist: earlier sessionLift() results (last 180 days, before this session). Needs 3 sessions that trained a muscle.
 export function liftStrain(log, EX, MX = {}, hist = []) {
   if (!log || !log.items) return null;
-  const S = sessionLift(log, EX, MX), nov = {};
+  const S = sessionLift(log, EX), nov = {};
   for (const m of Object.keys(S.byM)) {
     const prev = hist.map((h) => h.byM[m] || 0).filter((v) => v > 0).sort((a, b) => a - b);
     nov[m] = prev.length >= 3 ? Math.max(1, Math.min(NOVELTY_CAP, S.byM[m] / prev[prev.length >> 1])) : 1;
   }
   const items = log.items.map((it) => {
-    const ex = EX[it.ex], h = itemHard(it, ex, MX[it.ex]), size = SIZE[ex?.size] ?? 1, disc = ex?.type === "kb" && ex.ballistic ? 1 - KB_HR_SHARE : 1;
-    const ms = ex?.muscles || [], nv = ms.length ? ms.reduce((t, m) => t + (nov[m] || 1), 0) / ms.length : 1;
+    const ex = EX[it.ex], h = itemHard(it), size = SIZE[ex?.size] ?? 1, disc = ex?.type === "kb" && ex.ballistic ? 1 - KB_HR_SHARE : 1;
+    const ms = exMuscles(ex).main, nv = ms.length ? ms.reduce((t, m) => t + (nov[m] || 1), 0) / ms.length : 1;
     const shs = h.hs * size * disc;
     return { ex: it.ex, ...h, size, disc, nov: nv, shs, units: HS_UNITS * shs * nv };
   });
@@ -102,7 +160,7 @@ export function liftStrain(log, EX, MX = {}, hist = []) {
 }
 // Weekly hard sets per muscle (round 17). weeks: [{ from, to }] ISO dates, inclusive.
 export function weeklyHard(L, EX, MX, actDate, weeks) {
-  const per = Object.entries(L.sets || {}).map(([id, log]) => ({ d: actDate(id), S: sessionLift(log, EX, MX) })).filter((x) => x.d && x.S);
+  const per = Object.entries(L.sets || {}).map(([id, log]) => ({ d: actDate(id), S: sessionLift(log, EX) })).filter((x) => x.d && x.S);
   return weeks.map((w) => { const byM = {}; let n = 0; for (const x of per) if (x.d >= w.from && x.d <= w.to) { n++; for (const [m, v] of Object.entries(x.S.byM)) byM[m] = (byM[m] || 0) + v; } return { ...w, byM, n }; });
 }
 // Estimated 1-rep max (Epley, with reps left added). Sets over 12 reps say little about a max, so they're skipped.
@@ -120,7 +178,7 @@ export function maxes(L, actDate, todayIso) {
   for (const [id, log] of Object.entries(L.sets || {})) {
     const d = actDate(id); if (!d || d < cutoff || !log?.items) continue;
     for (const it of log.items) for (const s of it.sets || []) {
-      const v = e1rm(load(it, s), +s.reps, rirOf(it.rir)?.rir ?? 2.5); if (!v) continue;
+      const v = e1rm(load(it, s), +s.reps, effOf(it) != null ? effRir(effOf(it)) : 2.5); if (!v) continue;
       const o = (out[it.ex] ||= {}); if (!o.fromLogs || v > o.fromLogs) { o.fromLogs = v; o.logDate = d; }
     }
   }
@@ -138,15 +196,40 @@ export function prefill(L, actDate, beforeDate, routineId) {
   const r = L.routine[routineId]; if (!r) return null;
   const prev = lastLog(L, actDate, beforeDate, routineId);
   const prevBy = Object.fromEntries((prev?.log.items || []).map((it) => [it.ex, it]));
-  return { routine: routineId, from: prev ? prev.d : null, items: r.items.map((ri) => { const p = prevBy[ri.ex]; return p ? { ex: ri.ex, bells: p.bells || ri.bells || 1, rir: null, sets: p.sets.map((s) => ({ ...s })) } : { ex: ri.ex, bells: ri.bells || 1, rir: null, sets: Array.from({ length: ri.sets || 3 }, () => ({ kg: ri.kg ?? 0, reps: ri.reps || 8 })) }; }) };
+  return { routine: routineId, from: prev ? prev.d : null, items: r.items.map((ri) => { const p = prevBy[ri.ex]; return p ? { ex: ri.ex, bells: p.bells || ri.bells || 1, eff: null, sets: p.sets.map((s) => ({ ...s })) } : { ex: ri.ex, bells: ri.bells || 1, eff: null, sets: Array.from({ length: ri.sets || 3 }, () => ({ kg: ri.kg ?? 0, reps: ri.reps || 8 })) }; }) };
 }
 // Sample-mode examples so the logging pages can be seen without touching real data.
 export function sampleLift(strengthActIds) {
   const L = empty();
   L.routine["full-body-a"] = { name: "Full body A + KB finisher", archived: false, items: [{ ex: "kb-goblet", sets: 3, reps: 10, kg: 24, bells: 1 }, { ex: "db-bench", sets: 3, reps: 8, kg: 26 }, { ex: "db-row", sets: 3, reps: 10, kg: 26 }, { ex: "rdl", sets: 3, reps: 8, kg: 60 }, { ex: "kb-clean-press", sets: 5, reps: 5, kg: 24, bells: 2 }] };
   L.routine["kb-density"] = { name: "KB density 30", archived: false, items: [{ ex: "kb-clean-press", sets: 10, reps: 10, kg: 24, bells: 2 }, { ex: "kb-swing", sets: 5, reps: 15, kg: 32, bells: 1 }] };
-  const ids = strengthActIds.slice(-30, -1);
-  ids.forEach((id, k) => { const r = k % 3 === 2 ? "kb-density" : "full-body-a", p = prefill(L, () => "2000-01-01", "2100-01-01", r); p.items.forEach((it) => { it.rir = ["2-3", "4-5", "0-1"][k % 3]; it.sets.forEach((s) => (s.kg = s.kg + (k % 4 === 3 ? 2 : 0))); }); L.sets[id] = { ...p, from: null }; });
+  const ids = strengthActIds.slice(-30); // v15.0: includes the latest, so the sample muscle map shows a recovery state
+  ids.forEach((id, k) => { const r = k % 3 === 2 ? "kb-density" : "full-body-a", p = prefill(L, () => "2000-01-01", "2100-01-01", r); p.items.forEach((it) => { it.eff = [8, 6, 9][k % 3]; it.sets.forEach((s) => (s.kg = s.kg + (k % 4 === 3 ? 2 : 0))); }); L.sets[id] = { ...p, from: null }; });
   L.tm = { rdl: 90, "db-bench": 30 };
   return L;
+}
+// Recovery view (v15.0): three states per muscle, fixed windows, no percentages (there's no validated fatigue half-life).
+// A session loads a muscle when it got at least MIN_LOAD counted sets. Window: 72 h for big muscles (chest, back, quads,
+// hamstrings, glutes), 48 h for the rest, +24 h when the effort on it reached 9–10 or it got more than 8 counted sets.
+// still loaded = the first half of the window · recovering = the second half · fresh = after it. When several sessions
+// overlap, the latest window wins. Your "sore today" tap for a muscle overrides it to still loaded for that day.
+// sessions: [{ id, end }] with end in ms (local clock written as UTC, like the rest of Ember). sore: { [date]: [muscles] }.
+export const MIN_LOAD = 2, WIN_SMALL = 48, WIN_BIG = 72, WIN_EXTRA = 24;
+export function recovery(L, EX, sessions, now, sore = {}, today = null) {
+  const out = Object.fromEntries(MUSCLES.map((m) => [m, { state: "fresh", until: null, half: null, last: null, sore: false }]));
+  for (const { id, end } of sessions) {
+    const S = sessionLift(L.sets?.[id], EX); if (!S || end == null || end > now) continue;
+    for (const [m, v] of Object.entries(S.byM)) {
+      if (v < MIN_LOAD || !out[m]) continue;
+      const M = muscleOf(m), effMax = Math.max(0, ...S.items.filter((i) => i.main.includes(m) || i.sup.includes(m)).map((i) => i.effUsed));
+      const hrs = (M.big ? WIN_BIG : WIN_SMALL) + (effMax >= 9 || v > 8 ? WIN_EXTRA : 0), until = end + hrs * 36e5, half = end + (hrs / 2) * 36e5;
+      const o = out[m]; if (o.until == null || until > o.until) Object.assign(o, { until, half, hrs, last: { id, end, sets: v, eff: effMax, extra: hrs > (M.big ? WIN_BIG : WIN_SMALL) } });
+    }
+  }
+  const soreToday = new Set((today && sore[today]?.m) || []);
+  for (const [m, o] of Object.entries(out)) {
+    o.state = o.until == null || now >= o.until ? "fresh" : now < o.half ? "loaded" : "recovering";
+    if (soreToday.has(m)) { o.sore = true; o.state = "loaded"; }
+  }
+  return out;
 }
