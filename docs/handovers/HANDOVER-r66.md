@@ -145,3 +145,8 @@ journal tile ("N to tick" / "Done ✓"), last 7 days, recent sessions. Off Today
 it"), "Start a plan" tile on Longevity by the lever, weekly review link on Longevity (Sunday card stays), how-to row.
 Check-in: his D1 has 0 check-ins (read-only count). Options A remove (rec) / B Readiness page only / C keep. Complete with no
 comment = layout + A. Waiting; no build until the orchestrator clears it.
+- v16.5 (22:29, version 6f0eb137), from Steven's "A" (22:11): Today order as proposed; `journalTile()` replaces todoTiles and
+  TODO_TILES (removed); plan card only while running; text rows, Inputs/RPE box and check-in row gone from Today; Longevity gets
+  "Start a plan" (no plan) + "Weekly review" tiles under the lever; check-in route, HowTo step, Readiness table row and RDY-4
+  formula line removed. Model untouched (stored check-ins would still count; there are none). Screens:
+  https://claude.ai/artifact/RRB94dNhkHWVMM97CvKMXy. Hand-back 6j3vxPcFj572p99g, Needs me + C_Test.
