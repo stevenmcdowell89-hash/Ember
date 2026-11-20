@@ -15,7 +15,7 @@ Screens (sample data): https://claude.ai/artifact/QGcBoiwaCSYwSgbWYz2wsQ
 - Map: hypertrophy = last 7 days (rolling); muscle page chart = Sun–Sat weeks with the MAV band.
 - Starter exercise → muscle mapping is Ember's (in `EXERCISES`); shown on the exercise list for Steven to correct.
 
-## v15.1 (deployed 20:26, version 1f878b00): footer `v15.1 · build 2026-11-20 20:26`, sw `hd-v15.1`
+## v15.1 (deployed 20:27): footer `v15.1 · build 2026-11-20 20:27`, sw `hd-v15.1` (redeployed 20:27, version 19d66163, with the orchestrator's nit: "Recovering by … · fresh by …")
 - **Longevity "Make this my plan"** under the biggest lever: lever → habit pieces (`leverPieces`: sleep, SRI, steps, zones,
   strength; VO₂ max / RHR / lean mass levers map to training habits, never outcome pieces), opened in `#planedit` with
   "Aiming at: Longevity: <lever>", source `longevity`. With a plan running, the pieces merge into it (same piece = new

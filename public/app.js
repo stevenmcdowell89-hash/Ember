@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v15.1 · build 2026-11-20 20:26";
+const BUILD = "v15.1 · build 2026-11-20 20:27";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -799,7 +799,7 @@ function bodyMap(col, label = (m) => muscleOf(m).name) {
 }
 const recPill = (st) => `<span class="ppill" style="color:${REC_UI[st].c};border-color:${REC_UI[st].c}">${REC_UI[st].t}</span>`;
 const volPill = (z) => `<span class="ppill" style="color:${VOL_UI[z].c};border-color:${VOL_UI[z].c}">${VOL_UI[z].t}</span>`;
-const recLine = (o) => o.sore ? "You marked it sore today." : !o.last ? "No logged session has loaded it lately." : o.state === "fresh" ? `Fresh since ${whenTxt(o.until)}.` : o.state === "loaded" ? `Recovering from ${whenTxt(o.half)}, fresh from ${whenTxt(o.until)}.` : `Fresh from ${whenTxt(o.until)}.`;
+const recLine = (o) => o.sore ? "You marked it sore today." : !o.last ? "No logged session has loaded it lately." : o.state === "fresh" ? `Fresh since ${whenTxt(o.until)}.` : o.state === "loaded" ? `Recovering by ${whenTxt(o.half)} · fresh by ${whenTxt(o.until)}.` : `Fresh by ${whenTxt(o.until)}.`;
 const rngTxt = (r) => (r[0] === r[1] ? `${r[0]}` : `${r[0]}–${r[1]}`);
 // A muscle's sets against its guideline scale: MAV shaded, MEV and MRV ticks, the bar coloured by zone.
 function volBar(mi, v) {
