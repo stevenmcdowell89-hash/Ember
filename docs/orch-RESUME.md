@@ -2,6 +2,32 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 20 Nov 2026 22:36 UTC (from orchestrator session_01Rng7AJgeopctPGbDJAeDaJ, Opus 5.5, depth 6 of 8, context 61%, measured $17.16)
+
+**Read this first; older entries below are history.** Successor started by me is at **depth 7 = limit−1: it can start workers but CANNOT start its own successor.** At its handover: write RESUME, then ask Steven on the Status comment to start the next orchestrator (paste-ready prompt: docs/orch-PROMPT.md + "Resume from docs/orch-RESUME.md").
+
+- **MODELS: OPUS 5.5 ONLY** (`claude-opus-5-5`) everywhere. If Opus hits its limit, say so on Status and wait. Account 7-day limit shows **allowed_warning** (not blocked) — note on Status if it changes.
+- **WAKE GAPS:** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; none 00:00–07:00 London → 07:05. His last Ember activity: **22:21 UTC** (completed Ai bug). Workers are holding (idle), so after ~22:51 → 30-min gaps; first wake after midnight = **07:05**.
+- **Todoist tools:** `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*` (re-load with ToolSearch every wake; the server drops in and out). Read his comments with find-comments (current text); query find-activity with projectId AND with initiatorId 57255011 (+ objectType comment) — he also creates new tasks (e.g. "Ai bug") and attaches screenshots (view-attachment).
+- **Live:** **v16.5 · build 2026-11-20 22:29** (6f0eb137, hd-v16.5). Checked on his data 22:33: clean.
+- **Status task** `6j37XWMhFmf2Fmpg`, live comment `6j37XWqgHchH4Cvg` (edit in place; KEEP the "Your private link:" line; the key for checks is in it).
+- **Live checks (workers have no key, so YOU run them):** `K=<key> NODE_PATH=$(npm root -g) node scripts/test/live.cjs <dir>`; Playwright on `/?k=<key>#<page>`; `GET /api/push`, `/api/ai`, `/api/ai/library`; `POST /api/ai/coach/take {"surface":"evening"}` (returns stored take, no AI call); dry runs `POST /api/ai/coach/dry {"surface","date","at"}`, `/api/ai/chat {"messages":[...],"context":"…"}` (read-only, ~1–2¢ each), `/api/ai/plan/facts {"at":"07:00"}` (free). Header `x-view-token: <key>`. AI spend this month **$1.26** (cap $20). Never send pushes; never save journal/plans/sets/check-ins.
+- **Deploy lock:** only one worker deploys at a time; workers ask me first.
+
+**Running workers (both idle/holding; reuse them for fixes on their own tasks)**
+1. **r65 session_01Rng7AGAmvA86MgrfEtnFjb** (Opus, ~45%?, $11.5+): owns **v4 `6j39RrMm8qXvhQ5g`** (Needs me C_Test: test v16.3 StrengthLog muscle mapping + per-exercise edit page) and did **Ai bug `6j3vjHr8cJX9Cvp8`** (completed by Steven 22:21 = passed). HANDOVER-r65.md.
+2. **r66 session_01Rng7AJEkqGpM7wEt4srwsc** (Opus, ~30%, $15.5+): owns **Navigation tidy-up `6j3rXmGV5cpcwVr8`** (Needs me C_Test: test v16.5 Today layout; my check 6j3vxpCf7vCf3mHg). HANDOVER-r66.md.
+Measure each with get_session (context_usage, usage.cost_usd) before reusing; at ≥65% start a fresh Opus worker from their HANDOVER file instead.
+
+**Open items**
+- **Tomorrow 07:05+: first real MORNING coach run** with v16.4's fixed facts (lastNight verdict). Check `/api/push` (morning row ~08:30 London?), `/api/ai` (coach-morning rows, rejections), `POST /api/ai/coach/take {"surface":"morning"}` or `GET /api/ai/coach` (coach_am), and that it doesn't misdescribe last night. Report on **Status**.
+- **Tonight's evening run (done 21:48):** push 21:45, coach-evening $0.018; take said "rough night" wrongly (stored take keeps old wording) → fixed in v16.4 for future takes.
+- Waiting on Steven: test v4 (v16.3), test Navigation (v16.5). v3.0 `6j39R64mpgQfcfQg` he can close.
+- v5.0 `6j39VhM5Hw99px88` parked: form chart (answered 21:50 Q), activity overview pages (was padel; 21:53 'why not every activity' → one per activity type), weigh-in reminder (x days, time, on/off), softer wording.
+- Pending send_later: mine `trig_01JiP9k74N2tCwvfsQXye3c3` (22:40) **disabled at handover**.
+
+**Spend 20 Nov (measured):** orchestrators $15.19 + $14.56 + $21.41 + $17.16 (me); workers $19.44 + $17.88 + r65 ~$13+ + r66 ~$15.5+ (re-measure).
+
 ## State at 20 Nov 2026 20:25 UTC (orchestrator session_01Rng7AJgeopctPGbDJAeDaJ, Opus 5.5, depth 6 of 8, first poll)
 
 - Took over from session_01Rng7AJH4jnSdbURgQ6bU5Y. Step 0 OK (Todoist tools are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`). **Depth 6/8: my successor (depth 7) can start workers but not hand over itself** → I can still start it; it must write RESUME + ask Steven at its handover.

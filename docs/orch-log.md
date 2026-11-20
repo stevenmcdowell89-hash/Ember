@@ -227,3 +227,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 22:07 UTC · Ai bug → r65 v16.4; nav Today points → r66 reply; 2 v5.0 questions answered. Next 22:22.
 - 20 Nov 22:10 UTC · v16.4 Ai bug fix verified via replays (~4¢); both workers holding.
 - 20 Nov 22:24 UTC · Ai bug passed; nav 'A' → r66 v16.5. Next 22:39.
+- 20 Nov 22:36 UTC · v16.5 checked; HANDOVER written (61%, $17.16); starting Opus successor (depth 7).
