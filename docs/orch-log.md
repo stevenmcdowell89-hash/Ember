@@ -159,3 +159,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 08:35 UTC · v12.5 (08:23) checked on real data: morning push fired 08:30 and he tapped it; style post-check removed. Worker retired (46%, $19.44). Orch $7.13, 41%.
 - 20 Nov 08:37 UTC · Steven 08:34: push/brief still stats-led, a big gap → fresh worker session_01Rng7AFCrPxSVcwSh8BZC7Y (r55 research, C_Decision); next 08:52.
 - 20 Nov 08:46 UTC · r55 research back: options A/B/C (B rec) on v3, C_Decision; waiting on Steven. Orch $8.79, 45%.
+- 20 Nov 08:52 UTC · quiet; waiting on A/B/C; next 09:23 (trig_01SUE9KHvXpG5Sqgt3msGbrc). Orch $9.69, 49%.
