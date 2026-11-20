@@ -210,3 +210,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 18:32 UTC · v14.4 checked clean (nits fixed, summaryAi true, $0.03); worker retired; v4 Needs me C_Test. Next 19:02.
 - 20 Nov 19:03 UTC · quiet; no workers; next 19:33.
 - 20 Nov 19:34 UTC · quiet; next 20:04.
+- 20 Nov 20:05 UTC · Steven 19:43 'next round' → Opus worker session_01Rng7AGAmvA86MgrfEtnFjb (r65, muscle map + carried); 20:03 form-chart question answered. Next 20:20.
