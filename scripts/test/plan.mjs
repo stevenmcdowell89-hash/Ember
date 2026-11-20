@@ -77,4 +77,13 @@ ok(Array.isArray(P.planWarnings([P.stepUp(P.stepUp(P.suggestPiece("z45", ctx()))
 // Sample plan is valid against the catalogue
 const S = P.samplePlan(M.days), sp0 = Object.values(S.plan)[0];
 ok(P.cleanPlan(sp0.pieces, {}).length === sp0.pieces.length, "sample plan passes validation");
+// v14.2: a steps plan started today (his 20 Nov plan) shows today's steps so far, not "no data yet"
+{ const pl = { id: "s", start: M.today.date, end: null, pieces: [{ sec: "metrics", type: "steps", v: { x: 10000 } }, { sec: "activities", type: "act", v: { cat: "any", n: 1 } }, { sec: "metrics", type: "strainDays", v: { n: 1 } }] };
+  const W2 = P.evalWeek(pl, P.weekStartOf(M.today.date), ctx()), x0 = W2.pieces[0];
+  ok(x0.r.has == null && x0.r.sofar === M.today.steps, "steps started today: today's value so far is carried");
+  ok(/so far today/.test(P.paceLine(x0, ctx())) && !/No data/.test(P.paceLine(x0, ctx())), "steps started today: no 'no data yet'");
+  ok(/session/.test(P.paceLine(W2.pieces[1], ctx())) && !/session of/.test(P.paceLine(W2.pieces[1], ctx())), "sessions pace line names the unit once");
+  ok(!/of 1 days/.test(P.paceLine(W2.pieces[2], ctx())), "a target of 1 is singular");
+  ok(P.CATALOG.every((D) => typeof D.title === "function"), "every piece has a plain title");
+  ok(P.aimTxt({ type: "steps", v: { x: 10000 } }) === "10,000 a day, on average", "aim text"); }
 console.log(`plan.mjs: ${n} checks passed`);

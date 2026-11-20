@@ -749,3 +749,35 @@ table.kv.ptab td { padding: 9px 12px 9px 0; vertical-align: middle; } table.kv.p
 .btn.pick.qs .ks { text-align: left; flex: initial; white-space: normal; }
 .btn.pick .ks { max-width: 55%; }
 .btn.pick.qs .ks { max-width: none; }
+/* v14.2 plan screens: a colour and icon per section (Metrics blue, Behaviours violet, Activities peach), each piece its own
+   tile, clear names with the aim, this week and your usual as secondary lines. */
+.psec { background: radial-gradient(130% 70% at 0% 0%, color-mix(in srgb, var(--sc) 11%, transparent), transparent 60%), var(--panel); border-color: color-mix(in srgb, var(--sc) 32%, var(--line)); }
+.psec-h { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.psec-ic { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: var(--sc); background: color-mix(in srgb, var(--sc) 16%, transparent); }
+.psec-ic.sm { width: 26px; height: 26px; border-radius: 8px; }
+.psec-t { min-width: 0; flex: 1; } .psec-t b { font: 600 18px/1.2 var(--num); color: var(--ink); } .psec-t .ks { margin-top: 2px; }
+.psec-n { flex: none; font-size: 12.5px; font-weight: 600; color: var(--sc); }
+.psec-title { font: 600 15px var(--num); color: var(--muted); margin: 18px 4px 10px; grid-column: 1 / -1; }
+.ptile { display: grid; gap: 7px; background: var(--panel2); border: 1px solid var(--line2); border-left: 3px solid var(--sc, var(--line2)); border-radius: 14px; padding: 13px 14px 12px; margin-top: 10px; min-width: 0; }
+.psec .ptile { border-left-color: var(--sc); }
+a.ptile.tap:active { background: color-mix(in srgb, var(--panel2) 80%, var(--line2)); }
+@media (hover: hover) { a.ptile.tap:hover { background: color-mix(in srgb, var(--panel2) 80%, var(--line2)); } }
+.ptile .pt { font: 600 17px/1.25 var(--num); color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.ptile .pa { font-size: 13.5px; color: var(--muted); margin-top: -3px; }
+.ptile .pnow { font-size: 14px; color: var(--ink); }
+.ptile .ks { font-size: 12.5px; }
+.ptile .lbar.pl { margin: 2px 0; }
+.ptile.pedit { border-bottom: 1px solid var(--line2); padding-bottom: 12px; }
+.ptag { display: inline-flex; align-items: center; gap: 5px; font: 600 11.5px/1 Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--sc); background: color-mix(in srgb, var(--sc) 14%, transparent); border-radius: 99px; padding: 4px 8px 4px 7px; white-space: nowrap; }
+.psub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 14px; font-size: 14px; }
+.psec .jsec { color: var(--sc); margin-top: 16px; }
+.psec .btn.pick { background: var(--panel2); border-color: var(--line2); }
+.btn.pick .padd { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 15px/1 Inter, sans-serif; color: var(--sc, var(--ink)); background: color-mix(in srgb, var(--sc, var(--ink)) 16%, transparent); }
+.btn.pick:not(.qs) { justify-content: flex-start; }
+.btn.pick:not(.qs) > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pyours { border-color: color-mix(in srgb, var(--acc) 30%, var(--line)); }
+.plist { list-style: none; padding: 0; } .plist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 9px 0; border-bottom: 1px solid var(--line); } .plist li:last-child { border-bottom: 0; }
+.prev { display: grid; gap: 8px; margin-top: 8px; }
+.prev-r { display: flex; align-items: center; gap: 10px; background: var(--panel2); border-radius: 12px; padding: 10px 12px; border-left: 3px solid var(--sc); }
+.prev-t { flex: 1; min-width: 0; display: grid; } .prev-t b { font: 600 15px var(--num); overflow-wrap: anywhere; } .prev-t .ks { font-size: 12.5px; }
+.pmini { gap: 6px; } .pmini span { display: inline-flex; align-items: center; background: var(--panel2); border: 1px solid var(--line2); border-radius: 99px; padding: 3px 10px 3px 8px; color: var(--ink); }

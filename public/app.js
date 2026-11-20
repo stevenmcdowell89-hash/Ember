@@ -3,11 +3,11 @@ import { EXERCISES, MUSCLES, TYPES, RIR, rirOf, TM_SHARE, liftInputs, exList, sl
 import { runPatterns, WINDOW as PAT_WINDOW, JOURNAL_CATALOG, JOURNAL_SECTIONS, DEFAULT_TRACKED, journalItem } from "./patterns.js";
 import { outlook as coachOutlook, brief as coachBrief, pageNote, pageBrief, pageKind, homePhase, homeBrief, chipFor, autoPrompt, weekExtras, monthly, monthOf, prevMonth, nextMonth, monthName, markSeen, GP, dur as cdur, clk as cclk } from "./coach.js";
 import { stories as morningStories, libBehaviours } from "./story.js";
-import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, pieceKey, cleanPlan, planList, currentPlan, startPlan, evalWeek, planCtx, planHistory, weekValue, usual, suggestPiece, stepUp, planWarnings, usualInfo, paceLine, weekStartOf, samplePlan } from "./plan.js";
+import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, pieceTitle, aimTxt, pieceKey, cleanPlan, planList, currentPlan, startPlan, evalWeek, planCtx, planHistory, weekValue, usual, suggestPiece, stepUp, planWarnings, usualInfo, paceLine, weekStartOf, samplePlan } from "./plan.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v14.1 · build 2026-11-20 17:22";
+const BUILD = "v14.2 · build 2026-11-20 18:15";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1360,9 +1360,26 @@ const thePlan = () => currentPlan(planInp());
 const ST_TXT = { met: "Met", on: "On track", behind: "Behind", missed: "Missed", replaced: "Replaced", ended: "Ended", paused: "Paused", off: "–" };
 const ST_C = { met: COL.green, on: COL.green, behind: COL.amber, out: COL.amber, missed: COL.amber, replaced: COL.muted, ended: COL.muted, paused: COL.muted, off: COL.muted };
 const stPill = (st, txt) => `<span class="ppill" style="color:${ST_C[st] || COL.muted};border-color:${ST_C[st] || COL.muted}">${txt || ST_TXT[st] || PIECE_STATE[st] || st}</span>`;
-const pLabel = (p) => pieceDef(p.type).label(p.v, { custom: jconf().custom });
 const secName = (k) => SECTIONS.find((s) => s.k === k)?.name || k;
 const wkLbl = (ws) => `${short(ws)}–${short(addDays(ws, 6))}`;
+// v14.2 (Steven 20 Nov 18:04: "all a brown/grey list, needs a bit more visual separation … and clearer titles"): each section
+// has its own colour and icon from Ember's palette, every piece is its own tile with a plain name, its aim, then the week's
+// value and your usual as secondary lines.
+const SEC_UI = { metrics: { c: COL.blue, ic: '<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>' }, behaviours: { c: COL.violet, ic: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>' }, activities: { c: COL.soft, ic: '<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/>' } };
+const secIcon = (k, sz = 16) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SEC_UI[k]?.ic || ""}</svg>`;
+const secOpen = (k, cls = "") => `<section class="panel psec ${cls}" style="--sc:${SEC_UI[k]?.c || COL.muted}">`;
+const secHead = (k, right = "", sub = "") => `<div class="psec-h"><span class="psec-ic">${secIcon(k, 18)}</span><div class="psec-t"><b>${esc(secName(k))}</b>${sub ? `<div class="ks">${sub}</div>` : ""}</div>${right}</div>`;
+const secTag = (k) => `<span class="ptag" style="--sc:${SEC_UI[k]?.c || COL.muted}">${secIcon(k, 12)}${esc(secName(k))}</span>`;
+const cj = () => ({ custom: jconf().custom });
+const pTitle = (p) => pieceTitle(p, cj());
+const usualTxt = (p, C, wk = true) => { const D = pieceDef(p.type), UI = usualInfo(p, C), u = UI.med; if (u == null) return D.journal ? "not logged yet" : "no data yet";
+  if (u === 0 && UI.withAny && !D.restLike) return wk ? `none most weeks (some in ${UI.withAny} of the last ${UI.weeks})` : `some in ${UI.withAny} of ${UI.weeks} weeks`;
+  if (u === 0 && !D.journal) return wk ? `none in the last ${UI.weeks} weeks` : "none lately";
+  const num = f1(u).replace(/\.0$/, ""), pw = wk ? " a week" : "";
+  return D.kind === "count" ? `${num} ${u === 1 ? D.unit.replace(/s$/, "") : D.unit}${pw}` : p.type === "act" ? `${num}${pw}` : D.kind === "total" ? `${f0(u)} min${pw}` : D.kind === "avg" ? `${D.fmt(u)}${wk ? (p.type === "steps" ? " a day" : " a night") : ""}` : D.fmt(u); };
+// A piece as a tile: name + state, aim, progress bar, this week's line, your usual. tap = opens its page.
+const pTile = (x, C, tap = true) => `<${tap ? `a class="ptile tap" data-go="piece/${x.i}"` : `div class="ptile"`}><div class="row sp"><span class="pt">${esc(pTitle(x.p))}</span>${stPill(x.r.state)}</div>
+  <div class="pa">Aim: ${esc(aimTxt(x.p))}</div>${pBar(x.r)}<div class="pnow">${esc(paceLine(x, C))}</div><div class="ks">Your usual: ${esc(usualTxt(x.p, C))}</div></${tap ? "a" : "div"}>`;
 // progress of one piece as a bar: what you have against the (scaled) target
 const pBar = (r) => { const D = pieceDef(r.type); if (r.has == null || !r.target) return "";
   const fr = D.kind === "count" || D.kind === "total" ? r.has / r.target : Math.min(1.2, r.has / r.target);
@@ -1375,7 +1392,7 @@ function planCard(live) {
   const head = W.status === "paused" ? "Paused (illness/travel mode)" : W.status === "met" ? `All ${W.n} done` : `${W.onTrack} of ${W.n} on track`;
   return `<a class="panel tap planc" data-go="plan"><div class="row sp"><span class="clbl">This week's plan</span>${more("plan ›")}</div>
     <div class="row sp"><span class="hv sm">${head}</span>${stPill(W.status)}</div>
-    <div class="pmini">${W.pieces.map((x) => `<span><i style="background:${ST_C[x.r.state]}"></i>${esc(pieceDef(x.p.type).short(x.p.v, { custom: jconf().custom }))}</span>`).join("")}</div></a>`;
+    <div class="pmini">${W.pieces.map((x) => `<span style="--sc:${SEC_UI[x.p.sec]?.c}"><i style="background:${ST_C[x.r.state]}"></i>${esc(pieceDef(x.p.type).short(x.p.v, cj()))}</span>`).join("")}</div></a>`;
 }
 function Plan() {
   const P = thePlan(), C = pctx(), H = planHistory(planInp(), C);
@@ -1398,8 +1415,8 @@ function Plan() {
   view.innerHTML = back() + `<h1 class="ptitle">Weekly plan</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${PLAN_COL}"><div class="row sp"><div><div class="kl">This week · ${wkLbl(ws)}</div><div class="huge">${head}</div>
       <div class="ks">${W.part ? "Part week: targets scaled to the days in the plan. " : ""}${W.pieces.some((x) => x.r.rows.some((r) => r.away)) ? "Illness/travel days are left out. " : ""}Plan since ${dlong(P.start)}.</div></div>${stPill(W.status)}</div></section>
-  ${bySec.map(([s, l]) => `<section class="panel">${sec(s.name)}${l.map((x) => `<a class="prow tap" data-go="piece/${x.i}"><div class="row sp"><b>${esc(pLabel(x.p))}</b>${stPill(x.r.state)}</div>${pBar(x.r)}<div class="ks">${esc(paceLine(x, C))}</div></a>`).join("")}</section>`).join("")}
-  <section class="panel">${sec("Weeks met")}<div class="kv sm">${recent.length ? `${recent.filter((w) => w.status === "met").length}<small> of the last ${recent.length}</small>` : "–"}</div>
+  ${bySec.map(([s, l]) => `${secOpen(s.k)}${secHead(s.k, `<span class="psec-n">${l.filter((x) => x.r.state === "met" || x.r.state === "on").length} of ${l.length} on track</span>`)}${l.map((x) => pTile(x, C)).join("")}</section>`).join("")}
+  <section class="panel">${sec("Weeks met", info("Weeks met", "<p>Full Sun–Sat weeks where every piece was met. Weeks you replaced or ended the plan, and weeks paused by illness/travel mode, aren't counted either way.</p>"))}<div class="kv sm">${recent.length ? `${recent.filter((w) => w.status === "met").length}<small> of the last ${recent.length}</small>` : "–"}</div>
     <div class="ks">${recent.length ? "Full weeks scored met or missed. Replaced, ended and paused weeks aren't counted." : "Your first week is scored at the end of Saturday."}</div></section>
   ${H.weeks.length ? planWeeksPanel(H) : ""}
   <section class="panel wide"><div class="row wrap" style="gap:8px"><button class="btn" id="pl-edit">Edit or replace plan</button><button class="btn ghost" id="pl-end">End plan</button></div>
@@ -1429,8 +1446,8 @@ function PlanPiece(arg) {
     const shown = D.journal ? "" : D.kind === "count" ? (d && !r.future ? (D.fmtDay ? D.fmtDay(d) : "") : "") : v != null ? D.fmt(v) : r.future ? "" : "–";
     const mark = !r.covered ? `<span class="ks">not in plan</span>` : r.away ? `<span class="ks">paused</span>` : r.future ? `<span class="ks">to come</span>` : D.kind === "count" ? (v === true ? `<b class="c-green">✓</b>` : v === false ? `<span class="ks">✗</span>` : `<span class="ks">${D.journal ? "not logged" : "no data"}</span>`) : "";
     return `<tr${d ? ` class="tap" data-go="${D.journal ? "journal/" + r.date : "day/" + r.date}"` : ""}><td>${wday(r.date)} ${short(r.date)}</td><td>${shown}</td><td>${r.isToday && !mark.includes("✓") ? `<span class="ks">today</span> ` : ""}${mark}</td></tr>`; }).join("");
-  view.innerHTML = back() + `<h1 class="ptitle">${esc(pLabel(p))}</h1><div class="cols">
-  <section class="panel hero-d" style="--acc:${PLAN_COL}"><div class="row sp"><div><div class="kl">${secName(p.sec)} · this week</div><div class="huge">${x.r.has == null ? "–" : D.kind === "count" ? `${x.r.has}<small> of ${x.r.target}</small>` : D.kind === "total" ? `${fmtW(x.r.has)}<small> of ${fmtW(x.r.target)}</small>` : D.fmt(x.r.has)}</div>
+  view.innerHTML = back() + `<h1 class="ptitle">${esc(pTitle(p))}</h1><div class="ks psub">${secTag(p.sec)} Aim: ${esc(aimTxt(p))}</div><div class="cols">
+  <section class="panel hero-d" style="--acc:${SEC_UI[p.sec]?.c || PLAN_COL}"><div class="row sp"><div><div class="kl">This week · ${wkLbl(ws0)}</div><div class="huge">${x.r.has == null ? (x.r.sofar != null ? `${D.fmt(x.r.sofar)}<small> today so far</small>` : "–") : D.kind === "count" ? `${x.r.has}<small> of ${x.r.target}</small>` : D.kind === "total" ? `${fmtW(x.r.has)}<small> of ${fmtW(x.r.target)}</small>` : D.fmt(x.r.has)}</div>
     <div class="ks">${esc(paceLine(x, C))}</div></div>${stPill(x.r.state)}</div>${pBar(x.r)}</section>
   ${explain({ what: `${esc(D.label(p.v, C))}. ${esc(D.from)}`, todo: D.kind === "count" ? "Each day or evening that meets it is a tick; the week is met at the target. Behind just means fewer ticks than an even pace so far." : "The week is met when the total (or the average) reaches the target by the end of Saturday.", how: { inputs: { "Your usual (median of the last 8 full weeks)": u == null ? "no data" : fmtW(u), "Target this week": fmtW(x.r.target), "Days in the plan this week": x.r.nAct } } })}
   <section class="panel wide">${sec("Last 12 weeks")}${slot("pp")}<div class="ks">Your usual: <b>${u == null ? "–" : fmtW(u)}</b> a week (median of the last 8 full weeks).</div></section>
@@ -1464,28 +1481,24 @@ function PlanEdit(step) {
     if (f.cats) return cats.map((k) => `<option value="${k}" ${k === val ? "selected" : ""}>${ACT_CATS[k][2]}</option>`).join("");
     const o = []; for (let v = f.min; v <= f.max + 1e-9; v += f.step) o.push(`<option value="${v}" ${Math.abs(v - val) < 1e-9 ? "selected" : ""}>${esc(f.fmt(v))}</option>`); return o.join("");
   };
-  const usualTxt = (p, wk = true) => { const D = pieceDef(p.type), UI = usualInfo(p, C), u = UI.med; if (u == null) return D.journal ? "not logged yet" : "no data yet";
-    if (u === 0 && UI.withAny && !D.restLike) return wk ? `none most weeks (some in ${UI.withAny} of the last ${UI.weeks})` : `some in ${UI.withAny} of ${UI.weeks} weeks`;
-    if (u === 0 && !D.journal) return wk ? `none in the last ${UI.weeks} weeks` : "none lately";
-    const num = f1(u).replace(/\.0$/, ""), pw = wk ? " a week" : "";
-    return D.kind === "count" ? `${num} ${u === 1 ? D.unit.replace(/s$/, "") : D.unit}${pw}` : p.type === "act" ? `${num}${pw}` : D.kind === "total" ? `${f0(u)} min${pw}` : D.kind === "avg" ? `${D.fmt(u)}${wk ? (p.type === "steps" ? " a day" : " a night") : ""}` : D.fmt(u); };
   const row = (p, i) => { const D = pieceDef(p.type);
-    return `<div class="pedit"><div class="row sp"><b>${esc(pLabel(p))}</b><button class="btn ghost sm" data-rm="${i}" aria-label="Remove">Remove</button></div>
-      <div class="ks">${secName(p.sec)} · your usual ${esc(usualTxt(p))}</div>
+    return `<div class="ptile pedit" style="--sc:${SEC_UI[p.sec]?.c}"><div class="row sp"><span>${secTag(p.sec)}</span><button class="btn ghost sm" data-rm="${i}" aria-label="Remove ${esc(pTitle(p))}">Remove</button></div>
+      <div class="pt">${esc(pTitle(p))}</div><div class="pa">Aim: ${esc(aimTxt(p))}</div><div class="ks">Your usual: ${esc(usualTxt(p, C))}</div>
       <div class="row wrap pfields">${D.fields.map((f) => `<label class="pf"><span>${f.label}</span><select data-pi="${i}" data-pk="${f.k}">${opt(f, p.v[f.k])}</select></label>`).join("")}</div></div>`; };
   const pickBtn = (D) => { const sample = suggestPiece(D.type, C), dup = !D.journal && D.type !== "act" && have.has(pieceKey(sample));
-    return `<button class="btn ghost pick" data-add="${D.type}" ${full || dup ? "disabled" : ""}><span>${esc(D.pick)}</span><span class="ks">${dup ? "in your plan" : D.journal ? "from your journal" : "usual " + esc(usualTxt(sample, false))}</span></button>`; };
+    return `<button class="btn ghost pick" data-add="${D.type}" ${full || dup ? "disabled" : ""}><span class="padd" aria-hidden="true">${dup ? "✓" : "+"}</span><span>${esc(D.pick)}</span><span class="ks">${dup ? "in your plan" : D.journal ? "from your journal" : "usual " + esc(usualTxt(sample, C, false))}</span></button>`; };
   const W = planWarnings(D0, C, M), newJ = D0.filter((p) => pieceDef(p.type).journal && !J.tracked.includes(p.v.k)).map((p) => journalItem(p.v.k, J.custom).name);
   const same = cur && JSON.stringify(cur.pieces) === JSON.stringify(cleanPlan(D0, C));
   info("Building a plan", `<p>Pick up to ${MAX_PIECES} pieces. Each starts at your usual (the median of your last 8 full weeks); change the value with its picker. A piece above your usual is a new habit: one at a time sticks best, and Ember says so, but never stops you.</p><p>Nothing is saved until you press Start (or Review and replace, then confirm).</p>`);
   view.innerHTML = back() + `<h1 class="ptitle">${cur ? "Edit your plan" : "Build your plan"}</h1><div class="cols">
-  <section class="panel wide">${sec(`Your plan · ${D0.length} of ${MAX_PIECES}`)}${D0.length ? D0.map(row).join("") : `<div class="ks">Nothing picked yet. Add pieces below, or start from one of the quick starts.</div>`}
+  <section class="panel wide pyours" style="--acc:${PLAN_COL}">${sec(`Your plan · ${D0.length} of ${MAX_PIECES} pieces`)}${D0.length ? D0.map(row).join("") : `<div class="ks">Nothing picked yet. Add pieces below, or start from one of the quick starts.</div>`}
     ${W.length ? `<div class="notice" style="margin-top:10px">${W.map(esc).join("<br>")}</div>` : ""}
     ${newJ.length ? `<div class="ks" style="margin-top:8px">Adds to your evening journal: ${newJ.map(esc).join(", ")}. It stays tracked after the plan ends.</div>` : ""}
     <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="pe-go" ${!D0.length || same ? "disabled" : ""}>${cur ? "Review and replace" : "Start this plan"}</button>${D0.length ? `<button class="btn ghost" id="pe-clear">Clear</button>` : ""}</div>
     <div class="ks">${same ? "No changes yet." : cur ? "You'll see both plans before anything changes." : `Starts today (${dlong(M.today.date)}): this week is a part week.`}</div></section>
   ${!D0.length ? `<section class="panel wide">${sec("Quick starts")}${QUICK(C).map(([n, t], k) => `<button class="btn ghost pick qs" data-q="${k}"><span>${n}</span><span class="ks">${t}</span></button>`).join("")}<div class="ks">Built from your own last 8 weeks. You can change every piece before starting.</div></section>` : ""}
-  ${SECTIONS.map((s) => `<section class="panel">${sec("Add from " + s.name)}<div class="ks" style="margin-bottom:6px">${s.txt}</div>${[...new Set(CATALOG.filter((D) => D.sec === s.k).map((D) => D.grp))].map((g) => `${s.k === "metrics" ? `<div class="jsec">${g}</div>` : ""}${CATALOG.filter((D) => D.sec === s.k && D.grp === g).map(pickBtn).join("")}`).join("")}</section>`).join("")}
+  ${D0.length < MAX_PIECES ? `<h2 class="psec-title">Add a piece</h2>` : ""}
+  ${SECTIONS.map((s) => `${secOpen(s.k)}${secHead(s.k, "", esc(s.txt))}${[...new Set(CATALOG.filter((D) => D.sec === s.k).map((D) => D.grp))].map((g) => `${s.k === "metrics" ? `<div class="jsec">${g}</div>` : ""}${CATALOG.filter((D) => D.sec === s.k && D.grp === g).map(pickBtn).join("")}`).join("")}</section>`).join("")}
   </div>${Footer()}`;
   const redraw = () => PlanEdit();
   view.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { planDraft.pieces.splice(+b.dataset.rm, 1); redraw(); }));
@@ -1508,7 +1521,7 @@ function commitPlan() {
 }
 function PlanConfirm(cur, C) {
   const next = cleanPlan(planDraft.pieces, C); if (!cur || !next.length) { location.hash = "planedit"; return; }
-  const list = (ps) => ps.map((p) => `<li>${esc(pLabel(p))}</li>`).join("");
+  const list = (ps) => ps.map((p) => `<li>${secTag(p.sec)}<span><b>${esc(pTitle(p))}</b><span class="ks"> · ${esc(aimTxt(p))}</span></span></li>`).join("");
   view.innerHTML = back() + `<h1 class="ptitle">Replace your plan?</h1><div class="cols">
   <section class="panel">${sec("Current plan · since " + short(cur.start))}<ul class="plist">${list(cur.pieces)}</ul></section>
   <section class="panel" style="--acc:${PLAN_COL}">${sec("New plan · from today")}<ul class="plist">${list(next)}</ul></section>
@@ -1519,7 +1532,7 @@ function PlanConfirm(cur, C) {
 function PlanEnd(cur) {
   if (!cur) { location.hash = "plan"; return; }
   view.innerHTML = back() + `<h1 class="ptitle">End your plan?</h1><div class="cols">
-  <section class="panel wide"><ul class="plist">${cur.pieces.map((p) => `<li>${esc(pLabel(p))}</li>`).join("")}</ul>
+  <section class="panel wide"><ul class="plist">${cur.pieces.map((p) => `<li>${secTag(p.sec)}<span><b>${esc(pTitle(p))}</b><span class="ks"> · ${esc(aimTxt(p))}</span></span></li>`).join("")}</ul>
     <p class="ks">It ends today. This week is marked <b>ended</b>, never missed, and the plan stays in your history. Journal behaviours it added stay tracked.</p>
     <div class="row wrap" style="gap:8px"><button class="btn" id="pn-yes">End plan</button><button class="btn ghost" id="pn-no">Keep it</button></div></section></div>${Footer()}`;
   $("#pn-yes").onclick = () => { saveIn("plan", cur.id, { ...cur, end: M.today.date, endHow: "ended", endAt: new Date().toISOString() }); location.hash = "plan"; };
@@ -1533,7 +1546,7 @@ function weekPlanSection(ws) {
   const W = evalWeek(P, ws, C), canAct = cur && cur.id === P.id && wkBack === 0, kept = store.get("planKept", null) === ws;
   const head = W.status === "paused" ? "Paused" : W.status === "replaced" || W.status === "ended" ? `${W.status === "replaced" ? "Replaced" : "Ended"} mid-week` : `${W.met} of ${W.n} pieces met`;
   return `<section class="panel wide">${sec("Plan", stPill(W.status))}<div class="kv sm">${head}</div>
-    <table class="kv">${W.pieces.map((x, i) => `<tr${cur && cur.id === P.id ? ` class="tap" data-go="piece/${i}"` : ""}><td>${esc(pLabel(x.p))}</td><td>${stPill(x.r.state)}</td></tr>`).join("")}</table>
+    <div class="prev">${W.pieces.map((x, i) => `<div class="prev-r${cur && cur.id === P.id ? " tap" : ""}" style="--sc:${SEC_UI[x.p.sec]?.c}"${cur && cur.id === P.id ? ` data-go="piece/${i}"` : ""}><span class="psec-ic sm">${secIcon(x.p.sec, 14)}</span><span class="prev-t"><b>${esc(pTitle(x.p))}</b><span class="ks">${esc(aimTxt(x.p))}</span></span>${stPill(x.r.state)}</div>`).join("")}</div>
     ${canAct ? `<div class="ks" style="margin:8px 0 6px">For this week: Keep it as it is, step up the pieces you met${W.met ? "" : " (none were met, so there's nothing to step up)"}, or edit it.</div><div class="row wrap" style="gap:8px"><button class="btn ${kept ? "ghost" : ""}" id="wp-keep">${kept ? "Kept ✓" : "Keep"}</button><button class="btn ghost" id="wp-up" ${W.met ? "" : "disabled"}>Step up</button><button class="btn ghost" id="wp-edit">Edit</button></div>` : ""}</section>`;
 }
 function bindWeekPlan(ws) {

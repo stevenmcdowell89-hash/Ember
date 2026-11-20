@@ -59,66 +59,66 @@ const F = {
 };
 export const CATALOG = [
   // Metrics
-  { type: "sleepAvg", sec: "metrics", grp: "Sleep", pick: "Hours of sleep (a night, on average)", kind: "avg", unit: "min",
+  { type: "sleepAvg", title: () => "Hours of sleep", sec: "metrics", grp: "Sleep", pick: "Hours of sleep (a night, on average)", kind: "avg", unit: "min",
     fields: [{ k: "x", label: "Hours a night", min: 360, max: 540, step: 5, fmt: hmTxt }],
     day: (d) => (ok(d.total) ? d.total : null), fmt: hmTxt, label: (v) => `Sleep ${hmTxt(v.x)} a night`, short: (v) => `${hmTxt(v.x)} sleep`,
     from: "Garmin sleep: time asleep for each night, averaged over the nights in the week.", go: "m/sleep" },
-  { type: "asleepBy", sec: "metrics", grp: "Sleep", pick: "Asleep by a time, on N nights", kind: "count", unit: "nights",
+  { type: "asleepBy", title: (v) => `Asleep by ${clockTxt(v.t)}`, sec: "metrics", grp: "Sleep", pick: "Asleep by a time, on N nights", kind: "count", unit: "nights",
     fields: [F.bed, F.n(7, "Nights a week")], day: (d, v) => (ok(d.onset) ? d.onset <= v.t : null), fmtDay: (d) => (ok(d.onset) ? clockTxt(d.onset) : "–"),
     label: (v) => `Asleep by ${clockTxt(v.t)} on ${v.n} ${nights(v.n)}`, short: (v) => `Asleep by ${clockTxt(v.t)} ×${v.n}`,
     from: "Garmin sleep start for each night (judged the next morning).", go: "consistency" },
-  { type: "upBy", sec: "metrics", grp: "Sleep", pick: "Up by a time, on N mornings", kind: "count", unit: "mornings",
+  { type: "upBy", title: (v) => `Up by ${clockTxt(v.t)}`, sec: "metrics", grp: "Sleep", pick: "Up by a time, on N mornings", kind: "count", unit: "mornings",
     fields: [F.up, F.n(7, "Mornings a week")], day: (d, v) => (ok(d.wake) ? d.wake <= v.t : null), fmtDay: (d) => (ok(d.wake) ? clockTxt(d.wake) : "–"),
     label: (v) => `Up by ${clockTxt(v.t)} on ${v.n} ${v.n === 1 ? "morning" : "mornings"}`, short: (v) => `Up by ${clockTxt(v.t)} ×${v.n}`,
     from: "Garmin sleep end for each morning.", go: "consistency" },
-  { type: "sri", sec: "metrics", grp: "Sleep", pick: "Sleep regularity (SRI) at least", kind: "end", unit: "SRI",
+  { type: "sri", title: () => "Sleep regularity", sec: "metrics", grp: "Sleep", pick: "Sleep regularity (SRI) at least", kind: "end", unit: "SRI",
     fields: [{ k: "x", label: "Regularity (SRI)", min: 60, max: 95, step: 1, fmt: (v) => String(v) }],
     day: (d) => (ok(d.sri) ? d.sri : null), fmt: (v) => (ok(v) ? String(Math.round(v)) : "–"), label: (v) => `Sleep regularity ${v.x}+`, short: (v) => `Regularity ${v.x}+`,
     from: "Ember's sleep regularity index over the last 7 nights, read at the end of the week (Saturday).", go: "consistency" },
-  { type: "steps", sec: "metrics", grp: "Movement", pick: "Steps a day (on average)", kind: "avg", unit: "steps",
+  { type: "steps", title: () => "Daily steps", sec: "metrics", grp: "Movement", pick: "Steps a day (on average)", kind: "avg", unit: "steps",
     fields: [{ k: "x", label: "Steps a day", min: 3000, max: 20000, step: 500, fmt: n0 }],
     day: (d, v, c) => (ok(d.steps) && !(c?.today && d.date === c.today) ? d.steps : null), fmt: n0, label: (v) => `${n0(v.x)} steps a day`, short: (v) => `${n0(v.x)} steps`,
     from: "Garmin steps, averaged over the finished days of the week (today counts once it's over).", go: "m/steps" },
-  { type: "stepDays", sec: "metrics", grp: "Movement", pick: "Days over a step count", kind: "count", unit: "days",
+  { type: "stepDays", title: (v) => `${n0(v.x)}+ step days`, sec: "metrics", grp: "Movement", pick: "Days over a step count", kind: "count", unit: "days",
     fields: [{ k: "x", label: "Steps", min: 3000, max: 25000, step: 500, fmt: n0 }, F.n()], day: (d, v) => (ok(d.steps) ? d.steps >= v.x : null), fmtDay: (d) => n0(d.steps),
     label: (v) => `${n0(v.x)}+ steps on ${v.n} ${days(v.n)}`, short: (v) => `${n0(v.x)}+ steps ×${v.n}`, from: "Garmin steps for each day.", go: "m/steps" },
-  { type: "exMin", sec: "metrics", grp: "Training", pick: "Exercise minutes a week", kind: "total", unit: "min",
+  { type: "exMin", title: () => "Exercise minutes", sec: "metrics", grp: "Training", pick: "Exercise minutes a week", kind: "total", unit: "min",
     fields: [{ k: "x", label: "Minutes a week", min: 30, max: 900, step: 10, fmt: (v) => v + " min" }],
     day: (d) => actsOf(d).reduce((s, a) => s + (a.dur || 0), 0), fmt: (v) => (ok(v) ? Math.round(v) + " min" : "–"), label: (v) => `${v.x} min of exercise a week`, short: (v) => `${v.x} min exercise`,
     from: "The length of every session recorded on your watch.", go: "training" },
-  { type: "z45", sec: "metrics", grp: "Training", pick: "Heart rate zones 4–5 (minutes a week)", kind: "total", unit: "min",
+  { type: "z45", title: () => "Zones 4–5 minutes", sec: "metrics", grp: "Training", pick: "Heart rate zones 4–5 (minutes a week)", kind: "total", unit: "min",
     fields: [{ k: "x", label: "Minutes a week", min: 5, max: 180, step: 5, fmt: (v) => v + " min" }],
     day: (d) => d.z45 || 0, fmt: (v) => (ok(v) ? Math.round(v) + " min" : "–"), label: (v) => `${v.x} min in zones 4–5 a week`, short: (v) => `${v.x} min zone 4–5`,
     from: "Minutes in heart-rate zones 4–5 during recorded sessions.", go: "training" },
-  { type: "z13", sec: "metrics", grp: "Training", pick: "Heart rate zones 1–3 (minutes a week)", kind: "total", unit: "min",
+  { type: "z13", title: () => "Zones 1–3 minutes", sec: "metrics", grp: "Training", pick: "Heart rate zones 1–3 (minutes a week)", kind: "total", unit: "min",
     fields: [{ k: "x", label: "Minutes a week", min: 30, max: 900, step: 10, fmt: (v) => v + " min" }],
     day: (d) => d.z13 || 0, fmt: (v) => (ok(v) ? Math.round(v) + " min" : "–"), label: (v) => `${v.x} min in zones 1–3 a week`, short: (v) => `${v.x} min zone 1–3`,
     from: "Minutes in heart-rate zones 1–3 during recorded sessions.", go: "training" },
-  { type: "strengthMin", sec: "metrics", grp: "Training", pick: "Strength activity time (minutes a week)", kind: "total", unit: "min",
+  { type: "strengthMin", title: () => "Strength time", sec: "metrics", grp: "Training", pick: "Strength activity time (minutes a week)", kind: "total", unit: "min",
     fields: [{ k: "x", label: "Minutes a week", min: 15, max: 400, step: 5, fmt: (v) => v + " min" }],
     day: (d) => d.strengthMin || 0, fmt: (v) => (ok(v) ? Math.round(v) + " min" : "–"), label: (v) => `${v.x} min of strength a week`, short: (v) => `${v.x} min strength`,
     from: "The length of strength sessions recorded on your watch (Garmin's strength training type). Sets you log in Ember attach to those sessions, so a lift needs the watch session to count here.", go: "training" },
-  { type: "strainDays", sec: "metrics", grp: "Training", pick: "Days in your strain window", kind: "count", unit: "days",
+  { type: "strainDays", title: () => "Days in your strain window", sec: "metrics", grp: "Training", pick: "Days in your strain window", kind: "count", unit: "days",
     fields: [F.n()], day: (d) => (d.target?.state ? d.target.state === "in" : null), fmtDay: (d) => (ok(d.strain) ? d.strain.toFixed(1) : "–"),
     label: (v) => `In the strain window on ${v.n} ${days(v.n)}`, short: (v) => `Strain window ×${v.n}`,
     from: "Each day's strain against that day's target window (± 1). Today counts once you're in it; days in illness/travel mode don't count.", go: "target" },
-  { type: "restDays", sec: "metrics", grp: "Training", pick: "Rest days (no training session)", kind: "count", unit: "days",
+  { type: "restDays", title: () => "Rest days", sec: "metrics", grp: "Training", pick: "Rest days (no training session)", kind: "count", unit: "days",
     fields: [F.n(7)], day: (d) => isRest(d), fmtDay: (d) => (isRest(d) ? "rest" : actsOf(d).filter((a) => a.cat !== "walk").length + " session"),
     label: (v) => `${v.n} rest ${days(v.n)}`, short: (v) => `${v.n} rest ${days(v.n)}`,
     from: "Days with no recorded session other than a walk.", go: "training", restLike: true },
   // Behaviours (the journal)
-  { type: "jyes", sec: "behaviours", grp: "Journal", pick: "Do a behaviour on N evenings", kind: "count", unit: "evenings", journal: true,
+  { type: "jyes", title: (v, c) => journalItem(v.k, c?.custom).name, sec: "behaviours", grp: "Journal", pick: "Do a behaviour on N evenings", kind: "count", unit: "evenings", journal: true,
     fields: [{ k: "k", label: "Behaviour", journal: true }, F.n(7, "Evenings a week")],
     label: (v, c) => `${journalItem(v.k, c?.custom).name} on ${v.n} ${eves(v.n)}`, short: (v, c) => `${journalItem(v.k, c?.custom).name} ×${v.n}`,
     from: "Your evening journal: evenings you ticked it. Evenings you didn't log don't count either way.", go: "journal" },
-  { type: "jno", sec: "behaviours", grp: "Journal", pick: "Go without a behaviour on N evenings", kind: "count", unit: "evenings", journal: true,
+  { type: "jno", title: (v, c) => noName(v.k, c), sec: "behaviours", grp: "Journal", pick: "Go without a behaviour on N evenings", kind: "count", unit: "evenings", journal: true,
     fields: [{ k: "k", label: "Behaviour", journal: true }, F.n(7, "Evenings a week")],
     label: (v, c) => `${noName(v.k, c)} on ${v.n} ${eves(v.n)}`, short: (v, c) => `${noName(v.k, c)} ×${v.n}`,
     from: "Your evening journal: evenings you logged without ticking it. Evenings you didn't log don't count either way.", go: "journal" },
   // Activities
-  { type: "act", sec: "activities", grp: "Activities", pick: "Sessions of a type a week", kind: "total", unit: "sessions",
+  { type: "act", title: (v) => (v.cat === "any" ? "Training sessions" : ACT_CATS[v.cat] ? ACT_CATS[v.cat][2] + " sessions" : "Sessions").replace("Run sessions", "Runs").replace("Ride sessions", "Rides").replace("Walk sessions", "Recorded walks"), sec: "activities", grp: "Activities", pick: "Sessions of a type a week", kind: "total", unit: "sessions",
     fields: [{ k: "cat", label: "Type", cats: true }, { k: "n", label: "Sessions a week", min: 1, max: 14, step: 1, fmt: String }],
-    day: (d, v) => actsOf(d).filter((a) => v.cat === "any" ? a.cat !== "walk" : a.cat === v.cat).length, fmt: (v) => (ok(v) ? String(Math.round(v)) : "–"),
+    day: (d, v) => actsOf(d).filter((a) => v.cat === "any" ? a.cat !== "walk" : a.cat === v.cat).length, fmt: (v) => (ok(v) ? Math.round(v) + (Math.round(v) === 1 ? " session" : " sessions") : "–"),
     label: (v) => `${v.n} ${(ACT_CATS[v.cat] || ACT_CATS.other)[v.n === 1 ? 0 : 1]} a week`, short: (v) => `${v.n} ${(ACT_CATS[v.cat] || ACT_CATS.other)[v.n === 1 ? 0 : 1]}`,
     from: "Sessions recorded on your watch, by Garmin's activity type (any session = everything except walks).", go: "training", target: (v) => v.n },
 ];
@@ -200,8 +200,10 @@ export function evalPiece(p, ws, ctx, inPlan = () => true) {
   }
   if (D.kind === "avg") {
     const vals = act.map((r) => r.val).filter(ok), has = vals.length ? vals.reduce((s, x) => s + x, 0) / vals.length : null;
+    // v14.2: today's value so far (steps leave today out of the average until it's over), so a plan started today isn't "no data"
+    const tr = act.find((r) => r.isToday), sofar = tr?.d && !ok(tr.val) && D.day ? D.day(tr.d, p.v, {}) : null;
     const state = has == null ? (res.closed ? "missed" : "on") : has >= base - 1e-9 ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
-    return { ...res, target: base, has, n: vals.length, state };
+    return { ...res, target: base, has, n: vals.length, state, sofar: ok(sofar) ? sofar : null };
   }
   // "end": the last active day's value with data
   const last = act.filter((r) => ok(r.val)).pop(), has = last ? last.val : null;
@@ -298,18 +300,35 @@ export function planWarnings(pieces, ctx, M) {
   if (trainUp && d?.health?.level === "red") W.push("The health monitor shows possible illness this morning. Consider illness mode (it pauses the plan) before stepping training up.");
   return W;
 }
+// v14.2: the piece's name (title) and its aim as a short phrase, for the plan screens' two-line rows.
+export const pieceTitle = (p, c) => { const D = pieceDef(p.type); return D.title ? D.title(p.v, c) : D.label(p.v, c); };
+export function aimTxt(p) {
+  const D = pieceDef(p.type), v = p.v, t = tgtOf(p);
+  if (p.type === "act") return `${t} a week`;
+  if (D.kind === "count") return `${t} ${t === 1 ? D.unit.replace(/s$/, "") : D.unit} a week`;
+  if (D.kind === "total") return `${D.fmt(t)} a week`;
+  if (D.kind === "avg") return `${D.fmt(t)} ${p.type === "sleepAvg" ? "a night" : "a day"}, on average`;
+  return `${D.fmt(t)}+ at the end of the week`;
+}
 export const PIECE_STATE = { met: "done", on: "on track", behind: "behind", out: "out of reach", missed: "missed", paused: "paused", off: "not in plan" };
 // One line of pace for a piece in the current week.
+const p0 = (x) => x.p.type === "act";
 export function paceLine(x, ctx) {
   const D = pieceDef(x.p.type), r = x.r, v = x.p.v;
   if (r.state === "paused") return "Paused: illness/travel mode.";
   if (r.state === "off") return "Not part of the plan this week.";
   if (D.kind === "count") {
-    const u = D.unit;
+    const u = r.target === 1 ? D.unit.replace(/s$/, "") : D.unit;
     if (r.state === "met") return `${r.has} of ${r.target} ${u}: done for the week.`;
     if (r.state === "out") return `${r.has} of ${r.target} ${u}; ${r.left} ${r.left === 1 ? "day" : "days"} left, so this one can't be met this week.`;
     if (r.state === "missed") return `${r.has} of ${r.target} ${u}.`;
     return `${r.has} of ${r.target} ${u} so far · ${r.need} more in ${r.left} ${r.left === 1 ? "day" : "days"}.`;
+  }
+  if (D.kind === "total" && p0(x)) {
+    const u = r.target === 1 ? "session" : "sessions", n = (v) => Math.round(v);
+    if (r.state === "met") return `${n(r.has)} of ${r.target} ${u}: done for the week.`;
+    if (r.state === "missed") return `${n(r.has)} of ${r.target} ${u}.`;
+    return `${n(r.has)} of ${r.target} ${u} so far · ${n(r.need)} more${r.left ? ` in ${r.left} ${r.left === 1 ? "day" : "days"}` : ""}.`;
   }
   if (D.kind === "total") {
     const f = D.fmt;
@@ -318,6 +337,7 @@ export function paceLine(x, ctx) {
     return `${f(r.has)} of ${f(r.target)} so far · ${f(r.need)} to go${r.left ? ` in ${r.left} ${r.left === 1 ? "day" : "days"}` : ""}.`;
   }
   const f = D.fmt;
+  if (r.has == null && ok(r.sofar)) return `${f(r.sofar)} so far today. The average starts once today is over (finished days only).`;
   if (r.has == null) return r.state === "missed" ? "No data this week." : "No data yet this week.";
   return D.kind === "avg" ? `${f(r.has)} on average over ${r.n} ${r.n === 1 ? "day" : "days"} (aim ${f(r.target)}).` : `${f(r.has)} now (aim ${f(r.target)}+).`;
 }
