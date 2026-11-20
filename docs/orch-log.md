@@ -186,3 +186,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 14:38 UTC · orch session_01Rng7AJH4jnSdbURgQ6bU5Y (Opus) first poll: quiet; Status edited; worker r60 told; next 14:57
 - 20 Nov 14:56 UTC · v13.4 checked on real data (clean; coach fixes good; nudge would fire 18/30 days → back to worker); comment 6j3qXJx7FXX9g5Mg; replays $0.28. Orch $1.08, 15%.
 - 20 Nov 14:58 UTC · quiet (only 🤖 comments); worker r60 working (nudge re-tune); next 15:12 (trig_01JLK1toQVqXza7cTYLDXmKE).
+- 20 Nov 15:00 UTC · v13.5 (pattern library growing) checked clean; comment 6j3qc82q9J5vWcGg; nudge results resent to worker; next 15:12.
