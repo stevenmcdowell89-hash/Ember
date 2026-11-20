@@ -123,3 +123,11 @@ at peek; date arrows ×2 → night → Back = the day; routine Save → routines
 - Hardware back after a push into an already-open window still steps to what that window showed before (that entry exists
   in the browser's history); the in-app Back goes to the tab. A `postMessage` + `location.replace` from the SW would fix it.
 - Not tested on a real phone: touch drag uses the same pointer events (touch-action: none on the header).
+
+## Deployed (worker r66)
+- v16.0 deployed 21:30 UTC, version f4040c2b. Live stamp `v16.0 · build 2026-11-20 21:30`, sw `hd-v16.0` (curl-checked).
+- Live sample-mode check (412/800/1280): no page errors, no sideways scroll, no POSTs; `#brief/morning` redirects to Today+coach.
+  `scripts/test/live.cjs` needs his key (orchestrator runs it). Screens: https://claude.ai/artifact/B9ug6m3MqVDdw9Act6umrq
+- After the subagent: push bodies no longer say "brief"/"one move"; whole hard-set records shown as integers.
+- Hand-back comment 6j3vfrx6PgvfMGJ8; task in Needs me with C_Decision + C_Test (point 1 still open; todoTiles behind
+  TODO_TILES=false in app.js: flip it and remove the old rows when he picks revised A).
