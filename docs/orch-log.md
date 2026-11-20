@@ -176,3 +176,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 11:44 UTC · Steven 11:37 (6j3pWQh8hmpx3xr8): does C extend to intraday/evening? → answered 6j3pXRc8RFf2Rp7g (morning only now; can extend; 'extend now' starts it); next 11:59. Orch $6.49, 28%.
 - 20 Nov 12:00 UTC · quiet; next 12:15 (trig_019FuDiLiFrQ5nkw5tSJ6836). Orch $7.51, 30%.
 - 20 Nov 12:18 UTC · quiet; next 12:48. Orch $8.16, 31%.
+- 20 Nov 12:51 UTC · quiet; next 13:21. Orch $8.75, 33%.
