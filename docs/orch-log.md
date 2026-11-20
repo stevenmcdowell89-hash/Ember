@@ -191,3 +191,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 15:05 UTC · v3 handed back (Needs me C_Test, 6j3qcgwx7f3hCcX8); worker retired; Status: test v3.0. Next 15:12, then 30-min gaps.
 - 20 Nov 15:15 UTC · quiet; v3 Needs me C_Test (move verified in feed); next 15:46 (trig_011gxaan6ofUtbGtwck8JRju). Orch $3.97, 22%.
 - 20 Nov 15:47 UTC · quiet; next 16:17 (trig_01AXY5rbFcA4nKdwyhA6uEs2). Orch $4.51, 24%.
+- 20 Nov 16:14 UTC · Check now: Steven 16:07 v3 OK (close; softer wording → v5), 16:08 muscle map completed, 16:08 v4 rundown ask → Opus research worker session_01Rng7AJhyByf36K47zkEmSa (r62). Next 16:17.
