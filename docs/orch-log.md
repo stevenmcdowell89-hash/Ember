@@ -195,3 +195,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 16:18 UTC · quiet; r62 worker working (artifact 64fJWABtL15ka3673GTJG7 in progress); next 16:33 (trig_01SeCMVvYn4QL9BUVCibsraT).
 - 20 Nov 16:20 UTC · r62 v4 rundown back (6j3r3MwQFj4M8Q58, Needs me C_Decision, 5 calls); worker retired; Status updated. Next 16:33.
 - 20 Nov 16:34 UTC · quiet; v4 C_Decision + v3 C_Test with him; next 17:04 (trig_017doAkrMJXXpUi7bZrPwLZV).
+- 20 Nov 16:45 UTC · Again please: Steven 16:44 v4 (6j3r7g9JQ8JHCJ48) 'Every choice here needs explained better, there's not enough context' → relayed (now) to r62 worker session_01Rng7AJhyByf36K47zkEmSa; reply 6j3r7mPg43v4999g; v4 → In progress (C_Decision kept). 17:04 wake disabled; next 17:02 (trig_0125oneG7ECnT5Y2XQvETwbk).
