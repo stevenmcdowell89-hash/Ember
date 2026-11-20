@@ -161,3 +161,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 08:46 UTC · r55 research back: options A/B/C (B rec) on v3, C_Decision; waiting on Steven. Orch $8.79, 45%.
 - 20 Nov 08:52 UTC · quiet; waiting on A/B/C; next 09:23 (trig_01SUE9KHvXpG5Sqgt3msGbrc). Orch $9.69, 49%.
 - 20 Nov 09:24 UTC · Steven 09:20 asked C's downsides → r55 worker answering on task; next 09:40. Orch $10.47, 51%.
+- 20 Nov 09:26 UTC · r55 worker answered C downsides (comment 6j3mrVfrf9CfmFh8): revised pick hybrid B then C; Workers Paid $5/mo likely for C (asked him). Complete w/o comment = hybrid + Workers Paid. Next 09:40.

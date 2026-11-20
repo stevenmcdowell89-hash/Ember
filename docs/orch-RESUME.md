@@ -33,6 +33,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   **On his pick: build it with session_01Rng7AFCrPxSVcwSh8BZC7Y** (fresh, has the context; Opus 5.5 is fine, or a Fable worker if a new session is needed after 09:00). Orch 08:46: $8.79, 45%.
 - 08:52 quiet. **Pending send_later:** `trig_01SUE9KHvXpG5Sqgt3msGbrc` (09:23 UTC). Orch $9.69, 49%.
 - **09:20 Steven (v3, comment 6j3mqpqF34Jw73w8, not completed = discussion):** "What's the downside to C? Ai-Off version not being good is fine. It finding nothing is also fine if there's nothing to find" → relayed 09:24 to r55 worker session_01Rng7AFCrPxSVcwSh8BZC7Y to answer on the task (C downsides: false findings, inconsistency, timing, CF free-plan limits → ask before Workers Paid, cost, effort; revised pick). Keep C_Decision. **Pending send_later:** `trig_01RUBaAn8YYLuBGVighmfYdh` (09:40 UTC). Orch $10.47, 51%.
+  Answered 09:25 (6j3mrVfrf9CfmFh8): revised rec = **hybrid: B first, then C on B's checks**; C likely needs Workers Paid $5/mo (asked him); ~$7–11/mo AI; ~2 rounds. Complete w/o comment = hybrid with Workers Paid. Build with session_01Rng7AFCrPxSVcwSh8BZC7Y.
 
 ## HANDOVER 19 Nov 2026 23:45 UTC (from orchestrator session_01Rng7AEfuYqTA4T5mGJaXs5, depth 2 of 8, context ~60%, measured ~$15.5)
 
