@@ -4,7 +4,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## HANDOVER 20 Nov 2026 14:40 UTC (from orchestrator session_01Rng7AEUp4m75pTzLrEy62p, Fable, depth 4 of 8, context 45%, measured $14.56)
 
-**Read this first; older entries below are history.** Handed over early because **Steven ruled "Opus only" at 14:19** and this session was Fable. Successor is Opus 5.5 (depth 5): it can start workers and its own successor.
+**Read this first; older entries below are history.** Successor: **session_01Rng7AJH4jnSdbURgQ6bU5Y** (Opus 5.5, started 14:37; the running worker has been told this id; no Ember wake is pending from the old orchestrator). Handed over early because **Steven ruled "Opus only" at 14:19** and this session was Fable. Successor is Opus 5.5 (depth 5): it can start workers and its own successor.
 
 - **MODELS: OPUS 5.5 ONLY (`claude-opus-5-5`), never Fable**, for orchestrator, workers and subagents (Steven 14:19, comment 6j3qMXp7vp2Xhf28: "Going forward - Opus only. Nothing in this for Fable"). CLAUDE.md and orch-PROMPT say so. If Opus hits its usage limit: say so on the Status comment and wait; don't switch model.
 - **WAKE GAPS (Steven, 19 Nov 19:24):** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; no wakes 00:00–07:00 London (00:00 counts) → 07:05. His last Ember comment: **14:19 UTC**.
