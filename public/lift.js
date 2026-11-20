@@ -31,8 +31,8 @@ export const EXERCISES = {
   "lat-pulldown": E("Lat pulldown", ["back"], ["biceps", "rear-delts"], "compound", "machine"),
   "leg-press": E("Leg press", ["quads"], ["glutes"], "compound", "machine"),
   "kb-swing": E("KB swing", ["glutes", "hamstrings"], ["back", "forearms", "abs"], "compound", "kb", true),
-  "kb-clean-press": E("KB clean & press", ["front-delts", "triceps", "glutes"], ["hamstrings", "quads", "traps", "side-delts", "abs"], "compound", "kb", true),
-  "kb-clean": E("KB clean", ["glutes", "hamstrings"], ["traps", "back", "forearms", "quads"], "compound", "kb", true),
+  "kb-clean-press": E("KB clean & press", ["front-delts", "triceps", "glutes"], ["hamstrings", "traps", "side-delts", "abs"], "compound", "kb", true),
+  "kb-clean": E("KB clean", ["glutes", "hamstrings"], ["traps", "back", "forearms"], "compound", "kb", true),
   "kb-snatch": E("KB snatch", ["glutes", "hamstrings"], ["front-delts", "traps", "back", "forearms"], "compound", "kb", true),
   "kb-goblet": E("KB goblet squat", ["quads", "glutes"], ["abs"], "compound", "kb"),
   "kb-front-squat": E("KB front squat", ["quads", "glutes"], ["abs", "back"], "compound", "kb"),
@@ -108,25 +108,38 @@ export const exList = (L) => ({ ...EXERCISES, ...Object.fromEntries(Object.entri
 export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "x";
 const load = (it, s) => (+s.kg || 0) * (it.bells || 1);
 
-// One logged session (v15.0). Per exercise: sets done (reps > 0) × the effort credit = counted sets, at most SESSION_CAP.
-// Each main muscle gets the counted sets, each supporting muscle half; then each muscle is capped at SESSION_CAP for the
-// session. Kettlebell density blocks count the same way: the sets you did, rated once by the block's effort (the old
-// "kg moved ÷ a reference set" conversion is gone; it undercounted autoregulated KB work). byM = counted sets per muscle.
-// hard = the session's counted sets (sum over exercises), the "sets that counted" figure on the session page.
+// Complexes (v15.2): exercises done back to back as one round (e.g. the armor building complex: clean + press + front
+// squat) count ONCE per muscle per round, at the highest role any part gives it (main 1, else supporting ½), not summed.
+// An item's cx: true = done as a complex with the exercise above it, false = not. Unset (older logs): consecutive
+// kettlebell exercises with the same number of sets (2+), bells and weight are read as one complex.
+const sameW = (a, b) => (a.bells || 1) === (b.bells || 1) && +(a.sets?.[0]?.kg) === +(b.sets?.[0]?.kg);
+const nSets = (it) => (it.sets || []).filter((s) => +s.reps > 0).length;
+export function autoComplex(prev, it, EX) { const n = nSets(it); return EX[prev.ex]?.type === "kb" && EX[it.ex]?.type === "kb" && n >= 2 && nSets(prev) === n && sameW(prev, it); }
+export function complexGroups(items, EX) {
+  const g = []; items.forEach((it, i) => { const join = i > 0 && (it.cx === true || (it.cx == null && autoComplex(items[i - 1], it, EX))); if (join) g[g.length - 1].push(i); else g.push([i]); });
+  return g;
+}
+// One logged session. Per exercise (or per complex): rounds done (sets with reps) × the effort credit = counted sets, at
+// most SESSION_CAP. Each main muscle gets the counted sets, each supporting muscle half; a complex gives each muscle its
+// best role once per round. Then each muscle is capped at SESSION_CAP for the session. Kettlebell density blocks count
+// the same way: the sets you did, rated once by the block's effort. byM = counted sets per muscle.
+// hard = the session's counted sets (one per exercise or complex), the "sets counted" figure on the session page.
 export function sessionLift(log, EX) {
   if (!log || !log.items) return null;
-  let vol = 0, sets = 0, hard = 0; const raw = {}, items = [];
-  for (const it of log.items) {
-    const ex = EX[it.ex], ok = (it.sets || []).filter((s) => +s.reps > 0), n = ok.length, e = effOf(it), eu = e ?? DEFAULT_EFF;
-    const credit = effCredit(eu), counted = Math.min(SESSION_CAP, n * credit), mm = exMuscles(ex);
-    vol += ok.reduce((t, s) => t + load(it, s) * +s.reps, 0); sets += n; hard += counted;
-    for (const m of mm.main) raw[m] = (raw[m] || 0) + counted;
-    for (const m of mm.sup) raw[m] = (raw[m] || 0) + counted / 2;
-    items.push({ ex: it.ex, n, eff: e, effUsed: eu, credit, counted, block: it.block || null, main: mm.main, sup: mm.sup });
+  let vol = 0, sets = 0, hard = 0; const raw = {}, items = [], groups = complexGroups(log.items, EX);
+  for (const [gi, grp] of groups.entries()) {
+    const parts = grp.map((i) => { const it = log.items[i], ex = EX[it.ex], ok = (it.sets || []).filter((s) => +s.reps > 0), e = effOf(it);
+      vol += ok.reduce((t, s) => t + load(it, s) * +s.reps, 0); sets += ok.length; return { it, n: ok.length, e, eu: e ?? DEFAULT_EFF, mm: exMuscles(ex) }; });
+    const n = Math.min(...parts.map((p) => p.n)), eu = Math.max(...parts.map((p) => p.eu)), credit = effCredit(eu), counted = Math.min(SESSION_CAP, n * credit);
+    const role = {}; for (const p of parts) { for (const m of p.mm.sup) role[m] ||= 0.5; for (const m of p.mm.main) role[m] = 1; }
+    for (const [m, r] of Object.entries(role)) raw[m] = (raw[m] || 0) + counted * r;
+    hard += counted;
+    const main = Object.keys(role).filter((m) => role[m] === 1), sup = Object.keys(role).filter((m) => role[m] === 0.5);
+    for (const p of parts) items.push({ ex: p.it.ex, n: p.n, eff: p.e, effUsed: grp.length > 1 ? eu : p.eu, credit, counted, block: p.it.block || null, main: grp.length > 1 ? main : p.mm.main, sup: grp.length > 1 ? sup : p.mm.sup, cx: grp.length > 1 ? gi : null, cxN: grp.length });
   }
   const byM = {}, capped = [];
   for (const [m, v] of Object.entries(raw)) { byM[m] = Math.min(SESSION_CAP, v); if (v > SESSION_CAP + 1e-9) capped.push(m); }
-  return { vol: Math.round(vol), sets, hard: Math.round(hard * 10) / 10, byM, capped, items, defaultEff: log.items.some((it) => effOf(it) == null) };
+  return { vol: Math.round(vol), sets, hard: Math.round(hard * 10) / 10, byM, capped, items, groups, defaultEff: log.items.some((it) => effOf(it) == null) };
 }
 // Muscle part of strain (F-STRAIN-4, Heuristic; v15.0 KB fix). Per exercise: sets done × the strain effort share
 // (9–10 = 1.0, 7–8 = 0.75, 5–6 = 0.4, ≤ 4 = 0.15; no tap = 7), at most SESSION_CAP. Kettlebells now count like

@@ -22,7 +22,7 @@ const VP = [["phone", 412, 915], ["tablet", 800, 1280], ["desk", 1280, 800]].fil
     notes.push(`${vn} regions: ${await pg.$$eval(".bodymap .mreg", (e) => e.length)}`);
     await pg.click('[data-mv="hyper"]'); await pg.waitForTimeout(500); await shot("map-hyper");
     notes.push(`${vn} hyper on: ${await pg.$eval('[data-mv="hyper"]', (e) => e.classList.contains("on"))}, hash ${await pg.evaluate(() => location.hash)}`);
-    await pg.click('.bodymap .mreg[data-go="muscle/glutes"] ellipse'); await pg.waitForTimeout(800); await shot("muscle-glutes");
+    await pg.click('.bodymap .mreg[data-go="muscle/glutes"] path'); await pg.waitForTimeout(800); await shot("muscle-glutes");
     notes.push(`${vn} muscle page: ${await pg.evaluate(() => location.hash)} ${(await pg.$eval(".ptitle", (e) => e.innerText)).slice(0, 30)}`);
     await pg.click("#ms-sore"); await pg.waitForTimeout(500); notes.push(`${vn} sore: ${await pg.$eval("#ms-sore", (e) => e.innerText)}`);
     await pg.click('[data-mv="recovery"]').catch(() => {}); await go("muscles"); await pg.click('[data-mv="recovery"]'); await pg.waitForTimeout(400);

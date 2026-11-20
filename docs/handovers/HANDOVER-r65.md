@@ -46,3 +46,22 @@ Screens (sample data): https://claude.ai/artifact/QGcBoiwaCSYwSgbWYz2wsQ
 
 ## Git
 This checkout is a detached HEAD; push with `git push origin HEAD:main`.
+
+## v15.2 (deployed 20:47, version b2604da0): footer `v15.2 · build 2026-11-20 20:47`, sw `hd-v15.2`
+Steven 20:29 (comment 6j3vH8jhWMCFPqXg): "the graphic looks terrible" and "7 sets of kettlebell ABC's as the only thing
+that hit quads … you have 15 counted?".
+- **Why 15:** 17 Nov ABC logged as three exercises: front squat 7 (main) + clean 3.5 (quads supporting ½) = 10.5, capped
+  10; plus 20 Nov clean & press 10 counted × ½ (quads supporting) = 5. Total 15.
+- **Fix:** complexes (`complexGroups` in lift.js). Exercises done back to back as one round count once per muscle per
+  round at their best role (main 1, else ½), never summed; rounds = fewest sets among the parts; effort = the highest
+  part. Item `cx: true/false` (Log sets checkbox "Done as one complex with …"); unset = auto: consecutive KB exercises
+  with the same set count (2+), bells and weight. Quads removed from clean & press and clean (supporting).
+- **His numbers now:** 17 Nov counted 10.6 (bench 3.6 + ABC 7): quads 7, glutes 7, hamstrings 7, front delts 8.8,
+  triceps 8.8, chest 3.6, traps/back/forearms/abs/side delts 3.5. 20 Nov C&P: front delts, triceps, glutes 10;
+  hamstrings, traps, side delts, abs 5; no quads. 7-day totals: quads 7, glutes 17, triceps 18.8, front delts 18.8,
+  hamstrings 12, traps 8.5, side delts 8.5, abs 8.5, chest 3.6, back 3.5, forearms 3.5.
+- **Strain doesn't move** (170 and 63 units): strain counts the work in each lift, not the muscle map; a complex round is
+  three lifts of work.
+- **Body map redrawn:** anatomical front/back figure, Ember's own hand-drawn SVG paths (body outline + 14 muscles, drawn
+  on the left half and mirrored). No third-party art.
+- Tests: muscle.mjs 23. Shots at 412/800/1280: clean, no writes.

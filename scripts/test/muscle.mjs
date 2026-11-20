@@ -6,16 +6,21 @@ const EX = L.EXERCISES, rep = (k, kg, reps) => Array.from({ length: k }, () => (
 // His 17 Nov session (read-only copy): bench 4×10 (no tap), double KB clean 7×2 (2–3 left), press 7×1 (0–1), front squat 7×3 (2–3)
 const nov17 = { items: [{ ex: "bench", rir: null, sets: rep(4, 42.5, 10) }, { ex: "kb-clean", bells: 2, rir: "2-3", sets: rep(7, 24, 2) }, { ex: "kb-press", bells: 2, rir: "0-1", sets: rep(7, 24, 1) }, { ex: "kb-front-squat", bells: 2, rir: "2-3", sets: rep(7, 24, 3) }] };
 const S = L.sessionLift(nov17, EX);
-ok(near(S.hard, 24.6, 0.05), "17 Nov counts 24.6 sets (was 7.2): " + S.hard);
-ok(S.byM.glutes === 10 && S.capped.includes("glutes"), "glutes capped at 10");
+ok(near(S.hard, 10.6, 0.05), "17 Nov: bench 3.6 + one ABC complex 7 = 10.6 (was 7.2): " + S.hard);
+ok(JSON.stringify(S.groups) === "[[0],[1,2,3]]", "clean + press + front squat auto-read as one complex");
+ok(S.byM.quads === 7 && S.byM.glutes === 7 && S.byM.hamstrings === 7, "a complex round counts once per muscle: quads 7, not 7 + 3.5");
 ok(near(S.byM.chest, 3.6), "bench without a tap counts as effort 7 → 0.9 × 4");
-ok(near(S.byM["front-delts"], 7 + 1.8), "front delts: press main 7 + bench supporting ½ × 3.6");
+ok(near(S.byM["front-delts"], 7 + 1.8), "front delts: ABC press main 7 + bench supporting ½ × 3.6");
+const S20 = L.sessionLift({ items: [{ ex: "kb-clean-press", bells: 2, sets: rep(17, 20, 4) }] }, EX);
+ok(!S20.byM.quads && S20.byM["front-delts"] === 10, "clean & press: no quads");
+const sep = L.sessionLift({ items: nov17.items.map((it, i) => (i > 1 ? { ...it, cx: false } : it)) }, EX);
+ok(sep.groups.length === 4 && sep.byM.quads === 7 && near(sep.byM.glutes, 10), "cx:false splits the complex (glutes then sums: 7 + 7, capped 10)");
 ok(!S.byM["rear-delts"] && !S.byM.biceps && !S.byM.calves, "rear delts, biceps, calves get nothing");
 ok(L.effOf({ rir: "0-1" }) === 9 && L.effOf({ rir: "6+" }) === 4 && L.effOf({ eff: 7 }) === 7 && L.effOf({}) == null, "old reps-left → effort");
 ok(L.effCredit(10) === 1 && L.effCredit(8) === 1 && L.effCredit(7) === 0.9 && L.effCredit(6) === 0.7 && L.effCredit(5) === 0.7 && L.effCredit(4) === 0.5, "effort credit curve");
 // Steven's example: 100 clean & presses as 20 × 5, effort 7 → 10 main (capped), 5 supporting
 const dens = { items: [{ ex: "kb-clean-press", bells: 2, eff: 7, block: { min: 20 }, sets: rep(20, 24, 5) }] }, SD = L.sessionLift(dens, EX);
-ok(SD.byM["front-delts"] === 10 && SD.byM.triceps === 10 && SD.byM.glutes === 10 && SD.byM.hamstrings === 5 && SD.byM.traps === 5, "density block 20×5 @7 → 10 main, 5 supporting");
+ok(SD.byM["front-delts"] === 10 && SD.byM.triceps === 10 && SD.byM.glutes === 10 && SD.byM.hamstrings === 5 && SD.byM.traps === 5 && !SD.byM.quads, "density block 20×5 @7 → 10 main, 5 supporting");
 // legacy custom exercise (9 groups)
 const mm = L.exMuscles({ name: "x", muscles: ["shoulders", "core", "back"] });
 ok(mm.main.join() === "front-delts,abs,back" && mm.sup.join() === "side-delts", "old 9-group exercise maps to the 14");
@@ -25,7 +30,7 @@ ok(L.volZone("chest", 3) === "under" && L.volZone("chest", 5) === "building" && 
 // recovery: session ends at t0
 const t0 = Date.UTC(2026, 10, 17, 14, 0), H = 36e5, lift = { sets: { a: nov17 } }, ses = [{ id: "a", end: t0 }];
 const at = (h, sore = {}, today = null) => L.recovery(lift, EX, ses, t0 + h * H, sore, today);
-ok(at(10).glutes.state === "loaded" && at(37).glutes.state === "loaded" && at(60).glutes.state === "recovering" && at(97).glutes.state === "fresh", "glutes: big + >8 sets → 96 h window");
+ok(at(10).glutes.state === "loaded" && at(37).glutes.state === "loaded" && at(60).glutes.state === "recovering" && at(97).glutes.state === "fresh", "glutes: big, complex effort 9 (the press) → 96 h window");
 ok(at(20).chest.state === "loaded" && at(40).chest.state === "recovering" && at(73).chest.state === "fresh", "chest: big, 3.6 sets → 72 h");
 ok(at(10)["rear-delts"].state === "fresh" && at(10).biceps.state === "fresh", "untrained muscles stay fresh");
 ok(at(20).triceps.state === "loaded" && at(40).triceps.state === "recovering" && at(73).triceps.state === "fresh", "triceps: small, eff 9 → 72 h window");

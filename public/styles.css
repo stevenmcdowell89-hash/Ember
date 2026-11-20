@@ -818,3 +818,8 @@ a.ptile.tap:active { background: color-mix(in srgb, var(--panel2) 80%, var(--lin
 /* v15.1 Longevity lever → plan */
 .lvplan { display: grid; gap: 6px; margin-top: 10px; }
 .lvplan a { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel2); border: 1px solid var(--line2); border-left: 3px solid var(--teal, #4fc4c4); border-radius: 10px; padding: 8px 11px; color: inherit; text-decoration: none; font-size: 14px; }
+.lg-cx { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: var(--muted); margin: 6px 0 4px; } .lg-cx input { margin-top: 3px; }
+/* v15.2 anatomical body map */
+.bodymap .mbody { fill: var(--panel2); stroke: var(--line2); stroke-width: 1.2; stroke-linejoin: round; }
+.bodymap .mreg > path { stroke: color-mix(in srgb, var(--bg) 70%, transparent); stroke-width: 1; stroke-linejoin: round; }
+.bodymap { max-width: 520px; }
