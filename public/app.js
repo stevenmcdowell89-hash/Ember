@@ -41,7 +41,7 @@ async function loadData({ fresh = true } = {}) {
   catch (e) { if (!SRC) { SRC = sampleData(dayNum(new Date())); loadState = { status: "sample", msg: String(e.message) }; } else loadState = { status: "garmin", msg: "offline" }; }
   rebuild(); render(); setTimeout(storePatterns, 1500);
   // AI status (v12.0): once known, pages that can be re-worded (briefs, reports) render again; nothing waits for it
-  if (!isSample()) aiLoad().then(() => { if (aiOn() && /^#(brief|month|week)/.test(location.hash)) render(); });
+  if (!isSample()) aiLoad().then(() => { if (!aiOn()) return; if (/^#(month|week)/.test(location.hash)) render(); if (coachState.open && coachState.brief) openCoach(coachState.page, { brief: coachState.brief.kind, arg: coachState.brief.arg, snap: coachState.snap }); });
   // Opening the app asks the Worker for a fresh Garmin pull when the last one is over 10 minutes old (rate-limited server-side)
   if (fresh && !isSample()) {
     const age = Date.now() - Date.parse(SRC.sync?.last?.at || 0);
@@ -184,7 +184,7 @@ const dayWord = (date) => (date === M.today.date ? "Today" : date === M.days[M.d
 const curM = () => M; // Home shadows M with the model as it stood on the chosen day
 function Home(date) {
   const GM = curM(), idx = date ? GM.days.findIndex((q) => q.date === date) : GM.days.length - 1;
-  if (idx < 0 || (date && idx === GM.days.length - 1)) { location.hash = ""; return; }
+  if (idx < 0 || (date && idx === GM.days.length - 1)) { go("", { replace: true }); return; }
   const live = idx === GM.days.length - 1;
   const M = live ? GM : { ...GM, days: GM.days.slice(0, idx + 1), today: GM.days[idx] }; // the model as it stood that day
   const d = M.today, R = d.ready, P = planner(M), H = healthspan(M), y = M.days[M.days.length - 2], sl = d.total != null ? d : y, T = d.target;
@@ -259,7 +259,7 @@ function Home(date) {
   html += `</section></div>` + Footer();
   view.innerHTML = html; document.documentElement.style.setProperty("--state", scoreCol(R.score));
   const oc = $("#hchip"); if (oc) oc.onclick = (e) => { e.preventDefault(); openCoach(""); };
-  const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) location.hash = v >= GM.today.date ? "" : "d/" + v; };
+  const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) go(v >= GM.today.date ? "" : "d/" + v, { replace: true }); };
 const hrs = Array.from({ length: 24 }, (_, h) => h);
   charts.tc = (w) => chart({ w, x: hrs, h: 140, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
     bands: T ? [{ lo: T.lo, hi: T.hi, c: COL.blue, op: 0.16, label: "target" }] : [], yMax: Math.ceil(Math.max(T ? T.hi + 1 : 0, ...(typ || []).map(strainScale), ...(d.strainCurve || []).map(strainScale), 1) / 2) * 2,
@@ -304,7 +304,7 @@ function Readiness() {
   const ds = M.days.slice(-rdyRange);
   charts.rd = (w) => chart({ w, x: ds.map((q) => q.date), h: 210, yMin: 0, yMax: 100, ystep: 25, fmt: f0, unit: "%", series: [{ v: ds.map((q) => q.ready.score), c: COL.ink, label: "Readiness", w: 1.4, op: 0.5, dots: true, r: 3.4, colorFn: (v) => scoreCol(v), fmt: (v) => f0(v) + "%" }],
     bands: [{ lo: 67, hi: 100, c: COL.green, label: "good 67+" }, { lo: 34, hi: 67, c: COL.amber, op: 0.05 }, { lo: 0, hi: 34, c: COL.red, label: "poor < 34" }], avg: mean(ds.map((q) => q.ready.score)), you: ds.length - 1, youLabel: "today",
-    xfmt: (s, f) => (f ? dlabel(s) : ds.length <= 7 ? wday(s) : short(s)), onPick: (i) => (location.hash = "night/" + ds[i].date), caption: "Each dot is a morning, coloured by band. Tap one to see that night." });
+    xfmt: (s, f) => (f ? dlabel(s) : ds.length <= 7 ? wday(s) : short(s)), onPick: (i) => go("night/" + ds[i].date), caption: "Each dot is a morning, coloured by band. Tap one to see that night." });
   view.innerHTML = back(badge("Heuristic")) + `<h1 class="ptitle">Readiness</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${scoreCol(R.score)}"><div class="row" style="gap:16px">${ring((R.score ?? 0) / 100, scoreCol(R.score), 112, 9, `<div class="rv">${R.score ?? "–"}</div><div class="rl">%</div>`)}
     <div><div class="hero-w" style="color:${scoreCol(R.score)}">${readyWord(R.score)}</div><div class="ks">${dlong(d.date)}</div><div class="ks ${toneCls(lastNightLine(R).tone)}" style="margin-top:6px">${esc(lastNightLine(R).txt)}</div></div></div></section>
@@ -332,14 +332,14 @@ function Readiness() {
 // ---------- STRAIN TARGET (round 5) ----------
 let tgtRange = store.get("tgtRange", 30);
 function Target() {
-  const d = M.today, T = d.target; if (!T) { location.hash = ""; return; }
+  const d = M.today, T = d.target; if (!T) { go("", { replace: true }); return; }
   const typ = typicalCurve(d.date), hr = new Date().getHours(), typNow = typ ? strainScale(typ[Math.min(23, hr)]) : null;
   const ds = M.days.slice(-tgtRange), past = ds.slice(0, -1).filter((q) => q.target?.state), cnt = (k) => past.filter((q) => q.target.state === k).length;
   const sCol = (q) => (q.target?.state === "in" ? COL.green : q.target?.state === "over" ? COL.orange : COL.muted);
   charts.tg = (w) => chart({ w, x: ds.map((q) => q.date), h: 220, yMin: 0, fmt: f1, unit: "strain", xfmt: (s, f) => (f ? dlabel(s) : ds.length <= 14 ? wday(s) : short(s)),
     series: [{ range: [ds.map((q) => q.target?.lo ?? null), ds.map((q) => q.target?.hi ?? null)], c: COL.muted, label: "Target", op: 0.3, fmt: f1, colorFn: (i) => TGT_COL[ds[i].target?.step ?? 1] },
       { v: ds.map((q) => q.strain), c: DOM.strain, label: "Strain", dots: true, r: 4, w: 0.01, op: 0, fmt: f1, colorFn: (v, i) => sCol(ds[i]) }],
-    you: ds.length - 1, youLabel: "today", onPick: (i) => (location.hash = "day/" + ds[i].date), caption: "Bars: each day's target window, the target ± 1 (red Recover, amber Maintain, green Build). Dots: the strain you did; green = in the window, orange = over, grey = under. Tap a day to open it." });
+    you: ds.length - 1, youLabel: "today", onPick: (i) => go("day/" + ds[i].date), caption: "Bars: each day's target window, the target ± 1 (red Recover, amber Maintain, green Build). Dots: the strain you did; green = in the window, orange = over, grey = under. Tap a day to open it." });
   const why = `<div class="ex-h">Why a number, not a band</div><p>Two Moderate mornings aren't the same: a 40 and a 65 ask for different days. So the target is a number that rises with your readiness score, and the label (Recover, Maintain, Build) is only a name for where it sits. Aim for the number; landing within 1 of it counts as hitting it.</p>
     <div class="ex-h">Why no load-ratio cut</div><p>Earlier versions lowered the target when this week's load ran well above your usual. That mostly counted the same thing twice: if recent training is too much, it shows up in your HRV, resting HR and sleep, and readiness lowers the target. The load ratio is still on the Load page for you to use yourself.</p>
     <div class="ex-h">The fixed ranges</div><p>Recover 4.5–7.5, Maintain 7.5–13, Build 12–15. They don't move with how much you've trained. What changes is the strain number, which is measured against your own heart-rate reserve, so as you get fitter the same session gives less strain. Strain counts the whole day, so walking about and normal life count towards it too.</p>`;
@@ -441,7 +441,7 @@ function stressChart(date, I, w, win) {
     bands: [{ lo: 30, hi: 999, c: COL.orange, op: 0.06, label: "high" }], caption: "Estimate: heart rate above resting while awake and not in a session, smoothed over 10 min. Walking raises it too. Blue = calm, amber = medium, orange = high." });
 }
 async function DayView(date) {
-  const d = M.byDate[date]; if (!d) { location.hash = "day/" + M.today.date; return; }
+  const d = M.byDate[date]; if (!d) { NotFound("That day isn't in Ember's history."); return; }
   view.innerHTML = `<div class="loading">Loading ${dlabel(date)}…</div>`;
   const I = await intraday(date); if (location.hash.slice(1) !== "day/" + date) return;
   const isToday = date === M.today.date, idx = M.days.indexOf(d), prev = M.days[idx - 1], next = M.days[idx + 1];
@@ -479,13 +479,13 @@ async function DayView(date) {
   mount();
   view.querySelectorAll("[data-win]").forEach((b) => (b.onclick = () => { dayWin = +b.dataset.win; store.set("dayWin2", dayWin); dayPan = null; render(); }));
   const pan = $("#pan"); if (pan) { pan.onchange = () => { dayPan = +pan.value; render(); }; $("#panL").onclick = () => { dayPan = Math.max(0, dayPan - len / 2); render(); }; $("#panR").onclick = () => { dayPan = Math.min(maxStart, dayPan + len / 2); render(); }; }
-  $("#dpick").onchange = (e) => { if (e.target.value) location.hash = "day/" + e.target.value; };
+  $("#dpick").onchange = (e) => { if (e.target.value) go("day/" + e.target.value, { replace: true }); };
 }
 
 // ---------- NIGHT: one night of sleep, every sub-score explained ----------
 const Q_COL = { EXCELLENT: COL.green, GOOD: COL.green, FAIR: COL.amber, POOR: COL.red };
 function Night(date) {
-  const d = M.byDate[date]; if (!d) { location.hash = ""; return; }
+  const d = M.byDate[date]; if (!d) { NotFound("That night isn't in Ember's history."); return; }
   const idx = M.days.indexOf(d), prev = M.days[idx - 1], next = M.days[idx + 1], q = d.sQ || {}, need = d.sleepNeedG || planner(M).need;
   const navh = `<div class="pagehead"><button class="btn ghost sm" data-back>‹ Back</button><div class="datenav"><button class="btn ghost sm" ${prev ? `data-go="night/${prev.date}"` : "disabled"}>‹</button><label class="datepick">Night to ${dlabel(date)}<input type="date" id="npick" value="${date}" min="${M.days[0].date}" max="${M.today.date}"></label><button class="btn ghost sm" ${next ? `data-go="night/${next.date}"` : "disabled"}>›</button></div></div>`;
   if (d.total == null) { view.innerHTML = navh + `<h1 class="ptitle">Sleep</h1><div class="panel ks">No sleep recorded for this night (the watch may not have been worn).</div>` + Footer(); bindPick("npick", "night/"); return; }
@@ -517,7 +517,7 @@ function Night(date) {
   view.innerHTML = view.innerHTML.replace("<!--WHYS-->", info("Why each sub-score matters", whys.join("")));
   bindPick("npick", "night/");
 }
-const bindPick = (id, prefix) => { const el = $("#" + id); if (el) el.onchange = (e) => { if (e.target.value) location.hash = prefix + e.target.value; }; };
+const bindPick = (id, prefix) => { const el = $("#" + id); if (el) el.onchange = (e) => { if (e.target.value) go(prefix + e.target.value, { replace: true }); }; };
 
 // ---------- METRIC pages: explainer first, then the trend ----------
 const RANGES = [["7d", 7], ["14d", 14], ["1M", 30], ["3M", 91], ["6M", 182], ["1Y", 365], ["All", 9999]];
@@ -580,7 +580,7 @@ const METRICS = {
   muscle: { name: "Muscle mass", unit: "kg", c: COL.green, fnD: () => weightAt("muscleKg"), fmt: f1, connect: true, ev: "Presentation", good: "up", what: "From your Index scale (bioimpedance).", caption: "Dots: weigh-ins, joined." },
 };
 async function Metric(key) {
-  const m = METRICS[key]; if (!m) { location.hash = ""; return; }
+  const m = METRICS[key]; if (!m) { NotFound("Ember has no page for that measure."); return; }
   const fn = m.fnD ? m.fnD() : m.fn, nDays = RANGES.find((r) => r[0] === range)[1];
   const endIdx = anchor ? Math.max(0, M.days.findIndex((d) => d.date >= anchor)) : M.days.length - 1;
   const ei = endIdx < 0 ? M.days.length - 1 : endIdx, si = Math.max(0, ei - Math.min(nDays, M.days.length) + 1);
@@ -601,7 +601,7 @@ async function Metric(key) {
     else ser.push({ v, c: m.c, label: weekly ? "Weekly avg" : "Day", dots: true, connect: m.connect, fmt: m.fmt, r: weekly ? 2.4 : ds.length > 40 ? 2.2 : 3, w: 1.4, op: m.connect ? 1 : 0.55 });
   }
   const daily = ds.map(fn), cur = daily.filter((q) => q != null), avg = mean(cur), avgShown = m.sum && weekly ? mean(v) : mean(v.filter((q) => q != null));
-  const pickIdx = (i) => { if (weekly) { anchor = addDays(groups[i][0].date, 6) > M.today.date ? M.today.date : addDays(groups[i][0].date, 6); range = "7d"; store.set("range", range); render(); } else if (m.pickNight) location.hash = "night/" + x[i]; else if (m.pickDay) location.hash = "day/" + x[i]; };
+  const pickIdx = (i) => { if (weekly) { anchor = addDays(groups[i][0].date, 6) > M.today.date ? M.today.date : addDays(groups[i][0].date, 6); range = "7d"; store.set("range", range); render(); } else if (m.pickNight) go("night/" + x[i]); else if (m.pickDay) go("day/" + x[i]); };
   charts.main = (w) => chart({ w, x, series: ser, env, envC: m.c, bands: m.bands || [], fmt: m.fmt, yfmt: m.yfmt, yMin: m.yMin, yMax: m.yMax, h: 240, unit: m.unit || "", avg: m.stackMix ? null : avgShown, avgFmt: m.fmt,
     you: anchor ? null : v.length - 1, youLabel: weekly ? "this week" : "today", onPick: weekly || m.pickDay || m.pickNight ? pickIdx : null,
     xfmt: (s, full) => (full ? (weekly ? "Week of " + short(s) : dlabel(s)) : ds.length <= 7 ? wday(s) : ds.length > 200 ? monthY(s) : short(s)),
@@ -665,7 +665,7 @@ function Sleep() {
   const hrs = (k) => ds.map((q) => (q[k] == null ? null : q[k] / 60));
   charts.dur = (w) => chart({ w, x: ds.map((q) => q.date), xfmt: (s, f) => (f ? dlabel(s) : wday(s)), h: 190, yfmt: (v) => f0(v) + "h", fmt: (v) => hm(v * 60), unit: "hours", yMin: 0, ystep: 2,
     series: [{ v: hrs("deep"), c: STG.deep, label: "Deep", bars: true, stack: true }, { v: hrs("light"), c: STG.light, label: "Light", bars: true, stack: true }, { v: hrs("rem"), c: STG.rem, label: "REM", bars: true, stack: true }],
-    bands: [{ lo: 7, hi: 9, c: COL.green, label: "7–9 h" }], avg: mean(ds.map((q) => (q.total == null ? null : q.total / 60))), you: ds.length - 1, youLabel: "last night", onPick: (i) => (location.hash = "night/" + ds[i].date), caption: "Stacked stages per night. Green band = 7–9 h. Tap a night for its detail." });
+    bands: [{ lo: 7, hi: 9, c: COL.green, label: "7–9 h" }], avg: mean(ds.map((q) => (q.total == null ? null : q.total / 60))), you: ds.length - 1, youLabel: "last night", onPick: (i) => go("night/" + ds[i].date), caption: "Stacked stages per night. Green band = 7–9 h. Tap a night for its detail." });
   view.innerHTML = `<h1 class="ptitle">Sleep</h1><div class="cols">
   <a class="panel tap hero-d sleepc" data-go="night/${d.date}" style="--acc:${DOM.sleep}">${sec("Last night", more("details ›"))}<div class="row sp"><div><div class="huge">${hmL(d.total)}</div><div class="ks">${clock(d.onset)} → ${clock(d.wake)} · ${f0((d.total / need) * 100)}% of need</div></div><div class="r"><div class="kl">of need</div><div class="kv" style="color:${DOM.sleep}">${f0((d.total / need) * 100)}%</div></div></div>
     <div class="stack tall">${[["deep", STG.deep], ["light", STG.light], ["rem", STG.rem], ["awake", STG.awake]].map(([k, c]) => `<i style="flex:${d[k] || 0};background:${c}"></i>`).join("")}</div>
@@ -746,13 +746,16 @@ function Training() {
   charts.wk = (w) => chart({ w, x: weeks.map((w) => w[0].date), h: 180, unit: "TRIMP/week", series: cats.map((c) => ({ v: weeks.map((w) => w.flatMap((q) => q.acts).filter((a) => a.cat === c).reduce((s, a) => s + a.load, 0)), c: CAT_COL[c], label: CATS[c], bars: true, stack: true, fmt: f0 })), fmt: f0, avg: mean(wkTot), you: weeks.length - 1, youLabel: "this week", xfmt: (s, f) => (f ? "Week of " + short(s) : short(s)), caption: "Weekly load, stacked by sport." });
   const z = [0, 0, 0, 0, 0]; M.days.slice(-28).flatMap((q) => q.acts).forEach((a) => a.zones.forEach((s, k) => (z[k] += s / 60)));
   const zt = z.reduce((s, q) => s + q, 0) || 1, zc = [COL.blue, COL.green, COL.amber, COL.orange, COL.red];
-  const list = M.acts.slice().reverse().filter((a) => actFilter === "all" || a.cat === actFilter).slice(0, 40);
-  view.innerHTML = `<h1 class="ptitle">Training</h1><div class="row wrap" style="gap:8px;margin:-4px 0 12px"><a class="btn ghost sm" data-go="routines">Routines ›</a><a class="btn ghost sm" data-go="exercises">Exercise list ›</a><a class="btn ghost sm" data-go="maxes">Maxes ›</a><a class="btn ghost sm" data-go="muscles">Muscle map ›</a></div><div class="cols">
+  const list = M.acts.slice().reverse().filter((a) => actFilter === "all" || a.cat === actFilter).slice(0, 40), SS = strengthSummary(), RB = recordBook();
+  view.innerHTML = `<h1 class="ptitle">Training</h1><div class="cols">
+  <section class="pair wide">
+    <a class="panel tap half" data-go="strength"><div class="row sp"><span class="clbl">Strength</span><span class="more">›</span></div><span class="hv">${f0(SS.hard)}<small>hard sets</small></span>${SS.chips}<div class="ks">last 7 days · ${SS.inR} of ${MUSCLES.length} muscles in range</div></a>
+    <a class="panel tap half" data-go="records"><div class="row sp"><span class="clbl">Records</span><span class="more">›</span></div>${RB.newOnes.length ? `<span class="hv">${RB.newOnes.length}<small>new</small></span><div class="ks">in the last 30 days · latest: ${esc(recLatest(RB))}</div>` : `<span class="hv sm">${esc(recLatest(RB) || "–")}</span><div class="ks">your most recent record</div>`}</a>
+  </section>
   <a class="panel tap" data-go="load">${sec("Load ratio", more("what it means ›"))}<div class="row" style="gap:14px"><div class="hero-num sm" style="color:${st(d)}">${f2(d.ratio)}<small>×</small></div><div class="ks">This week against your last month. ${d.ratio == null ? "" : d.ratio < 0.8 ? "Backing off." : d.ratio <= 1.3 ? "Within your normal band." : d.ratio <= 1.5 ? "Building above your normal." : "A sharp ramp-up."}</div></div>${slot("ac")}</a>
   <a class="panel tap" data-go="m/load">${sec("Weekly load by sport", more("12 weeks ›"))}${slot("wk")}${legend(cats.map((c) => [CAT_COL[c], CATS[c]]))}</a>
   <section class="panel">${sec("Time in zones · 28 days", `<span class="row" style="gap:8px">${more(`${f0(zt)} min`)}${info("Time in zones", "<p>Zones 1–3 build your aerobic base, and most of your time should be there. Zones 4–5 are hard efforts. These are Garmin's zones for you" + (M.Z.method === "LACTATE_THRESHOLD" ? ", set from your lactate threshold" : "") + ".</p>")}</span>`)}<div class="stack tall">${z.map((q, k) => `<i style="flex:${q};background:${zc[k]}"></i>`).join("")}</div>
     <div class="legend">${z.map((q, k) => `<span><i style="background:${zc[k]}"></i>Z${k + 1} ${f0(q)}′</span>`).join("")}</div><div class="ks">Zone floors: ${M.Z.floors.join(" / ")} bpm</div></section>
-  <section class="panel">${sec("Records" + (actFilter !== "all" ? " · " + CATS[actFilter] : ""))}${Records(actFilter === "all" ? (cats.includes("padel") ? "padel" : cats[0]) : actFilter)}</section>
   <section class="panel wide">${sec("Sessions")}<div class="seg chips" id="af">${["all", ...cats].map((c) => `<button data-c="${c}" class="${actFilter === c ? "on" : ""}">${c === "all" ? "All" : CATS[c]}</button>`).join("")}</div><div class="list">${list.map(actRow).join("")}</div></section>
   </div>${Footer()}`;
   mount();
@@ -840,7 +843,7 @@ function Muscles() {
   view.querySelectorAll("[data-mv]").forEach((b) => (b.onclick = () => { store.set("musView", b.dataset.mv); const y = scrollY; render(); scrollTo(0, y); }));
 }
 function MuscleWeek(m) {
-  const mi = muscleOf(m); if (!mi) { location.hash = "muscles"; return; }
+  const mi = muscleOf(m); if (!mi) { NotFound("Ember has no page for that muscle."); return; }
   const { L, EX, rec, wk, W, sessions } = muscleData(), o = rec[m], v7 = wk[m] || 0, z = volZone(mi, v7);
   const vals = W.map((w) => w.byM[m] || 0), first = W.findIndex((w) => w.n > 0);
   charts.mw = (w) => chart({ w, x: W.map((q) => q.from), h: 190, fmt: f1, unit: "sets", yMin: 0, yMax: Math.max(mi.mrv[1], ...vals) * 1.05, series: [{ v: vals, c: COL.violet, label: mi.name, bars: true, fmt: f1 }], bands: [{ lo: mi.mav[0], hi: mi.mav[1], c: COL.green, op: 0.14, label: "guideline (MAV)" }], you: W.length - 1, youLabel: "this week", xfmt: (s, f) => (f ? "Week of " + short(s) : short(s)),
@@ -860,11 +863,93 @@ function MuscleWeek(m) {
   mount();
   $("#ms-sore").onclick = () => { const cur = (L.sore[M.today.date]?.m || []).filter((q) => q !== m); saveInput("sore", M.today.date, { m: sore ? cur : [...cur, m] }); render(); };
 }
-const REC = [["Longest", (a) => a.dur, (v) => Math.round(v) + " min"], ["Longest distance", (a) => a.dist, (v) => v.toFixed(2) + " km"], ["Highest load", (a) => a.load, f0], ["Highest avg HR", (a) => a.avgHR, (v) => f0(v) + " bpm"], ["Most zone 4–5", (a) => a.z45, (v) => f1(v) + " min"]];
-function Records(cat) {
-  if (!cat) return ""; const as = M.acts.filter((a) => a.cat === cat);
-  const rs = REC.map(([l, fn, fmt]) => { let best = null; for (const a of as) { const v = fn(a); if (v != null && (!best || v > best.v)) best = { a, v }; } return best && { l, fmt, ...best }; }).filter(Boolean);
-  return `<table class="kv">${rs.map((r) => `<tr><td>${r.l}</td><td><a class="link" data-go="act/${r.a.id}">${r.fmt(r.v)}</a> <span class="ks">${short(r.a.date)}</span></td></tr>`).join("")}</table><div class="ks">${CATS[cat]} · since ${short(M.days[0].date)} ${D(M.days[0].date).getUTCFullYear()}</div>`;
+// ---------- RECORDS (v16.0, r66; Steven 20 Nov 20:14: "The 'records' section is odd and very very limited") ----------
+// Its own page: a "new in the last 30 days" strip, then one section per sport he has done (CATS order), each with the
+// measures that suit it, best plus 2nd and 3rd. Strength adds the best estimated 1-rep max per lift (the Maxes code).
+// The sessions filter on Training no longer touches it. Pace uses the whole-session average (Garmin gives no splits).
+const NOUN = { strength: "strength session", padel: "padel", run: "run", ride: "ride", walk: "walk", other: "session" };
+const kmF = (v) => (v >= 10 ? f1(v) : v.toFixed(2)) + " km", minF0 = (v) => cdur(v), bpmF = (v) => f0(v) + " bpm";
+const REC_M = {
+  dist: { l: "Longest distance", fn: (a) => a.dist, fmt: kmF, pill: (c) => `Longest ${NOUN[c]}` },
+  dur: { l: "Longest", fn: (a) => a.dur, fmt: minF0, pill: (c) => (["run", "ride", "walk"].includes(c) ? `Longest ${NOUN[c]} by time` : `Longest ${NOUN[c]}`) },
+  durT: { l: "Longest time", fn: (a) => a.dur, fmt: minF0, pill: (c) => `Longest ${NOUN[c]} by time` },
+  pace5: { l: "Fastest pace, 5 km+", fn: (a) => (a.dist >= 5 && a.dur > 0 ? a.dur / a.dist : null), fmt: (v) => paceFmt(v) + " /km", low: true, pill: () => "Fastest 5 km+ run" },
+  paceW: { l: "Fastest pace, 3 km+", fn: (a) => (a.dist >= 3 && a.dur > 0 ? a.dur / a.dist : null), fmt: (v) => paceFmt(v) + " /km", low: true, pill: () => "Fastest walk" },
+  speed: { l: "Highest avg speed", fn: (a) => (a.dist > 1 && a.dur > 0 ? a.dist / (a.dur / 60) : null), fmt: (v) => f1(v) + " km/h", pill: () => "Fastest ride" },
+  strain: { l: "Highest strain", fn: (a) => a.wStrain, fmt: f1, pill: (c) => `Highest-strain ${NOUN[c]}` },
+  load: { l: "Highest load", fn: (a) => a.load, fmt: (v) => f0(v) + " TRIMP", pill: (c) => `Highest-load ${NOUN[c]}` },
+  z45: { l: "Most zone 4–5", fn: (a) => a.z45, fmt: minF0, pill: (c) => `Most zone 4–5 · ${NOUN[c]}` },
+  hr: { l: "Highest avg HR", fn: (a) => a.avgHR, fmt: bpmF, pill: (c) => `Highest avg HR · ${NOUN[c]}` },
+  hard: { l: "Most hard sets in a session", fn: (a) => a.lift?.hard, fmt: f1, pill: () => "Most hard sets" },
+};
+const REC_FOR = { run: ["dist", "durT", "pace5", "strain"], ride: ["dist", "durT", "speed", "strain"], walk: ["dist", "durT", "paceW", "strain"], padel: ["dur", "strain", "z45", "hr"], other: ["dur", "strain", "z45", "hr"], strength: ["hard", "dur", "load"] };
+let recMemo = null;
+function recordBook() {
+  if (recMemo && recMemo.M === M) return recMemo.R;
+  const from30 = addDays(M.today.date, -30), R = { cats: [], newOnes: [], byAct: {} };
+  for (const c of Object.keys(CATS)) {
+    const as = M.acts.filter((a) => a.cat === c); if (!as.length) continue;
+    const ms = (REC_FOR[c] || REC_FOR.other).map((k) => {
+      const m = REC_M[k], vs = as.map((a) => ({ a, v: m.fn(a) })).filter((x) => x.v != null && Number.isFinite(x.v) && x.v > 0);
+      if (!vs.length) return null; // no data for this measure (e.g. no distance on padel): skip it
+      vs.sort((x, y) => (m.low ? x.v - y.v : y.v - x.v) || (x.a.date < y.a.date ? -1 : 1)); // ties: the first to set it holds it
+      const top = vs.slice(0, 3), r = { k, m, top, pill: m.pill(c), isNew: top[0].a.date >= from30 };
+      (R.byAct[top[0].a.id] ||= []).push(r.pill); if (r.isNew) R.newOnes.push({ c, r });
+      return r;
+    }).filter(Boolean);
+    R.cats.push({ c, n: as.length, ms });
+  }
+  // strength: best estimated 1-rep max per lift, from the Maxes code (training max, rep-max test or logged sets)
+  try {
+    const L = LI(), EX = exList(L), MX = maxes(L, actDateOf, M.today.date);
+    R.lifts = Object.keys(MX).filter((k) => MX[k].used).map((k) => ({ k, name: exName(EX, k), kg: MX[k].used, o: MX[k], date: MX[k].source === "test" ? MX[k].test?.date : MX[k].source === "training max" ? null : MX[k].logDate })).sort((x, y) => y.kg - x.kg);
+    for (const x of R.lifts) if (x.date && x.date >= from30) R.newOnes.push({ c: "strength", lift: x });
+  } catch { R.lifts = []; }
+  recMemo = { M, R }; return R;
+}
+// the most recent record held (by date), as "Longest run 12.4 km"
+const recLatest = (R) => { let b = null; for (const S of R.cats) for (const r of S.ms) if (!b || r.top[0].a.date > b.top[0].a.date) b = r; return b ? `${b.pill} ${b.m.fmt(b.top[0].v)}` : ""; };
+function Records(sel) {
+  const R = recordBook(), first = M.days[0].date;
+  const val = (x, m, best) => `<a class="rv tap ${best ? "best" : ""}" data-go="act/${x.a.id}"><b>${esc(m.fmt(x.v))}</b>${best ? `<span class="ks">${short(x.a.date)}${x.a.date.slice(0, 4) !== M.today.date.slice(0, 4) ? " " + x.a.date.slice(0, 4) : ""}</span>` : ""}</a>`;
+  const row = (r) => `<div class="recrow"><div class="rl">${esc(r.m.l)}${r.isNew ? ` <span class="rnew">New</span>` : ""}</div><div class="rvs">${val(r.top[0], r.m, true)}${r.top.slice(1).map((x, i) => `<span class="ks rk">${i ? "3rd" : "2nd"}</span>${val(x, r.m, false)}`).join("")}</div></div>`;
+  const strip = R.newOnes.length ? `<section class="panel wide">${sec("New in the last 30 days")}<div class="rstrip">${R.newOnes.map((x) => x.lift
+    ? `<a class="rchip tap" data-go="maxes"><span class="cat" style="--c:${CAT_COL.strength}">${CAT_AB.strength}</span><span><b>${esc(x.lift.name)}</b><span class="ks"> est. 1-rep ${f0(x.lift.kg)} kg</span></span><span class="rnew">New</span></a>`
+    : `<a class="rchip tap" data-go="act/${x.r.top[0].a.id}"><span class="cat" style="--c:${CAT_COL[x.c]}">${CAT_AB[x.c]}</span><span><b>${esc(x.r.pill)}</b><span class="ks"> ${esc(x.r.m.fmt(x.r.top[0].v))} · ${short(x.r.top[0].a.date)}</span></span><span class="rnew">New</span></a>`).join("")}</div></section>`
+    : `<section class="panel wide">${sec("New in the last 30 days")}<div class="ks">No new records in the last 30 days.</div></section>`;
+  const sport = (S) => `<section class="panel recsec" id="rec-${S.c}" style="--sc:${CAT_COL[S.c]}"><div class="psec-h"><span class="cat" style="--c:${CAT_COL[S.c]}">${CAT_AB[S.c]}</span><div class="psec-t"><b>${CATS[S.c]}</b><div class="ks">${S.n} session${S.n === 1 ? "" : "s"}${S.c === "strength" ? `, ${Object.keys(LI().sets || {}).length} logged` : ""}</div></div></div>
+    ${S.c === "strength" && R.lifts.length ? `<div class="recrow"><div class="rl">Best est. 1-rep, per lift</div><div class="rlifts">${R.lifts.slice(0, 8).map((x) => `<a class="kvrow tap" data-go="maxes"><span>${esc(x.name)}</span><span class="num"><b>${f0(x.kg)} kg</b>${x.date ? ` <span class="ks">${short(x.date)}</span>` : ""}</span></a>`).join("")}</div></div>` : ""}
+    ${S.ms.map(row).join("") || `<div class="ks">Not enough data for records yet.</div>`}</section>`;
+  info("Records", `<p>Your best sessions in each sport since ${short(first)} ${first.slice(0, 4)}, from Garmin and the sets you log in Ember: the best, then 2nd and 3rd. Tap any value to open that session. <b>New</b> means the record was set in the last 30 days.</p><p>Each sport gets the measures that suit it: distance, time and pace for runs, walks and rides (pace is the whole-session average, as Garmin's API gives no per-km splits; runs count from 5 km, walks from 3 km); length, strain, zone 4–5 minutes and average heart rate for padel; hard sets, length and load for strength, plus the best estimated 1-rep max for each lift (from Maxes).</p><p>Garmin's limit: records only cover what's in Ember's history, and the watch was worn sparsely before September 2025.</p>`, true);
+  view.innerHTML = back() + `<h1 class="ptitle">Records</h1><div class="cols">${strip}${R.cats.map(sport).join("")}</div>${Footer()}`;
+  const to = sel && $("#rec-" + sel); if (to) requestAnimationFrame(() => to.scrollIntoView({ block: "start" }));
+}
+
+// ---------- STRENGTH (v16.0, r66; Steven: "Training just seems to have a growing list of buttons at the top, give them a
+// proper place"). Every lifting page in one place, each tile showing a value. Later lifting pages go here too.
+function strengthSummary() {
+  const { rec, wk } = muscleData(), hard = Object.values(wk).reduce((s, v) => s + v, 0), inR = MUSCLES.filter((m) => volZone(m, wk[m] || 0) === "in").length;
+  return { rec, wk, hard, inR, chips: `<div class="mchips14" role="img" aria-label="Recovery of 14 muscles">${MUSCLES.map((m) => `<i style="background:${REC_UI[rec[m].state].c}" title="${esc(muscleOf(m).name)}"></i>`).join("")}</div>` };
+}
+function Strength() {
+  const L = LI(), EX = exList(L), S = strengthSummary(), R = recordBook();
+  const MX = maxes(L, actDateOf, M.today.date), top = Object.keys(MX).filter((k) => MX[k].used).sort((x, y) => MX[y].used - MX[x].used)[0];
+  const rts = Object.entries(L.routine || {}).filter(([, r]) => !r.archived), last = rts.map(([k, r]) => ({ r, x: lastLog(L, actDateOf, "9999", k) })).filter((q) => q.x).sort((a, b) => (a.x.d < b.x.d ? 1 : -1))[0];
+  const nStr = R.newOnes.filter((x) => x.c === "strength").length, strRec = R.cats.find((c) => c.c === "strength");
+  const lifts = M.acts.filter((a) => a.cat === "strength").slice(-5).reverse();
+  const tile = (go, l, v, sub, extra = "") => `<a class="panel tap half" data-go="${go}"><div class="row sp"><span class="clbl">${l}</span><span class="more">›</span></div><span class="hv">${v}</span>${extra}<div class="ks">${sub}</div></a>`;
+  info("Strength", "<p>Everything about lifting in one place: the muscle map (how recovered each muscle is, and its sets this week against the guideline ranges), your estimated maxes, routines, the exercise list and your lifting records. Only sets you log in Ember count; Garmin's own set data isn't used.</p>", true);
+  view.innerHTML = back() + `<h1 class="ptitle">Strength</h1>
+  <a class="panel tap wide mtile" data-go="muscles"><div class="row sp"><span class="clbl">Muscle map · this week</span><span class="more">›</span></div><div class="row" style="gap:14px;align-items:baseline"><span class="hv">${f0(S.hard)}<small>hard sets</small></span><span class="ks">${S.inR} of ${MUSCLES.length} muscles in their productive range</span></div>${S.chips}<div class="mleg sm">${Object.values(REC_UI).map((u) => `<span><i style="background:${u.c}"></i>${u.t}</span>`).join("")}</div></a>
+  <section class="pair">
+    ${tile("maxes", "Maxes", top ? `${f0(MX[top].used)}<small>kg</small>` : "–", top ? `${esc(exName(EX, top))}, est. 1-rep` : "none yet")}
+    ${tile("records/strength", "Lifting records", nStr ? `${nStr}<small>new</small>` : strRec?.ms[0] ? esc(strRec.ms[0].m.fmt(strRec.ms[0].top[0].v)) : "–", nStr ? "in the last 30 days" : strRec?.ms[0] ? esc(strRec.ms[0].m.l.toLowerCase()) : "no lifts yet")}
+  </section>
+  <section class="pair">
+    ${tile("routines", "Routines", `${rts.length}`, last ? `last: ${esc(last.r.name)}, ${short(last.x.d)}` : rts.length ? "not used yet" : "none yet")}
+    ${tile("exercises", "Exercises", `${Object.keys(EX).length}`, "in your list")}
+  </section>
+  ${sec("Recent strength sessions")}<div class="panel list">${lifts.map(actRow).join("") || '<div class="ks">No strength sessions yet.</div>'}</div>${Footer()}`;
 }
 
 // ---------- ACTIVITY ----------
@@ -918,7 +1003,7 @@ async function routeMap(host, poly, color) {
 }
 const normCurve = (S, n = 50) => { if (!S || !S.t || S.t.length < 10) return null; const T = S.t[S.t.length - 1] || 1; return Array.from({ length: n + 1 }, (_, k) => { const t0 = (k / n) * T, w = T / n; const v = S.t.map((t, i) => (Math.abs(t - t0) <= w ? S.hr[i] : null)).filter((q) => q != null); return v.length ? mean(v) : null; }); };
 async function Activity(id) {
-  const a = M.acts.find((q) => q.id === id); if (!a) { location.hash = "training"; return; }
+  const a = M.acts.find((q) => q.id === id); if (!a) { NotFound("That session isn't in Ember's history."); return; }
   const same = M.acts.filter((q) => q.cat === a.cat && q.id !== a.id), prev = M.acts.filter((q) => q.cat === a.cat && q.n < a.n).slice(-cmpN), rest = M.byDate[a.date]?.rhrBase || M.Z.rest;
   const pace = (q) => (q.speed ? 1000 / q.speed / 60 : null), eff = (q) => (q.speed && q.avgHR ? (q.speed * 60) / (q.avgHR - rest) : null);
   const pm = mean(prev.map((q) => q.dur)), ph = mean(prev.map((q) => q.avgHR)), pl = mean(prev.map((q) => q.load / q.dur));
@@ -932,7 +1017,7 @@ async function Activity(id) {
   const strips = [strip("Duration", (v) => f0(v) + " min", a.dur, prev.map((q) => q.dur)), a.dist ? strip("Distance", (v) => f2(v) + " km", a.dist, prev.map((q) => q.dist)) : "", a.speed ? strip("Pace (min/km)", paceFmt, pace(a), prev.map(pace), false) : "",
     strip("Avg HR", (v) => f0(v) + " bpm", a.avgHR, prev.map((q) => q.avgHR)), strip("Max HR", (v) => f0(v) + " bpm", a.maxHR, prev.map((q) => q.maxHR)), strip("Load", f0, a.load, prev.map((q) => q.load)), strip("Zone 4–5", (v) => f1(v) + " min", a.z45, prev.map((q) => q.z45))].join("");
   view.innerHTML = back(`<a class="btn ghost sm" data-go="day/${a.date}">Day ›</a>`) + `
-  <h1 class="ptitle"><span class="cat" style="--c:${CAT_COL[a.cat]}">${CAT_AB[a.cat]}</span> ${esc(a.name || CATS[a.cat])}</h1><div class="ks" style="margin:-6px 0 12px">${dlong(a.date)} · ${clock(a.start)} · ${Math.round(a.dur)} min${a.teLabel ? " · " + qual(a.teLabel) : ""}</div>
+  <h1 class="ptitle"><span class="cat" style="--c:${CAT_COL[a.cat]}">${CAT_AB[a.cat]}</span> ${esc(a.name || CATS[a.cat])}</h1><div class="ks" style="margin:-6px 0 12px">${dlong(a.date)} · ${clock(a.start)} · ${Math.round(a.dur)} min${a.teLabel ? " · " + qual(a.teLabel) : ""}</div>${(() => { const ps = recordBook().byAct[a.id]; return ps ? `<div class="rpills">${ps.map((t) => `<a class="rpill tap" data-go="records/${a.cat}"><span aria-hidden="true">★</span> ${esc(t)}</a>`).join("")}</div>` : ""; })()}
   <div class="cols"><section class="panel"><div class="figs">${fig(a.wStrain != null ? f1(a.wStrain) : "–", "strain", DOM.strain)}${fig(a.added != null ? "+" + f1(a.added) : "–", "added to day", DOM.strain)}${fig(f0(a.load), "load", COL.green)}${fig(f0(a.avgHR), "avg bpm", DOM.hr)}${a.dist ? fig(f2(a.dist), "km") : a.aeTE != null ? fig(a.aeTE.toFixed(1), "aerobic TE") : ""}${a.bbImpact != null ? fig((a.bbImpact > 0 ? "+" : "") + a.bbImpact, "Body Battery", a.bbImpact < 0 ? COL.amber : COL.green) : ""}</div>
     <div class="ex-h">Strain and load ${info("Workout strain and load", `<p><b>Strain</b> (0–21) is this session's own heart-rate recording plus, when you've logged sets, a muscle part: the same scale as your day strain. <b>Added to day</b> is how much higher the day is with this session than without it; on a busy day the same session adds less, because the scale is a log.</p><p><b>Load</b> is heart rate plus your rating: TRIMP from the recording, and for strength the higher of that and your rating × minutes × ${STRENGTH_K}. It feeds weekly load and the load ratio.</p><p>Lifting sets barely raise heart rate, so for strength the muscle part does most of the work: your logged sets as hard sets, × ${HS_UNITS} units each (a heuristic). See the Sets panel for each exercise's share.</p>${a.fromRec ? "" : "<p>This session has no recording yet, so strain is estimated from Garmin's time in each zone.</p>"}<p><a class="link" data-go="formulas">STRAIN-3 · LOAD-2</a></p>`)}</div>
     <p class="ks">${a.mT > 0 ? `Strain = heart rate ${f1(a.wStrainHr)} + muscle part from your sets → <b>${f1(a.wStrain)}</b> (${f0(a.hT)} + ${f0(a.mT)} units).` : isLift(a) ? "Strain = heart rate only until you log sets." : "Strain = heart rate only."}${a.fromRec ? "" : " Heart rate estimated from zones until the recording syncs."} Load = heart rate plus your rating.</p>
@@ -1006,7 +1091,7 @@ const blockForm = (it) => { const B = blockOf(it), f = (k, v, u, mode = "decimal
 // Log sets (v8.3 redesign): one card per exercise with a set table (set · kg · reps), muscle effort (v15.0), add/remove set.
 // −/+ update the field and the totals in place (no page redraw, so nothing jumps); structure changes redraw and keep scroll.
 function LogSets(id) {
-  const a = M.acts.find((q) => q.id === id); if (!a) { location.hash = "training"; return; }
+  const a = M.acts.find((q) => q.id === id); if (!a) { NotFound("That session isn't in Ember's history."); return; }
   const L = LI(), EX = exList(L), routines = Object.entries(L.routine).filter(([, r]) => !r.archived);
   const last = lastLog(L, actDateOf, a.date + "T", null);
   let D = drafts[id];
@@ -1063,7 +1148,7 @@ function LogSets(id) {
   const asRoutine = (nm) => ({ name: nm, archived: false, items: clean().map((it) => ({ ex: it.ex, sets: it.sets.length, reps: it.sets[0].reps, kg: it.sets[0].kg, bells: it.bells })) });
   $("#lg-rsave").onclick = () => { const nm = $("#lg-rname").value.trim(); if (!nm) { $("#lg-rmsg").textContent = "Give the routine a name first."; return; } if (!clean().length) { $("#lg-rmsg").textContent = "Add at least one exercise with reps first."; return; } let k = slug(nm); while (L.routine[k]) k += "-2"; saveInput("routine", k, asRoutine(nm)); D.routine = k; redraw(); $("#lg-rmsg").textContent = `Saved routine “${nm}”.`; };
   const up = $("#lg-rupd"); if (up) up.onclick = () => { saveInput("routine", D.routine, { ...asRoutine(rName), name: rName }); $("#lg-rmsg").textContent = `Updated “${rName}”.`; };
-  $("#lg-save").onclick = () => { saveInput("sets", id, { routine: D.routine || null, items: clean(), at: new Date().toISOString() }); delete drafts[id]; location.hash = "act/" + id; };
+  $("#lg-save").onclick = () => { saveInput("sets", id, { routine: D.routine || null, items: clean(), at: new Date().toISOString() }); delete drafts[id]; done("act/" + id); };
 }
 function Routines() {
   const L = LI(), EX = exList(L), all = Object.entries(L.routine), act = all.filter(([, r]) => !r.archived), arch = all.filter(([, r]) => r.archived);
@@ -1074,10 +1159,10 @@ function Routines() {
   <div class="row wrap" style="gap:8px;margin-top:12px"><input id="rt-name" placeholder="New routine name"><button class="btn" id="rt-new">Create</button></div></section>
   ${arch.length ? `<section class="panel">${sec("Archived")}${arch.map(row).join("")}</section>` : ""}
   <div class="row wrap" style="gap:8px"><a class="btn ghost" data-go="exercises">Exercise list</a><a class="btn ghost" data-go="maxes">Maxes</a></div>${Footer()}`;
-  $("#rt-new").onclick = () => { const nm = $("#rt-name").value.trim(); if (!nm) return; let k = slug(nm); while (L.routine[k]) k += "-2"; saveInput("routine", k, { name: nm, archived: false, items: [] }); location.hash = "routine/" + k; };
+  $("#rt-new").onclick = () => { const nm = $("#rt-name").value.trim(); if (!nm) return; let k = slug(nm); while (L.routine[k]) k += "-2"; saveInput("routine", k, { name: nm, archived: false, items: [] }); go("routine/" + k); };
 }
 function RoutineEdit(k) {
-  const L = LI(), EX = exList(L), r0 = L.routine[k]; if (!r0) { location.hash = "routines"; return; }
+  const L = LI(), EX = exList(L), r0 = L.routine[k]; if (!r0) { NotFound("That routine isn't in Ember."); return; }
   const R = drafts["r:" + k] ||= JSON.parse(JSON.stringify(r0));
   const exOpts = (sel) => exOptions(EX, sel);
   view.innerHTML = back() + `<h1 class="ptitle">Edit routine</h1><section class="panel"><label class="f"><span>Name</span><input id="re-name" value="${esc(R.name)}"></label></section>
@@ -1091,8 +1176,8 @@ function RoutineEdit(k) {
     box.onclick = (e) => { const b = e.target.closest("button[data-act]"); if (!b) return; const a = b.dataset.act; if (a === "rm") R.items.splice(i, 1); else { const j = a === "up" ? i - 1 : i + 1; if (j >= 0 && j < R.items.length) [R.items[i], R.items[j]] = [R.items[j], R.items[i]]; } render(); }; });
   $("#re-name").onchange = (e) => (R.name = e.target.value.trim() || R.name);
   $("#re-add").onchange = (e) => { if (e.target.value) { R.items.push({ ex: e.target.value, sets: 3, reps: 8, kg: 0, bells: 1 }); render(); } };
-  $("#re-save").onclick = () => { saveInput("routine", k, { ...R, name: $("#re-name").value.trim() || R.name }); delete drafts["r:" + k]; location.hash = "routines"; };
-  $("#re-arch").onclick = () => { saveInput("routine", k, { ...r0, archived: !r0.archived }); delete drafts["r:" + k]; location.hash = "routines"; };
+  $("#re-save").onclick = () => { saveInput("routine", k, { ...R, name: $("#re-name").value.trim() || R.name }); delete drafts["r:" + k]; done("routines"); };
+  $("#re-arch").onclick = () => { saveInput("routine", k, { ...r0, archived: !r0.archived }); delete drafts["r:" + k]; done("routines"); };
 }
 function Exercises() {
   const L = LI(), EX = exList(L);
@@ -1185,7 +1270,7 @@ function leverToPlan(top) {
   const add = cleanPlan(leverPieces(top), pctx()), cur = thePlan(), keys = new Set(add.map(pieceKey));
   const base = (cur?.pieces || []).filter((p) => !keys.has(pieceKey(p))).map((p) => ({ ...p, v: { ...p.v } }));
   planDraft = { pieces: cleanPlan([...base, ...add], pctx()), goal: `Longevity: ${top.f.leverTxt}`, source: "longevity" };
-  location.hash = "planedit";
+  go("planedit");
 }
 function Healthspan(pushed = false) {
   const H = healthspan(M), L = healthspan(M, weekEndIdx(M, 1)), lv = levers(M, H), younger = H.hsAge <= H.age, dWk = H.hsAge - L.hsAge;
@@ -1214,7 +1299,7 @@ function Healthspan(pushed = false) {
   const lb = $("#lv-plan"); if (lb) lb.onclick = () => leverToPlan(top);
 }
 function Factor(id) {
-  const H = healthspan(M), L = healthspan(M, weekEndIdx(M, 1)), f = HS_FACTORS.find((q) => q.id === id); if (!f) { location.hash = "healthspan"; return; }
+  const H = healthspan(M), L = healthspan(M, weekEndIdx(M, 1)), f = HS_FACTORS.find((q) => q.id === id); if (!f) { NotFound("Ember has no Longevity factor by that name."); return; }
   const p6 = H.s6.parts[id], p30 = H.s30.parts[id], t = tgtOf(f, H), p7v = H.w7[id], dir = direction(H, id), lw = L.s6.parts[id], lb = lowerBetter(f);
   const [a, b] = f.scale, lo = Math.min(a, b), hi = Math.max(a, b), big = hi >= 1000, xf = (v) => (big ? Math.round(v / 1000) + "k" : String(+v.toFixed(1)));
   const yOf = (x) => f.adj * 10 * Math.log(factorHR(f, x, H.age, M.cfg.sex));
@@ -1522,7 +1607,7 @@ function Plan() {
     <section class="panel wide"><div class="kv sm">No plan yet.</div><p class="ks">Pick up to ${MAX_PIECES} habits for the week from three sections: Metrics (sleep, steps, training minutes), Behaviours (your journal) and Activities (sessions by type). Each is measured from your data; the week is met when all are.</p>
       <button class="btn wide" id="pl-new">Build your plan</button></section>
     ${H.weeks.length ? planWeeksPanel(H) : ""}</div>${Footer()}`;
-    $("#pl-new").onclick = () => { planDraft = null; location.hash = "planedit"; };
+    $("#pl-new").onclick = () => { planDraft = null; go("planedit"); };
     return;
   }
   const ws = weekStartOf(M.today.date), W = evalWeek(P, ws, C), recent = H.scored.slice(0, 8);
@@ -1538,15 +1623,15 @@ function Plan() {
   <section class="panel wide"><div class="row wrap" style="gap:8px"><button class="btn" id="pl-edit">Edit or replace plan</button><button class="btn ghost" id="pl-end">End plan</button></div>
     <div class="ks" style="margin-top:8px">Any change starts a new plan from today and keeps this one in your history; you confirm it first.</div></section>
   </div>${Footer()}`;
-  $("#pl-edit").onclick = () => { planDraft = null; location.hash = "planedit"; };
-  $("#pl-end").onclick = () => { location.hash = "planedit/end"; };
+  $("#pl-edit").onclick = () => { planDraft = null; go("planedit"); };
+  $("#pl-end").onclick = () => { go("planedit/end"); };
 }
 function planWeeksPanel(H) {
   return `<section class="panel wide">${sec("Past weeks")}<table class="kv ptab">${H.weeks.slice(0, 8).map((w) => `<tr><td>${wkLbl(w.ws)}${w.part ? ` <span class="ks">part</span>` : ""}</td><td>${w.status === "paused" || w.status === "off" ? "" : `${w.met} of ${w.n} pieces`}</td><td>${stPill(w.status)}</td></tr>`).join("")}</table></section>`;
 }
 // One piece: this week day by day, and its weekly value over 12 weeks against the target (the target zone is the chart's one band).
 function PlanPiece(arg) {
-  const P = thePlan(), i = +arg, p = P?.pieces?.[i]; if (!p) { location.hash = "plan"; return; }
+  const P = thePlan(), i = +arg, p = P?.pieces?.[i]; if (!p) { NotFound("That plan piece isn't in your current plan."); return; }
   const D = pieceDef(p.type), C = pctx(), ws0 = weekStartOf(M.today.date), x = { p, r: evalWeek(P, ws0, C).pieces[i].r };
   const weeks = Array.from({ length: 12 }, (_, k) => addDays(ws0, -7 * (11 - k))).filter((w) => w >= weekStartOf(M.days[0].date));
   const vals = weeks.map((w) => weekValue(p, w, C)), tgt = D.kind === "count" ? p.v.n : p.type === "act" ? p.v.n : p.v.x, u = usual(p, C);
@@ -1624,7 +1709,7 @@ function PlanEdit(step) {
     if (t === "act") { const taken = new Set(planDraft.pieces.filter((p) => p.type === "act").map((p) => p.v.cat)); extra.cat = cats.find((k) => !taken.has(k)) || "any"; }
     planDraft.pieces.push(suggestPiece(t, C, extra)); redraw(); }));
   view.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { planDraft.pieces = cleanPlan(QUICK(C)[+b.dataset.q][2](), C); redraw(); }));
-  const go = $("#pe-go"); if (go) go.onclick = () => { if (cur) location.hash = "planedit/confirm"; else commitPlan(); };
+  const go = $("#pe-go"); if (go) go.onclick = () => { if (cur) go("planedit/confirm"); else commitPlan(); };
   const cl = $("#pe-clear"); if (cl) cl.onclick = () => { planDraft.pieces = []; redraw(); };
 }
 // Writes the new plan (and closes the old one as replaced), adds journal behaviours it needs to My journal.
@@ -1633,26 +1718,26 @@ function commitPlan() {
   for (const [k, v] of startPlan(planInp(), pieces, M.today.date, new Date().toISOString(), { source: planDraft?.source || "picked", goal: planDraft?.goal })) saveIn("plan", k, v);
   const J = jconf(), add = pieces.filter((p) => pieceDef(p.type).journal && !J.tracked.includes(p.v.k)).map((p) => p.v.k);
   if (add.length) saveConf({ tracked: [...J.tracked, ...new Set(add)], custom: J.custom });
-  planDraft = null; location.hash = "plan";
+  planDraft = null; done("plan");
 }
 function PlanConfirm(cur, C) {
-  const next = cleanPlan(planDraft.pieces, C); if (!cur || !next.length) { location.hash = "planedit"; return; }
+  const next = cleanPlan(planDraft.pieces, C); if (!cur || !next.length) { go("planedit", { replace: true }); return; }
   const list = (ps) => ps.map((p) => `<li>${secTag(p.sec)}<span><b>${esc(pTitle(p))}</b><span class="ks"> · ${esc(aimTxt(p))}</span></span></li>`).join("");
   view.innerHTML = back() + `<h1 class="ptitle">Replace your plan?</h1><div class="cols">
   <section class="panel">${sec("Current plan · since " + short(cur.start))}<ul class="plist">${list(cur.pieces)}</ul></section>
   <section class="panel" style="--acc:${PLAN_COL}">${sec("New plan · from today")}<ul class="plist">${list(next)}</ul></section>
   <section class="panel wide"><p class="ks">The new plan starts today, ${dlong(M.today.date)}, as a part week. This week closes for the old plan as <b>replaced</b>, never missed. The old plan stays in your history.</p>
     <div class="row wrap" style="gap:8px"><button class="btn" id="pc-yes">Replace plan</button><button class="btn ghost" id="pc-no">Back to editing</button></div></section></div>${Footer()}`;
-  $("#pc-yes").onclick = commitPlan; $("#pc-no").onclick = () => history.back();
+  $("#pc-yes").onclick = commitPlan; $("#pc-no").onclick = goBack;
 }
 function PlanEnd(cur) {
-  if (!cur) { location.hash = "plan"; return; }
+  if (!cur) { go("plan", { replace: true }); return; }
   view.innerHTML = back() + `<h1 class="ptitle">End your plan?</h1><div class="cols">
   <section class="panel wide"><ul class="plist">${cur.pieces.map((p) => `<li>${secTag(p.sec)}<span><b>${esc(pTitle(p))}</b><span class="ks"> · ${esc(aimTxt(p))}</span></span></li>`).join("")}</ul>
     <p class="ks">It ends today. This week is marked <b>ended</b>, never missed, and the plan stays in your history. Journal behaviours it added stay tracked.</p>
     <div class="row wrap" style="gap:8px"><button class="btn" id="pn-yes">End plan</button><button class="btn ghost" id="pn-no">Keep it</button></div></section></div>${Footer()}`;
-  $("#pn-yes").onclick = () => { saveIn("plan", cur.id, { ...cur, end: M.today.date, endHow: "ended", endAt: new Date().toISOString() }); location.hash = "plan"; };
-  $("#pn-no").onclick = () => history.back();
+  $("#pn-yes").onclick = () => { saveIn("plan", cur.id, { ...cur, end: M.today.date, endHow: "ended", endAt: new Date().toISOString() }); done("plan"); };
+  $("#pn-no").onclick = goBack;
 }
 // The weekly review's Plan section: the reviewed week's result, then Keep / Step up / Edit for the plan that's running.
 function weekPlanSection(ws) {
@@ -1668,9 +1753,9 @@ function weekPlanSection(ws) {
 function bindWeekPlan(ws) {
   const k = $("#wp-keep"); if (!k) return;
   k.onclick = () => { store.set("planKept", ws); render(); };
-  $("#wp-edit").onclick = () => { planDraft = null; location.hash = "planedit"; };
+  $("#wp-edit").onclick = () => { planDraft = null; go("planedit"); };
   // Step up: the met pieces go up one step; the others stay as they are. Goes through the same confirm.
-  $("#wp-up").onclick = () => { const W = evalWeek(thePlan(), ws, pctx()); planDraft = { pieces: W.pieces.map((x) => (x.r.state === "met" ? stepUp(x.p) : { ...x.p, v: { ...x.p.v } })) }; location.hash = "planedit/confirm"; };
+  $("#wp-up").onclick = () => { const W = evalWeek(thePlan(), ws, pctx()); planDraft = { pieces: W.pieces.map((x) => (x.r.state === "met" ? stepUp(x.p) : { ...x.p, v: { ...x.p.v } })) }; go("planedit/confirm"); };
 }
 
 // ---------- JOURNAL, ILLNESS / TRAVEL, PATTERNS (v11.0, v3 round 2) ----------
@@ -1822,10 +1907,8 @@ function aiFill(el, kind, text, facts = "", o = {}) {
 }
 const CC = () => { const lv = levers(M)[0]; return { nowMin: isSample() && PH_TEST ? (AT_TEST ?? null) : nowMin(), M, P: planner(M), DEBT, PAT: runPatternsCached(), journal: SRC.inputs.journal || {}, custom: jconf().custom, plan: planFor(eveDate()), seen: store.get("coachSeen", {}), hrvPlan: (() => { try { const f = SRC?.inputs?.plan ? planFact(planInp(), pctx(), "morning", 420) : null; return f?.kind === "hrv" ? f.line : null; } catch { return null; } })(), lever: lv ? { name: lv.f.name, txt: `${lv.f.name} is the one realistic change worth the most years on your longevity age right now. The Longevity page shows the step and what it's worth.` } : null }; };
 const TONE_COL = { good: COL.green, ok: COL.amber, poor: COL.red, "": COL.muted };
-const numRows = (rs) => `<table class="kv brows">${rs.map((r) => `<tr ${r.go ? `class="tap" data-go="${r.go}"` : ""}><td><i class="tdot" style="background:${TONE_COL[r.tone || ""]}"></i>${esc(r.l)}</td><td><b>${esc(r.v)}</b></td><td class="ks">${esc(r.ref || "")}</td></tr>`).join("")}</table>`;
 const factsOf = (o) => [o.lead, ...(o.rows || []).map((r) => `${r.l}: ${r.v}${r.ref ? " (" + r.ref + ")" : ""}`), ...(o.why || []), o.move?.txt || ""].join("\n");
 const rowFacts = (o) => (o.rows || []).map((r) => `${r.l}: ${r.v}${r.ref ? " (" + r.ref + ")" : ""}`).join("\n") || o.lead;
-const aiMark = () => `<div class="ai-mark ks" hidden>✦ The coach's take (AI, Sonnet 5.5), from Ember's numbers and findings; the table below is Ember's own.</div>`;
 
 // The Ask button: small when the page has nothing to say, a one-line note when it has (WHOOP reference, 19 Nov 13:11)
 // v12.1 (Steven 22:43: "Every page gives the same information"): the coach opened from a page leads with that page's own
@@ -1860,56 +1943,124 @@ function askButton(r) {
   b.innerHTML = B ? `<span class="cspark" aria-hidden="true">✦</span><span class="al">${esc(B.line || B.title)}</span>` : `<span class="cspark" aria-hidden="true">✦</span><span class="vh">Ask the coach</span>`;
   b.setAttribute("aria-label", B ? "Coach: " + (B.line || B.title) : "Ask the coach");
 }
-const coachState = { open: false, min: false, page: "", chat: [] };
+// ---------- the coach sheet (v16.0, r66) ----------
+// Steven 20 Nov 20:10: "a proper slide up/slide down window over the main content, it should be possible for me to drag it
+// smaller to see what is behind ... Only the ai text". A bottom sheet with three resting heights: peek (handle, ✦ Coach and
+// one line of its text, docked above the tab bar), half (the default) and full. Drag the handle or the header and it settles
+// on the nearest height (a quick flick goes on to the next one); a flick down from peek closes it; a tap on the handle swaps
+// peek ↔ half. At peek and half nothing dims and the page behind scrolls and taps as usual; at full a light backdrop, and
+// tapping it drops to half. It holds only the coach's words, the chat (with any plan drafts the chat makes) and the ask box.
+// A push opens its own page with the sheet at half, carrying that push's brief (o.brief: morning | workout | bedtime | day).
+const coachState = { open: false, snap: "half", page: "", brief: null, chat: [] };
+const SNAP_ORDER = ["peek", "half", "full"], PEEK_H = 72;
+const coachBottom = () => (innerWidth >= 1000 ? 0 : $("#tabs")?.getBoundingClientRect().height || 0); // the tab bar already holds the safe area
+const snapH = (k) => { const room = innerHeight - coachBottom() - 8; return k === "peek" ? PEEK_H : Math.max(PEEK_H + 40, Math.min(room, Math.round(innerHeight * (k === "half" ? 0.55 : 0.92)))); };
+const coachInfo = () => `<p>The coach is Ember's words on your own numbers, for the page you opened it from (on Today, for the time of day). A push opens its page with the coach on top: the morning one on Today, a session's on that session, the bedtime one on tonight's bedtime page.</p>
+  <p><b>Moving it.</b> Drag the bar at the top between three heights: one line (peek), half and full. At peek and half the page behind works as normal. Tap the bar to switch between peek and half; flick down from peek to close it. A link the coach gives opens that page and drops the coach to peek.</p>
+  <p><b>Who writes it.</b> Without AI, Ember's own code writes it from your data and a small set of research notes, so it always works. ${aiOn() ? "AI is on: the coach writes its own take (Sonnet 5.5), and any number it gives about you is checked against your data." : "With AI on (your Anthropic key on the Worker), the coach writes its own take (Sonnet 5.5), and any number it gives about you is checked against your data."}</p>
+  <p><b>Chat.</b> ${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers, and can look through your history and run its own comparisons. Ask it for a plan (e.g. \"a plan to raise my VO₂ max\") and Opus 5.5 drafts the habits for you to start, edit or set aside." : "Chat needs AI turned on. Everything else in the coach is Ember's own code and works without it."}</p>
+  <p>The numbers themselves are on the pages, not in the coach. <a class="link" data-go="about">How the coach works ›</a></p>`;
 function coachEl() {
   let s = $("#coach"); if (s) return s;
-  document.body.insertAdjacentHTML("beforeend", `<div class="coach-bg" id="coachBg" hidden></div><section class="sheet coach" id="coach" hidden role="dialog" aria-label="Coach"></section><button class="coach-mini" id="coachMini" hidden><span class="cspark">✦</span> Coach <span class="ks">tap to bring back</span></button>`);
-  $("#coachBg").onclick = minCoach; $("#coachMini").onclick = () => openCoach(coachState.page, { restore: true });
-  return $("#coach");
+  document.body.insertAdjacentHTML("beforeend", `<div class="coach-bg" id="coachBg" hidden></div><section class="csheet" id="coach" hidden role="dialog" aria-label="Coach" data-snap="half">
+    <div class="c-top" id="cTop"><button class="c-grab" id="cGrab" aria-label="Coach height: switch between peek and half"><i></i></button>
+    <div class="c-head"><h3><span class="cspark" aria-hidden="true">✦</span> Coach</h3><span class="c-peek" id="cPeek"></span><button class="info" id="cInfo" aria-label="About the coach">i</button><button class="btn ghost sm" id="cX" aria-label="Close the coach">✕</button></div></div>
+    <div class="c-body" id="cBody"></div></section>`);
+  s = $("#coach");
+  $("#coachBg").onclick = () => snapCoach("half");
+  $("#cX").onclick = closeCoach;
+  $("#cInfo").onclick = (e) => { e.stopPropagation(); sheet(`<div class="sh-h"><h3>The coach</h3><button class="btn ghost sm" id="shX">Close</button></div><div class="ex-body">${coachInfo()}</div>`); $("#shX").onclick = closeSheet; };
+  $("#cBody").addEventListener("click", (e) => { if (e.target.closest("[data-go]")) setTimeout(() => snapCoach("peek"), 0); }); // a link opens its page; the coach waits at peek
+  new MutationObserver(() => { if (coachState.snap === "peek") $("#cPeek").textContent = peekLine(); }).observe($("#cBody"), { childList: true, subtree: true, characterData: true });
+  bindCoachDrag(s);
+  addEventListener("resize", () => { if (coachState.open) snapCoach(coachState.snap, { instant: true }); });
+  return s;
 }
-function minCoach() { coachState.min = true; coachState.open = false; $("#coach").hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = false; const b = $("#askBtn"); if (b) b.hidden = true; }
-function closeCoach() { coachState.open = false; coachState.min = false; const s = $("#coach"); if (!s) return; s.hidden = true; $("#coachBg").hidden = true; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = !!(location.hash.slice(1) === "" || location.hash.startsWith("#brief")); }
-const lookHtml = (look, empty) => look.length ? `<div class="ex-h">Your patterns here</div>${look.map((l) => `<div class="pf ${l.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div class="pt">${esc(l.text)}${l.why === "new" || l.why === "changed" ? ` <span class="tag">${l.why}</span>` : ""}</div><div class="ks">${esc(l.research)}</div></div></div>`).join("")}<a class="link ks" data-go="patterns">All your patterns ›</a>` : empty;
-// v12.3: the prose is about meaning; the numbers are in the table once. "What it means next" and "Worth considering" come from
-// coach.js (a hand-written knowledge set + his own patterns), so they're there without AI. With AI on, the coach's own take
-// replaces these code notes (they're what it was given), and the table and the one move stay Ember's.
-const notesHtml = (X) => `${X.why?.length ? `<div class="ex-h">Likely why</div><ul class="why">${X.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
-  ${X.later?.length ? `<div class="ex-h">What it means next</div><ul class="why later">${X.later.map((l) => `<li><b>${esc(l.when)}.</b> ${esc(l.txt)}</li>`).join("")}</ul>` : ""}
-  ${X.consider?.length ? `<div class="ex-h">Worth considering</div><ul class="why">${X.consider.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}`;
+const peekLine = () => { const el = $("#cLead"); if (!el) return ""; if (el.classList.contains("waiting")) return "The coach is writing…"; return el.textContent.replace(/\s+/g, " ").trim().slice(0, 200); };
+function snapCoach(k, o = {}) {
+  const s = $("#coach"); if (!s || !coachState.open) return;
+  if (!SNAP_ORDER.includes(k)) k = "half";
+  coachState.snap = k; s.dataset.snap = k;
+  if (o.instant) s.classList.add("drag");
+  s.style.bottom = coachBottom() + "px"; s.style.height = snapH(k) + "px";
+  if (o.instant) requestAnimationFrame(() => s.classList.remove("drag"));
+  $("#coachBg").hidden = k !== "full";
+  document.body.classList.add("coach-on"); document.body.style.setProperty("--coachH", (k === "full" ? 0 : snapH(k)) + "px");
+  $("#cPeek").textContent = k === "peek" ? peekLine() : "";
+  $("#cGrab").setAttribute("aria-label", k === "peek" ? "Coach: show more (half height)" : "Coach: shrink to one line");
+}
+function bindCoachDrag(s) {
+  const top = $("#cTop"); let y0 = null, h0 = 0, moved = false, lastY = 0, lastT = 0, vy = 0, eatClick = false, downOn = null;
+  top.addEventListener("pointerdown", (e) => { eatClick = false; if (e.button > 0 || e.target.closest("button:not(.c-grab)")) return; y0 = lastY = e.clientY; lastT = e.timeStamp; h0 = s.getBoundingClientRect().height; moved = false; vy = 0; downOn = e.target; });
+  // moves and the release are followed on the window (no pointer capture, so a plain tap still clicks the handle)
+  addEventListener("pointermove", (e) => {
+    if (y0 == null) return; const dy = e.clientY - y0; if (!moved && Math.abs(dy) < 6) return;
+    if (!moved) { moved = true; s.classList.add("drag"); }
+    const dt = e.timeStamp - lastT; if (dt > 0) vy = 0.6 * vy + 0.4 * ((e.clientY - lastY) / dt); lastY = e.clientY; lastT = e.timeStamp;
+    s.style.height = Math.max(36, Math.min(snapH("full"), h0 - dy)) + "px"; e.preventDefault();
+  });
+  const end = (e) => {
+    if (y0 == null) return; y0 = null; s.classList.remove("drag");
+    if (!moved) { if (!downOn?.closest(".c-grab") && coachState.snap === "peek" && e.type === "pointerup") snapCoach("half"); return; } // a tap on the peek line opens it to half
+    eatClick = true; if (e.timeStamp - lastT > 120) vy = 0; // held still before letting go: no flick
+    const h = s.getBoundingClientRect().height, hs = SNAP_ORDER.map((k) => [k, snapH(k)]);
+    if ((vy > 0.5 && h <= snapH("peek") + 12) || h < PEEK_H * 0.6) return closeCoach(); // flicked down from peek
+    let k;
+    if (vy < -0.5) k = (hs.find(([, v]) => v > h + 8) || hs[hs.length - 1])[0]; // flick up: the next height up
+    else if (vy > 0.5) k = ([...hs].reverse().find(([, v]) => v < h - 8) || hs[0])[0]; // flick down: the next one down
+    else k = hs.reduce((a, b) => (Math.abs(b[1] - h) < Math.abs(a[1] - h) ? b : a))[0];
+    snapCoach(k);
+  };
+  addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  $("#cGrab").addEventListener("click", (e) => { if (eatClick) { eatClick = false; return; } snapCoach(coachState.snap === "peek" ? "half" : "peek"); });
+}
+function minCoach() { if (coachState.open) snapCoach("peek"); }
+function closeCoach() {
+  coachState.open = false; const s = $("#coach"); if (!s) return; s.hidden = true; $("#coachBg").hidden = true;
+  document.body.classList.remove("coach-on"); document.body.style.removeProperty("--coachH");
+  askButton(location.hash.slice(1).split("/")[0]);
+}
+// A push's brief (moved here from the old #brief page): the same kinds Brief() used. v13.0: the morning one leads with
+// Ember's story checks (what's different about this morning, from his own history)
+function pushBrief(kind, arg, C) {
+  const B = kind === "day" ? homeBrief("day", C) : coachBrief(kind === "workout" || kind === "bedtime" ? kind : "morning", C, arg);
+  const morning = kind !== "workout" && kind !== "bedtime" && kind !== "day";
+  if (morning && !B.missing && M.today.ready?.score != null) { const S = morningStories(M, C.PAT, { journal: C.journal, custom: C.custom }); B.lead = S[0].line; B.why = S.slice(1, 3).map((s) => s.line); B.later = C.hrvPlan ? [{ when: "Your plan", txt: C.hrvPlan }] : []; B.consider = []; }
+  return B;
+}
+// The code-written notes as plain paragraphs, no headings (they're what the AI is given; its take replaces them)
+const notesParas = (X) => [...(X.why || []).map((w) => esc(w)), ...(X.later || []).map((l) => `<b>${esc(l.when)}.</b> ${esc(l.txt)}`), ...(X.consider || []).map((c) => esc(c))].map((t) => `<p>${t}</p>`).join("");
 const takeText = (X) => [X.lead, ...(X.why || []), ...(X.later || []).map((l) => `${l.when}: ${l.txt}`), ...(X.consider || []), X.move?.txt ? "Move: " + X.move.txt : ""].filter(Boolean).join("\n");
 function openCoach(page = "", o = {}) {
-  if (!M) return; const s = coachEl(); coachState.open = true; coachState.min = false; if (!o.restore || page !== coachState.page) coachState.page = page;
+  if (!M) return; const s = coachEl(), was = coachState.open;
+  coachState.open = true; coachState.page = page; coachState.brief = o.brief ? { kind: o.brief, arg: o.arg } : null;
   if (o.ask) coachState.chat.push({ role: "assistant", content: o.ask });
-  const C = CC(); let { k, B } = briefFor(coachState.page, C); const live = !isSample();
-  const home = k === "today" || !coachState.page, fallback = !B && !home; if (!B) B = homeBrief(phaseNow(), C);
-  const X = B;
-  const head = `<div class="eyebrow">${esc(X.title)} · ${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div>`;
-  s.innerHTML = `<div class="grab"></div><div class="sh-h"><h3><span class="cspark">✦</span> Coach</h3><div class="row"><button class="btn ghost sm" id="cMin">Minimise</button><button class="btn ghost sm" id="cX" aria-label="Close">✕</button></div></div>
-  ${head}
-  <div class="olead" id="cLead"><p>${esc(X.lead)}</p></div>${aiMark()}
-  ${X.rows?.length ? numRows(X.rows) : ""}
-  <div id="cNotes">${notesHtml(X)}</div>
-  ${X.move ? `<a class="cmove tap" data-go="${X.move.go}"><span class="eyebrow">The one move</span><b>${esc(X.move.txt)}</b></a>` : ""}
-  ${lookHtml(X.look || [], "")}
-  ${X.gp ? `<p class="gp">${esc(X.gp)}</p>` : ""}
-  ${home || fallback ? "" : `<button class="link ks olink" id="cToday">Today's coach ›</button>`}
-  ${fallback ? `<div class="ks">Nothing specific to coach on this page, so here's today.</div>` : ""}
-  <div class="ex-h">Ask</div><div class="chat" id="cChat">${coachState.chat.map((m, k) => `<div class="msg ${m.role}">${esc(m.content)}</div>${m.draft ? draftCard(m.draft, k) : ""}`).join("")}</div>
-  <form class="askrow" id="cAsk"><input id="cQ" placeholder="Ask a question…" autocomplete="off" aria-label="Ask the coach a question"><button class="btn sm">Ask</button></form>
-  <div class="ks">${aiOn() ? "Chat uses AI (Sonnet 5.5) on your numbers, and can look through your history and run its own comparisons. Ask it for a plan (e.g. \"a plan to raise my VO₂ max\") and Opus 5.5 drafts the habits for you to start, edit or set aside." : "Chat needs AI turned on. Everything above is Ember's own code and works without it."}</div>
-  <p class="ks cfoot">Written by Ember's code from your data and a small research set. ${live ? `<a class="link" data-go="about">How the coach works</a>` : ""}</p>`;
-  s.hidden = false; $("#coachBg").hidden = false; $("#coachMini").hidden = true; const b = $("#askBtn"); if (b) b.hidden = true; if (!o.restore) s.scrollTop = 0;
-  $("#cMin").onclick = minCoach; $("#cX").onclick = closeCoach;
-  const ct = $("#cToday"); if (ct) ct.onclick = () => openCoach("");
-  s.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", () => minCoach()));
+  const C = CC(), pb = coachState.brief;
+  let k = null, home = false, X;
+  if (pb) X = pushBrief(pb.kind, pb.arg, C);
+  else { let B; ({ k, B } = briefFor(page, C)); home = k === "today" || !page; if (!B) { home = true; B = homeBrief(phaseNow(), C); } X = B; }
+  $("#cBody").innerHTML = `<div class="c-text"><div class="olead" id="cLead"><p>${esc(X.lead)}</p></div><div class="c-notes" id="cNotes">${X.missing ? "" : notesParas(X)}</div>${X.question && !X.missing ? `<p class="c-q">${esc(X.question)}</p>` : ""}</div>
+  <div class="chat" id="cChat">${coachState.chat.map((m, i) => `<div class="msg ${m.role}">${esc(m.content)}</div>${m.draft ? draftCard(m.draft, i) : ""}`).join("")}</div>
+  <form class="askrow" id="cAsk"><input id="cQ" placeholder="Ask a question…" autocomplete="off" aria-label="Ask the coach a question"><button class="btn sm">Ask</button></form>`;
+  s.hidden = false; const b = $("#askBtn"); if (b) b.hidden = true;
+  $("#cBody").scrollTop = 0;
+  snapCoach(o.snap || (was && coachState.snap === "full" ? "full" : "half"));
   bindDrafts();
   $("#cAsk").onsubmit = (e) => { e.preventDefault(); const q = $("#cQ").value.trim(); if (q) askCoach(q, X); };
   store.set("coachSeen", markSeen(C.seen, (X.look || []).map((l) => l.x), M.today.date));
-  // the one AI call, only now that he's tapped (no call on page open)
-  // v13.2: Today's coach (the chip) is the coach's own take for the phase: this morning's stored take, the day so far, or the evening
-  if (o.restore) return;
-  const fill = () => aiFill($("#cLead"), "page-" + (home || fallback ? X.kind || "today" : k), takeText(X), rowFacts(X), { words: 100, paras: true, wait: true, hide: $("#cNotes") });
-  if (home || fallback) { const sf = X.kind === "day" ? "day" : X.kind === "bedtime" ? "evening" : X.kind === "morning" ? "morning" : null; if (sf && coachTake(sf, null, $("#cLead"), $("#cNotes"), sf === "morning" ? fill : null)) return; }
+  // the one AI call, only now that he's tapped (no call on page open). v13.2: each push's brief and Today's coach (the chip)
+  // are the coach's own take, looked up in his history on the Worker; other pages get a single-call take on their brief
+  const el = $("#cLead"), notes = $("#cNotes");
+  if (X.missing || !aiOn()) return;
+  if (pb) {
+    const old = () => aiFill(el, "brief-" + pb.kind, takeText(X), rowFacts(X), { words: 100, paras: true, wait: true, hide: notes });
+    if (pb.kind === "bedtime") return coachTake("evening", null, el, notes);
+    if (pb.kind === "day") return coachTake("day", null, el, notes);
+    if (pb.kind === "workout") return X.act && daysApart(X.act.date, M.today.date) <= 3 ? coachTake("workout", String(X.act.id), el, notes) : old();
+    return coachTake("morning", null, el, notes, old);
+  }
+  const fill = () => aiFill(el, "page-" + (home ? X.kind || "today" : k), takeText(X), rowFacts(X), { words: 100, paras: true, wait: true, hide: notes });
+  if (home) { const sf = X.kind === "day" ? "day" : X.kind === "bedtime" ? "evening" : X.kind === "morning" ? "morning" : null; if (sf && coachTake(sf, null, el, notes, sf === "morning" ? fill : null)) return; }
   fill();
 }
 async function askCoach(q, O) {
@@ -1943,8 +2094,8 @@ function bindDrafts() {
     const act = b.dataset.dact;
     if (act === "no") { dr.state = "no"; box.outerHTML = draftCard(dr, k); return; }
     planDraft = { pieces: cleanPlan(dr.pieces, pctx()).map((p) => ({ ...p, v: { ...p.v } })), goal: dr.aim || dr.goal, source: dr.sample ? "picked" : "ai" };
-    if (act === "edit") { minCoach(); location.hash = "planedit"; return; }
-    if (thePlan()) { minCoach(); location.hash = "planedit/confirm"; return; }
+    if (act === "edit") { minCoach(); go("planedit"); return; }
+    if (thePlan()) { minCoach(); go("planedit/confirm"); return; }
     dr.state = "started"; box.outerHTML = draftCard(dr, k); minCoach(); commitPlan();
   }));
 }
@@ -1984,37 +2135,6 @@ function homeChip() {
   return `<button class="hchip ph-${ph}" id="hchip" aria-label="Open the coach: ${esc(c.label)}, ${esc(c.sub)}"><span class="cspark" aria-hidden="true">✦</span><b>${esc(c.label)}</b><span class="hsub">${esc(c.sub)}</span><span class="more">›</span></button>`;
 }
 
-// ---------- push → its own brief (WHOOP reference, 19 Nov 21:40) ----------
-function Brief(kind, arg) {
-  const C = CC(), B = kind === "day" ? homeBrief("day", C) : coachBrief(kind === "workout" || kind === "bedtime" ? kind : "morning", C, arg); // v13.3: #brief/day, opened by the strain nudge
-  // v13.0 (r56): the morning brief leads with Ember's story checks (what's different about this morning, from his own
-  // history), not the canned research lines; with AI on, the morning coach's take (written when the sleep landed) replaces it
-  const morning = kind !== "workout" && kind !== "bedtime" && kind !== "day";
-  if (morning && !B.missing && M.today.ready?.score != null) { const S = morningStories(M, C.PAT, { journal: C.journal, custom: C.custom }); B.lead = S[0].line; B.why = S.slice(1, 3).map((s) => s.line); B.later = C.hrvPlan ? [{ when: "Your plan", txt: C.hrvPlan }] : []; B.consider = []; }
-  const card = B.card ? `<section class="panel bedcard sleepc"><div class="row sp"><div><div class="eyebrow">In bed by</div><div class="huge">${B.card.bed}</div><div class="ks">${esc(B.card.txt)}</div></div><span class="moon" aria-hidden="true">☾</span></div>
-    ${B.card.planned ? `<div class="ks c-green">Committed for tonight ✓</div>` : `<button class="btn wide" id="bCommit">+ Commit to ${B.card.bed}</button>`}<a class="link ks" data-go="bedtime">How it's worked out ›</a></section>` : "";
-  view.innerHTML = back() + `<h1 class="ptitle">${esc(B.title)}</h1><div class="cols">
-  <section class="panel wide brief"><div class="eyebrow">${kind === "workout" ? esc(B.sub || "") + " · " : ""}${dlong(M.today.date)}${isSample() ? " · sample data" : ""}</div><div class="olead" id="bLead"><p>${esc(B.lead)}</p></div>${aiMark()}${B.missing ? "" : numRows(B.rows)}</section>
-  ${B.why?.length || B.later?.length ? `<section class="panel" id="bNotes">${notesHtml(B)}</section>` : ""}
-  ${B.move ? `<a class="panel tap cmove big" data-go="${B.move.go}"><span class="eyebrow">The one move</span><b>${esc(B.move.txt)}</b></a>` : ""}
-  ${card}
-  ${B.question ? `<section class="panel">${sec("A question back")}<p>${esc(B.question)}</p><button class="btn ghost" id="bAsk">Answer in the coach</button><div class="ks">${aiOn() ? "" : "Answering needs AI turned on; the brief above doesn't."}</div></section>` : ""}
-  ${kind === "workout" && B.act ? `<a class="panel tap" data-go="act/${B.act.id}">${sec("The session", more("full detail ›"))}<div class="ks">Heart rate, zones and your last sessions compared.</div></a>` : ""}
-  ${B.gp ? `<p class="gp wide">${esc(B.gp)}</p>` : ""}
-  </div>${Footer()}`;
-  const cb = $("#bCommit"); if (cb) cb.onclick = () => { savePlan(eveDate(), B.card.bed); render(); };
-  const qa = $("#bAsk"); if (qa) qa.onclick = () => openCoach("", { ask: B.question });
-  if (B.missing) return;
-  if (!aiOn()) return;
-  const el = $("#bLead"), notes = $("#bNotes"), old = () => aiFill(el, "brief-" + kind, takeText(B), rowFacts(B), { words: 100, paras: true, wait: true, hide: notes });
-  // v13.2: each brief is the coach's own take (looked up in his history on the Worker). The morning's was written when the
-  // sleep landed; the evening's and a session's with their push, or now if he's here first. Sessions older than 3 days and
-  // a morning the coach hasn't run for keep the single-call take.
-  if (kind === "bedtime") return coachTake("evening", null, el, notes);
-  if (kind === "day") return coachTake("day", null, el, notes);
-  if (kind === "workout") return B.act && daysApart(B.act.date, M.today.date) <= 3 ? coachTake("workout", String(B.act.id), el, notes) : old();
-  coachTake("morning", null, el, notes, old);
-}
 const daysApart = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
 // ---------- monthly deep dive (v12.0) ----------
@@ -2079,29 +2199,78 @@ const TABS = [["", "Today"], ["sleep", "Sleep"], ["training", "Training"], ["hea
 const TAB_OF = { sleep: "sleep", training: "training", healthspan: "healthspan" };
 $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-go="${k}" data-tab>${l}</button>`).join("");
 let tabNow = "";
+// v16.0 (r66, Steven 20 Nov: "Back sometimes takes me home, sometimes takes me to a different page"): Ember keeps its own
+// trail. Each history entry carries { d: depth }: 0 = arrived from outside Ember (a push, a link, a fresh window, the service
+// worker navigating an open window), n = n in-app steps in. Back: d > 0 → the previous entry (an Ember page); d = 0 → the
+// page's parent, replacing this entry. Saves, redirects, not-found fallbacks, date arrows and tab taps replace the entry.
+// The phone's own back gesture walks the same entries, so it agrees.
+let navNext = null; // the state the next entry gets ({ d, t }); null = it came from outside
+const depth = () => (history.state && typeof history.state.d === "number" ? history.state.d : 0);
+const trail = () => (history.state && Array.isArray(history.state.t) ? history.state.t : []); // the Ember pages behind this one, oldest first
+function go(hash, o = {}) {
+  hash = String(hash ?? "").replace(/^#/, "");
+  if (location.hash.slice(1) === hash) { if (!o.replace) { render(); scrollTo(0, 0); } return; }
+  navNext = o.replace ? { d: depth(), t: trail() } : { d: depth() + 1, t: [...trail(), location.hash.slice(1)].slice(-100) };
+  if (o.replace) location.replace("#" + hash); else location.hash = hash;
+}
+// After a save or a finished flow: step back to that page if it's in the trail (so the form isn't left behind Back), else
+// replace this entry with it
+function done(hash) { const t = trail(), i = t.lastIndexOf(hash); if (i >= 0 && depth() >= t.length - i) history.go(-(t.length - i)); else go(hash, { replace: true }); }
+// Where Back goes when there's no Ember page behind this one: the route's tab, or its logical parent
+const PARENT = { act: "training", log: "training", load: "training", strength: "training", records: "training", night: "sleep", consistency: "sleep", bedtime: "sleep",
+  factor: "healthspan", vo2: "healthspan", hs: "healthspan", piece: "plan", planedit: "plan", routine: "routines", maxes: "strength", routines: "strength", exercises: "strength", muscles: "strength", muscle: "muscles" };
+const parentOf = (r) => PARENT[r] ?? "";
+// Old push links (#brief/<kind>[/arg]: earlier notifications, and the Worker until it's redeployed) open the new way
+const briefRedirect = (kind, arg) => (kind === "workout" ? (arg ? `act/${arg}?coach=workout` : "training") : kind === "bedtime" ? "bedtime?coach=bedtime" : kind === "day" ? "?coach=day" : "?coach=morning");
+let pendingCoach = null; // a push's coach ({ kind, arg, page }), opened once the page underneath has rendered
 function render() {
   chip();
+  // v16.0: a push opens its page with the coach on top: #<page>?coach=<kind> (workout: #act/<id>?coach=workout). The ?coach part
+  // is taken off the entry (no hashchange) so Back, a refresh or a re-render doesn't open it again.
+  const qi = location.hash.indexOf("?");
+  if (qi >= 0) {
+    const path = location.hash.slice(1, qi), kind = new URLSearchParams(location.hash.slice(qi + 1)).get("coach");
+    history.replaceState(history.state, "", "#" + path);
+    if (kind) { const [pr, pa] = path.split("/"); pendingCoach = { kind, arg: kind === "workout" && pr === "act" ? pa : undefined, page: path }; }
+  }
+  if (location.hash.startsWith("#brief")) { const [, kind, arg] = location.hash.slice(1).split("/"); navNext = { d: depth(), t: trail() }; location.replace("#" + briefRedirect(kind, arg)); return; }
   if (!M) { view.innerHTML = `<div class="loading">Loading your data…</div>`; return; }
   closeSheet(); resetInfo(); for (const k in charts) delete charts[k];
   const [r, arg] = location.hash.slice(1).split("/");
   if (TAB_OF[r] || !r || r === "d") tabNow = TAB_OF[r] || ""; // detail pages keep the tab they were opened from
+  else if (depth() === 0) tabNow = tabOfRoute(r); // arrived from outside: the tab the page belongs to
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.go === tabNow));
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
-  ({ "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, brief: () => Brief(arg, location.hash.split("/")[2]), month: () => Month(arg) }[r || ""] || (() => Home()))();
+  const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, checkin: Checkin, about: About, formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), strength: Strength, records: () => Records(arg) }[r || ""];
+  if (page) page(); else NotFound("That page isn't in Ember.");
   askButton(r);
+  if (pendingCoach) { const p = pendingCoach; pendingCoach = null; openCoach(p.page, { brief: p.kind, arg: p.arg }); }
 }
+// the tab a page sits under when it's opened from outside (the parent chain up to a tab)
+function tabOfRoute(r) { for (let x = r, i = 0; i < 6; i++) { if (TAB_OF[x] || x === "") return TAB_OF[x] || ""; x = parentOf(x); } return ""; }
+// v16.0: a page that can't find its item says so, with Back (it used to send you to Today without a word)
+function NotFound(msg) { view.innerHTML = back() + `<h1 class="ptitle">Not found</h1><section class="panel"><p>${esc(msg)}</p><div class="ks">Back takes you to the page you came from.</div></section>${Footer()}`; }
+function goBack() { if (depth() > 0) history.back(); else { const [r] = location.hash.slice(1).split("/"); go(parentOf(r), { replace: true }); } }
+const STEP_ZONE = ".datenav,.dayhead,.seg"; // date arrows and in-place steppers: they replace the entry, never add one
 document.addEventListener("click", (e) => {
   const ib = e.target.closest("[data-info]");
   if (ib) { e.preventDefault(); e.stopPropagation(); const x = INFO[ib.dataset.info]; if (x) sheet(`<div class="sh-h"><h3>${x.title || $("h1.ptitle")?.firstChild?.textContent || "About this"}</h3><button class="btn ghost sm" id="shX">Close</button></div><div class="ex-body">${x.body}</div>`); const c = $("#shX"); if (c) c.onclick = closeSheet; return; }
-  if (e.target.closest("[data-back]")) { if (history.length > 1) history.back(); else location.hash = ""; return; }
-  if (e.target.closest(".rpe,.ci-scale,#ci,.seg,.pan,.datepick,select,details,button.btn:not([data-go])")) return;
-  const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); closeSheet(); const to = g.dataset.go; if (g.dataset.tab != null) tabNow = to; if (location.hash.slice(1) === to) render(); else location.hash = to; scrollTo(0, 0); }
+  if (e.target.closest("[data-back]")) { goBack(); return; }
+  const g = e.target.closest("[data-go]"), w = e.target.closest(".rpe,.ci-scale,#ci,.seg,.pan,.datepick,select,details,button.btn:not([data-go])");
+  if (w && (!g || g.contains(w))) return; // a control inside a tappable card works the control, not the card
+  if (g) { e.preventDefault(); closeSheet(); const to = g.dataset.go; if (g.dataset.tab != null) tabNow = to; go(to, { replace: g.dataset.tab != null || !!g.closest(STEP_ZONE) || g.hasAttribute("data-replace") }); scrollTo(0, 0); }
 }, true);
-addEventListener("hashchange", () => { if (coachState.open) minCoach(); render(); scrollTo(0, 0); }); // a page change keeps the coach, minimised
+addEventListener("hashchange", () => {
+  if (!history.state || typeof history.state.d !== "number") history.replaceState(navNext || { d: 0, t: [] }, "");
+  navNext = null;
+  if (coachState.open) snapCoach("peek"); // a page change keeps the coach, docked at peek
+  render(); scrollTo(0, 0);
+});
+if (!history.state || typeof history.state.d !== "number") history.replaceState({ d: 0, t: [] }, "");
 // The page's own explainer (an explain() with no title) puts its ⓘ next to the page title, whenever a page renders (some render after an await)
 new MutationObserver(() => { const h = view.querySelector("h1.ptitle"); if (!h || h.querySelector(".info")) return; const id = Object.keys(INFO).find((k) => INFO[k].page); if (id) h.insertAdjacentHTML("beforeend", `<button class="info" data-info="${id}" aria-label="Explain this page">i</button>`); }).observe(view, { childList: true });
-addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("#sheet").hidden) closeSheet(); else if (coachState.open && coachState.snap !== "peek") snapCoach("peek"); } });
 render(); loadData();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
