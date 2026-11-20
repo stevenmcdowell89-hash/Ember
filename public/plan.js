@@ -189,29 +189,31 @@ export function evalPiece(p, ws, ctx, inPlan = () => true) {
     const has = act.filter((r) => r.val === true).length;
     const left = act.filter((r) => r.future || (r.isToday && r.val !== true)).length;
     const done = act.filter((r) => r.date < today).length, exp = target * (done / nAct);
-    const state = has >= target ? "met" : res.closed ? "missed" : has + left < target ? "out" : has >= Math.floor(exp + 1e-9) ? "on" : "behind";
+    let state = has >= target ? "met" : res.closed ? "missed" : has + left < target ? "out" : has >= Math.floor(exp + 1e-9) ? "on" : "behind";
+    if (state === "on" && has === 0) state = "todo"; // v14.4: nothing yet and nothing due yet is "to do", not "on track"
     return { ...res, target, has, left, state, need: Math.max(0, target - has) };
   }
   if (D.kind === "total") {
     const target = Math.max(D.type === "act" ? 1 : 1, Math.round(base * frac));
     const has = act.reduce((s, r) => s + (ok(r.val) ? r.val : 0), 0);
     const done = act.filter((r) => r.date < today).length, exp = target * (done / nAct);
-    const state = has >= target ? "met" : res.closed ? "missed" : has >= exp * 0.9 - 1e-9 ? "on" : "behind";
+    let state = has >= target ? "met" : res.closed ? "missed" : has >= exp * 0.9 - 1e-9 ? "on" : "behind";
+    if (state === "on" && has === 0) state = "todo";
     return { ...res, target, has, state, need: Math.max(0, target - has), left: act.filter((r) => r.date >= today).length };
   }
   if (D.kind === "avg") {
     const vals = act.map((r) => r.val).filter(ok), has = vals.length ? vals.reduce((s, x) => s + x, 0) / vals.length : null;
     // v14.2: today's value so far (steps leave today out of the average until it's over), so a plan started today isn't "no data"
     const tr = act.find((r) => r.isToday), sofar = tr?.d && !ok(tr.val) && D.day ? D.day(tr.d, p.v, {}) : null;
-    const state = has == null ? (res.closed ? "missed" : "on") : has >= base - 1e-9 ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
+    const state = has == null ? (res.closed ? "missed" : "todo") : has >= base - 1e-9 ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
     return { ...res, target: base, has, n: vals.length, state, sofar: ok(sofar) ? sofar : null };
   }
   // "end": the last active day's value with data
   const last = act.filter((r) => ok(r.val)).pop(), has = last ? last.val : null;
-  const state = has == null ? (res.closed ? "missed" : "on") : has >= base ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
+  const state = has == null ? (res.closed ? "missed" : "todo") : has >= base ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
   return { ...res, target: base, has, state };
 }
-const GOOD = new Set(["met", "on"]);
+const GOOD = new Set(["met", "on", "todo"]);
 // The whole plan over one week. Status: met / missed / replaced / paused (closed weeks); on / behind (the current week).
 export function evalWeek(plan, ws, ctx) {
   const end = plan.end || "9999-12-31", inPlan = (date) => date >= plan.start && date < end;
@@ -311,7 +313,7 @@ export function aimTxt(p) {
   if (D.kind === "avg") return `${D.fmt(t)} ${p.type === "sleepAvg" ? "a night" : "a day"}, on average`;
   return `${D.fmt(t)}+ at the end of the week`;
 }
-export const PIECE_STATE = { met: "done", on: "on track", behind: "behind", out: "out of reach", missed: "missed", paused: "paused", off: "not in plan" };
+export const PIECE_STATE = { met: "done", on: "on track", todo: "to do", behind: "behind", out: "out of reach", missed: "missed", paused: "paused", off: "not in plan" };
 // One line of pace for a piece in the current week.
 const p0 = (x) => x.p.type === "act";
 export function paceLine(x, ctx) {
@@ -388,7 +390,7 @@ export function planFact(inp, ctx, surface, nowMin = 720) {
   const tick = W.pieces.find((x) => x.r.state !== "met" && x.r.rows.some((r) => r.isToday && r.val === true) && pieceDef(x.p.type).kind === "count" && (surface === "morning" ? /^(asleepBy|upBy)$/.test(x.p.type) : !/^(asleepBy|upBy)$/.test(x.p.type)));
   // 3. a decision he can still make today: morning or day, before 18:00, a training/steps piece he can move today
   if (surface !== "evening" && nowMin < 18 * 60) {
-    const dec = W.pieces.find((x) => TODAYISH.has(x.p.type) && !pieceDef(x.p.type).restLike && (x.r.state === "behind" || (x.r.state === "on" && x.r.need > 0 && x.r.left <= 2)) && x.r.left >= 1);
+    const dec = W.pieces.find((x) => TODAYISH.has(x.p.type) && !pieceDef(x.p.type).restLike && (x.r.state === "behind" || ((x.r.state === "on" || x.r.state === "todo") && x.r.need > 0 && x.r.left <= 2)) && x.r.left >= 1);
     if (dec) return { kind: "decision", piece: name(dec), line: `${name(dec)}: ${paceLine(dec, ctx)} Today can still count.`, facts: [facts(dec)], plan: `${W.onTrack} of ${W.n} on track` };
   }
   if (tick) return { kind: "progress", piece: name(tick), line: `${name(tick)}: today counts. ${paceLine(tick, ctx)}`, facts: [facts(tick)], plan: `${W.onTrack} of ${W.n} on track` };

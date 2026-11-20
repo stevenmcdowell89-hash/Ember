@@ -58,4 +58,14 @@ const vo2 = { aim: "Raise VO2 max", summary: "Two harder sessions and more easy 
   const H = hisData("day", { M, PAT, i: M.days.length - 1, x: { nowMin: 600, plan: f1 } }), H0 = hisData("day", { M, PAT, i: M.days.length - 1, x: { nowMin: 600 } });
   ok(H.PLAN && H.PLAN.line && !H0.PLAN, "HIS DATA carries PLAN only when the gate gave it");
   ok(/never point out a miss/i.test(JSON.stringify(f1)) === false, "facts carry no instructions"); }
+// v14.4: a summary quoting his usual rounded is kept; credit "met today" isn't repeated the next day; nothing yet = "to do"
+{ const C = P.planCtx(M, {}, []), u = P.usualInfo({ type: "exMin", v: { x: 100 } }, C).med;
+  const f = mock(() => res(propose({ ...vo2, summary: `You average about ${Math.round(u)} min of exercise a week now.` })));
+  const r = await draftPlan(env, memStore(), { goal: "fitter", M, fetch: f }); ok(r.draft?.summaryAi, "draft: his usual, rounded, passes the number check");
+  const today = M.today.date, y = M.days[M.days.length - 2].date, plan = { p: { id: "p", start: P.weekStartOf(y), end: null, pieces: [{ sec: "activities", type: "act", v: { cat: "any", n: 1 } }] } };
+  const Cy = { ...C, today: y }, fy = P.planFact(plan, Cy, "day", 600), ft = P.planFact(plan, C, "day", 600);
+  const metY = P.evalWeek(plan.p, P.weekStartOf(y), Cy).pieces[0].r.state === "met";
+  ok(!metY || P.weekStartOf(y) !== P.weekStartOf(today) || !ft || ft.kind !== "credit", "credit 'met today' is not repeated the day after");
+  const W0 = P.evalWeek({ id: "q", start: today, end: null, pieces: [{ sec: "metrics", type: "z45", v: { x: 180 } }, { sec: "metrics", type: "steps", v: { x: 9000 } }] }, P.weekStartOf(today), C);
+  ok(W0.pieces.every((x) => x.r.state !== "on" || x.r.has > 0), "nothing done yet is never 'on track'"); }
 console.log(`plandraft.mjs: ${n - fails} of ${n} checks passed`); if (fails) process.exit(1);

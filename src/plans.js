@@ -45,7 +45,10 @@ export async function draftPlan(env, store, { goal, M, journal = {}, jconf = nul
   const pieces = cleanPlan(raw.map(asPiece), ctx), whyOf = {};
   raw.forEach((q) => { const c = cleanPlan([asPiece(q)], ctx)[0]; if (c && typeof q.why === "string") whyOf[pieceKey(c)] = q.why.trim().slice(0, 200); });
   if (!pieces.length) return { fail: "nothing valid", usd: r.usd };
-  const allowed = JSON.stringify(cat) + JSON.stringify(his) + goal + JSON.stringify(pieces.map((p) => aimTxt(p)));
+  // v14.4: his usuals as he'd read them too (rounded, and as Ember formats them), so a summary that says "about 156 min" or
+  // "6h 33m" isn't thrown out for rounding (both dry runs on his data fell back to the code summary)
+  const usualForms = cat.filter((c) => c.hisUsualPerWeek != null).flatMap((c) => { const v = c.hisUsualPerWeek; return [Math.round(v), Math.round(v / 60 * 10) / 10, `${Math.floor(v / 60)}h ${String(Math.round(v % 60)).padStart(2, "0")}m`]; });
+  const allowed = JSON.stringify(cat) + JSON.stringify(his) + goal + JSON.stringify(pieces.map((p) => aimTxt(p))) + " " + usualForms.join(" ");
   let summary = typeof t.summary === "string" ? t.summary.trim().slice(0, 600) : "", sumAi = true;
   if (!summary || !checkInsight(summary, allowed).ok || MEDICAL.test(summary)) { summary = `A draft for "${goal}": ${pieces.length} ${pieces.length === 1 ? "habit" : "habits"}, each starting from your usual. Review them below.`; sumAi = false; }
   const why = (p) => { const w = whyOf[pieceKey(p)] || ""; return w && checkInsight(w, allowed).ok && !MEDICAL.test(w) ? w : ""; };

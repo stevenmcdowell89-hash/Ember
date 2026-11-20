@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v14.3 · build 2026-11-20 18:23";
+const BUILD = "v14.4 · build 2026-11-20 18:28";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1357,8 +1357,8 @@ const PLAN_COL = COL.teal;
 const planInp = () => SRC?.inputs?.plan || {};
 const pctx = () => planCtx(M, SRC?.inputs?.journal || {}, jconf().custom);
 const thePlan = () => currentPlan(planInp());
-const ST_TXT = { met: "Met", on: "On track", behind: "Behind", missed: "Missed", replaced: "Replaced", ended: "Ended", paused: "Paused", off: "–" };
-const ST_C = { met: COL.green, on: COL.green, behind: COL.amber, out: COL.amber, missed: COL.amber, replaced: COL.muted, ended: COL.muted, paused: COL.muted, off: COL.muted };
+const ST_TXT = { met: "Met", on: "On track", todo: "To do", behind: "Behind", missed: "Missed", replaced: "Replaced", ended: "Ended", paused: "Paused", off: "–" };
+const ST_C = { met: COL.green, on: COL.green, todo: COL.blue, behind: COL.amber, out: COL.amber, missed: COL.amber, replaced: COL.muted, ended: COL.muted, paused: COL.muted, off: COL.muted };
 const stPill = (st, txt) => `<span class="ppill" style="color:${ST_C[st] || COL.muted};border-color:${ST_C[st] || COL.muted}">${txt || ST_TXT[st] || PIECE_STATE[st] || st}</span>`;
 const secName = (k) => SECTIONS.find((s) => s.k === k)?.name || k;
 const wkLbl = (ws) => `${short(ws)}–${short(addDays(ws, 6))}`;
@@ -1439,9 +1439,9 @@ function PlanPiece(arg) {
   const hi = Math.max(tgt, ...vals.filter((v) => v != null)) * (D.kind === "count" ? 1 : 1.15);
   charts.pp = (w) => chart({ w, x: weeks, h: 210, yMin: D.kind === "end" ? Math.min(60, ...vals.filter((v) => v != null)) : 0, yMax: D.kind === "count" ? 7 : undefined, fmt: D.type === "sleepAvg" ? f1 : f0, unit,
     bands: [{ lo: yv(tgt), hi: yv(D.kind === "count" ? 7 : hi), c: COL.green, op: 0.14 }],
-    series: [{ v: vals.map(yv), bars: true, c: PLAN_COL, label: D.kind === "count" ? D.unit : "this week", fmt: (v) => (D.type === "sleepAvg" ? hmL(v * 60) : fmtW(v)), colorFn: (v, k) => (weeks[k] < P.start ? COL.muted : v != null && v >= yv(tgt) - 1e-9 ? COL.green : PLAN_COL) }],
-    you: weeks.length - 1, youLabel: "this week", xticks: Math.min(3, weeks.length - 1), xfmt: (s, f) => (f ? "Week of " + dlabel(s) : short(s)),
-    caption: `Each bar is one week (Sun–Sat); the ring is this week, so far. The green band is the target (${esc(D.label(p.v, C))}) and up. Green bars met it; grey bars are before this plan started.` });
+    series: [{ v: vals.map(yv), bars: true, c: PLAN_COL, label: D.kind === "count" ? D.unit : "all days", fmt: (v) => (D.type === "sleepAvg" ? hmL(v * 60) : fmtW(v)), colorFn: (v, k) => (weeks[k] < P.start ? COL.muted : v != null && v >= yv(tgt) - 1e-9 ? COL.green : PLAN_COL) }],
+    you: weeks.length - 1, youLabel: "week so far, all days", xticks: Math.min(3, weeks.length - 1), xfmt: (s, f) => (f ? "Week of " + dlabel(s) : short(s)),
+    caption: `Each bar is one week (Sun–Sat), counting every day of that week whether or not a plan was running; the ring is this week so far, all days. The plan's own count (only the days since it started) is at the top. The green band is the target (${esc(D.label(p.v, C))}) and up. Green bars met it; grey bars are before this plan started.` });
   const rows = x.r.rows.map((r) => { const d = r.d, v = r.val;
     const shown = D.journal ? "" : D.kind === "count" ? (d && !r.future ? (D.fmtDay ? D.fmtDay(d) : "") : "") : v != null ? D.fmt(v) : r.future ? "" : "–";
     const mark = !r.covered ? `<span class="ks">not in plan</span>` : r.away ? `<span class="ks">paused</span>` : r.future ? `<span class="ks">to come</span>` : D.kind === "count" ? (v === true ? `<b class="c-green">✓</b>` : v === false ? `<span class="ks">✗</span>` : `<span class="ks">${D.journal ? "not logged" : "no data"}</span>`) : "";
@@ -1449,8 +1449,8 @@ function PlanPiece(arg) {
   view.innerHTML = back() + `<h1 class="ptitle">${esc(pTitle(p))}</h1><div class="ks psub">${secTag(p.sec)} Aim: ${esc(aimTxt(p))}</div><div class="cols">
   <section class="panel hero-d" style="--acc:${SEC_UI[p.sec]?.c || PLAN_COL}"><div class="row sp"><div><div class="kl">This week · ${wkLbl(ws0)}</div><div class="huge">${x.r.has == null ? (x.r.sofar != null ? `${D.fmt(x.r.sofar)}<small> today so far</small>` : "–") : D.kind === "count" ? `${x.r.has}<small> of ${x.r.target}</small>` : D.kind === "total" ? `${fmtW(x.r.has)}<small> of ${fmtW(x.r.target)}</small>` : D.fmt(x.r.has)}</div>
     <div class="ks">${esc(paceLine(x, C))}</div></div>${stPill(x.r.state)}</div>${pBar(x.r)}</section>
-  ${explain({ what: `${esc(D.label(p.v, C))}. ${esc(D.from)}`, todo: D.kind === "count" ? "Each day or evening that meets it is a tick; the week is met at the target. Behind just means fewer ticks than an even pace so far." : "The week is met when the total (or the average) reaches the target by the end of Saturday.", how: { inputs: { "Your usual (median of the last 8 full weeks)": u == null ? "no data" : fmtW(u), "Target this week": fmtW(x.r.target), "Days in the plan this week": x.r.nAct } } })}
-  <section class="panel wide">${sec("Last 12 weeks")}${slot("pp")}<div class="ks">Your usual: <b>${u == null ? "–" : fmtW(u)}</b> a week (median of the last 8 full weeks).</div></section>
+  ${explain({ what: `${esc(D.label(p.v, C))}. ${esc(D.from)}`, todo: D.kind === "count" ? "Each day or evening that meets it is a tick; the week is met at the target. Behind just means fewer ticks than an even pace so far." : "The week is met when the total (or the average) reaches the target by the end of Saturday.", how: { inputs: { "Your usual (median of the last 8 full weeks)": usualTxt(p, C), "Target this week": fmtW(x.r.target), "Days in the plan this week": x.r.nAct } } })}
+  <section class="panel wide">${sec("Last 12 weeks")}${slot("pp")}<div class="ks">Your usual: <b>${esc(usualTxt(p, C))}</b> (median of the last 8 full weeks).</div></section>
   <section class="panel">${sec("This week, day by day")}<table class="kv ptab">${rows}</table></section>
   <a class="panel tap" data-go="${D.go}">${sec("Where it comes from", more("open ›"))}<div class="ks">${esc(D.from)}</div></a>
   </div>${Footer()}`;

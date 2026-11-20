@@ -72,3 +72,16 @@ Screens: same page, v14.3 section on top (https://claude.ai/artifact/CciM2Ur6skK
 - The once-a-day mark is set when the fact is handed to a take that publishes, whether or not the AI used it.
 - "Decision" facts use an even pace; a weekend player can get a midweek nudge (once a day at most, before 18:00 only).
 - The draft lives only in the open chat; closing the app loses an unstarted draft (by design: nothing stored).
+
+## v14.4 (2026-11-20 18:28, from the orchestrator's checks of v14.2/v14.3 on his data)
+- Piece pages: "Your usual" uses the builder's wording with the right unit ("10,073 a day", "7h 35m a night"), in the panel
+  and the ⓘ.
+- Piece chart: the bars count every day of each week (plan or not), so the ring is labelled "week so far, all days" and the
+  caption says the plan's own count (days since it started) is at the top.
+- New piece state **"to do"** (blue pill, counts as on track): nothing done yet and nothing due yet by the even pace (e.g.
+  zones 4–5 "0 of 3 min" on the plan's first day), and an average with no finished day yet. "0 … ON TRACK" no longer shows.
+  planFact still treats a "to do" piece with ≤ 2 days left as a decision.
+- Drafts: both dry runs on his data (VO₂ max $0.032, sleep $0.036; 3 valid pieces each, none dropped) fell back to the
+  code summary. The number check now also accepts his usuals rounded and as h/m, so a summary quoting "about 156 min" passes.
+- Credit "met for the week today" fires only on the day a piece becomes met (checked against yesterday's evaluation;
+  test added). plandraft.mjs 25 checks.
