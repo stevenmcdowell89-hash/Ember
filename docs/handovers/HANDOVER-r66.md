@@ -135,3 +135,13 @@ at peek; date arrows ×2 → night → Back = the day; routine Save → routines
   "N sessions · M sets" (sets actually done, `S.sets` from sessionLift, last 7 days) instead of the summed per-muscle credits
   (orchestrator caught "110 hard sets"). Per-muscle numbers stay on the map only.
 - v16.2 (21:40, version 978937bf): sessionLift returns `rounds` (a complex round = 1 set); the Strength tiles count rounds, and there is now a space before "session".
+
+## Point 1, round 2 (22:07)
+Steven 21:56 (6j3vmcXR86xxWXCg): check-in seems redundant; journal = a tile further down Today; plan = a tile when one
+exists; rate your lift lives in the session, not Today. Reply 6j3vqVrh9pCgXh3g + layout page
+https://claude.ai/artifact/QTsMw8MU4pz2bMn2oNffBv. Proposed Today order: date+chip, readiness, strain target, last night |
+health, plan tile (only while running), HRV | RHR, SRI | steps, today-so-far chart, BB · VO2 · sessions, longevity | tonight,
+journal tile ("N to tick" / "Done ✓"), last 7 days, recent sessions. Off Today: RPE box (session page only; row keeps "rate
+it"), "Start a plan" tile on Longevity by the lever, weekly review link on Longevity (Sunday card stays), how-to row.
+Check-in: his D1 has 0 check-ins (read-only count). Options A remove (rec) / B Readiness page only / C keep. Complete with no
+comment = layout + A. Waiting; no build until the orchestrator clears it.
