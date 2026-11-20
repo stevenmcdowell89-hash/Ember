@@ -165,3 +165,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 09:41 UTC · Steven 09:28 (6j3mv4GCRHgmfpcg): 'does B railroad the AI again?' → relayed to r55 worker to answer; next 09:57 (trig_017Fymnd6Ywf13u8sj3SWzLw). Orch $11.78, 53%.
 - 20 Nov 09:42 UTC · r55 worker answered railroading (6j3mxCCjRrV5RGCg): moderate risk under B, guarded; rec still hybrid, 'straight to C' offered. Waiting on Steven. Next 09:57.
 - 20 Nov 09:58 UTC · Steven 09:47 (6j3p28RVHCw88Vmg): 'work is fast, other benefits of B first?' → relayed to r55 worker (final straight-to-C vs hybrid); next 10:13 (trig_01QcMaYwk93E7y48AFrTxahQ). Orch $13.41, 58% → handover soon.
+- 20 Nov 09:59 UTC · r55 worker answered 09:47 (6j3p43Xrj4H4mX28): final rec STRAIGHT TO C (checks+guard → AI loop w/ them as tools + memory, server-side; ~$7–11/mo AI + Workers Paid $5/mo). Complete w/o comment = C + Workers Paid approved; 'C, no Workers Paid' = phone-side, plain push.
