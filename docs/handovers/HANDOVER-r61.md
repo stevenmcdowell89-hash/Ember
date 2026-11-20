@@ -56,3 +56,10 @@ moving on what isn't completely blocked".
 
 ## Cost
 Running: ≈ $0.02–0.05 a month (one Opus call on the 1st). Promotion and the log are free (a few D1 rows a day).
+
+## v13.6 (15:00): the nudge tuned on his replay
+Deployed version 3324635a, footer **v13.6 · build 2026-11-20 14:59**, sw `hd-v13.6`. NUDGE.maxGap 3 (short only when 1–3
+points below the window), weekMax 2 (either kind, in any 7 days), action wording plus a build-day variant. Orchestrator
+re-run (21 Oct–19 Nov): 14:00 2/30, 16:30 2/30, 18:00 5/30 (2 short, gap 2.5). Live it would fire at the first
+qualifying check, so expect ~4–6 a month. Left as is; don't loosen maxGap without a new replay. Handed back to Steven as
+C_Test (task in Needs me). The nudge stays OFF until he switches it on.
