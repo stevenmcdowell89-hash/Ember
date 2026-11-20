@@ -451,3 +451,18 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     wakes, chip labels, auto-prompt rules), ai.mjs (his numbers guarded, research figures allowed, insight prompt, push
     strict, chat). `scripts/test/shots123.cjs` (sample mode, 3 sizes, fold check; `U=<url>` for the live Worker).
 
+- 2026-11-20 (round 53, **v12.4: no static→AI swap, less setup, no AI tropes, "bed as soon as you can"**). Steven 19 Nov
+  23:50. Details in `docs/handovers/HANDOVER-r53.md`.
+  - With AI on, `aiFill(..., { wait: true })` shows three dots (`.aidots`) and hides Ember's notes until the AI take
+    arrives; if it fails a check, errors or takes over `AI_WAIT` (15 s), Ember's own text is put back. Server: insight
+    calls get 12 s. Cache prefix `v4|`.
+  - Less setup: last night's signals fold into one line ("Overnight: HRV low, resting HR up…"), at most 2–3 why lines
+    and 2–3 "next" items (one Tonight line at wind down); research notes shortened. AI prompt: at most one sentence on
+    his numbers, ~90 words, client asks for 100.
+  - Tropes: `SYSTEM_INSIGHT` lists the banned patterns; `TROPES`/`tropesIn()` in `src/ai.js` post-checks every AI text
+    (em dash, "it's not X, it's Y", "not just X but Y", "here's the thing", "let's…", stock vocabulary and phrases, a
+    closing question; curly apostrophes normalised). A hit → one retry with the hits named (logged "retried"), a second
+    hit → Ember's text (logged "rejected", why "style"). Ember's own text passes the same check (coach.mjs).
+  - `bedPassed(nowMin, bed)` in coach.js: from the planned/suggested bedtime until 6 h after, the chip says "bed as soon
+    as you can" and the moves say "get to bed as soon as you can". Sample-mode shots: `?ph=winddown&at=23:40`.
+
