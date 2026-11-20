@@ -208,3 +208,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 18:25 UTC · quiet; r64 on round 2; next 18:40.
 - 20 Nov 18:31 UTC · v14.3 (round 2) checked: drafts good ($0.07); nits not fixed → v14.4 relayed.
 - 20 Nov 18:32 UTC · v14.4 checked clean (nits fixed, summaryAi true, $0.03); worker retired; v4 Needs me C_Test. Next 19:02.
+- 20 Nov 19:03 UTC · quiet; no workers; next 19:33.
