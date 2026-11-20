@@ -206,3 +206,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 18:09 UTC · Steven 18:04 v4: nav messy (→ Parked task 6j3rXmGV5cpcwVr8), plan visuals, steps no data, go next phase → Opus worker session_01Rng7AJ2UQTjwWwGwH6BskT (r64). Orch $13.58, 46%. Next 18:24.
 - 20 Nov 18:20 UTC · v14.2 checked on his real plan (clean; 3 nits to worker); comment 6j3rfRMV2XPCwGCg.
 - 20 Nov 18:25 UTC · quiet; r64 on round 2; next 18:40.
+- 20 Nov 18:31 UTC · v14.3 (round 2) checked: drafts good ($0.07); nits not fixed → v14.4 relayed.
