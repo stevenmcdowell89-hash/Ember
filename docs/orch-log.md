@@ -201,3 +201,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 17:12 UTC · Steven edited his v4 16:57 answer (point 3: habits only, AI suggests habits for goals like VO2 max) → relayed to r63 (now); reply corrected.
 - 20 Nov 17:19 UTC · quiet; r63 building (artifact 4EVj5V3PU2AHucLYZnsWEE). Next 17:34.
 - 20 Nov 17:22 UTC · v14.0 checked (clean; quick-start squeeze bug + strength usual 0) → v14.1 relayed; comment 6j3rHjVQv7hg34Vg. Next 17:36.
+- 20 Nov 17:25 UTC · v14.1 checked clean (quick starts fixed, strength wording); posted on v4; worker retired. Next 17:36.
