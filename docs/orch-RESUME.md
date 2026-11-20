@@ -2,6 +2,27 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 20 Nov 2026 14:40 UTC (from orchestrator session_01Rng7AEUp4m75pTzLrEy62p, Fable, depth 4 of 8, context 45%, measured $14.56)
+
+**Read this first; older entries below are history.** Handed over early because **Steven ruled "Opus only" at 14:19** and this session was Fable. Successor is Opus 5.5 (depth 5): it can start workers and its own successor.
+
+- **MODELS: OPUS 5.5 ONLY (`claude-opus-5-5`), never Fable**, for orchestrator, workers and subagents (Steven 14:19, comment 6j3qMXp7vp2Xhf28: "Going forward - Opus only. Nothing in this for Fable"). CLAUDE.md and orch-PROMPT say so. If Opus hits its usage limit: say so on the Status comment and wait; don't switch model.
+- **WAKE GAPS (Steven, 19 Nov 19:24):** 15 min while a worker runs or within 30 min of his last comment; 30 min otherwise; no wakes 00:00–07:00 London (00:00 counts) → 07:05. His last Ember comment: **14:19 UTC**.
+- **Live:** **v13.3 · build 2026-11-20 14:31** (hd-v13.3, commit f97da3c, Worker version 4517b488). Fable-built, deployed a minute before the stop reached that worker; **not yet reviewed or reported as a release**. Nudge switch is OFF by default (checked 14:35 on real data: live.cjs clean, cfg.on.nudge false, no nudge row in push_log). Steven told (6j3qRG2vwJ989qQg); "roll back" from him = relay to the worker (redeploy 2c66f83 / Worker version 7c11dff7).
+- **Status task** `6j37XWMhFmf2Fmpg`, live comment `6j37XWqgHchH4Cvg` (edit in place; KEEP the "Your private link:" line; the key for checks is in it).
+- **Running worker: session_01Rng7AJq64tPEyvA9ZTxRa8 (Opus 5.5, r60, started 14:36)** on v3 `6j39R64mpgQfcfQg` (In progress): (A) review + finish the v13.3 nudge, replay it, report it; same release the 4 follow-ups (one-move line vs AI take; high-strain-without-padel fact consistency chat vs morning; morning own-checks 1/14; research filler); (B) pattern library growing, or a C_Decision. It messages the orchestrator after each release with the exact replays to run; **tell it your session id** (it has mine).
+- **Live checks (you run them; workers have no key):** `K=<key> node scripts/test/live.cjs <dir>` (412/800/1280, stamp, errors, overflow); pages via Playwright on `/?k=<key>#<page>` (coach: click the ✦ chip; `#brief/morning`, `#brief/day`); `GET /api/ai` (spend + log), `GET /api/push` (cfg, types, log), `GET /api/ai/coach`; replays `POST /api/ai/coach/dry` with header `x-view-token` and body `{"dates":[…≤14]}` (morning) or `{"surface":"day"|"evening"|"workout","dates":[…],"at":"14:00"}`; chat `POST /api/ai/chat {"messages":[…],"facts":"","context":"#"}`; nudge `POST /api/push/nudge/dry {"dates":[…],"at":"16:30"}`. Replays cost ~1–2¢ each of HIS AI budget: tell him the total. Never save journal entries or modes; never send a test push.
+- **Todoist tools** are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*` (re-load with ToolSearch every wake). Feed lags: query find-activity with projectId AND with initiatorId 57255011 + objectType comment + eventType added and no projectId. **Don't call find-tasks or update-tasks casually: they echo the 6k-token v3 description.** His comments can land right after a poll (12:54 and 14:19 did).
+- **AI spend on his key:** $0.67 this month at 14:30 (cap $20); ~$0.55 of it is today's replays.
+
+**Open items**
+1. **v3 `6j39R64mpgQfcfQg` (In progress).** Today: "Go C" 10:46 → v13.0/13.1 morning coach → 13:55 "start moving on what isn't completely blocked" → v13.2 (coach on day/evening/workout + chat checks; checked, comment 6j3qQg7WrwcWfR9g) → v13.3 nudge (live, unreviewed) → Opus worker now. **He still has to judge the coach: tonight's bedtime push = first real evening run (ai_log kind coach-evening); tomorrow's morning push = first real morning run. After each: read /api/ai, /api/push, /api/ai/coach and note the result on v3.**
+2. Readiness-hide: CLOSED by him 13:55 (no).
+3. **v4.0 `6j39RrMm8qXvhQ5g`** (Needs me, C_Review; subtask muscle map 6j3cQCmh7jgqWxWg awaiting "confirm the revised proposal"): for later. **v5.0 `6j39VhM5Hw99px88`** parked. Carry into v5.0 when asked: AI-off story wording.
+
+**Workers:** running: session_01Rng7AJq64tPEyvA9ZTxRa8 (Opus). Retired: session_01Rng7AFCrPxSVcwSh8BZC7Y (Opus, v13.0/13.1, $17.88), session_01Rng7AGXZp6v4gpxRzdZaMm (Fable, v13.2/13.3, stopped; get_session gives no $ figure).
+**Spend 20 Nov (measured):** orchestrators $15.19 + $14.56; workers $19.44 (v12.x) + $17.88 (v13.0/13.1); Fable v13.2/13.3 worker unmeasured.
+
 ## State at 20 Nov 2026 10:16 UTC (orchestrator session_01Rng7AEUp4m75pTzLrEy62p, depth 4 of 8, Fable, first poll)
 
 - Took over from session_01Rng7AG1kC9i1Mg5DqTR9rh. Step 0 OK (list_repos lists Ember; Todoist tools are `mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*`, re-load each wake). Checkout was detached: `git checkout -B main origin/main`.
