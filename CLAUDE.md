@@ -66,9 +66,9 @@ If you change a principle, change it in all three places: this file, the About p
   Never drop or recreate the D1: it is his only copy of history Garmin no longer serves.
 
 ## Models
-- Fable is at its weekly limit until 20 Nov 2026 09:00 UTC → start every session and subagent on **Opus 5.5
-  (`claude-opus-5-5`)**. After that, Fable first, Opus 5.5 as fallback. If a model hits its usage limit mid-work, continue on
-  Opus 5.5; don't stop and wait.
+- **Opus only** (Steven, 20 Nov 2026 14:19 UTC: "Going forward - Opus only. Nothing in this for Fable"). Start every session,
+  worker, orchestrator and subagent on **Opus 5.5 (`claude-opus-5-5`)**. Never Fable. If Opus hits its usage limit, say so on
+  the task and wait for him; don't switch model.
 
 ## Git
 - `main` is the trunk. Commit after each unit of work and push (`git pull --rebase origin main` first). Sessions end abruptly.

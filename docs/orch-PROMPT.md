@@ -37,8 +37,8 @@ session). Don't fall back to doing the work inline.
    question is answered in a comment and moved to Needs me with `C_Review`; never closed by you.
 3. **Workers.** Either relay to the live reusable worker with `send_message` (priority `now` if it changes direction, else
    `next`) while its context is below ~65 %, or start a fresh worker: `create_session` with `source_url`
-   `https://github.com/stevenmcdowell89-hash/Ember`, `outcome_branch` `main`, model `claude-opus-5-5` (until 20 Nov 09:00
-   UTC; Fable first after that, Opus 5.5 as fallback), **never `permission_mode: plan`**, title `Ember: <task, trimmed>`,
+   `https://github.com/stevenmcdowell89-hash/Ember`, `outcome_branch` `main`, model `claude-opus-5-5` (Opus only, Steven 20 Nov
+   14:19; never Fable), **never `permission_mode: plan`**, title `Ember: <task, trimmed>`,
    prompt = the worker template below. Comment `🤖 Started worker <session_id>, open it from claude.ai/code.` (or `🤖 Passed to
    the round worker <id>`). Add it to "Running workers" in `docs/orch-RESUME.md`. **One round worker at a time** on the app,
    so two sessions never deploy over each other.
@@ -77,7 +77,7 @@ session). Don't fall back to doing the work inline.
 Check your own context every poll (`get_session` with no id → `external_metadata.context_usage`). At **≥ 65 %**: write a
 handover at the top of `docs/orch-RESUME.md` (open items, running workers + their context, the Status task and comment ids,
 last poll time, pending `send_later`), commit and push, start a new orchestrator session (`create_session`, `source_url`
-Ember, model `claude-opus-5-5` until 20 Nov, prompt = this whole file + "Resume from docs/orch-RESUME.md"), `send_message`
+Ember, model `claude-opus-5-5` (Opus only), prompt = this whole file + "Resume from docs/orch-RESUME.md"), `send_message`
 each live worker "the orchestrator is now <new id>", cancel your pending `send_later` (`update_trigger` enabled: false; never
 delete), note it once in the Status comment, log, then stop.
 
@@ -99,7 +99,6 @@ Write back to the task yourself: comment what changed, what the footer stamp sho
 page, known weak points and the cost so far; then move it to Ember "Needs me" (6j37VF4Xxv5xC3Rg) with C_Test (or C_Review /
 C_Decision with A/B/C and a recommendation), removing C_Failed. If you fail, comment what went wrong, add C_Failed and move it
 to Needs me. Never fail silently. Links must open on Steven's phone (workers.dev, claude.ai pages; never GitHub).
-Use Opus 5.5 (claude-opus-5-5) for yourself and subagents until 20 Nov 09:00 UTC; if your model hits its usage limit, continue
-on Opus 5.5, don't stop and wait. At ~65 % context, write your handover, commit, push and tell the orchestrator
+Use Opus 5.5 (claude-opus-5-5) for yourself and subagents: Opus only, never Fable (Steven, 20 Nov). At ~65 % context, write your handover, commit, push and tell the orchestrator
 (<orchestrator session id>) with send_message.
 ```
