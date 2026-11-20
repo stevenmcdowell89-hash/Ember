@@ -235,8 +235,11 @@ export function daysLike(M, i, nowMin, { session = null, days = 120 } = {}) {
 //   over:  past the top of the window on a recovery day.
 // Neither within two hours of an after-workout push (that brief already says what the rest of the day needs).
 // Never in illness/travel mode (the target is paused), never on stale data. Quiet hours are applied by duePushes.
-export const NUDGE = { from: 15 * 60 + 30, to: 19 * 60, overFrom: 12 * 60, overTo: 20 * 60, minGap: 1, stale: 75 };
-export function nudge(M, i, nowMin, { recentWorkoutPush = false } = {}) {
+// v13.4 tuning (orchestrator's replay on his data, 30 days: 16–19 "short" sends at 16:30/18:00 with one fixed line). His
+// windows usually sit well above his ordinary full day, so being short is his normal state; a nudge is only worth it when
+// the gap is closable with a walk or a short session (maxGap), and never more than weekMax in any 7 days (either kind).
+export const NUDGE = { from: 15 * 60 + 30, to: 19 * 60, overFrom: 12 * 60, overTo: 20 * 60, minGap: 1, maxGap: 3, weekMax: 2, stale: 75 };
+export function nudge(M, i, nowMin, { recentWorkoutPush = false, sentThisWeek = 0 } = {}) {
   const d = M.days[i], T = d?.target, skip = (why) => ({ skip: why });
   if (!d || !T) return skip("no target yet");
   if (T.paused || d.away) return skip("illness/travel mode: targets and nudges are paused");
@@ -244,6 +247,7 @@ export function nudge(M, i, nowMin, { recentWorkoutPush = false } = {}) {
   if (d.partialAt == null && !(ok(d.hrEnd) && nowMin - d.hrEnd <= NUDGE.stale)) return skip("today's heart-rate data is over an hour old");
   // v13.4: an after-workout push in the last two hours already said what the rest of the day needs (either kind)
   if (recentWorkoutPush) return skip("the after-workout push already covered it");
+  if (sentThisWeek >= NUDGE.weekMax) return skip(`already ${sentThisWeek} nudges in the last 7 days`);
   const F = soFar(M, i, nowMin), url = "/#brief/day", actions = [{ action: "a1", title: "Day so far", url }, { action: "a2", title: "Target", url: "/#target" }];
   if (d.strain > T.hi) {
     if (T.step !== 0) return skip("past the window, but not a recovery day");
@@ -254,10 +258,13 @@ export function nudge(M, i, nowMin, { recentWorkoutPush = false } = {}) {
   if (nowMin < NUDGE.from || nowMin >= NUDGE.to) return skip("outside the nudge hours");
   if (T.step === 0) return skip("a recovery day: fine to stay under the window");
   if (T.lo - d.strain < NUDGE.minGap) return skip("close enough to the window");
+  if (T.lo - d.strain > NUDGE.maxGap) return skip("too far from the window to close this evening (his usual state: not worth a nudge)");
   if (ok(F.finishIfTheRestOfTodayIsLikeAUsualDay) && F.finishIfTheRestOfTodayIsLikeAUsualDay >= T.lo) return skip("on course: a usual rest of the day reaches the window");
   const wd = weekday(d.date), same = M.days.slice(Math.max(0, i - 70), i).filter((q) => weekday(q.date) === wd && !q.away).slice(-8), later = same.filter((q) => (q.acts || []).some((a) => a.cat !== "walk" && a.start >= nowMin)).length;
   if (same.length >= 4 && later * 2 >= same.length) return skip(`he usually trains later on ${wd}s (${later} of the last ${same.length})`);
   const w = walkFor(M, i, T.lo), walk = w && w.minutes <= 60;
   return { kind: "short", until: NUDGE.to + 30, facts: { ...F, walkMinutesToReachTheWindow: w?.minutes ?? null, laterSessionsOnThisWeekday: `${later} of ${same.length}` },
-    msg: { title: "Room left in today's window", body: walk ? "You're short of today's strain window and a usual evening won't close it. A brisk walk would. Tap for how much." : "You're well short of today's strain window, with time left to use it. Tap for what would get you there.", url, actions } };
+    msg: T.step === 2
+      ? { title: "Room left for today's harder day", body: walk ? "This morning asked for a harder day and you're close to its window. A brisk walk this evening would get you there. Tap for how long." : "This morning asked for a harder day and you're close to its window. A short session this evening would get you there. Tap for the day so far.", url, actions }
+      : { title: "Close to today's window", body: walk ? "A brisk walk this evening would take you into today's strain window. Tap for how long at your usual pace." : "A short walk or easy session this evening would take you into today's strain window. Tap for the day so far.", url, actions } };
 }

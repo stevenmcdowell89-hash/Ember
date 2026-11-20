@@ -581,3 +581,9 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - **Patterns page:** a "Checks the library has added" panel (what, when, why, and whether it's showing).
   - `GET /api/ai/library` (view token): the configuration plus the last 60 days of logged checks, grouped.
     Tests: `scripts/test/library.mjs` (node:sqlite stands in for D1; the Opus call is mocked).
+- 2026-11-20 (**v13.6: the strain nudge tuned on his data**). The orchestrator's replay (21 Oct–19 Nov) had 16–19 sends
+  in 30 days at 16:30/18:00, all one line: his windows usually sit well above his ordinary full day, so being short is
+  his normal state. Now (`NUDGE` in `public/story.js`): "short" only when the gap is 1–3 strain points (closable with a
+  walk or a short session), and at most **2 nudges in any 7 days** (either kind; `runPush` counts sent nudges in
+  push_log, `nudgeDry` simulates the cap in date order). Wording names the action, with a build-day variant; still no
+  figures. `nudgeDry` adds `gap` per day and a `skips` tally.

@@ -6,7 +6,7 @@ import { stories as morningStories, libBehaviours } from "./story.js";
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v13.5 · build 2026-11-20 14:54";
+const BUILD = "v13.6 · build 2026-11-20 14:59";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1252,7 +1252,7 @@ const PUSH_TXT = {
   bedtime: "Every night, before your plan for tonight or, if you haven't planned, Ember's suggested bedtime. Opens tonight's brief with the bedtime card.",
   sunday: "Sunday from 09:00, when the weekly review and the Longevity score update. Opens the review, with a Longevity button.",
   monthly: "The 1st of each month from 09:00. Opens the report for the month just ended.",
-  nudge: "Off unless you turn it on. At most one a day: in the afternoon (15:30–19:00) if you're short of today's strain window, a usual evening wouldn't close it and you don't normally train later that day; or if you go past the window on a recovery day. Never within two hours of an after-workout notification, never in illness or travel mode, never in quiet hours. Opens your day so far.",
+  nudge: "Off unless you turn it on. Rare by design: at most one a day and two a week. In the afternoon (15:30–19:00) only when you're close enough to today's strain window that a walk or short session would close it, a usual evening wouldn't, and you don't normally train later that day; or if you go past the window on a recovery day. Never within two hours of an after-workout notification, never in illness or travel mode, never in quiet hours. Opens your day so far.",
 };
 const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", test: "Test" };
 const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: true, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: true } }, phones: [], log: [], key: null };

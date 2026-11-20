@@ -230,7 +230,8 @@ export async function runPush(env, now = Date.now()) {
   const tj = today ? JSON.parse(today.json) : null, fresh = tj && tj.hrEnd != null && L.min - tj.hrEnd <= NUDGE.stale;
   if (cfg.on.nudge && fresh && !done.has("nudge|" + L.date) && L.min >= NUDGE.overFrom && L.min < NUDGE.overTo) {
     try { const { M } = await modelFor(env), i = M.days.length - 1;
-      if (M.days[i]?.date === L.date) ndg = nudgeCheck(M, i, L.min, { recentWorkoutPush: log.results.some((r) => r.type === "workout" && r.status === "sent" && now - r.sent_at < 2 * 3600e3) }); }
+      if (M.days[i]?.date === L.date) ndg = nudgeCheck(M, i, L.min, { recentWorkoutPush: log.results.some((r) => r.type === "workout" && r.status === "sent" && now - r.sent_at < 2 * 3600e3),
+        sentThisWeek: (await env.DB.prepare("SELECT COUNT(DISTINCT key) AS n FROM push_log WHERE type='nudge' AND status='sent' AND sent_at > ?").bind(now - 7 * 864e5).first())?.n || 0 }); }
     catch (e) { console.log("nudge", String(e?.message || e)); }
   }
   const due = duePushes({ now, cfg, today: tj, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done, state: S.state, nudge: ndg });
@@ -260,10 +261,11 @@ export async function runPush(env, now = Date.now()) {
 
 // Replay the nudge decision for past days at a time of day (no push, nothing stored): what it would have sent, or why not.
 export async function nudgeDry(env, dates, at = "16:00") {
-  const { readAll } = await import("./sync.js"), { asOf } = await import("../public/story.js"), raw = await readAll(env), m = toMin(at), out = [];
-  for (const date of dates.filter((x) => /^\d{4}-\d\d-\d\d$/.test(x)).slice(0, 31)) { const { M } = await modelFor(env, date, raw), i = M.days.length - 1; if (M.days[i]?.date !== date) { out.push({ date, at, skip: "no data for that date" }); continue; }
-    asOf(M, i, m); const r = nudgeCheck(M, i, m), d = M.days[i]; out.push({ date, at, strainThen: d.strain, window: d.target && !d.target.paused ? `${d.target.lo.toFixed(1)}–${d.target.hi.toFixed(1)}` : "paused", ...(r.skip ? { send: false, why: r.skip } : { send: true, kind: r.kind, title: r.msg.title, body: r.msg.body, facts: r.facts }) }); }
-  return { at, would_send: out.filter((o) => o.send).length, of: out.length, days: out };
+  const { readAll } = await import("./sync.js"), { asOf } = await import("../public/story.js"), raw = await readAll(env), m = toMin(at), out = [], sent = []; // sent: replayed sends, for the 7-day cap
+  for (const date of dates.filter((x) => /^\d{4}-\d\d-\d\d$/.test(x)).sort().slice(0, 31)) { const { M } = await modelFor(env, date, raw), i = M.days.length - 1; if (M.days[i]?.date !== date) { out.push({ date, at, skip: "no data for that date" }); continue; }
+    asOf(M, i, m); const wk = sent.filter((x) => Date.parse(date) - Date.parse(x) < 7 * 864e5).length, r = nudgeCheck(M, i, m, { sentThisWeek: wk }), d = M.days[i]; if (!r.skip) sent.push(date); out.push({ date, at, strainThen: d.strain, gap: d.target && !d.target.paused ? Math.round((d.target.lo - d.strain) * 10) / 10 : null, window: d.target && !d.target.paused ? `${d.target.lo.toFixed(1)}–${d.target.hi.toFixed(1)}` : "paused", ...(r.skip ? { send: false, why: r.skip } : { send: true, kind: r.kind, title: r.msg.title, body: r.msg.body, facts: r.facts }) }); }
+  const skips = {}; for (const o of out) if (o.why) skips[o.why.replace(/\(.*\)|\d+/g, "#").trim()] = (skips[o.why.replace(/\(.*\)|\d+/g, "#").trim()] || 0) + 1;
+  return { at, would_send: out.filter((o) => o.send).length, of: out.length, skips, days: out };
 }
 
 export const pushTest = (env) => deliver(env, { type: "test", key: String(Date.now()), due: Date.now(), until: Date.now() + 3600e3, msg: { title: "Ember test", body: "Notifications work on this phone. Tap to open Notifications.", url: "/#notify" } });
