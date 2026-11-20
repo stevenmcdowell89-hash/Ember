@@ -204,3 +204,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 17:25 UTC · v14.1 checked clean (quick starts fixed, strength wording); posted on v4; worker retired. Next 17:36.
 - 20 Nov 17:37 UTC · quiet; no workers; v4 + v3 with him; next 18:07 (30-min gaps).
 - 20 Nov 18:09 UTC · Steven 18:04 v4: nav messy (→ Parked task 6j3rXmGV5cpcwVr8), plan visuals, steps no data, go next phase → Opus worker session_01Rng7AJ2UQTjwWwGwH6BskT (r64). Orch $13.58, 46%. Next 18:24.
+- 20 Nov 18:20 UTC · v14.2 checked on his real plan (clean; 3 nits to worker); comment 6j3rfRMV2XPCwGCg.
