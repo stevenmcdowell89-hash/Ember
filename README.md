@@ -466,3 +466,14 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - `bedPassed(nowMin, bed)` in coach.js: from the planned/suggested bedtime until 6 h after, the chip says "bed as soon
     as you can" and the moves say "get to bed as soon as you can". Sample-mode shots: `?ph=winddown&at=23:40`.
 
+- 2026-11-20 (round 54, **v12.5: the morning push never fired; style rules in the prompt only**). Steven 08:21.
+  - **Missed morning push:** `duePushes` checked `String(today.sEnd).slice(0, 10) === L.date`, but D1 stores `sEnd` as
+    Garmin's `sleepEndTimestampLocal`, epoch ms of the local wall clock, so the test compared "1795159804" with a date and
+    never matched. No morning push had ever queued since v10.0 (the unit tests used string `sEnd`, which is why they
+    passed). Fix: `wakeDate()` in `src/push.js` (number → ISO date of the local-wall epoch; strings still work); tests
+    with his real-shaped row. Other triggers checked: workout uses `startLocal` (a Garmin string; both "T" and space forms
+    parse), bedtime uses plans/recommended times (strings) and `recommendedBed` already treats `sStart`/`sEnd` as
+    numbers, Sunday and monthly use only the London clock. None had the mismatch.
+  - **Style:** the banned-pattern list stays in `SYSTEM_INSIGHT`; the `tropesIn()` post-check and its retry/reject path
+    are gone (one call per take). A test-only copy of the list keeps Ember's own text clean (coach.mjs).
+
