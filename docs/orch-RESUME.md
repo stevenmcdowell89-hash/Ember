@@ -27,7 +27,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Running workers:** none. **Pending send_later:** `trig_01PryKjdetqEfBjYWHATreck` (11:59 UTC). Orch $6.49, 28%.
 - 12:00, 12:18, 12:51 quiet. **Pending send_later:** the 13:21 UTC "Ember poll" (id in list_triggers; 30-min gaps while quiet). Orch $8.75, 33%.
 - **13:25 poll: Steven 12:54 on v3 (6j3pxFxcR2G8j538, not completed):** "Fair, I'll see what tomorrow looks like. \n\nAnything else in this version?" → so NO "extend now"; he waits for tomorrow's real morning take. Answered 13:24 (**6j3q6GP29QPcW528**): left in v3.0 = (1) chat with the run-a-check tool, (2) live strain nudge + its push (switch locked), (3) pattern library growing (promotion + Opus monthly proposals; not built), (4) new coach on day/evening/after-workout; small: readiness-hide question, AI-off wording "A most broken night". Suggested order 4+1, then 2, then 3. Nothing starts until he says.
-- **Running workers:** none. **Pending send_later:** the 13:40 UTC "Ember poll" (id in list_triggers). Orch $9.34, 34%.
+- 13:42 quiet. **Running workers:** none. **Pending send_later:** the 14:12 UTC "Ember poll" (id in list_triggers; 30-min gaps while quiet). Orch $10.42, 36%.
 
 ## HANDOVER 20 Nov 2026 10:15 UTC (from orchestrator session_01Rng7AG1kC9i1Mg5DqTR9rh, depth 3 of 8, context 64%, measured $15.19)
 

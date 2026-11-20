@@ -178,3 +178,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 12:18 UTC · quiet; next 12:48. Orch $8.16, 31%.
 - 20 Nov 12:51 UTC · quiet; next 13:21. Orch $8.75, 33%.
 - 20 Nov 13:25 UTC · Steven 12:54 (6j3pxFxcR2G8j538): waits for tomorrow; 'anything else in this version?' → answered 6j3q6GP29QPcW528 (4 items left in v3.0); next 13:40. Orch $9.34, 34%.
+- 20 Nov 13:42 UTC · quiet; next 14:12. Orch $10.42, 36%.
