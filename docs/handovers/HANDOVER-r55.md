@@ -70,3 +70,15 @@ Answered in comment posted ~09:42. Yes, moderate. Guards in B:
 Remaining risk: it will usually lead with the top story, and with ~6 story types it can feel samey after weeks. The hybrid
 cuts this further: in round 2 the stories become optional tools, plus its own checks and a 7-morning memory. Recommendation
 unchanged (hybrid). Alternative offered: straight to C, same 2 rounds and cost, nothing visible until the end.
+
+## Follow-up (~09:58): "The work is fast. Any other benefits of doing B first?" (09:47)
+Answered: none worth a separate release. These benefits are real but small, or are just build order inside one round:
+- a baseline;
+- proving the checks and fluke guard before the AI calls them;
+- free plan a little longer;
+- a story-based fallback push (kept either way).
+
+**Final recommendation: straight to C**, built in this order: story checks + fluke guard (tested on his past mornings) →
+AI loop with those as its first tools + run-a-check + 7-morning memory → server-side when sleep lands, push carries the
+best finding, top-story fallback if late. ~$7–11/mo AI + Workers Paid $5/mo.
+Complete with no comment = straight to C with Workers Paid approved. "C, no Workers Paid" = phone-side, plain push.
