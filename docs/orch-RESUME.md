@@ -2,6 +2,13 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State at 21 Nov 2026 15:32 UTC (orchestrator session_01Rng7AJ29JRjAQxA4rjrLW5, Opus 5.5, depth 0 of 8, started by Steven)
+- First poll: Steven's 12:49/12:50 questions on v4.0 (4x10 vs 4x4) answered in comment 6j45FGh6j2mxQ8xg (Ember already counts sets of <=5 reps as reps/6; offered to change). Discussion only, nothing briefed. v4.0 stays Needs me C_Test.
+- No workers running. Waiting on Steven: v4.0 test, sleep window chart test, v3.0 close.
+- Status comment 6j37XWqgHchH4Cvg rewritten. Next wake trig_018U82k13NCLGSFM5cjkxpgm at 16:03 UTC.
+- Session rules from Steven's start message: wakes 15 min (worker running / within 30 min of his comment) else 30; none 00:00-07:00 London (07:05); measure cost/context with get_session; handover at ~65%; at depth limit-1 ask him instead; check morning coach push after 07:05; private key only in local commands.
+- Branch note: this session pushes to claude/ember-orchestrator-j6cmdx (harness-assigned), not main.
+
 ## HANDOVER 21 Nov 2026 11:52 UTC (session_01Rng7AHTxYg7j8JdnnxUUPz stopped at ~78% context; START HERE)
 
 The next orchestrator is started by Steven (this chain hit its depth limit). If you are it, you are depth 1 of a new chain unless get_session says otherwise.
