@@ -36,3 +36,7 @@ sideways scroll, no writes. Nothing written to his D1; no AI calls.
 - Strain still reads no tap as 7 (unchanged by design; the brief was the muscle map).
 Screens + before/after page: https://claude.ai/artifact/ByL7RcCANgrBFUfR2nKrzx
 Deployed 07:18 UTC (orchestrator OK 07:17), version 4916cf25. Footer `v16.6 · build 2026-11-21 07:18`, sw `hd-v16.6`; stamp curl-checked. Live check without the key = sample mode: `U=<live> node scripts/test/shots166.cjs` clean at 412/800/1280 (live.cjs stops at its real-data map step without K). The orchestrator runs the real-data check.
+Orchestrator real-data check 07:25: live.cjs clean at 412/800/1280; Hypertrophy matches the numbers above. Extra weak point
+(not fixed, per the orchestrator): rear delts at 0 sets show "BUILDING" because RP's MEV for them is 0.
+Hand-back posted 07:23 (comment 6j42j2W643HCJr78); task moved to Needs me with C_Test. Cost: session counter $6.84 (Opus
+5.5, ~20 min, plus one Opus research subagent ~8 min); no AI calls in the app.
