@@ -248,3 +248,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 11:52 UTC · v16.8 checked on real data, passed → r69 to post hand-backs. Context ~78%: handover written, Steven asked on Status to start the next orchestrator. Stopped.
 - 21 Nov 11:55 UTC · r69 done ($3.61), hand-backs posted; v5.0 moved to Needs me. Stopped.
 - 21 Nov 15:32 UTC · new orchestrator session_01Rng7AJ29JRjAQxA4rjrLW5 first poll · answered v4.0 4x10 vs 4x4 question · no workers · next 16:03
+- 21 Nov 16:07 UTC · replied v4.0 (done, 1 gap), sleep chart (correct, flat), folded on-track into v5.0, v5.0 hold acknowledged · no workers · $1.09 / 14% · next 16:22
