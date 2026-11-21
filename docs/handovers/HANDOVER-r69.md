@@ -39,3 +39,8 @@ consistency 3M/6M + ⓘ) at 412/800/1280, local sample mode: no page errors, no 
 Orchestrator OK 11:47; deployed 11:48, version 206620aa. Stamp curl-checked (app.js "v16.8 · build 2026-11-21 11:44", sw
 hd-v16.8). Live keyless shots168 at 412/800/1280: clean (no page errors, no sideways scroll, no writes).
 Screens page: https://claude.ai/artifact/J2awLmT94umVZyMufq2EXe
+Orchestrator real-data check 11:52: passed (now 23:31–07:20 = bedtime page; 6M smooth, bedtime +29 min, wake +21 min since
+24 May; chest 4.0 Some growth, front delts 15.2 / glutes 15.8 Productive, quads 3.5 / rear delts 0 Little or none).
+Hand-backs posted 11:52 (6j446r7943j3GFx8 on v4, 6j446r6VjHfwcmC8 on the sleep chart). v4 → Needs me + C_Test. The sleep
+chart is a subtask of v5.0: labelled C_Test but left under its parent (a section move would detach it); the orchestrator
+moves v5.0. Cost: session counter $3.61 (Opus 5.5), ~15 min, no subagents, no AI calls, nothing written to his D1.
