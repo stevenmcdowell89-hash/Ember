@@ -26,7 +26,7 @@ back 0→6.2, biceps 0→6.2, triceps 10.3→7.6, traps/forearms/abs 8.5→6.2, 
 traps, forearms, triceps, side delts, abs 5. Strain unchanged.
 
 ## Checks
-Tests: muscle.mjs 31 checks; all suites pass. `scripts/test/shots166.cjs` at 412/800/1280 sample mode: no page errors, no
+Tests: muscle.mjs 28 checks; all suites pass. `scripts/test/shots166.cjs` at 412/800/1280 sample mode: no page errors, no
 sideways scroll, no writes. Nothing written to his D1; no AI calls.
 
 ## Weak points
@@ -35,4 +35,4 @@ sideways scroll, no writes. Nothing written to his D1; no AI calls.
 - The clean's biceps ½ is the least-supported row; chin-up biceps could arguably be main.
 - Strain still reads no tap as 7 (unchanged by design; the brief was the muscle map).
 Screens + before/after page: https://claude.ai/artifact/ByL7RcCANgrBFUfR2nKrzx
-Status: waiting for the orchestrator's OK to deploy (asked ~07:25).
+Deployed 07:18 UTC (orchestrator OK 07:17), version 4916cf25. Footer `v16.6 · build 2026-11-21 07:18`, sw `hd-v16.6`; stamp curl-checked. Live check without the key = sample mode: `U=<live> node scripts/test/shots166.cjs` clean at 412/800/1280 (live.cjs stops at its real-data map step without K). The orchestrator runs the real-data check.

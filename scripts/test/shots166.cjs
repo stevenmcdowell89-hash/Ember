@@ -4,18 +4,19 @@ const { chromium } = require("playwright"); const http = require("http"), fs = r
 const PUB = "public", OUT = process.argv[2], only = (process.argv[3] || "phone,tablet,desk").split(",");
 const T = { js: "text/javascript", css: "text/css", html: "text/html", svg: "image/svg+xml", webmanifest: "application/json", png: "image/png" };
 const srv = http.createServer((q, r) => { let p = q.url.split("?")[0]; if (p === "/" || !fs.existsSync(path.join(PUB, p))) p = "/index.html"; r.writeHead(200, { "content-type": T[p.split(".").pop()] || "text/plain" }); r.end(fs.readFileSync(path.join(PUB, p))); }).listen(8798);
+const BASE = process.env.U || "http://localhost:8798"; // U=<live url> runs it against the deployed Worker (sample mode, no key)
 const VP = [["phone", 412, 915], ["tablet", 800, 1280], ["desk", 1280, 800]].filter((v) => only.includes(v[0]));
 (async () => {
-  fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch(); const errs = [], notes = [];
+  fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch(process.env.U ? { proxy: { server: process.env.HTTPS_PROXY }, args: ["--ignore-certificate-errors"] } : {}); const errs = [], notes = [];
   for (const [vn, w, h] of VP) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: vn === "phone" ? 2 : 1 }); const pg = await ctx.newPage();
+    const ctx = await b.newContext({ ignoreHTTPSErrors: true, viewport: { width: w, height: h }, deviceScaleFactor: vn === "phone" ? 2 : 1 }); const pg = await ctx.newPage();
     pg.on("pageerror", (e) => errs.push(`${vn} ${e.message}`)); pg.on("console", (m) => { if (m.type() === "error" && !/fonts|Failed to load resource/.test(m.text())) errs.push(`${vn} console ${m.text()}`); });
     pg.on("request", (q) => { if (/\/api\/(input|sync|ai)/.test(q.url()) && q.method() === "POST") errs.push(`${vn} WROTE ${q.url()}`); });
     await pg.route("**/sw.js", (r) => r.fulfill({ body: "", contentType: "text/javascript" })); await pg.route("**/fonts.g*/**", (r) => r.abort());
     const ov = async (tag) => { const o = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) errs.push(`${vn} ${tag} overflow ${o}`); };
     const shot = async (tag, full = true) => { await ov(tag); await pg.screenshot({ path: `${OUT}/${vn}-${tag}.png`, fullPage: full }); };
     const go = async (hash, wait = 900) => { await pg.evaluate((x) => (location.hash = x), hash); await pg.waitForTimeout(wait); };
-    await pg.goto("http://localhost:8798/#training"); await pg.waitForTimeout(1800);
+    await pg.goto(BASE + "/#training"); await pg.waitForTimeout(1800);
     notes.push(`${vn} footer: ${await pg.$eval(".build", (e) => e.textContent)}`);
     // newest strength sessions in sample mode: pick one whose page shows "no effort tap"
     const ids = await pg.evaluate(() => [...document.querySelectorAll("[data-go^='act/']")].filter((e) => /lift|strength|kettle/i.test(e.innerText)).map((e) => e.dataset.go.slice(4)));
