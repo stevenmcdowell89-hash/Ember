@@ -257,3 +257,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 18:56 UTC · quiet · $4.55 / 28% · next 19:26
 - 21 Nov 19:27 UTC · quiet · $5.01 / 29% · next 19:57
 - 21 Nov 19:58 UTC · quiet · $5.49 / 31% · next 20:28
+- 21 Nov 20:29 UTC · quiet · $5.98 / 33% · next 20:59
