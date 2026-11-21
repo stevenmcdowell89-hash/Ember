@@ -243,3 +243,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 09:52 UTC · quiet; next 10:22.
 - 21 Nov 10:23 UTC · answered v4 breakdown; sleep chart D proposed; weigh-in completed. Next 10:38.
 - 21 Nov 10:38 UTC · quiet; next 11:08.
+- 21 Nov 11:09 UTC · quiet; next 11:39.
