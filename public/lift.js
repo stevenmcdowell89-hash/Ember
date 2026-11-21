@@ -66,11 +66,12 @@ export const MUSCLE_INFO = [
   MU("hamstrings", "Hamstrings", [0, 2], [2, 4], [2, 8], [8, 14], true, "back"),
   MU("calves", "Calves", [2, 4], [4, 6], [6, 16], [16, 24], false, "back"),
 ];
-// Where a week's sets sit on the guideline scale. under: below MEV · building: MEV reached, below MAV · in: inside MAV
-// (good) · high: past MAV, inside MRV · over: past the top of MRV.
+// Where a week's sets sit on the guideline scale, one scale in order (v16.7 names): under = Below minimum (< MEV, and
+// always at 0 sets, even where RP's MEV is 0) · building = Minimum met (MEV to the start of MAV) · in = Productive (inside
+// MAV) · high = High (past MAV, inside MRV) · over = Over max (past MRV).
 export function volZone(m, v) {
   const M = typeof m === "string" ? muscleOf(m) : m; if (!M) return null;
-  return v < M.mev[0] ? "under" : v < M.mav[0] ? "building" : v <= M.mav[1] ? "in" : v <= M.mrv[1] ? "high" : "over";
+  return v <= 0 || v < M.mev[0] ? "under" : v < M.mav[0] ? "building" : v <= M.mav[1] ? "in" : v <= M.mrv[1] ? "high" : "over";
 }
 export const MUSCLES = MUSCLE_INFO.map((m) => m.k);
 export const muscleOf = (k) => MUSCLE_INFO.find((m) => m.k === k) || null;

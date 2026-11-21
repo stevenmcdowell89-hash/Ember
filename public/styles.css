@@ -873,3 +873,12 @@ body.coach-on { padding-bottom: calc(62px + env(safe-area-inset-bottom) + var(--
 .todot .clbl { grid-column: 1 / -1; } .todot b { font: 600 15px/1.2 Inter, sans-serif; }
 .guides .kvrow { padding: 10px 0; }
 .mtile .hv, .half .hv { white-space: nowrap; }
+/* v16.7 hypertrophy scale: five zones as one labelled strip, in order; the bar track tinted by the same zones. */
+.vstrip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 10px 0 4px; font-size: 11.5px; line-height: 1.25; text-align: center; }
+.vstrip span { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.vstrip i { display: block; width: 100%; height: 10px; border-radius: 2px; }
+.vstrip span:first-child i { border-radius: 5px 2px 2px 5px; } .vstrip span:last-child i { border-radius: 2px 5px 5px 2px; }
+.vstrip b { font-weight: 600; } .vstrip em { font-style: normal; color: var(--muted); font-size: 11px; }
+.vbar u { position: absolute; top: 0; bottom: 0; opacity: .22; text-decoration: none; }
+.vbar .vband { background: transparent !important; border-left-color: #23b26d !important; border-right-color: #23b26d !important; }
+.vbar i { z-index: 1; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }

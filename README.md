@@ -651,3 +651,12 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     the session page says "counts N sets", "short sets pooled by reps" and "no effort tap, so full credit".
   - `EXERCISES`: Ember's consensus of StrengthLog, ExRx, Jefit and EMG/MRI studies (no `src`, no source links in the app;
     tag "Ember's estimate"). His saved edits still win. MUSCLE-1 is now v16.6 / Heuristic.
+- 2026-11-21 (round 68, **v16.7: hypertrophy colours, one named scale, MEV/MAV/MRV explained**). Brief and details in
+  `docs/handovers/HANDOVER-r68.md`; research on other ways to grade per-muscle volume in
+  `docs/research/hypertrophy-volume-models.md` (options A/B/C put to Steven; the model is unchanged until he picks).
+  - `VOL_UI`: five colours that differ in lightness as well as hue (grey, light blue, green, yellow, orange-red; closest pair
+    under a colour-blind simulation ΔE ≈ 21, was 4). Names in order: Below minimum · Minimum met · Productive · High · Over
+    max (keys unchanged). `volScale(mi)` draws them as one labelled strip under the map (landmark names) and on a muscle's
+    page (its own numbers); `volBar` tints its track by zone. `VOL_AIM` says what to aim for.
+  - `volZone`: 0 sets is always Below minimum (rear delts / traps / abs have MEV 0). Map ⓘ, muscle ⓘ, chart caption and
+    MUSCLE-1 explain MEV (floor), MAV (target) and MRV (ceiling) in plain words. Recovery view unchanged.

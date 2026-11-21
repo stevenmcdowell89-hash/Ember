@@ -26,7 +26,7 @@ const mm = L.exMuscles({ name: "x", muscles: ["shoulders", "core", "back"] });
 ok(mm.main.join() === "front-delts,abs,back" && mm.sup.join() === "side-delts", "old 9-group exercise maps to the 14");
 ok(L.MUSCLES.length === 14 && L.MUSCLE_INFO.every((m) => m.mev[0] <= m.mav[0] && m.mav[1] <= m.mrv[1]), "14 muscles with ordered ranges");
 ok(Object.values(EX).every((e) => L.exMuscles(e).main.length > 0), "every starter exercise has a main muscle");
-ok(L.volZone("chest", 3) === "under" && L.volZone("chest", 5) === "building" && L.volZone("chest", 10) === "in" && L.volZone("chest", 20) === "high" && L.volZone("chest", 30) === "over", "volume zones");
+ok(L.volZone("chest", 3) === "under" && L.volZone("chest", 5) === "building" && L.volZone("chest", 10) === "in" && L.volZone("chest", 20) === "high" && L.volZone("chest", 30) === "over" && L.volZone("rear-delts", 0) === "under" && L.volZone("rear-delts", 1) === "building", "volume zones (0 sets is always under, v16.7)");
 // recovery: session ends at t0
 const t0 = Date.UTC(2026, 10, 17, 14, 0), H = 36e5, lift = { sets: { a: nov17 } }, ses = [{ id: "a", end: t0 }];
 const at = (h, sore = {}, today = null) => L.recovery(lift, EX, ses, t0 + h * H, sore, today);
