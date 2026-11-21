@@ -251,3 +251,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 16:07 UTC · replied v4.0 (done, 1 gap), sleep chart (correct, flat), folded on-track into v5.0, v5.0 hold acknowledged · no workers · $1.09 / 14% · next 16:22
 - 21 Nov 16:23 UTC · quiet · $2.46 / 19% · next 16:53
 - 21 Nov 16:53 UTC · quiet · $2.87 / 21% · next 17:23
+- 21 Nov 17:23 UTC · quiet · $3.27 / 23% · next 17:53
