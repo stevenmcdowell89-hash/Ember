@@ -244,3 +244,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 10:23 UTC · answered v4 breakdown; sleep chart D proposed; weigh-in completed. Next 10:38.
 - 21 Nov 10:38 UTC · quiet; next 11:08.
 - 21 Nov 11:09 UTC · quiet; next 11:39.
+- 21 Nov 11:40 UTC · v4 B + sleep D decided → r69 session_01Rng7AEmX9RRbVLdyVQT7D8 v16.8. Next 11:56.
