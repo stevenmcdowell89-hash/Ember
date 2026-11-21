@@ -44,34 +44,35 @@ export const EXERCISES = {
   "kb-tgu": E("KB Turkish get-up", ["abs", "glutes", "front-delts"], ["quads", "hamstrings", "triceps", "side-delts", "traps"], "compound", "kb"),
   "kb-carry": E("KB farmer's carry (reps = metres)", ["forearms", "traps"], ["abs", "glutes"], "compound", "kb"),
 };
-// RP's 14 muscles: Renaissance Periodization's volume landmarks, direct working sets a week, as published on each muscle's
-// "hypertrophy training tips" page at rpstrength.com (checked 20 Nov 2026; every landmark is a range there). Coaching
-// guidelines for intermediate lifters, not tested muscle by muscle, so the app shows them as guideline ranges.
-// mv maintenance · mev minimum effective · mav maximum adaptive (the productive middle; the shaded band) · mrv maximum
-// recoverable. big: 72 h recovery window, else 48 h. view: where it sits on the body map.
-const MU = (k, name, mv, mev, mav, mrv, big, view) => ({ k, name, mv, mev, mav, mrv, big, view });
+// RP's 14 muscle groups (the split Steven picked, 20 Nov). Since v16.8 every muscle is graded on ONE scale (VOL_EDGES),
+// not RP's per-muscle MEV/MAV/MRV table. big: 72 h recovery window, else 48 h. view: where it sits on the body map.
+const MU = (k, name, big, view) => ({ k, name, big, view });
 export const MUSCLE_INFO = [
-  MU("chest", "Chest", [2, 4], [4, 6], [6, 16], [16, 24], true, "front"),
-  MU("back", "Back", [2, 6], [6, 8], [8, 20], [20, 26], true, "back"),
-  MU("traps", "Traps", [0, 4], [0, 4], [4, 12], [12, 20], false, "back"),
-  MU("front-delts", "Front delts", [0, 2], [0, 2], [4, 8], [8, 12], false, "front"),
-  MU("side-delts", "Side delts", [2, 6], [6, 8], [8, 24], [24, 30], false, "front"),
-  MU("rear-delts", "Rear delts", [0, 4], [0, 4], [4, 12], [12, 20], false, "back"),
-  MU("biceps", "Biceps", [6, 8], [8, 10], [14, 20], [20, 26], false, "front"),
-  MU("triceps", "Triceps", [0, 4], [4, 6], [6, 16], [16, 20], false, "back"),
-  MU("forearms", "Forearms", [0, 4], [0, 8], [8, 24], [24, 30], false, "front"),
-  MU("abs", "Abs", [0, 4], [0, 4], [4, 12], [12, 20], false, "front"),
-  MU("glutes", "Glutes", [2, 6], [6, 8], [8, 24], [24, 30], true, "back"),
-  MU("quads", "Quads", [2, 4], [4, 6], [6, 14], [14, 18], true, "front"),
-  MU("hamstrings", "Hamstrings", [0, 2], [2, 4], [2, 8], [8, 14], true, "back"),
-  MU("calves", "Calves", [2, 4], [4, 6], [6, 16], [16, 24], false, "back"),
+  MU("chest", "Chest", true, "front"),
+  MU("back", "Back", true, "back"),
+  MU("traps", "Traps", false, "back"),
+  MU("front-delts", "Front delts", false, "front"),
+  MU("side-delts", "Side delts", false, "front"),
+  MU("rear-delts", "Rear delts", false, "back"),
+  MU("biceps", "Biceps", false, "front"),
+  MU("triceps", "Triceps", false, "back"),
+  MU("forearms", "Forearms", false, "front"),
+  MU("abs", "Abs", false, "front"),
+  MU("glutes", "Glutes", true, "back"),
+  MU("quads", "Quads", true, "front"),
+  MU("hamstrings", "Hamstrings", true, "back"),
+  MU("calves", "Calves", false, "back"),
 ];
-// Where a week's sets sit on the guideline scale, one scale in order (v16.7 names): under = Below minimum (< MEV, and
-// always at 0 sets, even where RP's MEV is 0) · building = Minimum met (MEV to the start of MAV) · in = Productive (inside
-// MAV) · high = High (past MAV, inside MRV) · over = Over max (past MRV).
+// One scale for every muscle (v16.8, Steven's option B, 21 Nov): fractional hard sets in 7 days, from Pelland et al. 2026
+// (Sports Med 56:481–505, 67 studies): first detectable growth at ~4 sets; most growth per set up to ~10; still good but
+// less per set 10–20; small returns 20–30; past 30 the data are thin. under = Little or none (< 4, or 0) · building = Some
+// growth (4 to < 10) · in = Productive (10–20, the target) · high = Diminishing returns (over 20 to 30) · over = Very high
+// (over 30). Keys unchanged since v15 so stored state and colours carry over; past weeks re-grade automatically.
+export const VOL_EDGES = [4, 10, 20, 30];
 export function volZone(m, v) {
   const M = typeof m === "string" ? muscleOf(m) : m; if (!M) return null;
-  return v <= 0 || v < M.mev[0] ? "under" : v < M.mav[0] ? "building" : v <= M.mav[1] ? "in" : v <= M.mrv[1] ? "high" : "over";
+  const [a, b, c, d] = VOL_EDGES;
+  return v <= 0 || v < a ? "under" : v < b ? "building" : v <= c ? "in" : v <= d ? "high" : "over";
 }
 export const MUSCLES = MUSCLE_INFO.map((m) => m.k);
 export const muscleOf = (k) => MUSCLE_INFO.find((m) => m.k === k) || null;

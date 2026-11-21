@@ -424,6 +424,7 @@ export function plannerB(days, opt = {}) {
     const d = days[i], A = anchorRaw(days, i);
     if (A && (anchor == null || d.dow === 0)) anchor = anchor == null ? A.value : clamp(A.value, anchor - K.weekStep, anchor + K.weekStep);
     if (anchor == null) continue;
+    if (K.onDay) K.onDay(i, anchor, A);
     const B = A?.B ?? 450;
     const shortfall = debtAt(days, d.total != null ? i : i - 1, B) || 0;
     const sri = SRI[i] ?? null, sriW = sri == null ? 1 : clamp((sri - K.sriLo) / (K.sriHi - K.sriLo), K.sriMinW, 1);
@@ -433,6 +434,21 @@ export function plannerB(days, opt = {}) {
     if (i === last) out = { ...(A || {}), anchor, shortfall, debtPart, bigPart, naps, sri, sriW, nudge, want, prev, bedtime, held: Math.abs(want - bedtime) > 0.5 };
     prev = bedtime;
   }
+  return out;
+}
+// The body-clock window over time (Sleep → Consistency, v16.8): the planner above replayed over the whole period, so every
+// week's window follows its rules exactly (anchor recalculated Sundays, moves ≤ 15 min a week, illness/travel days left
+// out). Each week (Sun–Sat, the last one ends today) reads its last day: anchor bedtime → usual wake (that day's 4-week
+// median wake). A long replay warms up 4 weeks before the first shown week, then a check that it lands on the same anchor
+// as tonight's planner (the bedtime page): if they differ the history is shifted at the start only, so "now" always agrees.
+export function anchorHistory(days, weeks, opt = {}) {
+  const last = days.length - 1; if (last < 7) return [];
+  const per = {}; plannerB(days, { ...opt, replayDays: weeks * 7 + 28, onDay: (i, anchor, A) => (per[i] = { anchor, wake: A?.wake ?? null }) });
+  const now = plannerB(days, opt);
+  let e = last, out = [];
+  while (out.length < weeks && e >= 0) { const s = e - days[e].dow; out.unshift({ i: e, from: days[Math.max(0, s)].date, to: days[e].date, ...(per[e] || { anchor: null, wake: null }) }); e = s - 1; }
+  // Keep "now" equal to the bedtime page (its replay starts later, so on rare histories it may not have converged yet).
+  if (now && out.length) { const L = out[out.length - 1]; if (L.anchor != null && Math.abs(L.anchor - now.anchor) > 0.5) { L.anchor = now.anchor; L.reset = true; } if (now.wake != null) L.wake = now.wake; }
   return out;
 }
 // The app's view of tonight (Bedtime page, Today, Sleep). Planner B since v11.0; the fields the pages read are kept.

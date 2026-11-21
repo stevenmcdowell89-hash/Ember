@@ -24,9 +24,9 @@ ok(SD.byM["front-delts"] === 10 && SD.byM.glutes === 10 && SD.byM.triceps === 5 
 // legacy custom exercise (9 groups)
 const mm = L.exMuscles({ name: "x", muscles: ["shoulders", "core", "back"] });
 ok(mm.main.join() === "front-delts,abs,back" && mm.sup.join() === "side-delts", "old 9-group exercise maps to the 14");
-ok(L.MUSCLES.length === 14 && L.MUSCLE_INFO.every((m) => m.mev[0] <= m.mav[0] && m.mav[1] <= m.mrv[1]), "14 muscles with ordered ranges");
+ok(L.MUSCLES.length === 14 && L.VOL_EDGES.join() === "4,10,20,30", "14 muscles, one scale 4/10/20/30 (v16.8)");
 ok(Object.values(EX).every((e) => L.exMuscles(e).main.length > 0), "every starter exercise has a main muscle");
-ok(L.volZone("chest", 3) === "under" && L.volZone("chest", 5) === "building" && L.volZone("chest", 10) === "in" && L.volZone("chest", 20) === "high" && L.volZone("chest", 30) === "over" && L.volZone("rear-delts", 0) === "under" && L.volZone("rear-delts", 1) === "building", "volume zones (0 sets is always under, v16.7)");
+ok(L.volZone("chest", 0) === "under" && L.volZone("chest", 3.9) === "under" && L.volZone("chest", 4) === "building" && L.volZone("chest", 9.9) === "building" && L.volZone("chest", 10) === "in" && L.volZone("chest", 20) === "in" && L.volZone("chest", 20.5) === "high" && L.volZone("chest", 30) === "high" && L.volZone("chest", 31) === "over" && L.volZone("hamstrings", 10) === "in" && L.volZone("rear-delts", 1) === "under", "one scale for every muscle (v16.8): <4 · 4–10 · 10–20 · 20–30 · >30");
 // recovery: session ends at t0
 const t0 = Date.UTC(2026, 10, 17, 14, 0), H = 36e5, lift = { sets: { a: nov17 } }, ses = [{ id: "a", end: t0 }];
 const at = (h, sore = {}, today = null) => L.recovery(lift, EX, ses, t0 + h * H, sore, today);

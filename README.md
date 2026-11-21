@@ -660,3 +660,14 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     page (its own numbers); `volBar` tints its track by zone. `VOL_AIM` says what to aim for.
   - `volZone`: 0 sets is always Below minimum (rear delts / traps / abs have MEV 0). Map ⓘ, muscle ⓘ, chart caption and
     MUSCLE-1 explain MEV (floor), MAV (target) and MRV (ceiling) in plain words. Recovery view unchanged.
+- 2026-11-21 (round 69, **v16.8: one hypertrophy scale for every muscle; the body-clock window chart**). Brief and details
+  in `docs/handovers/HANDOVER-r69.md`.
+  - Steven picked option B (11:12). `lift.js` `VOL_EDGES = [4, 10, 20, 30]` (Pelland 2026 efficiency tiers, fractional
+    sets/7 days) grades every muscle: Little or none < 4 (and 0) · Some growth 4–10 · Productive 10–20 (target) ·
+    Diminishing returns 20–30 · Very high > 30. RP's per-muscle MEV/MAV/MRV were removed from `MUSCLE_INFO` and from all
+    text; keys and colours unchanged, so past weeks re-grade automatically. `VOL_DIFF` answers "growing vs productive".
+  - Sleep → Consistency "How your window is shifting" is now the **body-clock window** (option D, 11:14): `model.js`
+    `anchorHistory(days, weeks)` replays planner B (SLP-4) over the period (+4 weeks warm-up) via its new `onDay` hook and
+    reads each Sun–Sat week on its last day: anchor bedtime → usual wake. No actual-night bars. This week always equals
+    tonight's planner anchor (the bedtime page). `chart()` takes `youText` for the "now 22:26–06:56" ring label; x labels
+    are capped at 3–4 ticks so dates no longer overlap.
