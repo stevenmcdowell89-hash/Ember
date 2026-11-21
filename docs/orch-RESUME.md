@@ -6,11 +6,11 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 The next orchestrator is started by Steven (this chain hit its depth limit). If you are it, you are depth 1 of a new chain unless get_session says otherwise.
 - **Live:** v16.8 · build 2026-11-21 11:44 (sw hd-v16.8), version 206620aa. Real-data check passed 11:50: window "now" 23:31–07:20 = #bedtime anchor 23:31 / wake 07:20; 6M steps smooth; muscle zones sensible (chest 4.0 Some growth, front delts 15.2 Productive, quads 3.5 Little or none); no errors, no sideways scroll.
-- **Worker r69** session_01Rng7AEmX9RRbVLdyVQT7D8 was told at 11:51 to post the C_Test hand-backs on v4.0 6j39RrMm8qXvhQ5g and the sleep chart subtask 6j43F8C8P48HcG8g (move both to Needs me) and send its cost line. First job: check it did (list_events / Todoist), record its cost on Status ("r69 (pending)"), check docs/handovers/HANDOVER-r69.md exists.
+- **Worker r69** session_01Rng7AEmX9RRbVLdyVQT7D8 finished: hand-backs posted (v4 comment 6j446r7943j3GFx8, sleep chart 6j446r6VjHfwcmC8), both C_Test; v4.0 and v5.0 (parent of the sleep subtask) are in Needs me. Cost $3.61. HANDOVER-r69.md pushed. No workers running.
 - **Waiting on Steven:** testing v16.8 (both tasks). v3.0 can be closed by him.
 - **Parked (v5.0 6j39VhM5Hw99px88):** softer wording; "on track" consistency 6j3wGM6FfqPPvw3g; activity overview pages. Padel insights, Form chart, Weigh-in reminder were completed by Steven = not wanted.
 - **Status comment 6j37XWqgHchH4Cvg** currently says the orchestrator stopped and asks him to start one; rewrite it on your first poll.
-- Spend: 21 Nov workers $6.84 (r67) + $4.66 (r68) + r69 pending; this orchestrator $20.97 measured.
+- Spend: 21 Nov workers $6.84 (r67) + $4.66 (r68) + $3.61 (r69); this orchestrator $20.97 measured.
 - The 11:56 wake trigger trig_01WD2EDjmw9eGe2JzamxMVoK was disabled.
 
 ## State at 20 Nov 2026 22:36 UTC (orchestrator session_01Rng7AHTxYg7j8JdnnxUUPz, Opus 5.5, depth 7 of 8 = limit-1, first poll)
