@@ -245,3 +245,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 10:38 UTC · quiet; next 11:08.
 - 21 Nov 11:09 UTC · quiet; next 11:39.
 - 21 Nov 11:40 UTC · v4 B + sleep D decided → r69 session_01Rng7AEmX9RRbVLdyVQT7D8 v16.8. Next 11:56.
+- 21 Nov 11:52 UTC · v16.8 checked on real data, passed → r69 to post hand-backs. Context ~78%: handover written, Steven asked on Status to start the next orchestrator. Stopped.
