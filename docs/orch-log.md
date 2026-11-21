@@ -239,3 +239,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 08:26 UTC · morning coach run OK (07:45, 2¢); Steven 08:12 v4 → r68 session_01Rng7AFCYYrZwNzpUE3WkGX v16.7. Next 08:41.
 - 21 Nov 08:35 UTC · v16.7 live & checked; r68 handed back ($4.66); waiting on v4 test+decision. Next 09:05.
 - 21 Nov 09:06 UTC · Steven 08:51 sleep window chart → v5.0 subtask C_Decision; no workers. Next 09:21.
+- 21 Nov 09:21 UTC · quiet; next 09:51.
