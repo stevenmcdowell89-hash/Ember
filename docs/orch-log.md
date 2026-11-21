@@ -264,3 +264,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 22:18 UTC · quiet · $8.76 / 41% · next 22:48
 - 21 Nov 22:48 UTC · quiet · $9.26 / 43% · next 23:18
 - 21 Nov 23:18 UTC · quiet · $9.77 / 44% · next 23:48 then 07:05
+- 21 Nov 23:49 UTC · Steven 23:28: closed subtasks = answers; v5.0 spec now 13 items (activity pages + weigh-in in, form chart out) · $10.29 / 46% · next 07:05
