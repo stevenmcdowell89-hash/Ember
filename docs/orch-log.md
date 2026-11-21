@@ -233,3 +233,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Nov 23:38 UTC · 5 Steven items: v4 3 pts → r65 research; nav passed (r66 retired); on-track subtask in v5.0; padel in v5.0; form chart out. Next 23:53.
 - 20 Nov 23:53 UTC · quiet; r65 answered v4 (C_Decision), both workers retired; next 07:05 London.
 - 21 Nov 07:06 UTC · v4 decision (2A/3A) → r67 session_01Rng7AGiqyeTpEhdWCYkPKX v16.6; morning push not yet (expect ~08:30). Next 07:21.
+- 21 Nov 07:23 UTC · v16.6 live & checked on real data; r67 handing back. Next 07:39.
