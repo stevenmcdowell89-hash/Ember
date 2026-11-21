@@ -236,3 +236,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 07:23 UTC · v16.6 live & checked on real data; r67 handing back. Next 07:39.
 - 21 Nov 07:24 UTC · r67 handed back ($6.84); no workers; next 07:53.
 - 21 Nov 07:54 UTC · quiet; waiting on v4 test (v16.6); next 08:24 (trig_017XXpmEBMQW152gH4YfMWK2), morning coach check after 08:35.
+- 21 Nov 08:26 UTC · morning coach run OK (07:45, 2¢); Steven 08:12 v4 → r68 session_01Rng7AFCYYrZwNzpUE3WkGX v16.7. Next 08:41.
