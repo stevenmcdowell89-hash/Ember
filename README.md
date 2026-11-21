@@ -643,3 +643,11 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     per-sport measures, top 3, "new in 30 days", strength e1RM per lift); a Record pill on a session that holds a #1.
   - Uniform "›" on tappable cards; Sleep's SRI line, Training's load-ratio sentence and Longevity's lever calculation moved
     behind ⓘ; Settings has a Guides section; the footer keeps only the build stamp.
+- 2026-11-21 (round 67, **v16.6: no-tap credit, short sets pooled by reps, consensus exercise muscles**). Brief and details
+  in `docs/handovers/HANDOVER-r67.md`; sources per exercise in `docs/research/exercise-muscles.md`.
+  - `sessionLift`: no effort tap = full credit on the muscle map (strain and the recovery window still read it as 7). Sets
+    of 5 reps or fewer are pooled by reps: `setEq(reps)` = 1 if reps ≥ 6, else reps ÷ 6 (heuristic, labelled an estimate).
+    In a complex, a muscle's reps per round = the reps of the parts at its best role. Items carry `noTap`, `short`, `per`;
+    the session page says "counts N sets", "short sets pooled by reps" and "no effort tap, so full credit".
+  - `EXERCISES`: Ember's consensus of StrengthLog, ExRx, Jefit and EMG/MRI studies (no `src`, no source links in the app;
+    tag "Ember's estimate"). His saved edits still win. MUSCLE-1 is now v16.6 / Heuristic.
