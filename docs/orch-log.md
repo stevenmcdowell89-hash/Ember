@@ -241,3 +241,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 09:06 UTC · Steven 08:51 sleep window chart → v5.0 subtask C_Decision; no workers. Next 09:21.
 - 21 Nov 09:21 UTC · quiet; next 09:51.
 - 21 Nov 09:52 UTC · quiet; next 10:22.
+- 21 Nov 10:23 UTC · answered v4 breakdown; sleep chart D proposed; weigh-in completed. Next 10:38.
