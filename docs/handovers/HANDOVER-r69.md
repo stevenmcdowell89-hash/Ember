@@ -34,3 +34,8 @@ consistency 3M/6M + ⓘ) at 412/800/1280, local sample mode: no page errors, no 
   drift better if he wants it.
 - Usual wake is the planner's 4-week median wake (moves daily, not capped at 15 min/week); only the anchor is stepped.
 - Pelland's upper tiers rest on sparse data; mostly young men.
+
+## Deploy
+Orchestrator OK 11:47; deployed 11:48, version 206620aa. Stamp curl-checked (app.js "v16.8 · build 2026-11-21 11:44", sw
+hd-v16.8). Live keyless shots168 at 412/800/1280: clean (no page errors, no sideways scroll, no writes).
+Screens page: https://claude.ai/artifact/J2awLmT94umVZyMufq2EXe
