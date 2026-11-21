@@ -92,7 +92,8 @@ export const EFFORT = [
   { v: 7, label: "7", txt: "3 left, working hard late in the set" }, { v: 6, label: "5–6", txt: "working, could keep going" },
   { v: 4, label: "3–4", txt: "light" }, { v: 2, label: "1–2", txt: "barely any effort" }];
 export const effLabel = (v) => EFFORT.find((e) => e.v === v)?.label ?? String(v);
-// Old logs: reps left → effort (0–1 → 9, 2–3 → 8, 4–5 → 6, 6+ → 4). No tap at all counts as 7.
+// Old logs: reps left → effort (0–1 → 9, 2–3 → 8, 4–5 → 6, 6+ → 4). No tap at all: full credit on the muscle map
+// (v16.6); strain and the recovery window still read it as 7.
 export const RIR_EFF = { "0-1": 9, "2-3": 8, "4-5": 6, "6+": 4 };
 export const DEFAULT_EFF = 7;
 export const effOf = (it) => (+it?.eff > 0 ? +it.eff : RIR_EFF[it?.rir] ?? null);
@@ -123,28 +124,43 @@ export function complexGroups(items, EX) {
   const g = []; items.forEach((it, i) => { const join = i > 0 && (it.cx === true || (it.cx == null && autoComplex(items[i - 1], it, EX))); if (join) g[g.length - 1].push(i); else g.push([i]); });
   return g;
 }
-// One logged session. Per exercise (or per complex): rounds done (sets with reps) × the effort credit = counted sets, at
-// most SESSION_CAP. Each main muscle gets the counted sets, each supporting muscle half; a complex gives each muscle its
-// best role once per round. Then each muscle is capped at SESSION_CAP for the session. Kettlebell density blocks count
-// the same way: the sets you did, rated once by the block's effort. byM = counted sets per muscle.
-// rounds (v16.2) = sets as you'd count them: a complex round is one set.
-// hard = the session's counted sets (one per exercise or complex), the "sets counted" figure on the session page.
+// One logged session (v16.6). Per exercise (or per complex), each set or round counts as set-equivalents:
+//  · a set of SHORT_REPS + 1 (6) reps or more = 1 set, as before;
+//  · a set of 5 reps or fewer is pooled by reps: every 6 reps = 1 set (a single = 1/6, a set of 4 = 2/3). Heuristic:
+//    set counting is validated for ~6–20+ reps (Baz-Valle 2021) and heavy low-rep sets need more sets for the same
+//    growth (Schoenfeld 2014); "6 reps = 1 set" is Ember's rule of thumb, labelled an estimate.
+// Then × the effort credit (no effort tap = full credit, v16.6), at most SESSION_CAP. Each main muscle gets the counted
+// sets, each supporting muscle half. A complex gives each muscle its best role once per round, and the round's reps for
+// that muscle are the reps of the parts where it has that role (ABC: glutes = 2 cleans + 3 squats = 5 reps = 5/6 set).
+// Then each muscle is capped at SESSION_CAP for the session. Kettlebell timed blocks count the same way. byM = counted
+// sets per muscle. rounds (v16.2) = sets as you'd count them: a complex round is one set.
+// hard = the session's counted sets (one per exercise or complex; a complex round's reps are all its parts' reps).
+export const SHORT_REPS = 5, POOL_REPS = 6;
+export const setEq = (reps) => (+reps > SHORT_REPS ? 1 : Math.max(0, +reps) / POOL_REPS);
 export function sessionLift(log, EX) {
   if (!log || !log.items) return null;
   let vol = 0, sets = 0, rounds = 0, hard = 0; const raw = {}, items = [], groups = complexGroups(log.items, EX);
   for (const [gi, grp] of groups.entries()) {
     const parts = grp.map((i) => { const it = log.items[i], ex = EX[it.ex], ok = (it.sets || []).filter((s) => +s.reps > 0), e = effOf(it);
-      vol += ok.reduce((t, s) => t + load(it, s) * +s.reps, 0); sets += ok.length; return { it, n: ok.length, e, eu: e ?? DEFAULT_EFF, mm: exMuscles(ex) }; });
-    const n = Math.min(...parts.map((p) => p.n)); rounds += grp.length > 1 ? n : parts[0].n; const eu = Math.max(...parts.map((p) => p.eu)), credit = effCredit(eu), counted = Math.min(SESSION_CAP, n * credit);
+      vol += ok.reduce((t, s) => t + load(it, s) * +s.reps, 0); sets += ok.length; return { it, ok, n: ok.length, e, mm: exMuscles(ex) }; });
+    const cx = grp.length > 1, n = Math.min(...parts.map((p) => p.n)); rounds += cx ? n : parts[0].n;
+    const taps = parts.map((p) => p.e).filter((e) => e != null), eTap = taps.length ? Math.max(...taps) : null;
+    const credit = eTap == null ? 1 : effCredit(eTap), eu = eTap ?? DEFAULT_EFF; // eu: used for recovery windows only
     const role = {}; for (const p of parts) { for (const m of p.mm.sup) role[m] ||= 0.5; for (const m of p.mm.main) role[m] = 1; }
-    for (const [m, r] of Object.entries(role)) raw[m] = (raw[m] || 0) + counted * r;
+    // set-equivalents per muscle: single exercise = Σ setEq(reps); complex = Σ rounds setEq(reps of the parts at its best role)
+    const at = (p, m) => (role[m] === 1 ? p.mm.main.includes(m) : p.mm.sup.includes(m));
+    const eqOf = (m) => (!cx ? parts[0].ok.reduce((t, s) => t + setEq(s.reps), 0)
+      : Array.from({ length: n }, (_, r) => setEq(parts.reduce((a, p) => a + (at(p, m) ? +p.ok[r].reps : 0), 0))).reduce((a, b) => a + b, 0));
+    const eqAll = cx ? Array.from({ length: n }, (_, r) => setEq(parts.reduce((a, p) => a + +p.ok[r].reps, 0))).reduce((a, b) => a + b, 0) : eqOf(null);
+    const counted = Math.min(SESSION_CAP, eqAll * credit), short = parts.some((p) => p.ok.some((s) => +s.reps <= SHORT_REPS));
+    const per = {}; for (const [m, r] of Object.entries(role)) { per[m] = Math.min(SESSION_CAP, eqOf(m) * credit) * r; raw[m] = (raw[m] || 0) + per[m]; }
     hard += counted;
     const main = Object.keys(role).filter((m) => role[m] === 1), sup = Object.keys(role).filter((m) => role[m] === 0.5);
-    for (const p of parts) items.push({ ex: p.it.ex, n: p.n, eff: p.e, effUsed: grp.length > 1 ? eu : p.eu, credit, counted, block: p.it.block || null, main: grp.length > 1 ? main : p.mm.main, sup: grp.length > 1 ? sup : p.mm.sup, cx: grp.length > 1 ? gi : null, cxN: grp.length });
+    for (const p of parts) items.push({ ex: p.it.ex, n: p.n, eff: p.e, noTap: p.e == null, effUsed: eu, credit, eq: eqAll, counted, per, short, block: p.it.block || null, main: cx ? main : p.mm.main, sup: cx ? sup : p.mm.sup, cx: cx ? gi : null, cxN: grp.length });
   }
   const byM = {}, capped = [];
   for (const [m, v] of Object.entries(raw)) { byM[m] = Math.min(SESSION_CAP, v); if (v > SESSION_CAP + 1e-9) capped.push(m); }
-  return { vol: Math.round(vol), sets, rounds, hard: Math.round(hard * 10) / 10, byM, capped, items, groups, defaultEff: log.items.some((it) => effOf(it) == null) };
+  return { vol: Math.round(vol), sets, rounds, hard: Math.round(hard * 10) / 10, byM, capped, items, groups, noTap: log.items.filter((it) => effOf(it) == null).map((it) => it.ex), shortSets: items.some((i) => i.short) };
 }
 // Muscle part of strain (F-STRAIN-4, Heuristic; v15.0 KB fix). Per exercise: sets done × the strain effort share
 // (9–10 = 1.0, 7–8 = 0.75, 5–6 = 0.4, ≤ 4 = 0.15; no tap = 7), at most SESSION_CAP. Kettlebells now count like
@@ -222,7 +238,7 @@ export function sampleLift(strengthActIds) {
   L.routine["full-body-a"] = { name: "Full body A + KB finisher", archived: false, items: [{ ex: "kb-goblet", sets: 3, reps: 10, kg: 24, bells: 1 }, { ex: "db-bench", sets: 3, reps: 8, kg: 26 }, { ex: "db-row", sets: 3, reps: 10, kg: 26 }, { ex: "rdl", sets: 3, reps: 8, kg: 60 }, { ex: "kb-clean-press", sets: 5, reps: 5, kg: 24, bells: 2 }] };
   L.routine["kb-density"] = { name: "KB density 30", archived: false, items: [{ ex: "kb-clean-press", sets: 10, reps: 10, kg: 24, bells: 2 }, { ex: "kb-swing", sets: 5, reps: 15, kg: 32, bells: 1 }] };
   const ids = strengthActIds.slice(-30); // v15.0: includes the latest, so the sample muscle map shows a recovery state
-  ids.forEach((id, k) => { const r = k % 3 === 2 ? "kb-density" : "full-body-a", p = prefill(L, () => "2000-01-01", "2100-01-01", r); p.items.forEach((it) => { it.eff = [8, 6, 9][k % 3]; it.sets.forEach((s) => (s.kg = s.kg + (k % 4 === 3 ? 2 : 0))); }); L.sets[id] = { ...p, from: null }; });
+  ids.forEach((id, k) => { const r = k % 3 === 2 ? "kb-density" : "full-body-a", p = prefill(L, () => "2000-01-01", "2100-01-01", r); p.items.forEach((it, j) => { it.eff = k % 3 === 0 && j === 0 ? null : [8, 6, 9][k % 3]; it.sets.forEach((s) => (s.kg = s.kg + (k % 4 === 3 ? 2 : 0))); }); L.sets[id] = { ...p, from: null }; });
   L.tm = { rdl: 90, "db-bench": 30 };
   return L;
 }
