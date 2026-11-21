@@ -240,3 +240,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 08:35 UTC · v16.7 live & checked; r68 handed back ($4.66); waiting on v4 test+decision. Next 09:05.
 - 21 Nov 09:06 UTC · Steven 08:51 sleep window chart → v5.0 subtask C_Decision; no workers. Next 09:21.
 - 21 Nov 09:21 UTC · quiet; next 09:51.
+- 21 Nov 09:52 UTC · quiet; next 10:22.
