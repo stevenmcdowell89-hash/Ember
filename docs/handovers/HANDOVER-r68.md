@@ -36,3 +36,4 @@ Page (before/after + research): https://claude.ai/artifact/Xdbdi58LhjgdbrT3WW8ij
 - Front delts / triceps get ½-set credit from presses but are graded on RP's direct-set table, so they can over-flag.
 - Grey "Below minimum" on the map is close to the body outline fill by design (reads as "not lit"); text labels carry it.
 - No light theme in the app, so "works in light mode" was checked only on the artifact page.
+Hand-back posted 08:33 (comment 6j435mCCW8qCFGvg) after the orchestrator's real-data check (08:35 report: clean, colours distinct, rear delts 0 = Below minimum); task moved to Needs me with C_Test + C_Decision. Cost: session counter $4.66 (Opus 5.5) plus one Opus research subagent ~3 min.
