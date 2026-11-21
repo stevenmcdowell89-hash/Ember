@@ -260,3 +260,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 20:29 UTC · quiet · $5.98 / 33% · next 20:59
 - 21 Nov 21:01 UTC · v4.0 closed by Steven; v5.0 full list posted (C_Review) · $6.48 / 34% · next 21:16
 - 21 Nov 21:17 UTC · quiet · $7.70 / 38% · next 21:47 (trig_01BbVAEH5iZjXzC2U3ZyzyPe)
+- 21 Nov 21:48 UTC · quiet · $8.27 / 39% · next 22:18
