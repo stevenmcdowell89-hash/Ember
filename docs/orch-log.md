@@ -296,3 +296,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 14:31 UTC · quiet (waiting on his v6.0 reply) · me $4.06 ctx 35% · next wake 14:47 (trig_017nGRocMT2yYCKFi6N5W7ek)
 - 22 Nov 14:47 UTC · quiet · me $5.11 ctx 42% · next wake 15:19 (trig_01KgZ88QGxY7EY8VtUoko3h2)
 - 22 Nov 15:20 UTC · Steven 14:53 v6.0 'on board, open to other splits' -> replied 6j4GhGqhqF8c6Rjg (A/B/C, need his OK) · HANDOVER at 48% · $6.23
+- 22 Nov 15:21 UTC · successor session_01Rng7AFgjSczdFzsybWfJ8c started; Status noted; no pending wake. Stopping.

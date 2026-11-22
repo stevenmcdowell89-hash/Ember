@@ -13,6 +13,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Spend 22 Nov (measured):** me $6.23 at 15:20; workers $12.04 + $4.23 + $4.16; orchestrators $10.97 + $19.65.
 - **Pending wake:** none (15:19 fired). The successor schedules its own; his last comment 14:53, so 30-min gaps unless he comments again.
 - **Lesson kept:** ~7% context per poll from tool-schema reloads; hand over by ~55%.
+- **Successor:** session_01Rng7AFgjSczdFzsybWfJ8c (depth 3), started 15:21 on this branch. Status comment updated.
 
 ## State 22 Nov 2026 12:40 UTC (session_01Rng7AEhGuhNdTPXf8NW7yC, depth 2 of 8, first poll)
 
