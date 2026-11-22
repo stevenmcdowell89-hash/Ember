@@ -275,3 +275,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 09:10 UTC · HANDOVER at 60% (worker r70 mid-build, v17.1 deploy OK'd) · $19.65
 - 22 Nov 09:10 UTC · successor session_01Rng7AJUhy8KDMDrd2Lx67H started; r70 told; my wake cancelled. Stopping.
 - 22 Nov 09:10 UTC · session_01Rng7AJUhy8KDMDrd2Lx67H took over; first poll quiet; r70 building v17.1; next wake 09:26
+- 22 Nov 09:15 UTC · r70 'live' v17.1 (4f86903d) · real-data check passed 412/800/1280 · coach dry 18-22 Nov: no 'worth testing', yellow not 'low' · posted on task; told r70 to hand back
