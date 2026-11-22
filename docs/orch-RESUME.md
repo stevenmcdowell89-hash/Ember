@@ -21,6 +21,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Branch:** orchestrator commits go to claude/ember-orchestrator-j6cmdx (harness-assigned); workers push main.
 - **Spend:** this orchestrator $19.65 measured at 09:08; 21 Nov workers $6.84 + $4.66 + $3.61; previous orchestrator $20.97.
 - **Pending wake:** none (cancelled at handover). The successor schedules its own.
+- **Successor:** session_01Rng7AJUhy8KDMDrd2Lx67H (depth 1), started 09:09 on this branch. Worker r70 told. Status comment updated.
 
 ## State at 21 Nov 2026 15:32 UTC (orchestrator session_01Rng7AJ29JRjAQxA4rjrLW5, Opus 5.5, depth 0 of 8, started by Steven)
 - First poll: Steven's 12:49/12:50 questions on v4.0 (4x10 vs 4x4) answered in comment 6j45FGh6j2mxQ8xg (Ember already counts sets of <=5 reps as reps/6; offered to change). Discussion only, nothing briefed. v4.0 stays Needs me C_Test.
