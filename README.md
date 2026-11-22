@@ -721,3 +721,8 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     HR and HRV (weekly means against your normal at the time); Stress & recharge › daily high-stress minutes and Body Battery
     charge against your normal (middle half of the last 90 days; `normalBand`), labelled Garmin's estimate. Hub rows carry
     sparklines. The plan's "Exercise minutes" piece still counts whole session length (a different number).
+- 2026-11-22 (round 74, **v18.1: the Sunday pushes and the monthly report**). Training week push Sunday 09:00 (keeps the old
+  `sunday` switch, opens `#tweek`); new `sundayEve` Lifestyle week push Sunday 18:00–22:00 (opens `#lweek`, button 2
+  Longevity). Bedtime and the weight pages (`#m/weight`, weigh-in push) go Back to Lifestyle (`parentOf(r, arg)`). Monthly
+  report: a Training half (sessions, time, zones 4–5, load, hard sets, days in target, VO₂ max, activities), a Lifestyle half
+  (sleep, bedtimes, steps, resting HR, HRV, readiness) and "A year ago" (steps, resting HR, sleep, VO₂ max for the same month).

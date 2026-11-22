@@ -906,3 +906,6 @@ body.coach-on { padding-bottom: calc(62px + env(safe-area-inset-bottom) + var(--
 .jstrip i { aspect-ratio: 1; border-radius: 3px; background: #3a322c; }
 .jstrip i.on { background: var(--teal, #5fd0b4); }
 .jstrip i.now { outline: 1.5px solid #f1ebe6; outline-offset: 1px; }
+/* v18.0 monthly report: the Training and Lifestyle halves */
+.mhalf { padding: 14px 4px 0; border-top: 2px solid #3a322c; }
+.mhalf .clbl { font-size: 13px; }

@@ -58,7 +58,10 @@ export const TYPES = {
   morning: { name: "Morning: recovery ready", ready: true, def: true },
   workout: { name: "After a workout", ready: true, def: true },
   bedtime: { name: "Bedtime reminder", ready: true, def: true },
-  sunday: { name: "Sunday review + Longevity", ready: true, def: true },
+  // v18.0 (v6.0, Steven 22 Nov, option B for the weekly): the single Sunday review split in two. "sunday" keeps its key (and
+  // his switch) as the Training week on Sunday morning; "sundayEve" is the Lifestyle week on Sunday evening.
+  sunday: { name: "Sunday morning: Training week", ready: true, def: true },
+  sundayEve: { name: "Sunday evening: Lifestyle week", ready: true, def: true },
   monthly: { name: "Monthly report", ready: true, def: true },
   nudge: { name: "Live strain nudge", ready: true, def: false }, // v13.3: unlocked, off until he turns it on
   weighin: { name: "Weigh-in reminder", ready: true, def: true }, // v17.1 (Steven 20 Nov 20:22): after x days without a weigh-in
@@ -102,7 +105,7 @@ export const wakeDate = (v) => (v == null || v === "" ? null : typeof v === "num
 // state: { now, cfg, today: day row JSON for London today, acts: [{id,name,type,startLocal,dur}], plans: {date: "HH:MM"},
 //   recs: {date: "HH:MM"} (Ember's recommended bedtime for that evening, recommendedBeds()), done: Set("type|key") }
 // Returns [{ type, key, due, until, msg }] or { skip } entries for pushes that can no longer go (quiet hours ate their window).
-export const MORNING_UNTIL = 13 * 60, SUNDAY_AT = 9 * 60, SUNDAY_UNTIL = 21 * 60, WORKOUT_HOURS = 4, EARLY_MIN = 7;
+export const MORNING_UNTIL = 13 * 60, SUNDAY_AT = 9 * 60, SUNDAY_UNTIL = 21 * 60, SUNDAY_EVE_AT = 18 * 60, SUNDAY_EVE_UNTIL = 22 * 60, WORKOUT_HOURS = 4, EARLY_MIN = 7;
 // state: "low" | "ok" | "good" | null, from pushState(): last night's HRV and resting HR against his 30-day averages.
 // It only picks the words (no figures in a push: Steven, 18 Nov); the brief the push opens has the numbers.
 const MORNING_BODY = { low: "Your body is still recovering this morning. Tap to see why, with the coach.", good: "You've recovered well overnight. Tap for what today can take.", ok: "Last night's sleep is in. Tap to see how you've recovered." };
@@ -126,13 +129,15 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, d
     const bm = toMin(bed), bedTs = fromLondon(bm < 12 * 60 ? addDays(eve, 1) : eve, bm), due = bedTs - cfg.lead * 60e3;
     if (now >= due - EARLY_MIN * 60e3 && now < bedTs) out.push({ type: "bedtime", key: eve, bed, mine, due, until: bedTs, msg: { title: `Bed at ${bed} tonight`, body: `${mine ? "Your plan" : "Suggested bedtime"}: about ${togo(bedTs - now)} to go. ${state === "low" ? "Recovery has been low today, so a gentle wind-down now helps you bounce back." : "A good time to start winding down."}`, url: "/#bedtime?coach=bedtime", actions: [{ action: "a1", title: "Tonight", url: "/#bedtime?coach=bedtime" }, { action: "a2", title: "Journal", url: "/#journal" }] } });
   }
-  // Sunday: the weekly review (Sun–Sat) and the Longevity score both update on Sunday morning
+  // Sunday morning: the Training week (Sun–Sat); Sunday evening: the Lifestyle week, with this week's Longevity score
   if (L.dow === 0 && want("sunday", L.date) && L.min >= SUNDAY_AT && L.min < SUNDAY_UNTIL)
-    out.push({ type: "sunday", key: L.date, due: fromLondon(L.date, SUNDAY_AT), until: fromLondon(L.date, SUNDAY_UNTIL), msg: { title: "Your weekly review is ready", body: "Last week against the week before, with this week's Longevity score.", url: "/#week", actions: [{ action: "a1", title: "Weekly review", url: "/#week" }, { action: "a2", title: "Longevity", url: "/#hs" }] } });
+    out.push({ type: "sunday", key: L.date, due: fromLondon(L.date, SUNDAY_AT), until: fromLondon(L.date, SUNDAY_UNTIL), msg: { title: "Your training week is ready", body: "Last week's sessions, hard minutes and lifting against the week before.", url: "/#tweek", actions: [{ action: "a1", title: "Training week", url: "/#tweek" }] } });
+  if (L.dow === 0 && want("sundayEve", L.date) && L.min >= SUNDAY_EVE_AT && L.min < SUNDAY_EVE_UNTIL)
+    out.push({ type: "sundayEve", key: L.date, due: fromLondon(L.date, SUNDAY_EVE_AT), until: fromLondon(L.date, SUNDAY_EVE_UNTIL), msg: { title: "Your lifestyle week is ready", body: "Sleep, steps, heart and this week's Longevity score against the week before.", url: "/#lweek", actions: [{ action: "a1", title: "Lifestyle week", url: "/#lweek" }, { action: "a2", title: "Longevity", url: "/#healthspan" }] } });
   // Monthly (v12.0): the 1st of the month from 09:00, the report for the month just ended
   if (L.date.slice(8) === "01" && want("monthly", L.date.slice(0, 7)) && L.min >= SUNDAY_AT && L.min < SUNDAY_UNTIL) {
     const ym = addDays(L.date, -1).slice(0, 7), nm = new Date(ym + "-15T12:00:00Z").toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
-    out.push({ type: "monthly", key: L.date.slice(0, 7), due: fromLondon(L.date, SUNDAY_AT), until: fromLondon(L.date, SUNDAY_UNTIL), msg: { title: `Your ${nm} report is ready`, body: "The month in one page: VO₂ max, resting HR, HRV, sleep, bedtimes, training and your strongest patterns.", url: "/#month/" + ym, actions: [] } });
+    out.push({ type: "monthly", key: L.date.slice(0, 7), due: fromLondon(L.date, SUNDAY_AT), until: fromLondon(L.date, SUNDAY_UNTIL), msg: { title: `Your ${nm} report is ready`, body: "The month in one page: a training half, a lifestyle half and the same month a year ago.", url: "/#month/" + ym, actions: [] } });
   }
   // Live strain nudge (v13.3): at most one a day; runPush works out whether one is worth sending (public/story.js nudge())
   if (nudge && !nudge.skip && nudge.msg && want("nudge", L.date)) out.push({ type: "nudge", key: L.date, kind: nudge.kind, due: now, until: fromLondon(L.date, nudge.until), msg: nudge.msg });

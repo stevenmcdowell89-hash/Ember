@@ -59,7 +59,14 @@ ok(d.length === 1 && d[0].skip === "quiet hours", "bedtime inside quiet hours is
 // Sunday 22 Nov 2026
 ok(duePushes({ now: T("2026-11-22T08:30:00Z"), cfg }).length === 0, "Sunday review waits for 09:00");
 d = duePushes({ now: T("2026-11-22T09:05:00Z"), cfg });
-ok(d.length === 1 && d[0].type === "sunday" && d[0].msg.actions[1].url === "/#hs", "Sunday review with a Longevity button");
+ok(d.length === 1 && d[0].type === "sunday" && d[0].msg.url === "/#tweek", "Sunday morning: Training week");
+// v18.0: Sunday evening (London = UTC in November): the Lifestyle week, with a Longevity button; off if he switches it off
+d = duePushes({ now: T("2026-11-22T17:55:00Z"), cfg }).filter((x) => x.type === "sundayEve");
+ok(d.length === 0, "Lifestyle week waits for 18:00");
+d = duePushes({ now: T("2026-11-22T18:05:00Z"), cfg }).filter((x) => x.type === "sundayEve");
+ok(d.length === 1 && d[0].msg.url === "/#lweek" && d[0].msg.actions[1].url === "/#healthspan", "Sunday evening: Lifestyle week with a Longevity button");
+ok(duePushes({ now: T("2026-11-22T18:05:00Z"), cfg: cleanCfg({ on: { sundayEve: false } }) }).every((x) => x.type !== "sundayEve"), "Lifestyle week push can be switched off");
+ok(duePushes({ now: T("2026-11-22T22:05:00Z"), cfg }).every((x) => x.type !== "sundayEve"), "Lifestyle week window closes at 22:00");
 ok(duePushes({ now: T("2026-11-21T09:05:00Z"), cfg }).length === 0, "not on Saturday");
 // v13.3: the nudge is built: off by default, on only when he switches it on
 ok(cleanCfg({ on: { monthly: true } }).on.nudge === false && cleanCfg({ on: { nudge: true } }).on.nudge === true, "nudge is off by default and on only by his switch");

@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.0 · build 2026-11-22 23:29";
+const BUILD = "v18.1 · build 2026-11-22 23:33";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -1569,14 +1569,15 @@ const PUSH_TXT = {
   morning: "Once last night's sleep lands in the morning sync (until 13:00). Opens this morning's brief: your numbers against your normal, the likely why and one move.",
   workout: "When a session lands, within 4 hours of it ending. Opens that session's brief; lifts get a Log sets button.",
   bedtime: "Every night, before your plan for tonight or, if you haven't planned, Ember's suggested bedtime. Opens tonight's brief with the bedtime card.",
-  sunday: "Sunday from 09:00, when the weekly review and the Longevity score update. Opens the review, with a Longevity button.",
+  sunday: "Sunday from 09:00. Opens the Training week: last week's sessions, hard minutes and lifting against the week before.",
+  sundayEve: "Sunday from 18:00, once this week's Longevity score has updated. Opens the Lifestyle week, with a Longevity button.",
   monthly: "The 1st of each month from 09:00. Opens the report for the month just ended.",
   nudge: "Off unless you turn it on. Rare by design: at most one a day and two a week. In the afternoon (15:30–19:00) only when you're close enough to today's strain window that a walk or short session would close it, a usual evening wouldn't, and you don't normally train later that day; or if you go past the window on a recovery day. Never within two hours of an after-workout notification, never in illness or travel mode, never in quiet hours. Opens your day so far.",
   weighin: "After the number of days you pick below without a new weight reading from Garmin (your scale or the Connect app), at the time you pick. Then once in each further stretch of that many days until a reading arrives. Opens Weight.",
 };
-const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", weighin: "Weigh-in", test: "Test" };
+const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Training week", sundayEve: "Lifestyle week", monthly: "Monthly", nudge: "Strain nudge", weighin: "Weigh-in", test: "Test" };
 const WEIGH_DAYS = [3, 5, 7, 10, 14, 21, 30]; // v17.1: the same choices as src/push.js
-const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: true, nudge: false, weighin: true }, lead: 90, quiet: { from: "23:00", to: "07:00" }, weigh: { days: 7, at: "08:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: true }, weighin: { name: "Weigh-in reminder", ready: true } }, phones: [], log: [], key: null };
+const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, sundayEve: true, monthly: true, nudge: false, weighin: true }, lead: 90, quiet: { from: "23:00", to: "07:00" }, weigh: { days: 7, at: "08:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: true }, weighin: { name: "Weigh-in reminder", ready: true } }, phones: [], log: [], key: null };
 let PUSH = null;
 const pushApi = async (path, body) => { const r = await fetch("/api/push" + path, body ? { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify(body) } : { headers: { "x-view-token": token() } }); if (!r.ok) throw new Error("push " + r.status); return r.json(); };
 const b64uToU8 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -2270,19 +2271,23 @@ function Month(ym) {
   const rb = (v) => (v == null ? null : relM(v)), minF = (v) => f0(v) + " min";
   const hd = `<tr class="ks"><td></td><td>${monthName(cur).split(" ")[0].slice(0, 3)}</td><td>${pm.slice(0, 3)}</td><td>change</td></tr>`;
   const cats = Object.entries(a.byCat).sort((x, y) => y[1].min - x[1].min);
+  const [yy, mm] = cur.split("-"), yaYm = `${+yy - 1}-${mm}`, yaName = monthName(yaYm), ya = monthly(M, yaYm, { vo2Hist: SRC.vo2Hist || [] })?.a || null, vo2Ya = (SRC.vo2Hist || []).filter((q) => q.date <= yaYm + "-31").pop() || null;
   const summary = [`${R.name}: ${a.sessions} sessions, ${cdur(a.train)} of training, ${cdur(a.z45)} in zones 4–5.`, `Sleep averaged ${cdur(a.sleep)} a night; HRV ${f0(a.hrv)} ms; resting HR ${f1(a.rhr)} bpm.`, a.bed != null ? `Average bedtime ${cclk(a.bed)} (± ${f0(a.bedSd)} min).` : "", ...R.trends.map((t) => t.txt)].filter(Boolean).join(" ");
   info("Monthly report", `<p>The month just ended, built from your data in the same layout every month, against the month before. A push arrives on the 1st. Longevity isn't here: it has its own page and updates weekly.</p><p><b>Trends noticed</b> are the measures that moved by at least half their usual day-to-day spread compared with the month before. <b>Strongest patterns</b> are the top lines from Patterns (last 90 days). Illness/travel days are left out of HRV, resting HR and readiness.</p><p>When AI is on, Opus 5.5 adds a short written summary at the top from these numbers only. Without it, the report is complete as it is.</p>`, true);
   view.innerHTML = back() + `<h1 class="ptitle">Monthly report</h1><div class="cols">
   <section class="panel hero-d wide"><div class="row sp"><div><div class="kl">Month</div><div class="huge">${R.name}</div><div class="ks">${R.days} days${a.away ? `, ${a.away} in illness/travel mode` : ""} · against ${pm}</div></div>${nav}</div></section>
   <section class="panel wide" id="mAiP" hidden>${sec("The coach's summary")}<p class="olead" id="mAi"></p><div class="ks">✦ Written by AI (Opus 5.5) from the numbers on this page.</div></section>
-  <section class="panel">${sec("Fitness")}<table class="kv wk4">${hd}
-    <tr class="tap" data-go="vo2"><td>VO₂ max</td><td>${R.vo2 ? f1(R.vo2.v) : "–"}</td><td class="ks">${R.vo2 && !R.vo2.stale ? f1(R.vo2.from) : "–"}</td><td>${R.vo2 && !R.vo2.stale ? ch(R.vo2.v, R.vo2.from, f1, "up") : `<span class="ks">${R.vo2 ? "no new reading" : "–"}</span>`}</td></tr>
-    ${row("m/rhr", "Resting HR, avg", a.rhr, b?.rhr, f1, "down")}${row("m/hrv", "HRV, avg", a.hrv, b?.hrv, f0, "up")}${row("readiness", "Readiness, avg", a.ready, b?.ready, f0, "up")}</table>
-    <div class="ks">HRV through the month: ${a.hrvSlope == null ? "not enough nights" : `${a.hrvSlope > 0 ? "rising" : "falling"}, about ${f0(Math.abs(a.hrvSlope * a.n))} ms start to end`}.</div></section>
+  ${/* v18.0 (v6.0): the same numbers as before, in a Training half then a Lifestyle half, plus the same month a year ago */ ""}
+  <div class="mhalf wide"><span class="clbl">Training</span></div>
+  <section class="panel">${sec("Sessions and load")}<table class="kv wk4">${hd}${row("training", "Sessions", a.sessions, b?.sessions, f0, "up")}${row("training", "Training time", a.train, b?.train, cdur, "up")}${row("training", "Zones 4–5", a.z45, b?.z45, cdur, "up")}${row("load", "Load (TRIMP)", a.load, b?.load, f0, "up")}${row("muscles", "Hard sets", a.hard, b?.hard, f1, "up")}${row("target", "Days in strain target", a.inTarget, b?.inTarget, f0, "up")}
+    <tr class="tap" data-go="vo2"><td>VO₂ max</td><td>${R.vo2 ? f1(R.vo2.v) : "–"}</td><td class="ks">${R.vo2 && !R.vo2.stale ? f1(R.vo2.from) : "–"}</td><td>${R.vo2 && !R.vo2.stale ? ch(R.vo2.v, R.vo2.from, f1, "up") : `<span class="ks">${R.vo2 ? "no new reading" : "–"}</span>`}</td></tr></table></section>
+  <section class="panel">${sec("Your activities")}${cats.length ? `<table class="kv">${cats.map(([c, v]) => `<tr><td><span class="cat" style="--c:${CAT_COL[c]}">${CAT_AB[c]}</span> ${CATS[c] || c}</td><td>&nbsp;${v.n}×</td><td class="ks">${cdur(v.min)}${v.strain.length ? ` · strain ${f1(mean(v.strain))}` : ""}</td></tr>`).join("")}</table>` : `<div class="ks">No sessions.</div>`}</section>
+  <div class="mhalf wide"><span class="clbl">Lifestyle</span></div>
   <section class="panel">${sec("Sleep")}<table class="kv wk4">${hd}${row("m/sleep", "Sleep a night", a.sleep, b?.sleep, cdur, "up")}${row("m/deep", "Deep", a.deep, b?.deep, cdur, "up")}${row("m/rem", "REM", a.rem, b?.rem, cdur, "up")}${row("consistency", "Regularity (SRI)", a.sri, b?.sri, f0, "up")}</table></section>
   <section class="panel">${sec("Bedtimes")}<table class="kv wk4">${hd}${row("consistency", "Average bedtime", rb(a.bed), rb(b?.bed), cclk, "down", minF)}${row("consistency", "Varied by (±)", a.bedSd, b?.bedSd, (v) => f0(v) + " min", "down")}${row("consistency", "Asleep after midnight", a.late, b?.late, f0, "down")}</table><div class="ks">Bedtime = when you fell asleep. ${a.nights} nights.</div></section>
-  <section class="panel">${sec("Training load")}<table class="kv wk4">${hd}${row("training", "Sessions", a.sessions, b?.sessions, f0, "up")}${row("training", "Training time", a.train, b?.train, cdur, "up")}${row("training", "Zones 4–5", a.z45, b?.z45, cdur, "up")}${row("load", "Load (TRIMP)", a.load, b?.load, f0, "up")}${row("muscles", "Hard sets", a.hard, b?.hard, f1, "up")}${row("target", "Days in strain target", a.inTarget, b?.inTarget, f0, "up")}${row("m/steps", "Steps a day", a.steps, b?.steps, f0, "up")}</table></section>
-  <section class="panel">${sec("Your activities")}${cats.length ? `<table class="kv">${cats.map(([c, v]) => `<tr><td><span class="cat" style="--c:${CAT_COL[c]}">${CAT_AB[c]}</span> ${CATS[c] || c}</td><td>&nbsp;${v.n}×</td><td class="ks">${cdur(v.min)}${v.strain.length ? ` · strain ${f1(mean(v.strain))}` : ""}</td></tr>`).join("")}</table>` : `<div class="ks">No sessions.</div>`}</section>
+  <section class="panel">${sec("Movement and heart")}<table class="kv wk4">${hd}${row("m/steps", "Steps a day", a.steps, b?.steps, f0, "up")}${row("m/rhr", "Resting HR, avg", a.rhr, b?.rhr, f1, "down")}${row("m/hrv", "HRV, avg", a.hrv, b?.hrv, f0, "up")}${row("readiness", "Readiness, avg", a.ready, b?.ready, f0, "up")}</table>
+    <div class="ks">HRV through the month: ${a.hrvSlope == null ? "not enough nights" : `${a.hrvSlope > 0 ? "rising" : "falling"}, about ${f0(Math.abs(a.hrvSlope * a.n))} ms start to end`}.</div></section>
+  <section class="panel">${sec("A year ago", info("A year ago", "<p>The same month last year against this one. Blank where Garmin has no data then: overnight data is mostly missing from Dec 2025 to Feb 2026, and before Sep 2025 the watch was worn sparsely.</p>"))}<table class="kv wk4"><tr class="ks"><td></td><td>${monthName(cur).split(" ")[0].slice(0, 3)} ${cur.slice(2, 4)}</td><td>${yaName.slice(0, 3)} ${yaYm.slice(2, 4)}</td><td>change</td></tr>${row("m/steps", "Steps a day", a.steps, ya?.steps, f0, "up")}${row("m/rhr", "Resting HR, avg", a.rhr, ya?.rhr, f1, "down")}${row("m/sleep", "Sleep a night", a.sleep, ya?.sleep, cdur, "up")}${row("vo2", "VO₂ max", R.vo2?.v, vo2Ya?.v, f1, "up")}</table></section>
   <section class="panel">${sec("Trends noticed")}${R.trends.length ? R.trends.map((t) => `<div class="pf ${t.good ? "good" : "bad"}"><i aria-hidden="true"></i><div class="pt">${esc(t.txt)}</div></div>`).join("") : `<div class="ks">Nothing moved more than its usual spread against ${pm}.</div>`}</section>
   <section class="panel">${sec("Strongest patterns", `<a class="more link" data-go="patterns">all ›</a>`)}${R.patterns.length ? R.patterns.map((f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div class="pt">${esc(f.text)}</div></div>`).join("") : `<div class="ks">${cur === last ? "None passed the fluke guard yet." : "Patterns are worked out for the latest 90 days, so they show on the latest month only."}</div>`}</section>
   </div>${Footer()}`;
@@ -2575,11 +2580,12 @@ function go(hash, o = {}) {
 // replace this entry with it
 function done(hash) { const t = trail(), i = t.lastIndexOf(hash); if (i >= 0 && depth() >= t.length - i) history.go(-(t.length - i)); else go(hash, { replace: true }); }
 // Where Back goes when there's no Ember page behind this one: the route's tab, or its logical parent
-const PARENT = { act: "training", sport: "training", log: "training", load: "training", strength: "training", records: "training", night: "sleep", consistency: "sleep", bedtime: "sleep",
-  sleep: "life", healthspan: "life", hs: "life", move: "life", heart: "life", stressp: "life", body: "life", habits: "life", lweek: "life", week: "life", plan: "life", tweek: "training",
+const PARENT = { act: "training", sport: "training", log: "training", load: "training", strength: "training", records: "training", night: "sleep", consistency: "sleep",
+  bedtime: "life", sleep: "life", healthspan: "life", hs: "life", move: "life", heart: "life", stressp: "life", body: "life", habits: "life", lweek: "life", week: "life", plan: "life", tweek: "training",
   health: "heart", journal: "habits", myjournal: "habits", patterns: "habits", mode: "habits",
   factor: "healthspan", vo2: "training", piece: "plan", planedit: "plan", routine: "routines", maxes: "strength", routines: "strength", exercises: "strength", muscles: "strength", muscle: "muscles" };
-const parentOf = (r) => PARENT[r] ?? "";
+// v18.0: the body measures (the weigh-in push opens #m/weight) sit under Lifestyle; other metric pages under Today
+const parentOf = (r, arg) => (r === "m" && /^(weight|bf|muscle)$/.test(arg || "") ? "life" : PARENT[r] ?? "");
 // Old push links (#brief/<kind>[/arg]: earlier notifications, and the Worker until it's redeployed) open the new way
 const briefRedirect = (kind, arg) => (kind === "workout" ? (arg ? `act/${arg}?coach=workout` : "training") : kind === "bedtime" ? "bedtime?coach=bedtime" : kind === "day" ? "?coach=day" : "?coach=morning");
 let pendingCoach = null; // a push's coach ({ kind, arg, page }), opened once the page underneath has rendered
@@ -2600,7 +2606,7 @@ function render() {
   closeSheet(); resetInfo(); for (const k in charts) delete charts[k];
   const [r, arg] = location.hash.slice(1).split("/");
   if (TAB_OF[r] || !r || r === "d") tabNow = TAB_OF[r] || ""; // detail pages keep the tab they were opened from
-  else if (depth() === 0) tabNow = tabOfRoute(r); // arrived from outside: the tab the page belongs to
+  else if (depth() === 0) tabNow = tabOfRoute(r, arg); // arrived from outside: the tab the page belongs to
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.go === tabNow));
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
@@ -2611,10 +2617,10 @@ function render() {
   if (pendingCoach) { const p = pendingCoach; pendingCoach = null; openCoach(p.page, { brief: p.kind, arg: p.arg }); }
 }
 // the tab a page sits under when it's opened from outside (the parent chain up to a tab)
-function tabOfRoute(r) { for (let x = r, i = 0; i < 6; i++) { if (TAB_OF[x] || x === "") return TAB_OF[x] || ""; x = parentOf(x); } return ""; }
+function tabOfRoute(r, arg) { for (let x = r, i = 0; i < 6; i++) { if (TAB_OF[x] || x === "") return TAB_OF[x] || ""; x = parentOf(x, i ? undefined : arg); } return ""; }
 // v16.0: a page that can't find its item says so, with Back (it used to send you to Today without a word)
 function NotFound(msg) { view.innerHTML = back() + `<h1 class="ptitle">Not found</h1><section class="panel"><p>${esc(msg)}</p><div class="ks">Back takes you to the page you came from.</div></section>${Footer()}`; }
-function goBack() { if (depth() > 0) history.back(); else { const [r] = location.hash.slice(1).split("/"); go(parentOf(r), { replace: true }); } }
+function goBack() { if (depth() > 0) history.back(); else { const [r, arg] = location.hash.slice(1).split("/"); go(parentOf(r, arg), { replace: true }); } }
 const STEP_ZONE = ".datenav,.dayhead,.seg"; // date arrows and in-place steppers: they replace the entry, never add one
 document.addEventListener("click", (e) => {
   const ib = e.target.closest("[data-info]");
