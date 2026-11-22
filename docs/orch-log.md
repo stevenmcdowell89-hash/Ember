@@ -280,3 +280,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 09:47 UTC · quiet (no Steven comments since 08:39) · me $2.19 ctx 16% · next wake 10:17 (trig_01Ktu339HdkoYJ5d9pzYpJFm)
 - 22 Nov 10:18 UTC · quiet · me $3.06 ctx 23% · next wake 10:48 (trig_01F2wyESGHLMZLktKTd85NVr)
 - 22 Nov 10:49 UTC · quiet · me $3.87 ctx 28% · next wake 11:19 (trig_01V6jjTSY1Ro3yBPADP3EPLj)
+- 22 Nov 11:21 UTC · Steven 11:01 (v5.0 weak points: fix padel per-month + manual lifts on day view/Records; Q answered) & 11:09 (new v6.0 task, research only) · started r71 session_01Rng7AGzwqa8uMAjiXZ1z99 (v17.2 fixes) + r72 session_01Rng7AHL2oGimDQFDCmPPMt (v6.0 research, no build) · both tasks In progress · next wake 11:36
