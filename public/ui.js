@@ -155,7 +155,7 @@ export function scaleBar(sc) {
   if (!sc) return "";
   const { min, max, bands, v, fmt = f0 } = sc, P = (q) => Math.max(0, Math.min(100, ((q - min) / (max - min)) * 100));
   const vb = v == null ? null : bands.find(([a, b]) => v >= Math.min(a, b) && v <= Math.max(a, b)) || (v < min === min < max ? bands[0] : bands[bands.length - 1]);
-  return `<div class="scalebar"><div class="sb-track">${bands.map(([a, b, l, c]) => `<i style="left:${Math.min(P(a), P(b))}%;width:${Math.abs(P(b) - P(a))}%;background:${c}"></i>`).join("")}${v != null ? `<b style="left:${P(v)}%"><span>${sc.youLabel || "you"} ${fmt(v)}</span></b>` : ""}</div>
+  return `<div class="scalebar"><div class="sb-track">${bands.map(([a, b, l, c]) => `<i style="left:${Math.min(P(a), P(b))}%;width:${Math.abs(P(b) - P(a))}%;background:${c}"></i>`).join("")}${v != null ? `<b style="left:${P(v)}%"><span class="${P(v) < 22 ? "lft" : P(v) > 78 ? "rgt" : ""}">${sc.youLabel || "you"} ${fmt(v)}</span></b>` : ""}</div>
     <div class="sb-lbl">${bands.map(([a, b, l, c]) => `<span style="left:${(P(a) + P(b)) / 2}%;color:${c}">${l}</span>`).join("")}</div>${vb ? `<div class="sb-verdict" style="color:${vb[3]}">${sc.verdict || vb[2]}</div>` : ""}${sc.note ? `<div class="ks">${sc.note}</div>` : ""}</div>`;
 }
 // ---------- ⓘ explainers (principle 2, round 5): values, targets, bands and charts stay on the page; the explanation text

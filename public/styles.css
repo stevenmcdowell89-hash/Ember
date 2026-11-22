@@ -909,3 +909,6 @@ body.coach-on { padding-bottom: calc(62px + env(safe-area-inset-bottom) + var(--
 /* v18.0 monthly report: the Training and Lifestyle halves */
 .mhalf { padding: 14px 4px 0; border-top: 2px solid #3a322c; }
 .mhalf .clbl { font-size: 13px; }
+/* v18.3: keep the "you" label on a scale bar inside its card near either end */
+.sb-track > b span.lft { left: -2px; transform: none; }
+.sb-track > b span.rgt { left: auto; right: -2px; transform: none; }
