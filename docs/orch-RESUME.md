@@ -6,7 +6,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - Took over from session_01Rng7AJ29JRjAQxA4rjrLW5. Told r70 (session_01Rng7AJdx6Qsr58KKZw4Pp3, working) my id; deploy OK stands.
 - First poll: quiet on Ember (his 09:00 "B is fine" is in another project; ignored). Status comment edited.
-- Pending wake: trig_01KMB68hrUmoXte9qyKUxXa3 (12:06 UTC).
+- Pending wake: trig_01MweNPw8kQgu1fDhhhE6ffv (12:36 UTC).
 - 11:21: Steven 11:01 on v5.0 (fix padel per-month from first session; manual lifts on day view + Records; asked what "averages not tested effects" means, answered in 6j4FQPpF9cWRMmx8). 11:09 new task **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8**: "do not start until I give the ok", but asked for 2 first tasks (split map + lifestyle research). Read as: research/proposal only.
 - 11:32: **No workers running.** r71 DONE: v17.2 live (11:28), checked on real data 11:31, handed back (Needs me C_Test). Costs: r71 $4.23, r72 $4.16, me $8.02 (ctx 44%). Waiting on Steven: v17.2 test, v6.0 decision. Former entry: r72 DONE 11:29 (v6.0 proposal artifact 1e79EALSUN57H9ZQaqN6DU; task in Needs me C_Decision, waiting on Steven; build ~3 rounds $30-60 only after his OK). Both tasks in In progress. (09:46 one fired.)
 - 09:16: r70 handed back (comment 6j4CpRhFxfQw8Gqg); v5.0 in Needs me with C_Test. r70 cost $12.04 (41% context), finished: **no workers running**. Me $1.87 at 09:16.
