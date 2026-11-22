@@ -267,3 +267,4 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 23:49 UTC · Steven 23:28: closed subtasks = answers; v5.0 spec now 13 items (activity pages + weigh-in in, form chart out) · $10.29 / 46% · next 07:05
 - 22 Nov 07:06 UTC · quiet overnight · morning push not yet run (bedtime 21 Nov sent 21:50; AI $1.30) · $11.25 / 48% · next 07:36
 - 22 Nov 07:36 UTC · quiet · morning push still not run (bedtime actually 21:30) · $15.24 / 50% · next 08:06
+- 22 Nov 08:06 UTC · quiet · morning push waiting on Garmin sleep sync (none yet; window to 13:00) · $15.84 / 52% · next 08:36
