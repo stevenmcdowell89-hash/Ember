@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v17.0 · build 2026-11-22 09:00";
+const BUILD = "v17.1 · build 2026-11-22 09:05";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -767,6 +767,7 @@ function Training() {
   <a class="panel tap" data-go="m/load">${sec("Weekly load by sport", more("›"))}${slot("wk")}${legend(cats.map((c) => [CAT_COL[c], CATS[c]]))}</a>
   <section class="panel">${sec("Time in zones · 28 days", `<span class="row" style="gap:8px">${more(`${f0(zt)} min`)}${info("Time in zones", "<p>Zones 1–3 build your aerobic base, and most of your time should be there. Zones 4–5 are hard efforts. These are Garmin's zones for you" + (M.Z.method === "LACTATE_THRESHOLD" ? ", set from your lactate threshold" : "") + ".</p>")}</span>`)}<div class="stack tall">${z.map((q, k) => `<i style="flex:${q};background:${zc[k]}"></i>`).join("")}</div>
     <div class="legend">${z.map((q, k) => `<span><i style="background:${zc[k]}"></i>Z${k + 1} ${f0(q)}′</span>`).join("")}</div><div class="ks">Zone floors: ${M.Z.floors.join(" / ")} bpm</div></section>
+  ${sportCats().length ? `<section class="panel wide">${sec("Your activities", info("Your activities", `<p>One overview page per activity you've done at least ${SPORT_MIN} times: how often, your typical session, the trend over the year, evening vs daytime and what it costs your sleep and next morning.</p>`))}<div class="sptiles">${sportCats().map((c) => { const L = sportActs(c); return `<a class="sptile tap" data-go="sport/${c}" style="--c:${CAT_COL[c]}"><span class="cat" style="--c:${CAT_COL[c]}">${CAT_AB[c]}</span><b>${CATS[c]}</b><span class="ks">${L.length} sessions · ${f1(L.filter((a) => a.date > addDays(M.today.date, -84)).length / 12)} a week</span><span class="more">›</span></a>`; }).join("")}</div></section>` : ""}
   <section class="panel wide">${sec("Sessions")}<div class="seg chips" id="af">${["all", ...cats].map((c) => `<button data-c="${c}" class="${actFilter === c ? "on" : ""}">${c === "all" ? "All" : CATS[c]}</button>`).join("")}</div><div class="list">${list.map(actRow).join("")}</div></section>
   </div>${Footer()}`;
   mount();
@@ -980,9 +981,75 @@ function Strength() {
     ${tile("exercises", "Exercises", `${Object.keys(EX).length}`, "in your list")}
   </section>
   <a class="panel tap wide" data-go="log/new"><div class="row sp"><span class="clbl">Log a lift without a watch session</span><span class="more">›</span></div><div class="ks">Forgot to start the watch, or lifted somewhere else? Log the sets here: they count on the muscle map, not in strain.</div></a>
-  ${sec("Recent strength sessions")}<div class="panel list">${lifts.map(liftRow).join("") || '<div class="ks">No strength sessions yet.</div>'}</div>${Footer()}`;
+  ${sec("Recent strength sessions", sportCats().includes("strength") ? `<a class="more link" data-go="sport/strength">Overview ›</a>` : "")}<div class="panel list">${lifts.map(liftRow).join("") || '<div class="ks">No strength sessions yet.</div>'}</div>${Footer()}`;
 }
 
+// ---------- ACTIVITY OVERVIEWS (v17.1, v5.0 item 12) ----------
+// Steven 20 Nov 21:53 ("why not for every type of activity?") and 23:29 ("include it in v5.0"): one page per activity type,
+// the same design for each, shown for types with SPORT_MIN+ sessions. Trend over months, the typical session, how often,
+// evening vs daytime, and what it costs that night's sleep and the next morning. Averages only (not a tested effect: the
+// Patterns page has those); illness/travel days are left out of the comparisons.
+const SPORT_MIN = 8, SPORT_ORDER = ["padel", "strength", "walk", "run", "ride", "other"], EVE_MIN = 19 * 60;
+const sportActs = (c) => M.acts.filter((a) => a.cat === c);
+const sportCats = () => SPORT_ORDER.filter((c) => sportActs(c).length >= SPORT_MIN);
+const q4 = (a, p) => { const b = a.filter((x) => x != null && Number.isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const i = (b.length - 1) * p, lo = Math.floor(i); return b[lo] + (b[Math.min(b.length - 1, lo + 1)] - b[lo]) * (i - lo); };
+function sportCost(c) {
+  const idx = Object.fromEntries(M.days.map((q, i) => [q.date, i])), out = { eve: [], day: [], none: [] };
+  const withC = new Set(sportActs(c).map((a) => a.date));
+  for (const a of sportActs(c)) { const i = idx[a.date], nx = M.days[i + 1]; if (i == null || !nx || M.days[i].away || nx.away) continue; (a.start >= EVE_MIN ? out.eve : out.day).push(nx); }
+  for (let i = Math.max(0, M.days.length - 366); i < M.days.length - 1; i++) { const q = M.days[i]; if (!withC.has(q.date) && !q.away && !M.days[i + 1].away) out.none.push(M.days[i + 1]); }
+  // one night per date (two sessions on one day count once)
+  for (const k of ["eve", "day"]) out[k] = [...new Map(out[k].map((n) => [n.date, n])).values()];
+  return out;
+}
+function Sport(c) {
+  if (!CATS[c] || sportActs(c).length < SPORT_MIN) { NotFound(CATS[c] ? `Only ${sportActs(c).length} ${CATS[c].toLowerCase()} sessions so far: an overview needs ${SPORT_MIN}.` : "That activity isn't in Ember."); return; }
+  const all = sportActs(c), nm = CATS[c], lc = nm.toLowerCase(), col = CAT_COL[c], since = addDays(M.today.date, -365), yr = all.filter((a) => a.date > since);
+  const last = all[all.length - 1], st = (a) => a.wStrain, typ = { dur: median(yr.map((a) => a.dur)), strain: median(yr.map(st)), hr: median(yr.map((a) => a.avgHR)), z45: median(yr.map((a) => a.z45)), dist: median(yr.map((a) => a.dist)) };
+  const band = [q4(yr.map(st), 0.25), q4(yr.map(st), 0.75)];
+  // how often: sessions per week over the last 12 weeks, and per month for a year
+  const w12 = all.filter((a) => a.date > addDays(M.today.date, -84)).length / 12;
+  const months = []; for (let k = 11; k >= 0; k--) { const d = new Date(Date.parse(M.today.date.slice(0, 7) + "-01T00:00:00Z")); d.setUTCMonth(d.getUTCMonth() - k); months.push(d.toISOString().slice(0, 7)); }
+  const perM = months.map((m) => all.filter((a) => a.date.slice(0, 7) === m).length), avgM = mean(perM);
+  // the trend: first 3 months of the year against the last 3, in strain per session and minutes
+  const early = yr.filter((a) => a.date <= addDays(since, 91)), late = yr.filter((a) => a.date > addDays(M.today.date, -91));
+  const dS = early.length >= 3 && late.length >= 3 ? median(late.map(st)) - median(early.map(st)) : null, dD = early.length >= 3 && late.length >= 3 ? median(late.map((a) => a.dur)) - median(early.map((a) => a.dur)) : null;
+  const trendTxt = dS == null ? "Not enough sessions a year ago to compare yet." : `Over the year your ${lc} sessions got ${Math.abs(dS) < 0.5 ? "about as hard" : dS > 0 ? "harder" : "easier"} (strain ${f1(median(early.map(st)))} → ${f1(median(late.map(st)))} a session) and ${Math.abs(dD) < 5 ? "about as long" : dD > 0 ? "longer" : "shorter"} (${f0(median(early.map((a) => a.dur)))} → ${f0(median(late.map((a) => a.dur)))} min), comparing their first and last three months.`;
+  // evening vs daytime and the cost
+  const K = sportCost(c), mm = (L, f) => mean(L.map(f)), rows = [["Next morning's readiness", (n) => n.ready?.score, f0, "", true], ["That night's sleep", (n) => n.total, hmL, "", true], ["That night's HRV", (n) => n.hrv, f0, " ms", true], ["Next morning's resting HR", (n) => n.rhr, f0, " bpm", false]];
+  const cell = (L, f, fmt, u, up, ref) => { const v = mm(L, f); if (v == null || L.length < 3) return `<td class="ks">${L.length ? "too few" : "–"}</td>`; const d = ref == null ? null : v - ref, bad = d != null && Math.abs(d) >= (fmt === hmL ? 15 : 1) && (d > 0) !== up;
+    return `<td><b>${fmt(v)}${u}</b>${d != null ? `<div class="ks ${bad ? "c-amber" : Math.abs(d) >= (fmt === hmL ? 15 : 1) ? "c-green" : ""}">${Math.abs(d) < (fmt === hmL ? 15 : 1) ? "same" : (d > 0 ? "+" : "−") + (fmt === hmL ? hmL(Math.abs(d)) : f0(Math.abs(d)) + u)}</div>` : ""}</td>`; };
+  const costTbl = `<table class="sptab"><tr><th></th><th>Evening<div class="ks">from 19:00 · ${K.eve.length}</div></th><th>Daytime<div class="ks">before 19:00 · ${K.day.length}</div></th><th>Days without<div class="ks">${K.none.length}</div></th></tr>${rows.map(([l, f, fmt, u, up]) => { const ref = mm(K.none, f); return `<tr><td>${l}</td>${cell(K.eve, f, fmt, u, up, ref)}${cell(K.day, f, fmt, u, up, ref)}<td><b>${ref == null ? "–" : fmt(ref) + u}</b></td></tr>`; }).join("")}</table>`;
+  const rd = (L) => mm(L, (n) => n.ready?.score), rNone = rd(K.none), costLine = (() => { const e = K.eve.length >= 3 ? rd(K.eve) - rNone : null, d = K.day.length >= 3 ? rd(K.day) - rNone : null, word = (x) => (Math.abs(x) < 3 ? "about the same as" : `${f0(Math.abs(x))} points ${x < 0 ? "lower than" : "higher than"}`);
+    if (e == null && d == null) return "Too few sessions with a night after them to compare yet.";
+    const one = (k, x) => `after ${k} ${lc} session your next-morning readiness is usually ${word(x)} on days without one`;
+    const t = d != null && e != null ? `${one("a daytime", d)}; after an evening one it's ${word(e).replace(/ (than|as)$/, "")}` : d != null ? `${one("a daytime", d)}. Too few evening sessions to compare` : `${one("an evening", e)}. Too few daytime sessions to compare`;
+    return t[0].toUpperCase() + t.slice(1) + "."; })();
+  const pat = (runPatternsCached().findings || []).find((f) => f.beh === "cat:" + c || (c === "padel" && f.beh === "strain" && /padel/i.test(f.note || "")));
+  const pageInfo = `<p class="ex-what">Everything Ember knows about your ${lc} sessions on one page: how often you do it, what a typical session looks like, how that's changing, and what it costs your sleep and the next morning.</p><div class="ex-h">How it's worked out</div><p>Your typical session is the median of the last 12 months (half your sessions were above it, half below). The shaded band on the chart is the middle half of your sessions (25th to 75th percentile), so it's your usual range. Evening means the session started at 19:00 or later. The night after a session is the sleep that starts that evening; next morning's readiness and resting HR are worked out from it. "Days without" are your days with no ${lc} session in the last year. Illness and travel days are left out.</p><p>These are averages, not a tested effect: a busy day, a late meal or the session itself could each be the reason. The Patterns page tests effects against a fluke guard.</p>`;
+  charts.spS = (w) => chart({ w, x: yr.map((a) => a.date), h: 190, unit: "strain", yMin: Math.max(0, Math.floor((q4(yr.map(st), 0) ?? 2) - 2)), fmt: f1, bands: band[0] != null ? [{ lo: band[0], hi: band[1], c: col, op: 0.18, label: "usual" }] : [],
+    series: [{ v: yr.map(st), c: col, label: "Strain", dots: true, r: 3.6, w: 0.01, op: 0, fmt: f1 }], you: yr.length - 1, youLabel: "last", xfmt: (s, f) => (f ? dlabel(s) : monthY(s)), xticks: 4,
+    onPick: (i) => go("act/" + yr[i].id), caption: `Dots: each ${lc} session's strain. Band: your usual range (middle half of the year). Tap a dot for that session.` });
+  charts.spM = (w) => chart({ w, x: months.map((m) => m + "-01"), h: 150, unit: "sessions", yMin: 0, fmt: f0, avg: avgM, series: [{ v: perM, c: col, label: "Sessions", bars: true, fmt: f0 }], you: months.length - 1, youLabel: "this month", xfmt: (s, f) => (f ? monthY(s) : monthY(s)), xticks: 4,
+    caption: `Bars: ${lc} sessions each month. Dashed: your monthly average (${f1(avgM)}).` });
+  const fig = (v, l, sub = "") => `<div class="fig"><span class="kv sm">${v}</span><span class="kl">${l}</span>${sub ? `<span class="ks">${sub}</span>` : ""}</div>`;
+  const vsTyp = (v, t, fmt, up = true) => (v == null || t == null ? "" : `<span class="ks">last ${fmt(v)}</span>`);
+  const ttl = c === "strength" ? "Strength sessions" : nm; // "Strength" alone is the lifting hub's title
+  view.innerHTML = back() + `<h1 class="ptitle">${ttl} ${info(ttl + " overview", pageInfo, true)}</h1><div class="cols">
+  <section class="panel hero-d" style="--acc:${col}"><div class="row sp"><div><div class="kl">Your ${lc}</div><div class="huge">${all.length}<small> sessions</small></div><div class="ks">since ${dlong(all[0].date)} · ${yr.length} in the last 12 months</div></div><span class="cat big" style="--c:${col}">${CAT_AB[c]}</span></div>
+    <div class="figs">${fig(f1(w12), "a week", "last 12 weeks")}${fig(f1(avgM), "a month", "last 12 months")}${fig(short(last.date), "last session", (() => { const n = Math.round((Date.parse(M.today.date) - Date.parse(last.date)) / 864e5); return n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; })())}</div></section>
+  <section class="panel">${sec("Your typical session", info("Your typical session", "<p>The median of each measure over your last 12 months of " + lc + " (half your sessions were above it, half below), with your latest session beside it.</p>"))}
+    <div class="figs g2">${fig(f0(typ.dur) + "<small>min</small>", "long", vsTyp(last.dur, typ.dur, (v) => f0(v) + " min"))}${fig(f1(typ.strain), "strain", vsTyp(last.wStrain, typ.strain, f1))}${typ.hr != null ? fig(f0(typ.hr) + "<small>bpm</small>", "average HR", vsTyp(last.avgHR, typ.hr, (v) => f0(v))) : ""}${typ.dist ? fig(f1(typ.dist) + "<small>km</small>", "distance", vsTyp(last.dist, typ.dist, (v) => f1(v) + " km")) : fig(f0(typ.z45) + "<small>min</small>", "zones 4–5", vsTyp(last.z45, typ.z45, (v) => f0(v) + " min"))}</div>
+    ${band[0] != null ? `<div class="ks">Your usual range is strain ${f1(band[0])}–${f1(band[1])} (the middle half of this year's sessions); the latest, ${f1(last.wStrain)}, was ${last.wStrain < band[0] ? "lighter than usual" : last.wStrain > band[1] ? "harder than usual" : "inside it"}.</div>` : ""}
+    <a class="howto tap" data-go="act/${last.id}"><span>Latest: ${dlabel(last.date)} · ${f0(last.dur)} min · strain ${f1(last.wStrain)}</span><span class="more">›</span></a></section>
+  <section class="panel wide">${sec("Trend over the year")}${slot("spS")}<p class="ks">${esc(trendTxt)}</p></section>
+  <section class="panel">${sec("How often")}${slot("spM")}</section>
+  <section class="panel wide">${sec("Evening vs daytime, and what it costs", info("What it costs", `<p>For each kind of day: the average of that night's sleep and HRV, and the next morning's readiness and resting HR. Under each figure, the difference from your days without ${lc}. Columns with fewer than 3 nights say "too few".</p><p>These are averages, not a tested effect. Ember's Patterns page tests effects against a fluke guard; ${pat ? "it has one for this activity, shown below." : `it hasn't found one for ${lc} yet.`}</p>`))}
+    ${costTbl}<p class="ks">${esc(costLine)}</p>${pat ? `<a class="howto tap" data-go="patterns"><span>Tested on your data: ${esc(pat.soft || pat.text)}</span><span class="more">›</span></a>` : ""}</section>
+  <section class="panel wide">${sec("Recent sessions")}<div class="list">${all.slice(-6).reverse().map(actRow).join("")}</div></section>
+  </div>${Footer()}`;
+  mount();
+}
 // ---------- ACTIVITY ----------
 let cmpN = 5, cmpWith = "avg";
 const paceFmt = (v) => (v == null ? "–" : `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, "0")}`);
@@ -1047,7 +1114,7 @@ async function Activity(id) {
   const fig = (v, l, c) => `<div class="fig"><span class="kv" style="color:${c || COL.ink}">${v}</span><span class="kl">${l}</span></div>`;
   const strips = [strip("Duration", (v) => f0(v) + " min", a.dur, prev.map((q) => q.dur)), a.dist ? strip("Distance", (v) => f2(v) + " km", a.dist, prev.map((q) => q.dist)) : "", a.speed ? strip("Pace (min/km)", paceFmt, pace(a), prev.map(pace), false) : "",
     strip("Avg HR", (v) => f0(v) + " bpm", a.avgHR, prev.map((q) => q.avgHR)), strip("Max HR", (v) => f0(v) + " bpm", a.maxHR, prev.map((q) => q.maxHR)), strip("Load", f0, a.load, prev.map((q) => q.load)), strip("Zone 4–5", (v) => f1(v) + " min", a.z45, prev.map((q) => q.z45))].join("");
-  view.innerHTML = back(`<a class="btn ghost sm" data-go="day/${a.date}">Day ›</a>`) + `
+  view.innerHTML = back(`<span class="row" style="gap:6px">${sportCats().includes(a.cat) ? `<a class="btn ghost sm" data-go="sport/${a.cat}">All ${CATS[a.cat].toLowerCase()} ›</a>` : ""}<a class="btn ghost sm" data-go="day/${a.date}">Day ›</a></span>`) + `
   <h1 class="ptitle"><span class="cat" style="--c:${CAT_COL[a.cat]}">${CAT_AB[a.cat]}</span> ${esc(a.name || CATS[a.cat])}</h1><div class="ks" style="margin:-6px 0 12px">${dlong(a.date)} · ${clock(a.start)} · ${Math.round(a.dur)} min${a.teLabel ? " · " + qual(a.teLabel) : ""}</div>${(() => { const ps = recordBook().byAct[a.id]; return ps ? `<div class="rpills">${ps.map((t) => `<a class="rpill tap" data-go="records/${a.cat}"><span aria-hidden="true">★</span> ${esc(t)}</a>`).join("")}</div>` : ""; })()}
   <div class="cols"><section class="panel"><div class="figs">${fig(a.wStrain != null ? f1(a.wStrain) : "–", "strain", DOM.strain)}${fig(a.added != null ? "+" + f1(a.added) : "–", "added to day", DOM.strain)}${fig(f0(a.load), "load", COL.green)}${fig(f0(a.avgHR), "avg bpm", DOM.hr)}${a.dist ? fig(f2(a.dist), "km") : a.aeTE != null ? fig(a.aeTE.toFixed(1), "aerobic TE") : ""}${a.bbImpact != null ? fig((a.bbImpact > 0 ? "+" : "") + a.bbImpact, "Body Battery", a.bbImpact < 0 ? COL.amber : COL.green) : ""}</div>
     <div class="ex-h">Strain and load ${info("Workout strain and load", `<p><b>Strain</b> (0–21) is this session's own heart-rate recording plus, when you've logged sets, a muscle part: the same scale as your day strain. <b>Added to day</b> is how much higher the day is with this session than without it; on a busy day the same session adds less, because the scale is a log.</p><p><b>Load</b> is heart rate plus your rating: TRIMP from the recording, and for strength the higher of that and your rating × minutes × ${STRENGTH_K}. It feeds weekly load and the load ratio.</p><p>Lifting sets barely raise heart rate, so for strength the muscle part does most of the work: your logged sets as hard sets, × ${HS_UNITS} units each (a heuristic). See the Sets panel for each exercise's share.</p>${a.fromRec ? "" : "<p>This session has no recording yet, so strain is estimated from Garmin's time in each zone.</p>"}<p><a class="link" data-go="formulas">STRAIN-3 · LOAD-2</a></p>`)}</div>
@@ -1134,7 +1201,7 @@ const blockForm = (it) => { const B = blockOf(it), f = (k, v, u, mode = "decimal
 // −/+ update the field and the totals in place (no page redraw, so nothing jumps); structure changes redraw and keep scroll.
 function LogSets(id) {
   if (id === "new") { // a lift without a watch session: a fresh id, today, ending about now
-    const nid = "m-" + Date.now().toString(36), nm = Math.max(0, Math.round((nowMin() - 45) / 5) * 5);
+    const nid = "m-" + Date.now().toString(36), nm = Math.max(0, Math.floor((nowMin() - 45) / 5) * 5);
     drafts[nid] = { routine: null, items: [], manual: { date: M.today.date, start: nm, dur: 45 } }; go("log/" + nid, { replace: true }); return; }
   const a = M.acts.find((q) => q.id === id) || manualAct(id); if (!a) { NotFound("That session isn't in Ember's history."); return; }
   const man = !!a.manual;
@@ -2307,7 +2374,7 @@ function go(hash, o = {}) {
 // replace this entry with it
 function done(hash) { const t = trail(), i = t.lastIndexOf(hash); if (i >= 0 && depth() >= t.length - i) history.go(-(t.length - i)); else go(hash, { replace: true }); }
 // Where Back goes when there's no Ember page behind this one: the route's tab, or its logical parent
-const PARENT = { act: "training", log: "training", load: "training", strength: "training", records: "training", night: "sleep", consistency: "sleep", bedtime: "sleep",
+const PARENT = { act: "training", sport: "training", log: "training", load: "training", strength: "training", records: "training", night: "sleep", consistency: "sleep", bedtime: "sleep",
   factor: "healthspan", vo2: "healthspan", hs: "healthspan", piece: "plan", planedit: "plan", routine: "routines", maxes: "strength", routines: "strength", exercises: "strength", muscles: "strength", muscle: "muscles" };
 const parentOf = (r) => PARENT[r] ?? "";
 // Old push links (#brief/<kind>[/arg]: earlier notifications, and the Worker until it's redeployed) open the new way
@@ -2333,7 +2400,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: () => Health(arg), week: Week, vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), strength: Strength, records: () => Records(arg) }[r || ""];
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: () => Health(arg), week: Week, vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), sport: () => Sport(arg), strength: Strength, records: () => Records(arg) }[r || ""];
   if (page) page(); else NotFound("That page isn't in Ember.");
   askButton(r);
   if (pendingCoach) { const p = pendingCoach; pendingCoach = null; openCoach(p.page, { brief: p.kind, arg: p.arg }); }

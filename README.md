@@ -671,3 +671,31 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     reads each Sun–Sat week on its last day: anchor bedtime → usual wake. No actual-night bars. This week always equals
     tonight's planner anchor (the bedtime page). `chart()` takes `youText` for the "now 22:26–06:56" ring label; x labels
     are capped at 3–4 ticks so dates no longer overlap.
+- 2026-11-22 (round 70, **v17.0 + v17.1: v5.0 "Tidy up", one release**). Brief and details in
+  `docs/handovers/HANDOVER-r70.md`. Items 1–6 were re-checked in sample mode first: all six still needed work.
+  - **Today:** "Today's sessions" (that day's own sessions, under the day's strain chart) replaces "Recent sessions"; the
+    Longevity age tile is gone (Tonight now pairs with Tonight's journal); the strain card's big number is the strain so far
+    and the target sits small on the right; the "Today so far" ring reads "4.6 by 08:00" (was "data to 4.6"); the Health
+    monitor tile opens that day's night from a past day (`#health/<date>`, its grid ends on that night).
+  - **Text fit:** chart tooltips stay inside the screen (wrap when long, `public/ui.js`); the Health monitor word wraps.
+  - **Longevity page:** the ring is the one hero number; "6.3 yrs younger" and the lever title one size down; plan and
+    weekly-review links moved below the trend.
+  - **"On track", one meaning** (`public/plan.js`): pace-based (at or ahead of an even pace for the days gone) in the header,
+    each section and each piece. v14.4's "to do" state is gone: a piece with nothing due yet is on track.
+  - **Coach wording:** a "not clear" run_check is left out, never hedged ("worth testing"); `HEDGE` in `src/coach.js` refuses
+    a take that hedges once, then cuts the sentence. Readiness bands go to the coach with their meaning (`READY_BANDS`,
+    `readinessBand` in `dayFacts`): green 67+ = peak, yellow 34–66 = about normal, red < 34 = low; only red may be called low.
+    A tone line (warm, plain words). Code text: yellow mornings read "an ordinary morning"; a dip that stays yellow is
+    "Down on yesterday", not "A low morning". Patterns lines read as sentences (`soft` on each finding; `text` unchanged
+    for the coach and library).
+  - **v17.1, a lift without a watch session:** Strength → "Log a lift without a watch session" (`#log/new` → `#log/m-<id>`).
+    The sets log carries `manual: { date, start, dur }`; it counts on the muscle map, recovery and maxes, never in strain
+    (model.js only adds sets to a Garmin session).
+  - **v17.1, activity overviews** (`#sport/<type>`, Training → Your activities, and "All padel ›" on a session): one page per
+    type with 8+ sessions, same design: sessions a week/month, typical session (12-month medians), the year's sessions as
+    dots against your usual range (middle half), sessions per month, evening (from 19:00) vs daytime vs days without:
+    that night's sleep and HRV, next morning's readiness and resting HR. Averages only; links the tested Patterns line if
+    there is one.
+  - **v17.1, weigh-in reminder** (`src/push.js` type `weighin`): x days after the last Garmin weigh-in, at his time, then once
+    in each further x days until a reading arrives. x (3–30), the time and on/off in Settings → Notifications. On by
+    default (7 days, 08:00).

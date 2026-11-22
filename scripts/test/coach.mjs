@@ -89,4 +89,8 @@ const X = weekExtras(M, 0); ok(X.a.train > 0 && X.a.steps > 0 && X.a.bed != null
 const ym = prevMonth(monthOf(M.today.date)), R = monthly(M, ym, { vo2Hist: src.vo2Hist, PAT });
 ok(R && R.days >= 28 && R.a.sessions > 0 && R.a.hrv && R.a.rhr && R.a.bed != null && Object.keys(R.a.byCat).length && R.b, "monthly: a full month with HRV, RHR, sleep, bedtimes, training and activities against the month before");
 ok(R.vo2 && R.patterns.length >= 1 && !bad(R.trends), "monthly: VO₂ max and the strongest patterns");
+// v17.0: the "worth testing" hedge is refused once, then cut out
+{ const { HEDGE, dropHedges } = await import("../../src/coach.js");
+  const t = "Padel last night cost you sleep. Whether that holds without padel is worth testing. Keep today easy.";
+  ok(HEDGE.test(t) && dropHedges(t) === "Padel last night cost you sleep. Keep today easy." && !HEDGE.test("A test of your legs."), "hedge sentence cut (v17.0)"); }
 console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);

@@ -886,3 +886,18 @@ body.coach-on { padding-bottom: calc(62px + env(safe-area-inset-bottom) + var(--
 /* v17.0 Longevity focus: the ring is the hero; the years line and the lever title sit one step down */
 .hs-d { margin: 4px 0 2px; white-space: nowrap; }
 .lever .lv-t { margin: 6px 0 4px; line-height: 1.15; }
+
+/* v17.1 activity overviews */
+.sptiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sptile { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.sptile .cat { grid-row: 1 / 3; } .sptile b { grid-column: 2; } .sptile .ks { grid-column: 2; } .sptile .more { grid-column: 3; grid-row: 1 / 3; }
+.cat.big { transform: scale(1.25); transform-origin: right top; }
+.sptab { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.sptab th { text-align: left; font-weight: 600; font-size: 13px; padding: 6px 4px; vertical-align: bottom; }
+.sptab td { padding: 8px 4px; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.sptab td:first-child { color: var(--muted); font-size: 13px; width: 30%; }
+.sptab th .ks, .sptab td .ks { font-size: 12px; font-weight: 400; }
+.figs.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (min-width: 760px) { .figs.g2 { grid-template-columns: repeat(4, 1fr); } }
+/* v17.0 (text fit): from tablet width the coach chip takes its own width instead of cutting "Your recovery" short */
+@media (min-width: 600px) { .dayhead:has(.hchip) { max-width: 600px; } .hchip { flex: none; } }

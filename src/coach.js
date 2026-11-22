@@ -16,6 +16,10 @@ import { planCtx, planSummary } from "../public/plan.js";
 
 export const COACH = { deadline: 55000, maxTurns: 7, words: 110 };
 const NUM = /\d/;
+// v17.0 (Steven 22 Nov 08:34: drop the "is worth testing" steer): a sentence that hedges an unclear check is refused once,
+// then cut out (the rest of the take stands)
+export const HEDGE = /\bworth (testing|a test|trying|checking|watching|keeping an eye on|keeping tabs on|exploring|looking into)\b/i;
+export const dropHedges = (t) => (typeof t === "string" ? t.split(/(?<=[.!?])\s+/).filter((x) => !HEDGE.test(x)).join(" ").trim() : t);
 
 // The model on the server, from the same code the phone runs. upto = a past date for dry runs (replays).
 export async function modelFor(env, upto = null, raw0 = null) {
@@ -51,7 +55,7 @@ Backing: a claim about what usually happens to HIM ("evening games cost you", "y
 Evidence: say "on your data" only for Ember's pattern findings or a run_check whose verdict starts with "finding". Counts are stated as counts ("on 9 of your 14 days like this"). Anything weaker is left out. If nothing stands out, say so in a sentence and keep it short: a quiet day is fine.
 Variety: the memory lists what recent takes led with. Don't lead with the same angle twice running. A subject that led two of the last three (the same sport, the same sleep point) should not lead again unless today's data is clearly about it; a session from two or more days ago is rarely today's story.
 Strain or the activity: where a library pattern's note says whether an effect holds on high-strain days without an activity, or is specific to the activity, that is the answer; give it as the note says. To test "without padel" yourself, use run_check with when.without (a check over all high-strain days includes padel days and can't answer it).
-Readiness: ${READY_BANDS} Each day's readinessBand says which. Call readiness low, poor, rough or a dip only when it is red; a yellow morning is an ordinary one (you may say it's a little under his best, never that it's low). Green is a good morning to train hard.
+${READY_BANDS} Each day's readinessBand says which. Call readiness low, poor, rough or a dip only when it is red; a yellow morning is an ordinary one (you may say it's a little under his best, never that it's low). Green is a good morning to train hard.
 Tone: warm and easy to read, like a coach who's on his side. Plain everyday words over clinical ones ("your body's still catching up", not "autonomic recovery is incomplete"); credit what went well before what to change.
 Numbers: any number about him must appear in a tool result or in HIS DATA exactly as given. Push text carries no numbers at all.
 Clock times: only state a time that appears in HIS DATA or a tool result.
@@ -157,6 +161,10 @@ export async function coachLoop(env, store, { surface = "morning", M, PAT, journ
       // v13.1 (orchestrator's replays: 2 calls, no checks): no publish until it has looked at his data itself
       const refuse = (why) => { msgs.push({ role: "assistant", content: r.r.content }, { role: "user", content: uses.map((b) => ({ type: "tool_result", tool_use_id: b.id, is_error: b === pub, content: b === pub ? why : (() => { const q = JSON.stringify(run(b.name, b.input)); seen.push(q); return q.slice(0, 12000); })() })) }); };
       if (!looked) { refuse("Not published yet: look first. Check your angle against his data with one of the look tools (test it with run_check if it's testable), then publish. A 'not clear' result is fine."); continue; }
+      if (HEDGE.test([t.brief, t.move, t.push_title, t.push_body].filter(Boolean).join(" "))) {
+        if (!retried) { retried = true; refuse("Not published: it hedges with \"worth testing\" (or similar). Steven asked for those to go: an unclear check is left out of the message, not hedged. Remove that sentence and publish again."); continue; }
+        for (const k of ["brief", "move", "push_title", "push_body"]) t[k] = dropHedges(t[k]);
+      }
       const allowed = his + "\n" + seen.join("\n"), pushTxt = (t.push_title || "") + (t.push_body || "");
       const mv = typeof t.move === "string" && t.move.trim() ? t.move.trim().slice(0, 140) : null, chk = checkInsight((t.brief || "") + (mv ? "\n" + mv : ""), allowed), med = MEDICAL.test((t.brief || "") + (mv || "") + pushTxt);
       if (!t.brief || !chk.ok || med) {
