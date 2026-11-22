@@ -2,6 +2,18 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 22 Nov 2026 15:21 UTC (session_01Rng7AEhGuhNdTPXf8NW7yC at 48% context, depth 2 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (unchanged since 11:31 real-data check). No deploys this session.
+- **Workers running:** none.
+- **Waiting on Steven (both in Needs me):**
+  - **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8** (C_Decision). Thread today: his 14:07 "what would I lose? muddled? forced?" + Whoop healthspan framing ("lifestyle stuff relevant all the time for my health and fitness, training is training specific") -> my answer 6j4GJJRmmF2Hg9fg (lose Sleep's own tab + 1 more Sunday push; fix long Lifestyle by making it a HUB: Longevity on top + one row per section opening its own page; VO2/HRV/RHR shared not moved; exercise min in Lifestyle>Movement). His 14:53 (6j4GWrgwQ9Cj8jF8): "I'm on board with your suggestion. If there is another way to split it out I'm also open to suggestions." Not completed = NOT the build OK. My reply 6j4GhGqhqF8c6Rjg: A Today·Training·Lifestyle hub (rec) / B Today·Sleep·Training·Healthspan (Sleep keeps tab, smaller build) / C by time horizon (not rec); asked him to pick A/B and Sleep row vs Lifestyle-opens-on-Sleep; complete with no comment = go A hub, Sleep as row, rest as recommended. **Build nothing until he says OK / completes.** When he does: brief ONE Opus worker from docs/handovers/HANDOVER-r72.md + proposal artifact 1e79EALSUN57H9ZQaqN6DU + his quotes (11:09, 14:07, 14:53 + whatever he answers), ~3 rounds, asks before each deploy.
+  - **v5.0 6j39VhM5Hw99px88** (C_Test v17.2). v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Spend 22 Nov (measured):** me $6.23 at 15:20; workers $12.04 + $4.23 + $4.16; orchestrators $10.97 + $19.65.
+- **Pending wake:** none (15:19 fired). The successor schedules its own; his last comment 14:53, so 30-min gaps unless he comments again.
+- **Lesson kept:** ~7% context per poll from tool-schema reloads; hand over by ~55%.
+
 ## State 22 Nov 2026 12:40 UTC (session_01Rng7AEhGuhNdTPXf8NW7yC, depth 2 of 8, first poll)
 
 - Took over from session_01Rng7AJUhy8KDMDrd2Lx67H. First poll from 12:20: quiet on Ember (his 12:23/12:33 comments are in another project; ignored). Status comment edited to show me.
