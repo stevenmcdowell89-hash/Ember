@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v17.1 · build 2026-11-22 09:05";
+const BUILD = "v17.2 · build 2026-11-22 11:23";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -252,7 +252,7 @@ function Home(date) {
     ${rtile("m/steps", "Steps", `${f0(d.steps)}<small>of ${f0(d.stepGoal || 8000)}</small>`, "", "stepS", "", "")}
   </section>
   <a class="panel today-curve tap" data-go="day/${d.date}">${sec(live ? "Today so far" : "Through the day", more("›"))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</a>
-  ${/* v17.0 (Steven 17 Nov): the day's own sessions in their own section under the day's strain, not a list of past ones */ ""}<section class="panel list todays">${sec(live ? "Today's sessions" : "Sessions that day")}${d.acts.map(actRow).join("") || `<div class="ks">${live ? "No sessions yet today." : "No sessions that day."}</div>`}</section>
+  ${/* v17.0 (Steven 17 Nov): the day's own sessions in their own section under the day's strain, not a list of past ones */ ""}<section class="panel list todays">${sec(live ? "Today's sessions" : "Sessions that day")}${daySessions(d).map(sesRow).join("") || `<div class="ks">${live ? "No sessions yet today." : "No sessions that day."}</div>`}</section>
   <section class="stiles s3">${stile("m/bb", "Body Battery", f0(bbNow), live ? "now" : "high", bbNow != null ? bbNow / 100 : null, COL.amber)}${stile("vo2", "VO₂ max", vo2 ? f1(vo2.v) : M.cfg.vo2 ? f1(M.cfg.vo2) : "–", vo2 ? short(vo2.date) : M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend")}${live ? stile("day/" + d.date, "Sessions", d.acts.length, "today", null, null) : stile("day/" + d.date, "Sessions", d.acts.length, "that day", null, null)}</section>
   <section class="pair">
     ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}</div></a>`
@@ -476,7 +476,7 @@ async function DayView(date) {
     <div class="ex-h" style="margin-top:12px">Garmin's stress minutes</div><div class="stack">${mix.map(([l, k, c]) => `<i style="flex:${d[k] || 0};background:${c}"></i>`).join("")}</div>
     <table class="kv">${mix.map(([l, k, c]) => { const t = typOf(k); return `<tr><td><i class="sw" style="background:${c}"></i>${l}</td><td>${hmL(d[k])} <span class="ks">${t ? `typical ${hmL(t)}` : ""}</span></td></tr>`; }).join("")}</table>
     <p class="ks">${hiV == null ? "" : hiT && hiV > hiT * 1.5 + 10 ? `<b class="c-amber">More high stress than usual</b> (${hmL(hiV)} vs your typical ${hmL(hiT)}).` : `<b class="c-green">High stress within your normal</b> (${hmL(hiV)} vs typical ${hmL(hiT)}).`} <a class="link" data-go="m/stress">Stress trend ›</a></p></section>
-  <section class="panel">${sec("Sessions")}${d.acts.map(actRow).join("") || '<div class="ks">No sessions.</div>'}<a class="link" data-go="night/${date}">Sleep that ended this morning ›</a></section>
+  <section class="panel">${sec("Sessions")}${daySessions(d).map(sesRow).join("") || '<div class="ks">No sessions.</div>'}<a class="link" data-go="night/${date}">Sleep that ended this morning ›</a></section>
   </div>${Footer()}`;
   if (pts.length) charts.hr = (w) => chart({ w, x: pts.map((p) => p[0]), xd: [dayPan, dayPan + len], xticks: timeTicks(dayPan, dayPan + len), xfmt: clock, h: 210, fmt: f0, unit: "bpm", ystep: 20,
     shade: [...sleepShade(date, dayPan, dayPan + len), ...actShade(date, dayPan, dayPan + len)], series: [{ v: hrVals, c: DOM.hr, label: "HR", fmt: (v) => f0(v) + " bpm", w: 1.6, gap: 12 }],
@@ -767,7 +767,7 @@ function Training() {
   <a class="panel tap" data-go="m/load">${sec("Weekly load by sport", more("›"))}${slot("wk")}${legend(cats.map((c) => [CAT_COL[c], CATS[c]]))}</a>
   <section class="panel">${sec("Time in zones · 28 days", `<span class="row" style="gap:8px">${more(`${f0(zt)} min`)}${info("Time in zones", "<p>Zones 1–3 build your aerobic base, and most of your time should be there. Zones 4–5 are hard efforts. These are Garmin's zones for you" + (M.Z.method === "LACTATE_THRESHOLD" ? ", set from your lactate threshold" : "") + ".</p>")}</span>`)}<div class="stack tall">${z.map((q, k) => `<i style="flex:${q};background:${zc[k]}"></i>`).join("")}</div>
     <div class="legend">${z.map((q, k) => `<span><i style="background:${zc[k]}"></i>Z${k + 1} ${f0(q)}′</span>`).join("")}</div><div class="ks">Zone floors: ${M.Z.floors.join(" / ")} bpm</div></section>
-  ${sportCats().length ? `<section class="panel wide">${sec("Your activities", info("Your activities", `<p>One overview page per activity you've done at least ${SPORT_MIN} times: how often, your typical session, the trend over the year, evening vs daytime and what it costs your sleep and next morning.</p>`))}<div class="sptiles">${sportCats().map((c) => { const L = sportActs(c); return `<a class="sptile tap" data-go="sport/${c}" style="--c:${CAT_COL[c]}"><span class="cat" style="--c:${CAT_COL[c]}">${CAT_AB[c]}</span><b>${CATS[c]}</b><span class="ks">${L.length} sessions · ${f1(L.filter((a) => a.date > addDays(M.today.date, -84)).length / 12)} a week</span><span class="more">›</span></a>`; }).join("")}</div></section>` : ""}
+  ${sportCats().length ? `<section class="panel wide">${sec("Your activities", info("Your activities", `<p>One overview page per activity you've done at least ${SPORT_MIN} times: how often, your typical session, the trend over the year, evening vs daytime and what it costs your sleep and next morning.</p>`))}<div class="sptiles">${sportCats().map((c) => { const L = sportActs(c); return `<a class="sptile tap" data-go="sport/${c}" style="--c:${CAT_COL[c]}"><span class="cat" style="--c:${CAT_COL[c]}">${CAT_AB[c]}</span><b>${CATS[c]}</b><span class="ks">${L.length} sessions · ${f1(sportRate(L, 84, 7).v)} a week</span><span class="more">›</span></a>`; }).join("")}</div></section>` : ""}
   <section class="panel wide">${sec("Sessions")}<div class="seg chips" id="af">${["all", ...cats].map((c) => `<button data-c="${c}" class="${actFilter === c ? "on" : ""}">${c === "all" ? "All" : CATS[c]}</button>`).join("")}</div><div class="list">${list.map(actRow).join("")}</div></section>
   </div>${Footer()}`;
   mount();
@@ -912,10 +912,13 @@ const REC_M = {
 const REC_FOR = { run: ["dist", "durT", "pace5", "strain"], ride: ["dist", "durT", "speed", "strain"], walk: ["dist", "durT", "paceW", "strain"], padel: ["dur", "strain", "z45", "hr"], other: ["dur", "strain", "z45", "hr"], strength: ["hard", "dur", "load"] };
 let recMemo = null;
 function recordBook() {
-  if (recMemo && recMemo.M === M) return recMemo.R;
+  const sig = JSON.stringify(manualActs().map((a) => [a.id, a.date, a.dur, LI().sets[a.id]?.at])); // manual logs change without a new model
+  if (recMemo && recMemo.M === M && recMemo.sig === sig) return recMemo.R;
   const from30 = addDays(M.today.date, -30), R = { cats: [], newOnes: [], byAct: {} };
   for (const c of Object.keys(CATS)) {
-    const as = M.acts.filter((a) => a.cat === c); if (!as.length) continue;
+    const as = M.acts.filter((a) => a.cat === c);
+    if (c === "strength") { const EX = exList(LI()); as.push(...manualActs().filter((a) => a.date <= M.today.date).map((a) => ({ ...a, lift: sessionLift(LI().sets[a.id], EX) }))); as.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : (x.start ?? 0) - (y.start ?? 0))); }
+    if (!as.length) continue;
     const ms = (REC_FOR[c] || REC_FOR.other).map((k) => {
       const m = REC_M[k], vs = as.map((a) => ({ a, v: m.fn(a) })).filter((x) => x.v != null && Number.isFinite(x.v) && x.v > 0);
       if (!vs.length) return null; // no data for this measure (e.g. no distance on padel): skip it
@@ -932,22 +935,22 @@ function recordBook() {
     R.lifts = Object.keys(MX).filter((k) => MX[k].used).map((k) => ({ k, name: exName(EX, k), kg: MX[k].used, o: MX[k], date: MX[k].source === "test" ? MX[k].test?.date : MX[k].source === "training max" ? null : MX[k].logDate })).sort((x, y) => y.kg - x.kg);
     for (const x of R.lifts) if (x.date && x.date >= from30) R.newOnes.push({ c: "strength", lift: x });
   } catch { R.lifts = []; }
-  recMemo = { M, R }; return R;
+  recMemo = { M, sig, R }; return R;
 }
 // the most recent record held (by date), as "Longest run 12.4 km"
 const recLatest = (R) => { let b = null; for (const S of R.cats) for (const r of S.ms) if (!b || r.top[0].a.date > b.top[0].a.date) b = r; return b ? `${b.pill} ${b.m.fmt(b.top[0].v)}` : ""; };
 function Records(sel) {
   const R = recordBook(), first = M.days[0].date;
-  const val = (x, m, best) => `<a class="rv tap ${best ? "best" : ""}" data-go="act/${x.a.id}"><b>${esc(m.fmt(x.v))}</b>${best ? `<span class="ks">${short(x.a.date)}${x.a.date.slice(0, 4) !== M.today.date.slice(0, 4) ? " " + x.a.date.slice(0, 4) : ""}</span>` : ""}</a>`;
+  const val = (x, m, best) => `<a class="rv tap ${best ? "best" : ""}" data-go="${actHref(x.a)}"><b>${esc(m.fmt(x.v))}</b>${best ? `<span class="ks">${short(x.a.date)}${x.a.date.slice(0, 4) !== M.today.date.slice(0, 4) ? " " + x.a.date.slice(0, 4) : ""}</span>` : ""}</a>`;
   const row = (r) => `<div class="recrow"><div class="rl">${esc(r.m.l)}${r.isNew ? ` <span class="rnew">New</span>` : ""}</div><div class="rvs">${val(r.top[0], r.m, true)}${r.top.slice(1).map((x, i) => `<span class="ks rk">${i ? "3rd" : "2nd"}</span>${val(x, r.m, false)}`).join("")}</div></div>`;
   const strip = R.newOnes.length ? `<section class="panel wide">${sec("New in the last 30 days")}<div class="rstrip">${R.newOnes.map((x) => x.lift
     ? `<a class="rchip tap" data-go="maxes"><span class="cat" style="--c:${CAT_COL.strength}">${CAT_AB.strength}</span><span><b>${x.lift.name}</b><span class="ks"> est. 1-rep ${f0(x.lift.kg)} kg</span></span><span class="rnew">New</span></a>`
-    : `<a class="rchip tap" data-go="act/${x.r.top[0].a.id}"><span class="cat" style="--c:${CAT_COL[x.c]}">${CAT_AB[x.c]}</span><span><b>${esc(x.r.pill)}</b><span class="ks"> ${esc(x.r.m.fmt(x.r.top[0].v))} · ${short(x.r.top[0].a.date)}</span></span><span class="rnew">New</span></a>`).join("")}</div></section>`
+    : `<a class="rchip tap" data-go="${actHref(x.r.top[0].a)}"><span class="cat" style="--c:${CAT_COL[x.c]}">${CAT_AB[x.c]}</span><span><b>${esc(x.r.pill)}</b><span class="ks"> ${esc(x.r.m.fmt(x.r.top[0].v))} · ${short(x.r.top[0].a.date)}</span></span><span class="rnew">New</span></a>`).join("")}</div></section>`
     : `<section class="panel wide">${sec("New in the last 30 days")}<div class="ks">No new records in the last 30 days.</div></section>`;
   const sport = (S) => `<section class="panel recsec" id="rec-${S.c}" style="--sc:${CAT_COL[S.c]}"><div class="psec-h"><span class="cat" style="--c:${CAT_COL[S.c]}">${CAT_AB[S.c]}</span><div class="psec-t"><b>${CATS[S.c]}</b><div class="ks">${S.n} session${S.n === 1 ? "" : "s"}${S.c === "strength" ? `, ${Object.keys(LI().sets || {}).length} logged` : ""}</div></div></div>
     ${S.c === "strength" && R.lifts.length ? `<div class="recrow"><div class="rl">Best est. 1-rep, per lift</div><div class="rlifts">${R.lifts.slice(0, 8).map((x) => `<a class="kvrow tap" data-go="maxes"><span>${x.name}</span><span class="num"><b>${f0(x.kg)} kg</b>${x.date ? ` <span class="ks">${short(x.date)}</span>` : ""}</span></a>`).join("")}</div></div>` : ""}
     ${S.ms.map(row).join("") || `<div class="ks">Not enough data for records yet.</div>`}</section>`;
-  info("Records", `<p>Your best sessions in each sport since ${short(first)} ${first.slice(0, 4)}, from Garmin and the sets you log in Ember: the best, then 2nd and 3rd. Tap any value to open that session. <b>New</b> means the record was set in the last 30 days.</p><p>Each sport gets the measures that suit it: distance, time and pace for runs, walks and rides (pace is the whole-session average, as Garmin's API gives no per-km splits; runs count from 5 km, walks from 3 km); length, strain, zone 4–5 minutes and average heart rate for padel; hard sets, length and load for strength, plus the best estimated 1-rep max for each lift (from Maxes).</p><p>Garmin's limit: records only cover what's in Ember's history, and the watch was worn sparsely before September 2025.</p>`, true);
+  info("Records", `<p>Your best sessions in each sport since ${short(first)} ${first.slice(0, 4)}, from Garmin and the sets you log in Ember (lifts logged without a watch session count too, for hard sets and length; they have no load): the best, then 2nd and 3rd. Tap any value to open that session. <b>New</b> means the record was set in the last 30 days.</p><p>Each sport gets the measures that suit it: distance, time and pace for runs, walks and rides (pace is the whole-session average, as Garmin's API gives no per-km splits; runs count from 5 km, walks from 3 km); length, strain, zone 4–5 minutes and average heart rate for padel; hard sets, length and load for strength, plus the best estimated 1-rep max for each lift (from Maxes).</p><p>Garmin's limit: records only cover what's in Ember's history, and the watch was worn sparsely before September 2025.</p>`, true);
   view.innerHTML = back() + `<h1 class="ptitle">Records</h1><div class="cols">${strip}${R.cats.map(sport).join("")}</div>${Footer()}`;
   const to = sel && $("#rec-" + sel); if (to) requestAnimationFrame(() => to.scrollIntoView({ block: "start" }));
 }
@@ -965,9 +968,9 @@ function Strength() {
   const MX = maxes(L, actDateOf, M.today.date), top = Object.keys(MX).filter((k) => MX[k].used).sort((x, y) => MX[y].used - MX[x].used)[0];
   const rts = Object.entries(L.routine || {}).filter(([, r]) => !r.archived), last = rts.map(([k, r]) => ({ r, x: lastLog(L, actDateOf, "9999", k) })).filter((q) => q.x).sort((a, b) => (a.x.d < b.x.d ? 1 : -1))[0];
   const nStr = R.newOnes.filter((x) => x.c === "strength").length, strRec = R.cats.find((c) => c.c === "strength");
-  const manRows = Object.keys(L.sets || {}).filter(isManual).map(manualAct).filter(Boolean);
+  const manRows = manualActs();
   const lifts = [...M.acts.filter((a) => a.cat === "strength").slice(-5), ...manRows].sort((x, y) => actEndMs(x) - actEndMs(y)).slice(-6).reverse();
-  const liftRow = (a) => (a.manual ? `<a class="act tap" data-go="log/${a.id}"><span class="cat" style="--c:${CAT_COL.strength}">${CAT_AB.strength}</span><div class="grow"><div class="an">Lift (no watch)</div><div class="ks">${dlabel(a.date)} · ${Math.round(a.dur)} min · ${(() => { const x = sessionLift(L.sets[a.id], EX); return x ? `${x.rounds ?? x.sets} sets` : "no sets"; })()}</div></div><div class="num r"><b>–</b><div class="ks">no strain</div></div></a>` : actRow(a));
+  const liftRow = sesRow;
   const tile = (go, l, v, sub, extra = "") => `<a class="panel tap half" data-go="${go}"><div class="row sp"><span class="clbl">${l}</span><span class="more">›</span></div><span class="hv">${v}</span>${extra}<div class="ks">${sub}</div></a>`;
   info("Strength", "<p>Everything about lifting in one place: the muscle map (how recovered each muscle is, and its sets this week against the guideline ranges), your estimated maxes, routines, the exercise list and your lifting records. Only sets you log in Ember count; Garmin's own set data isn't used.</p>", true);
   view.innerHTML = back() + `<h1 class="ptitle">Strength</h1>
@@ -992,6 +995,15 @@ function Strength() {
 const SPORT_MIN = 8, SPORT_ORDER = ["padel", "strength", "walk", "run", "ride", "other"], EVE_MIN = 19 * 60;
 const sportActs = (c) => M.acts.filter((a) => a.cat === c);
 const sportCats = () => SPORT_ORDER.filter((c) => sportActs(c).length >= SPORT_MIN);
+// v17.2 (Steven 22 Nov 11:01: "no point waiting 12 months for this to be useful"): a rate over the last `days` counts
+// from the first session of that activity, or the window start if that's later. per: 7 (a week) or 30.44 (a month).
+// The span is at least one `per`, so 8 sessions in 10 days reads 8 a month, not 24. A first session less than one `per`
+// into the window keeps the whole window.
+function sportRate(L, days, per) {
+  const t = M.today.date, from = addDays(t, -days + 1), start = L.length && L[0].date > addDays(from, Math.round(per)) ? L[0].date : from; // a few days short of the window: keep the window
+  const span = Math.round((Date.parse(t) - Date.parse(start)) / 864e5) + 1, n = L.filter((a) => a.date >= start).length;
+  return { v: n / Math.max(1, span / per), start, full: start === from, sub: start === from ? null : `since ${short(start)}` };
+}
 const q4 = (a, p) => { const b = a.filter((x) => x != null && Number.isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const i = (b.length - 1) * p, lo = Math.floor(i); return b[lo] + (b[Math.min(b.length - 1, lo + 1)] - b[lo]) * (i - lo); };
 function sportCost(c) {
   const idx = Object.fromEntries(M.days.map((q, i) => [q.date, i])), out = { eve: [], day: [], none: [] };
@@ -1007,10 +1019,11 @@ function Sport(c) {
   const all = sportActs(c), nm = CATS[c], lc = nm.toLowerCase(), col = CAT_COL[c], since = addDays(M.today.date, -365), yr = all.filter((a) => a.date > since);
   const last = all[all.length - 1], st = (a) => a.wStrain, typ = { dur: median(yr.map((a) => a.dur)), strain: median(yr.map(st)), hr: median(yr.map((a) => a.avgHR)), z45: median(yr.map((a) => a.z45)), dist: median(yr.map((a) => a.dist)) };
   const band = [q4(yr.map(st), 0.25), q4(yr.map(st), 0.75)];
-  // how often: sessions per week over the last 12 weeks, and per month for a year
-  const w12 = all.filter((a) => a.date > addDays(M.today.date, -84)).length / 12;
-  const months = []; for (let k = 11; k >= 0; k--) { const d = new Date(Date.parse(M.today.date.slice(0, 7) + "-01T00:00:00Z")); d.setUTCMonth(d.getUTCMonth() - k); months.push(d.toISOString().slice(0, 7)); }
-  const perM = months.map((m) => all.filter((a) => a.date.slice(0, 7) === m).length), avgM = mean(perM);
+  // how often: sessions per week over the last 12 weeks, and per month over the last 12 months, each counted from the
+  // first session if that's later (v17.2); the monthly chart starts at the month of the first session too
+  const RW = sportRate(all, 84, 7), RM = sportRate(all, 365, 30.44), w12 = RW.v, avgM = RM.v;
+  const months = []; for (let k = 11; k >= 0; k--) { const d = new Date(Date.parse(M.today.date.slice(0, 7) + "-01T00:00:00Z")); d.setUTCMonth(d.getUTCMonth() - k); const m = d.toISOString().slice(0, 7); if (m >= all[0].date.slice(0, 7) || k < 3) months.push(m); }
+  const perM = months.map((m) => all.filter((a) => a.date.slice(0, 7) === m).length);
   // the trend: first 3 months of the year against the last 3, in strain per session and minutes
   const early = yr.filter((a) => a.date <= addDays(since, 91)), late = yr.filter((a) => a.date > addDays(M.today.date, -91));
   const dS = early.length >= 3 && late.length >= 3 ? median(late.map(st)) - median(early.map(st)) : null, dD = early.length >= 3 && late.length >= 3 ? median(late.map((a) => a.dur)) - median(early.map((a) => a.dur)) : null;
@@ -1031,13 +1044,13 @@ function Sport(c) {
     series: [{ v: yr.map(st), c: col, label: "Strain", dots: true, r: 3.6, w: 0.01, op: 0, fmt: f1 }], you: yr.length - 1, youLabel: "last", xfmt: (s, f) => (f ? dlabel(s) : monthY(s)), xticks: 4,
     onPick: (i) => go("act/" + yr[i].id), caption: `Dots: each ${lc} session's strain. Band: your usual range (middle half of the year). Tap a dot for that session.` });
   charts.spM = (w) => chart({ w, x: months.map((m) => m + "-01"), h: 150, unit: "sessions", yMin: 0, fmt: f0, avg: avgM, series: [{ v: perM, c: col, label: "Sessions", bars: true, fmt: f0 }], you: months.length - 1, youLabel: "this month", xfmt: (s, f) => (f ? monthY(s) : monthY(s)), xticks: 4,
-    caption: `Bars: ${lc} sessions each month. Dashed: your monthly average (${f1(avgM)}).` });
+    caption: `Bars: ${lc} sessions each month${RM.full ? "" : `, from your first session (${short(all[0].date)})`}. Dashed: your monthly average (${f1(avgM)}${RM.full ? ", last 12 months" : `, ${RM.sub}`}; a part month counts as part of one).` });
   const fig = (v, l, sub = "") => `<div class="fig"><span class="kv sm">${v}</span><span class="kl">${l}</span>${sub ? `<span class="ks">${sub}</span>` : ""}</div>`;
   const vsTyp = (v, t, fmt, up = true) => (v == null || t == null ? "" : `<span class="ks">last ${fmt(v)}</span>`);
   const ttl = c === "strength" ? "Strength sessions" : nm; // "Strength" alone is the lifting hub's title
   view.innerHTML = back() + `<h1 class="ptitle">${ttl} ${info(ttl + " overview", pageInfo, true)}</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${col}"><div class="row sp"><div><div class="kl">Your ${lc}</div><div class="huge">${all.length}<small> sessions</small></div><div class="ks">since ${dlong(all[0].date)} · ${yr.length} in the last 12 months</div></div><span class="cat big" style="--c:${col}">${CAT_AB[c]}</span></div>
-    <div class="figs">${fig(f1(w12), "a week", "last 12 weeks")}${fig(f1(avgM), "a month", "last 12 months")}${fig(short(last.date), "last session", (() => { const n = Math.round((Date.parse(M.today.date) - Date.parse(last.date)) / 864e5); return n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; })())}</div></section>
+    <div class="figs">${fig(f1(w12), "a week", RW.sub || "last 12 weeks")}${fig(f1(avgM), "a month", RM.sub || "last 12 months")}${fig(short(last.date), "last session", (() => { const n = Math.round((Date.parse(M.today.date) - Date.parse(last.date)) / 864e5); return n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; })())}</div></section>
   <section class="panel">${sec("Your typical session", info("Your typical session", "<p>The median of each measure over your last 12 months of " + lc + " (half your sessions were above it, half below), with your latest session beside it.</p>"))}
     <div class="figs g2">${fig(f0(typ.dur) + "<small>min</small>", "long", vsTyp(last.dur, typ.dur, (v) => f0(v) + " min"))}${fig(f1(typ.strain), "strain", vsTyp(last.wStrain, typ.strain, f1))}${typ.hr != null ? fig(f0(typ.hr) + "<small>bpm</small>", "average HR", vsTyp(last.avgHR, typ.hr, (v) => f0(v))) : ""}${typ.dist ? fig(f1(typ.dist) + "<small>km</small>", "distance", vsTyp(last.dist, typ.dist, (v) => f1(v) + " km")) : fig(f0(typ.z45) + "<small>min</small>", "zones 4–5", vsTyp(last.z45, typ.z45, (v) => f0(v) + " min"))}</div>
     ${band[0] != null ? `<div class="ks">Your usual range is strain ${f1(band[0])}–${f1(band[1])} (the middle half of this year's sessions); the latest, ${f1(last.wStrain)}, was ${last.wStrain < band[0] ? "lighter than usual" : last.wStrain > band[1] ? "harder than usual" : "inside it"}.</div>` : ""}
@@ -1160,6 +1173,12 @@ const isManual = (id) => /^m-[a-z0-9]+$/.test(String(id || ""));
 const manualOf = (id) => (isManual(id) ? drafts[id]?.manual || SRC?.inputs?.sets?.[id]?.manual || null : null);
 const manualAct = (id) => { const m = manualOf(id); return m ? { id, manual: true, cat: "strength", name: "Lift (no watch)", date: m.date, start: m.start, dur: m.dur, acts: [] } : null; };
 const actDateOf = (id) => M.acts.find((q) => q.id === id)?.date || manualOf(id)?.date || null;
+// v17.2 (Steven 22 Nov 11:01, "they should"): manual lifts show on their day (at the date and start he entered) and in Records
+const manualActs = () => Object.keys(LI().sets || {}).filter(isManual).map(manualAct).filter(Boolean);
+const actHref = (a) => (a.manual ? "log/" : "act/") + a.id;
+const manRow = (a) => { const x = sessionLift(LI().sets[a.id], exList(LI())); return `<a class="act tap" data-go="log/${a.id}"><span class="cat" style="--c:${CAT_COL.strength}">${CAT_AB.strength}</span><div class="grow"><div class="an">Lift (no watch)</div><div class="ks">${dlabel(a.date)}${a.start != null ? " · " + clock(a.start) : ""} · ${Math.round(a.dur || 0)} min · ${x ? `${x.rounds ?? x.sets} sets` : "no sets"}</div></div><div class="num r"><b>–</b><div class="ks">no strain</div></div></a>`; };
+const sesRow = (a) => (a.manual ? manRow(a) : actRow(a));
+const daySessions = (d) => [...d.acts, ...manualActs().filter((a) => a.date === d.date)].sort((x, y) => (x.start ?? 0) - (y.start ?? 0));
 const isLift = (a) => a.cat === "strength" || a.hrWeak;
 const kgStep = (t) => (t === "barbell" ? 2.5 : t === "bodyweight" ? 1 : 2);
 const exName = (EX, id) => esc(EX[id]?.name || id);
