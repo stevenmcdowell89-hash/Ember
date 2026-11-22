@@ -41,3 +41,4 @@ fails on page errors, sideways scroll, POSTs; notes text wider than its panel).
   lifting (heart rate).
 - The weigh-in reminder is on by default; if his last reading is months old it fires at the next 08:00–12:00 London window.
 - Manual lifts don't show on the day view or in records (only Strength list, muscle map, recovery, maxes).
+Screens page (before/after, sample mode): https://claude.ai/artifact/5ZhhAsQYHFa9fhjMyuXanN

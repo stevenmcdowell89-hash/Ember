@@ -18,7 +18,7 @@ const ROUTES = (process.argv[4] || "today,d,health-d,hs,plan,load,training,acts,
       const cut = await pg.evaluate(() => [...document.querySelectorAll("#view *")].filter((e) => e.children.length === 0 && e.textContent.trim() && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible").map((e) => e.className + ":" + e.textContent.trim().slice(0, 30)).slice(0, 5));
       const out = await pg.evaluate(() => { const r = []; for (const p of document.querySelectorAll("#view .panel")) { const pr = p.getBoundingClientRect(); for (const e of p.querySelectorAll("span,b,div")) { if (e.children.length || !e.textContent.trim()) continue; const er = e.getBoundingClientRect(); if (er.width && (er.right > pr.right + 1 || er.left < pr.left - 1)) r.push(e.className + ":" + e.textContent.trim().slice(0, 30)); } } return r.slice(0, 5); });
       if (cut.length || out.length) notes.push(`${vn} ${tag} text past its box: ${[...cut, ...out].join(" | ")}`); };
-    const shot = async (tag, full = true) => { await ov(tag); await pg.screenshot({ path: `${OUT}/${vn}-${tag}.png`, fullPage: full }); };
+    const shot = async (tag, full = true) => { await ov(tag); if (full) await pg.addStyleTag({ content: "#tabs,#askBtn,.askb,nav{visibility:hidden!important}" }); await pg.screenshot({ path: `${OUT}/${vn}-${tag}.png`, fullPage: full }); };
     const go = async (hash, wait = 900) => { await pg.evaluate((x) => (location.hash = x), hash); await pg.waitForTimeout(wait); };
     await pg.goto(BASE + "/#"); await pg.waitForTimeout(2000);
     notes.push(`${vn} footer: ${await pg.$eval(".build", (e) => e.textContent)}`);
