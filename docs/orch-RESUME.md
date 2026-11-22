@@ -11,7 +11,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 16:10 poll: quiet. Me $1.89, ctx 20%.
 - 16:42 poll: quiet. Me $2.75, ctx 27%.
 - 17:13 poll: quiet. Me $3.70, ctx 33%.
-- Pending wake: trig_01J5MZRngM2FhgQH3AiKfzs4 (17:44 UTC).
+- 17:45 poll: quiet. Me $4.71, ctx 40%. Plan: hand over at the 18:16 or 18:47 poll (~47-53%).
+- Pending wake: trig_01BobxTmuKDKPa9gYGwd74t5 (18:16 UTC).
 
 ## HANDOVER 22 Nov 2026 15:21 UTC (session_01Rng7AEhGuhNdTPXf8NW7yC at 48% context, depth 2 of 8; START HERE)
 
