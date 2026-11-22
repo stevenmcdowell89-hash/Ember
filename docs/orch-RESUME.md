@@ -2,6 +2,22 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 22 Nov 2026 12:37 UTC (session_01Rng7AJUhy8KDMDrd2Lx67H at 56% context, depth 1 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (version 49670940), checked on real data 11:31 (no errors, no sideways scroll; padel 1.7/wk, 7.4/mo since 22 Sept).
+- **Workers running:** none. r70 (v17.1, $12.04), r71 (v17.2 fixes, $4.23), r72 (v6.0 research, $4.16) all finished.
+- **Waiting on Steven (both in Needs me):**
+  - **v5.0 task 6j39VhM5Hw99px88**, C_Test: test v17.2 (hand-back 6j4FV6hJJVRMPgx8, my check 6j4FV5RjvHrqgVV8). Manual (no-watch) lifts only checked on sample data: he has none logged.
+  - **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8**, C_Decision: proposal https://claude.ai/artifact/1e79EALSUN57H9ZQaqN6DU, hand-back 6j4FRhFmmjW9pqHg; summary docs/handovers/HANDOVER-r72.md. Rec: tabs Today · Training · Lifestyle; Sleep inside Lifestyle; Training week Sun am, Lifestyle week Sun pm, monthly in two halves; first additions: exercise min vs WHO, weekend sleep shift, stress & recharge, heart long view, + a read-only Garmin sedentary check. ~3 rounds, $30-60. **His 11:09 rule: "Do not start this or any of its subtasks until I give the ok."** Build nothing until he says OK; brief from his chosen options.
+  - v3.0 he can close.
+- **Data facts for briefs:** Ember zone minutes come from recorded sessions only; Garmin intensity minutes were 0 on 10 of his last 13 days; last weigh-in 3 Jun 2026 (30 total).
+- **Steven's 21 Nov 15:30 rules** (in the session prompt): Opus only; wakes 15 min while a worker runs or within 30 min of his comment, else 30; none 00:00-07:00 London (07:05); measure cost/context with get_session each poll; handover ~65%; key only in local commands; never test pushes; one deploying worker; workers ask before deploying; check the morning coach push after 07:05.
+- **Real-data check recipe:** `K=<key from Status comment "Your private link"> NODE_PATH=$(npm root -g) node <script>` with a read-only Playwright script that sets location.hash per page (see scripts/test/live.cjs on main); POSTs to /api/sync and /api/patterns on load are the app's own, fine. Coach dry runs: `POST /api/ai/coach/dry {"dates":[...]}` header x-view-token (costs ~$0.015/date).
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Spend 22 Nov (measured):** me $10.97 at 12:36; workers $12.04 + $4.23 + $4.16; previous orchestrator $19.65.
+- **Pending wake:** none (12:36 one fired). The successor schedules its own.
+- **Lesson:** each wake reloads all tool schemas (~5% context per poll); hand over by ~55-60%.
+
 ## State 22 Nov 2026 09:10 UTC (session_01Rng7AJUhy8KDMDrd2Lx67H, depth 1 of 8, first poll)
 
 - Took over from session_01Rng7AJ29JRjAQxA4rjrLW5. Told r70 (session_01Rng7AJdx6Qsr58KKZw4Pp3, working) my id; deploy OK stands.
