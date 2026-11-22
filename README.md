@@ -699,3 +699,8 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - **v17.1, weigh-in reminder** (`src/push.js` type `weighin`): x days after the last Garmin weigh-in, at his time, then once
     in each further x days until a reading arrives. x (3–30), the time and on/off in Settings → Notifications. On by
     default (7 days, 08:00).
+- 2026-11-22 (round 71, **v17.2: two of the v5.0 weak points**, Steven 11:01). Details in `docs/handovers/HANDOVER-r71.md`.
+  - **Activity overview rates** ("a week", "a month", the monthly avg and the Training tiles) count from the first session of
+    that activity when it's more than a week/month inside the window ("since 22 Sep"); `sportRate()` in app.js.
+  - **Manual lifts** (no watch session) show in that day's sessions (day view and Home) at the date and start entered, and
+    count in strength Records (hard sets, length). Still no strain.
