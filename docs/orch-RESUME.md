@@ -11,7 +11,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 13:41 poll: quiet. Me $1.95, context 21%.
 - 14:14 poll: Steven 14:07 on v6.0 (6j4GH8RmgP3PCfc8): "what would I lose? muddled? forced?" + Whoop healthspan framing ("lifestyle relevant all the time; training is training specific"). DISCUSSION (not completed): answered 6j4GJJRmmF2Hg9fg (lose: Sleep own tab, +1 Sunday push; muddle: long Lifestyle -> make it a hub of section rows; forced: VO2/HRV/RHR shared not moved, exercise min in Lifestyle›Movement, plans mixed). Asked: Sleep one tap+scroll OK or Lifestyle opens on Sleep (C)? Still NO build until his OK. Me $2.81, ctx 27%.
 - 14:31 poll: no reply yet. Me $4.06, ctx 35%.
-- Pending wake: trig_017nGRocMT2yYCKFi6N5W7ek (14:47 UTC).
+- 14:47 poll: quiet. Me $5.11, ctx 42% (~7%/poll: hand over by ~55%).
+- Pending wake: trig_01KgZ88QGxY7EY8VtUoko3h2 (15:19 UTC).
 
 ## HANDOVER 22 Nov 2026 12:37 UTC (session_01Rng7AJUhy8KDMDrd2Lx67H at 56% context, depth 1 of 8; START HERE)
 
