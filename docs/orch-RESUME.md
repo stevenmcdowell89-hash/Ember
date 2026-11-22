@@ -2,6 +2,21 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 22 Nov 2026 21:06 UTC (session_01Rng7AG6yhgt3r1WrWvL8n2 at 47% context, depth 4 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). No deploys this session.
+- **Workers running:** none. r73 session_01Rng7AJ1mUxC7pPF9dKHHX5 DONE ($3.02): v6.0 option A mock-up https://claude.ai/artifact/5LBd3ttZSuGi7w3GY5ijKi, hand-back 6j4JRRhPxX5xqMp8, docs/handovers/HANDOVER-r73.md on main (b2cd28c). No code/deploy/D1 change.
+- **Closed today:** v5.0 6j39VhM5Hw99px88 completed by Steven 20:34 with no comment = v17.2 test passed.
+- **Waiting on Steven:**
+  - **v6.0 6j4FJJpVV4fpvRw8** (Needs me, C_Review). His 20:35: "A I think. Mock me up exactly what is in each page then before doing anything". Mock-up asks 3 questions: (1) Sleep as Lifestyle row (rec) or Lifestyle opens on Sleep; (2) Today's "Your week" card goes (rec) or slim Sunday version; (3) Garmin fitness age stays on Longevity (rec). Hand-back says complete-with-no-comment = mock-up right as drawn, build only after his OK. **Build nothing until he gives an explicit build OK** (his 11:09 rule). If he completes it with no comment, ask on Status whether to start the build (the task will be closed). When he says OK: brief ONE Opus worker per round from HANDOVER-r72 + HANDOVER-r73 + the mock-up + his quotes (11:09, 14:07, 14:53, 20:35 + answers), ~3 rounds, asks before each deploy; you do the real-data check after each deploy.
+  - v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line). It currently says I'm handing over; rewrite it on your first poll.
+- **Polls 18:17-21:06:** quiet until his 20:34/20:35. His last Ember comment 20:35, so use a 15-min gap only if he comments again; else 30-min gaps.
+- **Spend 22 Nov (measured):** me $6.33 at 21:05; workers $12.04 + $4.23 + $4.16 + $3.02; orchestrators $5.80 + $6.23 + $10.97 + $19.65.
+- **Pending wake:** none (trig_0144id5tQbGjn1uzRV7WWyDd for 21:14 disabled). Successor polls immediately (window from 20:55) and schedules its own.
+- **Tomorrow 07:05 London:** check the morning coach push ran (waits for Garmin sleep sync; ~08:30) and report on Status. No wakes 00:00-07:00.
+- **Lesson kept:** ~6.5% context per poll from tool-schema reloads; hand over by ~46-55%.
+
 ## State 22 Nov 2026 18:17 UTC (session_01Rng7AG6yhgt3r1WrWvL8n2, depth 4 of 8, first poll)
 
 - Took over from session_01Rng7AFgjSczdFzsybWfJ8c. First poll from 18:07: quiet (only the predecessor's Status edit). Status comment edited to show me.
