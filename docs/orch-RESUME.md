@@ -2,6 +2,19 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 22 Nov 2026 09:10 UTC (session_01Rng7AJ29JRjAQxA4rjrLW5 at 60% context, depth 0 of 8; START HERE)
+
+- **Live:** v16.8 · build 2026-11-21 11:44 (until r70 deploys v17.1).
+- **RUNNING WORKER r70 session_01Rng7AJdx6Qsr58KKZw4Pp3** (Opus 5.5, outcome main) building **v5.0** (task 6j39VhM5Hw99px88, In progress) from Steven's 22 Nov 08:39 "I think this is good to start". It now ships ONE deploy, **v17.1**, with all 13 items. I gave the deploy OK (09:00 and again 09:07); it will message "live" plus the version id after deploying. **YOUR JOB on "live":** curl the stamp, run the real-data check (`K=<key from the Status comment's "Your private link"> NODE_PATH=$(npm root -g) node scripts/test/live.cjs <dir>`, local only), look at the shots, then run coach dry runs `POST /api/ai/coach/dry {"dates":[recent mornings incl. 2026-11-22]}` with header x-view-token. Confirm: no "worth testing" and no "low"/"rough" for yellow readiness (34-66). Spot-check the items: Today sessions section, Longevity off Home, strain big/target small, "data to" label, #health/<date>, on-track wording, activity overview pages (padel), lift logging without watch, weigh-in reminder in Settings. Post your check on the task and reply to the worker so it hands back (C_Test to Needs me).
+- **Weigh-in push:** new type "weighin", ON by default (7 days, 08:00). His last weigh-in is old, so expect one real reminder today between 08:00 and 12:00 London. That's the feature he asked for (20 Nov 20:22), not a test. The hand-back must say so plus how to change it or turn it off.
+- **v5.0 spec** = the task description (13 items; item 11 sleep chart = no change, he passed the test 08:38). LESSON: a subtask he COMPLETES = answered; read its thread and carry the answers into the spec (his 21 Nov 23:28 correction).
+- **Rules from his start message (21 Nov 15:30):** Opus only; wakes 15 min while a worker runs or within 30 min of his comment, else 30; none 00:00-07:00 London (07:05); measure cost and context with get_session each poll; handover at ~65%; at depth limit-1 ask him; check the morning coach push after 07:05 (it waits for Garmin sleep sync; MORNING_UNTIL 13:00; today's went 08:30); his key only in local commands; never test pushes; one deploying worker; workers ask before deploying.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Waiting on Steven:** nothing (v3.0 he can close).
+- **Branch:** orchestrator commits go to claude/ember-orchestrator-j6cmdx (harness-assigned); workers push main.
+- **Spend:** this orchestrator $19.65 measured at 09:08; 21 Nov workers $6.84 + $4.66 + $3.61; previous orchestrator $20.97.
+- **Pending wake:** none (cancelled at handover). The successor schedules its own.
+
 ## State at 21 Nov 2026 15:32 UTC (orchestrator session_01Rng7AJ29JRjAQxA4rjrLW5, Opus 5.5, depth 0 of 8, started by Steven)
 - First poll: Steven's 12:49/12:50 questions on v4.0 (4x10 vs 4x4) answered in comment 6j45FGh6j2mxQ8xg (Ember already counts sets of <=5 reps as reps/6; offered to change). Discussion only, nothing briefed. v4.0 stays Needs me C_Test.
 - No workers running. Waiting on Steven: v4.0 test, sleep window chart test, v3.0 close.
