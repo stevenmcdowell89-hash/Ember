@@ -273,3 +273,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 09:00 UTC · r70 asked to deploy v17.0 (f354b2a, items 1-9) -> OK given
 - 22 Nov 09:07 UTC · r70: one deploy v17.1 with all 13 items (weighin push default on 7d 08:00, HEDGE guard, readinessBand) -> OK, awaiting 'live'
 - 22 Nov 09:10 UTC · HANDOVER at 60% (worker r70 mid-build, v17.1 deploy OK'd) · $19.65
+- 22 Nov 09:10 UTC · successor session_01Rng7AJUhy8KDMDrd2Lx67H started; r70 told; my wake cancelled. Stopping.
