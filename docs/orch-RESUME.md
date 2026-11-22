@@ -23,6 +23,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Pending wake:** none (trig_0144id5tQbGjn1uzRV7WWyDd for 21:14 disabled). Successor polls immediately (window from 20:55) and schedules its own.
 - **Tomorrow 07:05 London:** check the morning coach push ran (waits for Garmin sleep sync; ~08:30) and report on Status. No wakes 00:00-07:00.
 - **Lesson kept:** ~6.5% context per poll from tool-schema reloads; hand over by ~46-55%.
+- **Successor:** session_01Rng7AH2FibLjwoKHTrwzff (depth 5), started 21:05 on this branch. Status comment updated.
 
 ## State 22 Nov 2026 18:17 UTC (session_01Rng7AG6yhgt3r1WrWvL8n2, depth 4 of 8, first poll)
 
