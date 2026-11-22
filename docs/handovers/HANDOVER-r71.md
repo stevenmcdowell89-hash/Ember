@@ -33,3 +33,6 @@ mean" (the orchestrator answered it, no change); 3 "fine"; 4 "they should, I ass
 ## Weak points
 - Records "Longest" for strength now includes the minutes typed for a manual lift. Those minutes are as accurate as what's typed in.
 - A manual lift shows in the day's sessions list but isn't shaded on that day's heart-rate chart (no watch data for it).
+
+Deployed 11:28 UTC, version 49670940-722b-4fcf-9223-6c180a03907c; footer "v17.2 · build 2026-11-22 11:28".
+Screens page (sample mode): https://claude.ai/artifact/Y7dUHtroWfTBW3BKUz5fPc
