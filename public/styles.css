@@ -901,3 +901,8 @@ body.coach-on { padding-bottom: calc(62px + env(safe-area-inset-bottom) + var(--
 @media (min-width: 760px) { .figs.g2 { grid-template-columns: repeat(4, 1fr); } }
 /* v17.0 (text fit): from tablet width the coach chip takes its own width instead of cutting "Your recovery" short */
 @media (min-width: 600px) { .dayhead:has(.hchip) { max-width: 600px; } .hchip { flex: none; } }
+/* v18.0 Habits: last 28 evenings of the journal, one square each */
+.jstrip { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 8px 0 4px; max-width: 360px; }
+.jstrip i { aspect-ratio: 1; border-radius: 3px; background: #3a322c; }
+.jstrip i.on { background: var(--teal, #5fd0b4); }
+.jstrip i.now { outline: 1.5px solid #f1ebe6; outline-offset: 1px; }

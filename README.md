@@ -704,8 +704,9 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     that activity when it's more than a week/month inside the window ("since 22 Sep"); `sportRate()` in app.js.
   - **Manual lifts** (no watch session) show in that day's sessions (day view and Home) at the date and start entered, and
     count in strength Records (hard sets, length). Still no strain.
-- 2026-11-22 (round 74, **v18.0: v6.0 option A, Today · Training · Lifestyle**, Steven 22:59 "Go for it"). Built exactly as
-  the r73 mock-up. Details in `docs/handovers/HANDOVER-r74.md`.
+- 2026-11-22 (round 74, **v18.0: v6.0 option A, Today · Training · Lifestyle**, Steven 22:59 "Go for it"). The r73 mock-up set
+  the layout (what goes on which page and where each tap leads), not the look: moved cards keep their charts, and every new
+  page has real charts (principle 3). Details in `docs/handovers/HANDOVER-r74.md`.
   - **Principle 1 wording**: the tabs are now Today, Training and Lifestyle. Lifestyle is a short hub (`LifeHub`): the
     Longevity hero, focus · plan, then one row each for Sleep, Movement, Heart & health, Stress & recharge, Body, Habits and
     Lifestyle week, each opening its own page (`#sleep`, `#move`, `#heart`, `#stressp`, `#body`, `#habits`, `#lweek`).
@@ -713,4 +714,10 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   - **Today** lost Your week, Last 7 days, the VO₂ max tile and the Sleep regularity tile. The plan card shows only today's
     pieces (`todayPieces`). Steps use 8,000 everywhere (`STEP_TARGET`), not Garmin's daily goal.
   - **Training** gained Last 7 days (top), the Training week card and a VO₂ max card (`#vo2`'s home tab is now Training).
-  - **Weekly review** split into Training week (`#tweek`) and Lifestyle week (`#lweek`); `#week` redirects to `#lweek`.
+  - **Weekly review** split into Training week (`#tweek`, day-by-day strain vs target) and Lifestyle week (`#lweek`, sleep
+    and steps by day); `#week` redirects to `#lweek`.
+  - **New cards with charts** (r72 ideas 1, 3, 4 pulled into v18.0): Movement › exercise minutes (zone 1–5 minutes in
+    sessions, zone 4–5 counted twice; weekly bars against the WHO 150–300 band; `exMinDay`); Heart & health › 12-month resting
+    HR and HRV (weekly means against your normal at the time); Stress & recharge › daily high-stress minutes and Body Battery
+    charge against your normal (middle half of the last 90 days; `normalBand`), labelled Garmin's estimate. Hub rows carry
+    sparklines. The plan's "Exercise minutes" piece still counts whole session length (a different number).

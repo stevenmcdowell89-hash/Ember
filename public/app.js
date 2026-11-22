@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.0 · build 2026-11-22 23:21";
+const BUILD = "v18.0 · build 2026-11-22 23:29";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -2355,11 +2355,14 @@ function todayPieces(W) {
 // The Last 7 days card (moved from Today to the top of Training in v18.0; same chart)
 function last7Card() {
   const last = M.days.slice(-7), hitDays = last.slice(0, -1), n = hitDays.filter((q) => q.target?.state === "in").length, of = hitDays.filter((q) => q.target?.state).length;
-  charts.l7 = (w) => chart({ w, x: last.map((q) => q.date), xfmt: (s, full) => (full ? dlabel(s) : wday(s)), h: 150, y2: { min: 0, max: 100, fmt: f0 }, unit: "strain", yMin: 0,
+  strainWeekChart("l7", last, last.length - 1);
+  return `<a class="panel week tap wide" data-go="target">${sec("Last 7 days", more("›"))}<div class="wk-hit"><span class="hv sm">${n}<small>of ${of} days in the target</small></span></div>${slot("l7")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.ink, "readiness (dots: good / moderate / poor)"]])}</a>`;
+}
+function strainWeekChart(id, last, you) {
+  charts[id] = (w) => chart({ w, x: last.map((q) => q.date), xfmt: (s, full) => (full ? dlabel(s) : wday(s)), h: 150, y2: { min: 0, max: 100, fmt: f0 }, unit: "strain", yMin: 0, you, youLabel: "today",
     series: [{ range: [last.map((q) => q.target?.lo ?? null), last.map((q) => q.target?.hi ?? null)], c: COL.muted, label: "Target", op: 0.22, fmt: f1, colorFn: (i) => TGT_COL[last[i].target?.step ?? 1] },
       { v: last.map((q) => q.strain), c: DOM.strain, label: "Strain", dots: true, r: 4.5, w: 0.01, op: 0, fmt: f1 }, { v: last.map((q) => q.ready.score), c: COL.ink, label: "Readiness", axis2: true, w: 1.2, op: 0.5, dots: true, r: 3.2, colorFn: (v) => scoreCol(v), fmt: (v) => f0(v) + "%" }], fmt: f0,
     caption: "Shaded: each day's target. Dots: your strain (left axis); line: readiness % (right axis)." });
-  return `<a class="panel week tap wide" data-go="target">${sec("Last 7 days", more("›"))}<div class="wk-hit"><span class="hv sm">${n}<small>of ${of} days in the target</small></span></div>${slot("l7")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.ink, "readiness (dots: good / moderate / poor)"]])}</a>`;
 }
 function trainWeekCard() {
   const W = weeklyReview(M, 0), X = weekExtras(M, 0), { wk } = weekDays(0), n = wk.reduce((s, q) => s + q.acts.length, 0);
@@ -2381,6 +2384,7 @@ function TrainWeek() {
   info(null, `<p>Last complete week (Sunday to Saturday) of training against the week before: sessions, time, hard minutes, lifting and how often you landed in your strain target. It's ready on Sunday morning. The lifestyle half (sleep, steps, Longevity) is the Lifestyle week, on Sunday evening.</p>`, true);
   view.innerHTML = back(badge("Heuristic")) + `<h1 class="ptitle">Training week</h1><div class="cols">${wkNav(W)}
   <section class="panel wide" id="twAiP" hidden>${sec("The coach's training summary")}<p class="olead" id="twAi"></p><div class="ks">✦ Written by AI (Opus 5.5) from the numbers on this page.</div></section>
+  <a class="panel wide tap" data-go="target">${sec("Strain against target, day by day", more("›"))}${slot("twS")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.ink, "readiness"]])}</a>
   <section class="panel wide">${sec("This week vs last")}<table class="kv wk4">${wkHead}
     ${wkRow("training", `Sessions <span class=ks>${cats.map(([c, n]) => `${CATS[c] || c} ${n}`).join(" · ") || "none"}</span>`, a.sessions, b.sessions, f0, "up")}
     ${wkRow("training", "Training time <span class=ks>walks left out</span>", xa.train, xb.train, hmL, "up")}
@@ -2394,6 +2398,7 @@ function TrainWeek() {
   ${pcs ? `<section class="panel">${sec("Plan: activity pieces", `<a class="more link" data-go="plan">plan ›</a>`)}${pcs.length ? pieceLine(pcs) : `<div class="ks">Your plan has no activity pieces.</div>`}</section>` : ""}
   <a class="panel tap" data-go="lweek">${sec("Lifestyle week", more("›"))}<div class="ks">Sleep, bedtimes, steps, heart and Longevity for the same week.</div></a>
   </div>${Footer()}`;
+  strainWeekChart("twS", wk, wkBack === 0 ? wk.length - 1 : undefined);
   bindWkNav(); mount();
   if (aiOn()) aiFill($("#twAi"), "training week", [`Week ${short(W.start)}–${short(W.end)}.`, `${a.sessions} sessions (week before ${b.sessions}): ${cats.map(([c, n]) => `${CATS[c] || c} ${n}`).join(", ")}.`, `Training ${hmL(xa.train)} (${hmL(xb.train)}), zone 4–5 ${f0(xa.z45)} min (${f0(xb.z45)}), ${f1(xa.hard)} hard sets (${f1(xb.hard)}).`, `${a.hit} of ${a.hitOf} days in the strain target.`, ratio != null ? `Load ratio at week end ${f2(ratio)}.` : "", hard ? `Hardest day ${dlabel(hard.date)}, strain ${f1(hard.strain)}.` : ""].join(" "), "", { report: true, words: 90, show: $("#twAiP") });
 }
@@ -2418,11 +2423,18 @@ function LifeWeek() {
     ${wkRow("m/hrv", "HRV, average", a.hrv, b.hrv, f0, "up")}
     ${wkRow("m/rhr", "Resting HR, average", a.rhr, b.rhr, f1, "down")}
     ${wkRow("health", "Health-monitor days off", a.health, b.health, f0, "down")}</table></section>
+  <a class="panel wide tap" data-go="sleep">${sec("Sleep, night by night", more("›"))}${slot("lwS")}</a>
+  <a class="panel wide tap" data-go="move">${sec("Steps, day by day", more("›"))}${slot("lwP")}</a>
   <section class="panel">${sec("Best night")}${dayL(W.best, W.whyBest ? "The day before: " + W.whyBest : "")}</section>
   <section class="panel">${sec("Worst night")}${dayL(W.worst, "Likely cause: " + W.whyWorst)}</section>
   <a class="panel tap" data-go="tweek">${sec("Training week", more("›"))}<div class="ks">Sessions, hard minutes, lifting and strain target for the same week.</div></a>
   </div>${Footer()}`;
-  bindWkNav(); bindWeekPlan(weekStartOf(W.start));
+  const { wk } = weekDays(wkBack);
+  charts.lwS = (w) => chart({ w, x: wk.map((q) => q.date), xfmt: (s, f) => (f ? dlabel(s) : wday(s)), h: 160, unit: "hours", yMin: 0, ystep: 2, yfmt: (v) => f0(v) + "h", fmt: (v) => hm(v * 60),
+    series: [{ v: wk.map((q) => (q.total == null ? null : q.total / 60)), c: DOM.sleep, label: "Sleep", bars: true }], bands: [{ lo: 7, hi: 9, c: COL.green, label: "7–9 h" }], onPick: (i) => go("night/" + wk[i].date), caption: "Bars: sleep each night of the week (the night ending that morning). Green band: 7–9 h." });
+  charts.lwP = (w) => chart({ w, x: wk.map((q) => q.date), xfmt: (s, f) => (f ? dlabel(s) : wday(s)), h: 150, unit: "steps", yMin: 0, fmt: f0, yfmt: (v) => (v >= 1000 ? f0(v / 1000) + "k" : f0(v)),
+    series: [{ v: wk.map((q) => q.steps), c: COL.teal, label: "Steps", bars: true, fmt: f0 }], bands: [{ lo: STEP_TARGET, hi: null, c: COL.green, label: "8k+" }], onPick: (i) => go("day/" + wk[i].date), caption: "Bars: steps each day of the week. Green band: 8,000 and up, Longevity's target." });
+  bindWkNav(); bindWeekPlan(weekStartOf(W.start)); mount();
   if (aiOn()) aiFill($("#lwAi"), "lifestyle week", [`Week ${short(W.start)}–${short(W.end)}.`, X.hs.a != null ? `Longevity age ${f1(X.hs.a)} (${f1(X.hs.b)}).` : "", `Sleep ${hmL(a.sleep)} a night (week before ${hmL(b.sleep)}), sleep debt ${hmL(a.debt)}.`, xa.bed != null ? `Average bedtime ${clock(xa.bed)} (± ${f0(xa.bedSd)} min).` : "", `Steps ${f0(xa.steps)} a day (${f0(xb.steps)}).`, `HRV ${f0(a.hrv)} ms (${f0(b.hrv)}), resting HR ${f1(a.rhr)} bpm (${f1(b.rhr)}).`, `Focus: ${W.focus.txt}`].join(" "), "", { report: true, words: 90, show: $("#lwAiP") });
 }
 
@@ -2434,61 +2446,107 @@ function LifeHub() {
   const slp = n.sleep7, slT = slp == null ? "" : slp >= 420 && slp <= 540 ? "good" : slp >= 360 ? "ok" : "poor";
   const st30 = avgOf(d30, (q) => (q.date === d.date ? null : q.steps)), rhr30 = avgOf(d30, (q) => q.rhr), rhrY = yearAgo(30, (q) => q.rhr), HS = healthSummary(d);
   const hi7 = avgOf(d7, (q) => q.stressHighMin), wgt = lastWeigh(), lean = leanPart(), J = tonightN(), PAT = runPatternsCached(), pat = PAT.negative[0] || PAT.positive[0];
-  const W = weeklyReview(M, 0), X = weekExtras(M, 0);
+  const W = weeklyReview(M, 0), X = weekExtras(M, 0), l14 = M.days.slice(-14), d90 = M.days.slice(-90), Bh = normalBand(d90.map(hiStress)), WG = (SRC.weight || []).filter((q) => q.kg != null).slice(-12);
+  const sp = (id, vals, o) => { charts[id] = (w) => rsEl(rangeSpark(vals, { w: Math.min(w, 320), h: 56, ...o })); return `<div class="rs-slot">${slot(id)}</div>`; };
+  const spSl = sp("hbS", l14.map((q) => (q.total == null ? null : q.total / 60)), { band: [7, 9], color: DOM.sleep, fmt: (v) => hm(v * 60), label: "Sleep, last 14 nights, against 7 to 9 hours" });
+  const spSt = sp("hbM", d30.map((q) => q.steps), { threshold: STEP_TARGET, color: COL.teal, label: "Steps, last 30 days, against 8,000" });
+  const spR = sp("hbH", d90.map((q) => q.rhr), { band: d.rhrBand, color: DOM.hr, label: "Resting HR, last 90 days, against your normal" });
+  const spX = sp("hbX", l14.map(hiStress), { band: Bh, color: COL.orange, fmt: (v) => hmL(v), label: "High stress minutes, last 14 days, against your normal" });
+  const spB = WG.length >= 2 ? sp("hbB", WG.map((q) => q.kg), { color: COL.ink, fmt: f1, label: "Your last weigh-ins" }) : "";
   view.innerHTML = `<h1 class="ptitle">Lifestyle</h1><div class="cols">
   <a class="panel tap wide" data-go="healthspan"><div class="row sp"><span class="clbl">Longevity age</span>${more("›")}</div><div class="row" style="gap:16px">${ring(Math.max(0.04, Math.min(1, 0.5 + (H.age - H.hsAge) / 20)), younger ? COL.green : COL.amber, 84, 8, `<div class="rv">${f1(H.hsAge)}</div><div class="rl">years</div>`)}
     <div><div class="hv sm ${younger ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${younger ? "younger" : "older"}</div><div class="ks">than your age, ${f0(H.age)}</div><div class="ks">vs last week <b class="${yrCls(dWk)}">${yrs(dWk)}</b> · heading for ${f1(H.hsAge30)}</div></div></div></a>
   ${hubRow("plan", "This week's focus · plan", top ? esc(top.f.leverTxt) : "Start a plan", `${top ? `worth ${yrs(top.gain, 1)} · ` : ""}${PW ? `plan ${PW.onTrack} of ${PW.n} on track` : "no plan running"}`)}
-  ${hubRow("sleep", "Sleep", `${hmL(slp)}<small>7-night avg</small>`, `target 7–9 h · ${toneTag(slT)} · debt ${hmL(DEBT.debt7)} · regularity ${f0(d.sri)}`)}
-  ${hubRow("move", "Movement", `${f0(st30)}<small>steps a day, 30 days</small>`, `vs ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))}`)}
-  ${hubRow("heart", "Heart & health", `${f0(rhr30)}<small>bpm resting HR, 30 days</small>`, `${rhrY != null ? `a year ago ${f0(rhrY)} · ` : ""}health monitor <b style="color:${HM_COL[HS.level]}">${esc(HS.word.toLowerCase())}</b>`)}
-  ${hubRow("stressp", "Stress & recharge", `${hmL(hi7)}<small>high stress a day, 7 days</small>`, "Garmin's estimate, never scored")}
-  ${hubRow("body", "Body", wgt ? `${f1(wgt.kg)}<small>kg · ${short(wgt.date)}</small>` : "No weigh-ins", lean ? `lean mass ${lean.txt}, target ${lean.tgt}` : "from your Index scale")}
+  ${hubRow("sleep", "Sleep", `${hmL(slp)}<small>7-night avg</small>`, `target 7–9 h · ${toneTag(slT)} · debt ${hmL(DEBT.debt7)} · regularity ${f0(d.sri)}`, spSl)}
+  ${hubRow("move", "Movement", `${f0(st30)}<small>steps a day, 30 days</small>`, `vs ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))} · exercise ${f0(exWeeks(1)[0].ex)} min this week, WHO 150–300`, spSt)}
+  ${hubRow("heart", "Heart & health", `${f0(rhr30)}<small>bpm resting HR, 30 days</small>`, `${rhrY != null ? `a year ago ${f0(rhrY)} · ` : ""}health monitor <b style="color:${HM_COL[HS.level]}">${esc(HS.word.toLowerCase())}</b>`, spR)}
+  ${hubRow("stressp", "Stress & recharge", `${hmL(hi7)}<small>high stress a day, 7 days</small>`, `${Bh ? `your normal ${hmL(Bh[0])}–${hmL(Bh[1])} · ${toneTag(bandTone(hi7, Bh, "down"), hi7 > Bh[1] ? "above normal" : hi7 < Bh[0] ? "below normal" : "normal")} · ` : ""}Garmin's estimate, never scored`, spX)}
+  ${hubRow("body", "Body", wgt ? `${f1(wgt.kg)}<small>kg · ${short(wgt.date)}</small>` : "No weigh-ins", lean ? `lean mass ${lean.txt}, target ${lean.tgt} · ${toneTag(lean.v >= 80 ? "good" : "ok")}` : "from your Index scale", spB)}
   ${hubRow("habits", "Habits", J.done ? "Done ✓<small>tonight's journal</small>" : `${J.n}<small>to tick tonight</small>`, pat ? `strongest pattern: ${esc(pat.text)}` : "patterns appear once there's enough journal data")}
   ${hubRow("lweek", "Lifestyle week · " + short(W.start) + "–" + short(W.end), `Longevity ${X.hs.a == null ? "–" : f1(X.hs.a)}<small>${X.hs.b == null ? "" : "was " + f1(X.hs.b)}</small>`, `sleep ${hmL(W.a.sleep)} · steps ${f0(X.a.steps)}`)}
   </div>${Footer()}`;
   mount();
 }
-// Section pages: each groups pages that already exist (plus, from v18.2, the new lifestyle cards)
+// Section pages (v18.0). Each card keeps the chart of the thing it opens; new cards follow principle 3: a labelled axis, a
+// ring on today (or this week), a caption, and one reference: a band (good range or your normal) or a dashed avg.
+const pctl = (xs, p) => { const v = xs.filter((x) => x != null).sort((a, b) => a - b); if (v.length < 8) return null; const i = (v.length - 1) * p, lo = Math.floor(i); return v[lo] + (v[Math.min(v.length - 1, lo + 1)] - v[lo]) * (i - lo); };
+const normalBand = (vals) => { const a = pctl(vals, 0.25), b = pctl(vals, 0.75); return a == null ? null : [a, b]; }; // your normal = the middle half of your last 90 days
+const rsEl = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild; };
+const bandTone = (v, B, good) => (v == null || !B ? "" : v >= B[0] && v <= B[1] ? "good" : (v > B[1]) === (good === "up") ? "good" : "ok");
+// Exercise minutes (idea 1, r72): minutes in heart-rate zones 1–5 during recorded sessions, zone 4–5 minutes counted twice
+// (WHO: one vigorous minute = two moderate). Ember's own zones, not Garmin's intensity minutes. Weeks run Sunday to Saturday.
+const exMinDay = (d) => (d.acts || []).reduce((s, a) => s + (a.z13 || 0) + 2 * (a.z45 || 0), 0);
+const weeksBack = (n) => { const out = [], ws0 = weekStartOf(M.today.date); for (let k = n - 1; k >= 0; k--) { const from = addDays(ws0, -7 * k), days = M.days.filter((q) => q.date >= from && q.date <= addDays(from, 6)); out.push({ from, days }); } return out; };
+const exWeeks = (n = 12) => weeksBack(n).map((w) => ({ ...w, ex: w.days.reduce((s, q) => s + exMinDay(q), 0), active: w.days.filter((q) => exMinDay(q) >= 10).length }));
+const WHO_BAND = [150, 300], exTone = (v) => (v == null ? "" : v >= WHO_BAND[0] ? "good" : v >= 75 ? "ok" : "poor");
+// weekly means over the last n weeks, for the 12-month heart charts
+const weeklyMean = (n, f) => weeksBack(n).map((w) => ({ from: w.from, v: avgOf(w.days, f) }));
+const hiStress = (q) => (q.stressHighMin ?? null);
+// recharge: Garmin's Body Battery "charged" for the day; where it's missing, the morning high minus the previous day's low
+const bbCharge = (q) => { if (q.bbCharged != null) return q.bbCharged; const p = M.days[M.days.indexOf(q) - 1]; return p?.bbLow != null && q.bbHigh != null ? Math.max(0, q.bbHigh - p.bbLow) : null; };
 const secPage = (title, sub, body, pageInfo) => { if (pageInfo) info(null, pageInfo, true); view.innerHTML = back() + `<h1 class="ptitle">${title}</h1>${sub ? `<p class="ks psub">${sub}</p>` : ""}<div class="cols">${body}</div>${Footer()}`; mount(); };
 function Movement() {
-  const d = M.today, d30 = M.days.slice(-30), st30 = avgOf(d30, (q) => (q.date === d.date ? null : q.steps));
+  const d = M.today, d30 = M.days.slice(-30), st30 = avgOf(d30, (q) => (q.date === d.date ? null : q.steps)), EW = exWeeks(12), cur = EW[EW.length - 1], prev = EW[EW.length - 2];
+  charts.mvSt = (w) => chart({ w, x: d30.map((q) => q.date), h: 170, unit: "steps", fmt: f0, yfmt: (v) => (v >= 1000 ? f0(v / 1000) + "k" : f0(v)), yMin: 0, xticks: 4,
+    series: [{ v: d30.map((q) => q.steps), c: COL.teal, label: "Steps", bars: true, fmt: f0 }], bands: [{ lo: STEP_TARGET, hi: null, c: COL.green, label: "8k+" }], you: d30.length - 1, youLabel: "today so far", onPick: (i) => go("day/" + d30[i].date),
+    caption: "Bars: steps each day, last 30 days. Green band: 8,000 and up, Longevity's target. Ringed: today so far." });
+  charts.mvEx = (w) => chart({ w, x: EW.map((q) => q.from), h: 190, unit: "min/week", fmt: f0, yMin: 0, xticks: 4, xfmt: (s, f) => (f ? "Week of " + short(s) : short(s)),
+    series: [{ v: EW.map((q) => q.ex), c: COL.orange, label: "Exercise minutes", bars: true, fmt: f0 }], bands: [{ lo: WHO_BAND[0], hi: WHO_BAND[1], c: COL.green, label: "150–300" }], you: EW.length - 1, youLabel: "this week so far",
+    caption: "Bars: exercise minutes each week (Sunday to Saturday), last 12 weeks. Green band: the WHO guideline, 150–300 min a week. Ringed: this week so far." });
   secPage("Movement", "", `
-  <a class="panel tap" data-go="m/steps">${sec("Steps", more("›"))}<span class="hv sm">${f0(st30)}<small>a day, 30 days</small></span><div class="ks">target ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))} · today ${f0(d.steps)}</div></a>`,
-  `<p>How much you move outside the gym: steps, against Longevity's 8,000 a day (the same target everywhere in Ember).</p>`);
+  <a class="panel tap wide" data-go="m/steps">${sec("Steps", more("›"))}<span class="hv sm">${f0(st30)}<small>a day, 30 days</small></span><div class="ks">target ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))} · today ${f0(d.steps)}</div>${slot("mvSt")}</a>
+  <section class="panel wide">${sec("Exercise minutes", info("Exercise minutes", `<p>Minutes your heart rate spent in your zones 1–5 during recorded sessions, with zone 4–5 minutes counted twice: the WHO counts one vigorous minute as two moderate ones. The WHO guideline for adults is 150–300 moderate minutes a week (or the vigorous equivalent); more is fine.</p><p>This is Ember's own count from your sessions' heart rate, not Garmin's intensity minutes (which were 0 on most recent days). Walks only count where your heart rate reached zone 1. Your plan's "Exercise minutes" piece is different: it counts the whole length of each session.</p>`))}
+    <span class="hv sm">${f0(cur.ex)}<small>min this week so far</small></span><div class="ks">WHO 150–300 · ${toneTag(exTone(cur.ex), cur.ex >= WHO_BAND[0] ? (cur.ex > WHO_BAND[1] ? "above the band" : "in the band") : cur.ex >= 75 ? "half way" : "low")} · last week ${f0(prev.ex)} · ${cur.active} active day${cur.active === 1 ? "" : "s"} this week</div>${slot("mvEx")}</section>`,
+  `<p>How much you move: steps against Longevity's 8,000 a day (the same target everywhere in Ember), and weekly exercise minutes against the WHO guideline.</p>`);
 }
 function Heart() {
   const d = M.today, d30 = M.days.slice(-30), HS = healthSummary(d), r30 = avgOf(d30, (q) => q.rhr), h30 = avgOf(d30, (q) => q.hrv), rY = yearAgo(30, (q) => q.rhr), hY = yearAgo(30, (q) => q.hrv);
+  const R = weeklyMean(52, (q) => q.rhr), V = weeklyMean(52, (q) => q.hrv), rLo = weeklyMean(52, (q) => q.rhrBand?.[0]), rHi = weeklyMean(52, (q) => q.rhrBand?.[1]), vLo = weeklyMean(52, (q) => q.hrvBand?.[0]), vHi = weeklyMean(52, (q) => q.hrvBand?.[1]);
+  const trend = (now, ago, good) => (now == null || ago == null ? "" : Math.abs(now - ago) < 1 ? toneTag("good", "steady") : (now < ago) === (good === "down") ? toneTag("good", "improving") : toneTag("ok", "slipping"));
+  const mk = (id, S, lo, hi, c, unit, cap) => (charts[id] = (w) => chart({ w, x: S.map((q) => q.from), h: 180, unit, fmt: f0, xticks: 4, xfmt: (s, f) => (f ? "Week of " + short(s) : monthY(s)),
+    series: [{ v: S.map((q) => q.v), c, label: unit === "bpm" ? "Resting HR" : "HRV", w: 1.8, dots: true, r: 2, fmt: f1 }], env: [lo.map((q) => q.v), hi.map((q) => q.v)], envC: COL.green, you: S.length - 1, youLabel: "this week", caption: cap }));
+  mk("htR", R, rLo, rHi, DOM.hr, "bpm", "Dots: your weekly average resting HR, last 12 months. Shaded: your normal at the time (60 days). Gaps: weeks with no overnight data.");
+  mk("htV", V, vLo, vHi, DOM.hrv, "ms", "Dots: your weekly average overnight HRV, last 12 months. Shaded: your normal at the time. Gaps: weeks with no overnight data.");
   secPage("Heart & health", "", `
-  <a class="panel tap" data-go="m/rhr">${sec("Resting HR", more("›"))}<span class="hv sm">${f0(r30)}<small>bpm · 30-day avg</small></span><div class="ks">${rY != null ? `a year ago ${f0(rY)}` : "no data a year ago"}${d.rhrBand ? ` · your normal ${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])}` : ""}</div></a>
-  <a class="panel tap" data-go="m/hrv">${sec("HRV", more("›"))}<span class="hv sm">${f0(h30)}<small>ms · 30-day avg</small></span><div class="ks">${hY != null ? `a year ago ${f0(hY)}` : "no data a year ago"}${d.hrvBand ? ` · your normal ${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : ""} · shown, not scored</div></a>
+  <a class="panel tap wide" data-go="m/rhr">${sec("Resting HR, 12 months", more("›"))}<span class="hv sm">${f0(r30)}<small>bpm · 30-day avg</small></span><div class="ks">${rY != null ? `a year ago ${f0(rY)} · ${trend(r30, rY, "down")}` : "no data a year ago"}${d.rhrBand ? ` · your normal ${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])}` : ""}</div>${slot("htR")}</a>
+  <a class="panel tap wide" data-go="m/hrv">${sec("HRV, 12 months", more("›"))}<span class="hv sm">${f0(h30)}<small>ms · 30-day avg</small></span><div class="ks">${hY != null ? `a year ago ${f0(hY)} · ${trend(h30, hY, "up")}` : "no data a year ago"}${d.hrvBand ? ` · your normal ${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : ""} · shown, not scored</div>${slot("htV")}</a>
   <a class="panel tap" data-go="health">${sec("Health monitor", more("›"))}${hmDots(d)}<span class="hv sm" style="color:${HM_COL[HS.level]}">${HS.word}</span><div class="ks">${esc(HS.sub)} · HRV, resting HR, sleeping HR, breathing, sleep stress</div></a>`,
-  `<p>Your heart's long view: resting HR and HRV over months, and the overnight health monitor. Resting HR counts in Longevity; HRV is shown, not scored.</p>`);
+  `<p>Your heart's long view: resting HR and HRV over 12 months against your normal at the time, and the overnight health monitor. Resting HR counts in Longevity; HRV is shown, not scored. Garmin's overnight data has a gap from Dec 2025 to Feb 2026, so those weeks are empty.</p>`);
 }
 function StressPage() {
-  const d7 = M.days.slice(-7), hi = avgOf(d7, (q) => q.stressHighMin), rest = avgOf(d7, (q) => q.restMin);
+  const d30 = M.days.slice(-30), d90 = M.days.slice(-90), d7 = M.days.slice(-7), Bh = normalBand(d90.map(hiStress)), Bc = normalBand(d90.map(bbCharge)), Br = normalBand(d90.map((q) => q.restMin));
+  const hi = avgOf(d7, hiStress), rest = avgOf(d7, (q) => q.restMin), ch = avgOf(d7, bbCharge);
+  const mk = (id, f, c, unit, B, fmt, cap) => (charts[id] = (w) => chart({ w, x: d30.map((q) => q.date), h: 170, unit, fmt, yfmt: f0, yMin: 0, xticks: 4,
+    series: [{ v: d30.map(f), c, label: "", bars: true, fmt }], bands: B ? [{ lo: B[0], hi: B[1], c: COL.green, label: "your normal" }] : [], avg: B ? undefined : avgOf(d30, f), you: d30.length - 1, youLabel: "today so far", onPick: (i) => go("day/" + d30[i].date), caption: cap }));
+  mk("srH", hiStress, COL.orange, "min", Bh, hmL, "Bars: Garmin's high-stress minutes each day (exercise excluded), last 30 days. Shaded: your normal, the middle half of your last 90 days.");
+  mk("srC", bbCharge, DOM.bb, "Body Battery", Bc, f0, "Bars: how much Body Battery charged each day, mostly overnight, last 30 days. Shaded: your normal, the middle half of your last 90 days.");
   secPage("Stress & recharge", "Garmin's estimate; it never feeds Longevity.", `
-  <a class="panel tap" data-go="m/stress">${sec("High stress", more("›"))}<span class="hv sm">${hmL(hi)}<small>a day, 7 days</small></span><div class="ks">outside exercise</div></a>
-  <a class="panel tap" data-go="m/stress">${sec("Rest minutes", more("›"))}<span class="hv sm">${hmL(rest)}<small>a day, 7 days</small></span><div class="ks">time Garmin reads as rest</div></a>
-  <a class="panel tap" data-go="m/bb">${sec("Body Battery", more("›"))}<span class="hv sm">${f0(M.today.bbLatest ?? M.today.bbHigh)}<small>now</small></span><div class="ks">Garmin's 0–100 energy reserve</div></a>`,
-  `<p>Garmin's stress score comes from heart-rate variability while you're still, and Body Battery from HRV, stress and activity. Both are Garmin's own estimates, so Ember shows them against your normal and never scores them.</p>`);
+  <a class="panel tap wide" data-go="m/stress">${sec("High stress", more("›"))}<span class="hv sm">${hmL(hi)}<small>a day, 7 days</small></span><div class="ks">${Bh ? `your normal ${hmL(Bh[0])}–${hmL(Bh[1])} · ${toneTag(bandTone(hi, Bh, "down"), hi > Bh[1] ? "above normal" : hi < Bh[0] ? "below normal" : "normal")}` : "needs more days"}</div>${slot("srH")}</a>
+  <a class="panel tap wide" data-go="m/bb">${sec("Recharge", more("›"))}<span class="hv sm">${ch == null ? "–" : "+" + f0(ch)}<small>Body Battery a day, 7 days</small></span><div class="ks">${Bc ? `your normal +${f0(Bc[0])}–${f0(Bc[1])} · ${toneTag(bandTone(ch, Bc, "up"), ch < Bc[0] ? "below normal" : ch > Bc[1] ? "above normal" : "normal")}` : "needs more days"}</div>${slot("srC")}</a>
+  <a class="panel tap" data-go="m/stress">${sec("Rest minutes", more("›"))}<span class="hv sm">${hmL(rest)}<small>a day, 7 days</small></span><div class="ks">${Br ? `your normal ${hmL(Br[0])}–${hmL(Br[1])} · ` : ""}time Garmin reads as rest, sleep included</div></a>`,
+  `<p>Garmin's stress score comes from heart-rate variability while you're still (exercise is left out); Body Battery charges with sleep and calm time. Both are Garmin's own estimates, so Ember shows them only against your own normal (the middle half of your last 90 days) and never scores them or feeds them into Longevity.</p>`);
 }
 function BodyPage() {
-  const w = lastWeigh(), n = (SRC.weight || []).length, lean = leanPart();
-  secPage("Body", `Only as useful as your weigh-ins (${n} so far${w ? `, last on ${short(w.date)}` : ""}).`, `
-  <a class="panel tap" data-go="m/weight">${sec("Weight", more("›"))}<span class="hv sm">${w ? f1(w.kg) : "–"}<small>kg</small></span><div class="ks">${w ? "last weigh-in " + dlong(w.date) : "no weigh-ins yet"}</div></a>
-  <section class="pair"><a class="panel tap half" data-go="m/bf"><div class="row sp"><span class="clbl">Body fat</span>${more("›")}</div><span class="hv sm">${w?.bf != null ? f1(w.bf) + "<small>%</small>" : "–"}</span></a>
-    <a class="panel tap half" data-go="m/muscle"><div class="row sp"><span class="clbl">Muscle mass</span>${more("›")}</div><span class="hv sm">${w?.muscleKg != null ? f1(w.muscleKg) + "<small>kg</small>" : "–"}</span></a></section>
-  <a class="panel tap" data-go="factor/lean">${sec("Lean mass in Longevity", more("›"))}<span class="hv sm">${lean ? lean.txt : "–"}<small>${lean ? "target " + lean.tgt : ""}</small></span><div class="ks">${lean ? yrs(lean.adj, 1) : "needs a weigh-in"}</div></a>`,
-  `<p>Weight and body composition from your Index scale. Lean mass is one of Longevity's factors; the rest is shown for its trend.</p>`);
+  const W = (SRC.weight || []).filter((q) => q.kg != null), w = W[W.length - 1], lean = leanPart();
+  if (W.length >= 2) charts.bdW = (cw) => chart({ w: cw, x: W.map((q) => q.date), h: 180, unit: "kg", fmt: f1, xticks: 4, xfmt: (s, f) => (f ? dlabel(s) : monthY(s)),
+    series: [{ v: W.map((q) => q.kg), c: COL.ink, label: "Weight", dots: true, r: 3, w: 1.4, fmt: f1 }], avg: mean(W.map((q) => q.kg)), you: W.length - 1, youLabel: "last weigh-in",
+    caption: "Dots: each weigh-in on your Index scale, joined. Dashed: your average over them. Ringed: the latest. Long gaps mean no weigh-ins." });
+  secPage("Body", `Only as useful as your weigh-ins (${W.length} so far${w ? `, last on ${short(w.date)}` : ""}).`, `
+  <a class="panel tap wide" data-go="m/weight">${sec("Weight", more("›"))}<span class="hv sm">${w ? f1(w.kg) : "–"}<small>kg</small></span><div class="ks">${w ? "last weigh-in " + dlong(w.date) : "no weigh-ins yet"}</div>${W.length >= 2 ? slot("bdW") : ""}</a>
+  <section class="pair"><a class="panel tap half" data-go="m/bf"><div class="row sp"><span class="clbl">Body fat</span>${more("›")}</div><span class="hv sm">${w?.bf != null ? f1(w.bf) + "<small>%</small>" : "–"}</span><div class="ks">Index scale estimate</div></a>
+    <a class="panel tap half" data-go="m/muscle"><div class="row sp"><span class="clbl">Muscle mass</span>${more("›")}</div><span class="hv sm">${w?.muscleKg != null ? f1(w.muscleKg) + "<small>kg</small>" : "–"}</span><div class="ks">Index scale estimate</div></a></section>
+  <a class="panel tap" data-go="factor/lean">${sec("Lean mass in Longevity", more("›"))}<span class="hv sm">${lean ? lean.txt : "–"}<small>${lean ? "target " + lean.tgt : ""}</small></span>${lean ? scaleBar({ v: lean.v, min: 60, max: 90, bands: [[60, 75, "low", COL.amber], [75, 80, "close", COL.teal], [80, 90, "target", COL.green]], fmt: (v) => f0(v) + "%", youLabel: "you" }) : ""}<div class="ks">${lean ? yrs(lean.adj, 1) + " on your Longevity age" : "needs a weigh-in"}</div></a>`,
+  `<p>Weight and body composition from your Index scale. Lean mass is one of Longevity's factors; the rest is shown for its trend. With few weigh-ins the trend is rough: the weigh-in reminder (Settings → Notifications) helps.</p>`);
 }
 function Habits() {
-  const J = tonightN(), PAT = runPatternsCached(), m = activePeriod();
+  const J = tonightN(), PAT = runPatternsCached(), m = activePeriod(), jr = SRC?.inputs?.journal || {}, d28 = M.days.slice(-28), logged = d28.filter((q) => jr[q.date]).length;
   secPage("Habits", "", `
-  <a class="panel tap" data-go="journal">${sec("Tonight's journal", more("›"))}<span class="hv sm">${J.done ? "Done ✓" : `${J.n}<small>to tick</small>`}</span></a>
-  <a class="panel tap" data-go="patterns">${sec("Patterns", more("›"))}<div class="ks">top 5 for better, top 5 for worse</div>${[PAT.positive[0], PAT.negative[0]].filter(Boolean).map((f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div class="pt">${esc(f.text)}</div></div>`).join("")}</a>
-  <a class="panel tap" data-go="myjournal">${sec("My journal", more("›"))}<div class="ks">what you track each evening</div></a>
-  <a class="panel tap" data-go="mode">${sec("Illness / travel", more("›"))}<span class="hv sm">${m ? (m[1].kind === "travel" ? "Travel" : "Illness") + " on" : "Off"}</span></a>`,
+  <a class="panel tap" data-go="journal">${sec("Tonight's journal", more("›"))}<span class="hv sm">${J.done ? "Done ✓" : `${J.n}<small>to tick</small>`}</span>
+    <div class="jstrip" role="img" aria-label="Evenings logged in the last 28 days: ${logged}">${d28.map((q) => `<i class="${jr[q.date] ? "on" : ""}${q.date === M.today.date ? " now" : ""}" title="${short(q.date)}"></i>`).join("")}</div>
+    <div class="ks">${logged} of the last 28 evenings logged (filled squares; outlined = today). Patterns need a few weeks of them.</div></a>
+  <a class="panel tap" data-go="patterns">${sec("Patterns", more("›"))}<div class="ks">top 5 for better, top 5 for worse · last ${PAT.window} days</div>${[...PAT.positive.slice(0, 2), ...PAT.negative.slice(0, 2)].map((f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div class="pt">${esc(f.text)}</div></div>`).join("") || `<div class="ks">None passed the fluke guard yet.</div>`}</a>
+  <a class="panel tap" data-go="myjournal">${sec("My journal", more("›"))}<span class="hv sm">${jconf().tracked.length}<small>things you track each evening</small></span></a>
+  <a class="panel tap" data-go="mode">${sec("Illness / travel", more("›"))}<span class="hv sm">${m ? (m[1].kind === "travel" ? "Travel" : "Illness") + " on" : "Off"}</span><div class="ks">pauses the strain target and keeps those days out of your normals</div></a>`,
   `<p>The evening journal and what it shows: the behaviours that moved your sleep and readiness most, and illness or travel mode.</p>`);
 }
 
