@@ -271,3 +271,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 08:37 UTC · morning push sent 08:30 (readiness 46 yellow) · Steven 08:34 AI wording (drop 'worth testing'; yellow=average) -> v5.0 item 9, offered 'now' · $16.71 / 54% · next 08:52
 - 22 Nov 08:53 UTC · Steven 08:38 completed sleep chart (passed), 08:39 v5.0 'good to start' -> worker r70 session_01Rng7AJdx6Qsr58KKZw4Pp3; v5.0 to In progress · $17.64 / 56% · next 09:08
 - 22 Nov 09:00 UTC · r70 asked to deploy v17.0 (f354b2a, items 1-9) -> OK given
+- 22 Nov 09:07 UTC · r70: one deploy v17.1 with all 13 items (weighin push default on 7d 08:00, HEDGE guard, readinessBand) -> OK, awaiting 'live'
