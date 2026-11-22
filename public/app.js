@@ -663,6 +663,7 @@ function Sleep() {
     <div class="grid4">${[["Duration", d.sQ?.duration], ["Stress", d.sQ?.stress], ["Awakenings", d.sQ?.awake], ["Restless", d.sQ?.restless]].map(([l, v]) => `<div class="mini"><span class="kl">${l}</span><span class="q" style="color:${Q_COL[v] || COL.muted}">${qual(v)}</span></div>`).join("")}</div></a>
   <a class="panel tap sleepc" data-go="bedtime">${sec("Tonight", more("›"))}<div class="row sp"><div><div class="huge">${clock(P.bedtime)}</div><div class="ks">to bed, to wake at ${clock(P.wakeTarget)}</div></div><div class="r"><div class="kl">need</div><div class="kv">${hmL(P.need)}</div></div></div></a>
   <a class="panel wide tap" data-go="consistency">${sec("Consistency · 14 nights", more("›"))}${consistencyBlock(14, true)}</a>
+  ${wsCard()}
   <section class="panel wide">${sec("Duration and stages")}${slot("dur")}${legend([[STG.deep, "Deep"], [STG.light, "Light"], [STG.rem, "REM"]])}</section>
   <section class="statgrid">${[["m/sleep", "Duration", hmL(d.sleep7), "7-night avg"], ["m/sri", "Regularity", f0(M.today.sri), "SRI, 7 days"], ["m/debt", "Sleep debt", hmL(DEBT.debt7), "recent nights weighted"], ["m/resp", "Breathing", f1(d.resp), "br/min"]].map(([g, l, v, s]) => `<a class="stat tap" data-go="${g}"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s} ›</span></a>`).join("")}</section>
   </div>${Footer()}`;
@@ -2424,7 +2425,10 @@ function LifeWeek() {
     <tr class="tap" data-go="consistency"><td>Average bedtime <span class=ks>asleep at</span></td><td>${xa.bed == null ? "–" : clock(xa.bed)}</td><td class="ks">${xb.bed == null ? "–" : clock(xb.bed)}</td><td>${dmark(xa.bed == null ? null : relM(xa.bed), xb.bed == null ? null : relM(xb.bed), (v) => f0(v) + " min", "down")}</td></tr>
     ${wkRow("consistency", "Bedtime varied by (±)", xa.bedSd, xb.bedSd, (v) => f0(v) + " min", "down")}
     ${wkRow("consistency", "Regularity (SRI) at week end", a.sri, b.sri, f0, "up")}
+    ${(() => { const S = weekendShift(wkBack + 2), x = S[S.length - 1 - wkBack]?.v ?? null, y = S[S.length - 2 - wkBack]?.v ?? null; return wkRow("wshift", "Weekend shift <span class=ks>aim under 1 h</span>", x, y, (v) => f0(Math.abs(v)) + " min", "down"); })()}
     ${wkRow("m/steps", `Steps a day <span class=ks>target ${f0(STEP_TARGET)}</span>`, xa.steps, xb.steps, f0, "up")}
+    ${(() => { const E = exWeeks(wkBack + 3), x = E[E.length - 2 - wkBack], y = E[E.length - 3 - wkBack]; return wkRow("move", "Exercise minutes <span class=ks>WHO 150–300</span>", x?.ex, y?.ex, f0, "up"); })()}
+    ${(() => { const { wk, pv } = weekDays(wkBack); return wkRow("stressp", "High stress a day <span class=ks>Garmin's estimate</span>", avgOf(wk, hiStress), avgOf(pv, hiStress), (v) => f0(v) + " min", "down") + wkRow("stressp", "Recharge a day <span class=ks>Body Battery</span>", avgOf(wk, bbCharge), avgOf(pv, bbCharge), f0, "up"); })()}
     ${wkRow("m/hrv", "HRV, average", a.hrv, b.hrv, f0, "up")}
     ${wkRow("m/rhr", "Resting HR, average", a.rhr, b.rhr, f1, "down")}
     ${wkRow("health", "Health-monitor days off", a.health, b.health, f0, "down")}</table></section>
@@ -2441,6 +2445,47 @@ function LifeWeek() {
     series: [{ v: wk.map((q) => q.steps), c: COL.teal, label: "Steps", bars: true, fmt: f0 }], bands: [{ lo: STEP_TARGET, hi: null, c: COL.green, label: "8k+" }], onPick: (i) => go("day/" + wk[i].date), caption: "Bars: steps each day of the week. Green band: 8,000 and up, Longevity's target." });
   bindWkNav(); bindWeekPlan(weekStartOf(W.start)); mount();
   if (aiOn()) aiFill($("#lwAi"), "lifestyle week", [`Week ${short(W.start)}–${short(W.end)}.`, X.hs.a != null ? `Longevity age ${f1(X.hs.a)} (${f1(X.hs.b)}).` : "", `Sleep ${hmL(a.sleep)} a night (week before ${hmL(b.sleep)}), sleep debt ${hmL(a.debt)}.`, xa.bed != null ? `Average bedtime ${clock(xa.bed)} (± ${f0(xa.bedSd)} min).` : "", `Steps ${f0(xa.steps)} a day (${f0(xb.steps)}).`, `HRV ${f0(a.hrv)} ms (${f0(b.hrv)}), resting HR ${f1(a.rhr)} bpm (${f1(b.rhr)}).`, `Focus: ${W.focus.txt}`].join(" "), "", { report: true, words: 90, show: $("#lwAiP") });
+}
+
+// Weekend shift (v18.2, r72 idea 2, "social jet lag"): how much later the middle of your sleep sits on Fri and Sat nights
+// than on weeknights. Per week (Sunday start): weekend = the nights ending Sat and Sun morning; weeknights = those ending
+// Mon–Fri morning. Needs 3+ weeknights and 1+ weekend night. Reference band: under 1 h (Roenneberg 2012: 1 h+ of social jet
+// lag goes with worse sleep and metabolic health; Islam 2020 meta-analysis), so no avg line (principle 3).
+const midRel = (q) => (q?.mid == null ? null : relM(((q.mid % 1440) + 1440) % 1440));
+function weekendShift(nWeeks = 12) {
+  const by = M.byDate || Object.fromEntries(M.days.map((q) => [q.date, q])), ws0 = weekStartOf(M.today.date), out = [];
+  for (let k = nWeeks; k >= 1; k--) {
+    const ws = addDays(ws0, -7 * k), wd = [1, 2, 3, 4, 5].map((i) => midRel(by[addDays(ws, i)])).filter((v) => v != null), we = [6, 7].map((i) => midRel(by[addDays(ws, i)])).filter((v) => v != null);
+    out.push({ from: ws, v: wd.length >= 3 && we.length >= 1 ? mean(we) - mean(wd) : null, wd: wd.length ? mean(wd) : null, we: we.length ? mean(we) : null });
+  }
+  return out;
+}
+const WS_BAND = [0, 60], wsTone = (v) => (v == null ? "" : Math.abs(v) <= 60 ? "good" : Math.abs(v) <= 120 ? "ok" : "poor");
+const wsTxt = (v) => (v == null ? "–" : `${hmL(Math.abs(v))} ${v >= 0 ? "later" : "earlier"}`);
+function wsChart(id, S) {
+  charts[id] = (w) => chart({ w, x: S.map((q) => q.from), h: 180, unit: "minutes", fmt: (v) => f0(v) + " min", yfmt: f0, yMin: Math.min(0, ...S.map((q) => q.v ?? 0)), xticks: 4, xfmt: (s, f) => (f ? "Weekend after the week of " + short(s) : short(s)),
+    series: [{ v: S.map((q) => q.v), c: DOM.sleep, label: "Weekend shift", bars: true, fmt: (v) => wsTxt(v) }], bands: [{ lo: WS_BAND[0], hi: WS_BAND[1], c: COL.green, label: "under 1 h" }], you: S.length - 1, youLabel: "last weekend",
+    caption: "Bars: how much later your sleep midpoint was on Fri and Sat nights than on that week's weeknights, last 12 weekends. Green band: under 1 hour. Gaps: weeks without enough nights." });
+}
+function wsCard(go = "wshift") {
+  const S = weekendShift(12), last = [...S].reverse().find((q) => q.v != null), typ = median(S.map((q) => q.v).filter((v) => v != null));
+  wsChart("wsC", S);
+  return `<a class="panel tap wide" data-go="${go}">${sec("Weekend shift", more("›"))}<span class="hv sm">${last ? hmL(Math.abs(last.v)) : "–"}<small>${last ? (last.v >= 0 ? "later" : "earlier") + " on Fri–Sat nights" : "not enough nights"}</small></span>
+    <div class="ks">aim: under 1 h · ${last ? toneTag(wsTone(last.v), Math.abs(last.v) <= 60 ? "good" : Math.abs(last.v) <= 120 ? "a bit high" : "high") : ""}${typ != null ? ` · your usual ${wsTxt(typ)}` : ""}</div>${slot("wsC")}</a>`;
+}
+function WeekendShift() {
+  const S = weekendShift(26), ok = S.filter((q) => q.v != null), last = ok[ok.length - 1], typ = median(ok.map((q) => q.v));
+  wsChart("wsP", S.slice(-12));
+  view.innerHTML = back(badge("Adapted")) + `<h1 class="ptitle">Weekend shift</h1><div class="cols">
+  <section class="panel hero-d"><div class="huge">${last ? hmL(Math.abs(last.v)) : "–"}</div><div class="ks">${last ? `${last.v >= 0 ? "later" : "earlier"} midpoint on Fri and Sat nights, weekend after ${short(last.from)}` : "Not enough nights yet."}${typ != null ? ` · your usual over 26 weeks ${wsTxt(typ)}` : ""}</div></section>
+  ${explain({ what: "How far the middle of your sleep moves at the weekend: the average sleep midpoint on Friday and Saturday nights minus the average on that week's weeknights. Researchers call a big gap “social jet lag”: your body clock is pulled to a different time zone every weekend.",
+    scale: last ? { v: Math.abs(last.v), min: 0, max: 180, bands: [[0, 60, "under 1 h", COL.green], [60, 120, "1–2 h", COL.amber], [120, 180, "2 h+", COL.red]], fmt: (v) => hmL(v), youLabel: "last weekend" } : null,
+    todo: "Keep it under an hour. The quickest fix is the wake time: get up within an hour of your weekday time on Saturday and Sunday, and nap early in the afternoon if you need to. A later bedtime matters less than a long lie-in.",
+    how: { fid: "SLP-2", inputs: { "Weeknight midpoint": last?.wd != null ? clock(last.wd) : "–", "Weekend midpoint": last?.we != null ? clock(last.we) : "–" } }, F })}
+  <section class="panel wide">${sec("Last 12 weekends")}${slot("wsP")}</section>
+  <a class="panel tap" data-go="consistency">${sec("Sleep consistency", more("›"))}<div class="ks">Night by night, and your body-clock window.</div></a>
+  </div>${Footer()}`;
+  mount();
 }
 
 // The Lifestyle tab: the hub
@@ -2581,7 +2626,7 @@ function go(hash, o = {}) {
 function done(hash) { const t = trail(), i = t.lastIndexOf(hash); if (i >= 0 && depth() >= t.length - i) history.go(-(t.length - i)); else go(hash, { replace: true }); }
 // Where Back goes when there's no Ember page behind this one: the route's tab, or its logical parent
 const PARENT = { act: "training", sport: "training", log: "training", load: "training", strength: "training", records: "training", night: "sleep", consistency: "sleep",
-  bedtime: "life", sleep: "life", healthspan: "life", hs: "life", move: "life", heart: "life", stressp: "life", body: "life", habits: "life", lweek: "life", week: "life", plan: "life", tweek: "training",
+  bedtime: "life", wshift: "sleep", sleep: "life", healthspan: "life", hs: "life", move: "life", heart: "life", stressp: "life", body: "life", habits: "life", lweek: "life", week: "life", plan: "life", tweek: "training",
   health: "heart", journal: "habits", myjournal: "habits", patterns: "habits", mode: "habits",
   factor: "healthspan", vo2: "training", piece: "plan", planedit: "plan", routine: "routines", maxes: "strength", routines: "strength", exercises: "strength", muscles: "strength", muscle: "muscles" };
 // v18.0: the body measures (the weigh-in push opens #m/weight) sit under Lifestyle; other metric pages under Today
@@ -2610,7 +2655,7 @@ function render() {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.go === tabNow));
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
-  const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, life: LifeHub, healthspan: () => Healthspan(), hs: () => Healthspan(), move: Movement, heart: Heart, stressp: StressPage, body: BodyPage, habits: Habits, tweek: TrainWeek, lweek: LifeWeek, readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
+  const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, life: LifeHub, healthspan: () => Healthspan(), hs: () => Healthspan(), move: Movement, heart: Heart, stressp: StressPage, body: BodyPage, habits: Habits, tweek: TrainWeek, lweek: LifeWeek, wshift: WeekendShift, readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
      act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: () => Health(arg),  vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), sport: () => Sport(arg), strength: Strength, records: () => Records(arg) }[r || ""];
   if (page) page(); else NotFound("That page isn't in Ember.");
   askButton(r);
