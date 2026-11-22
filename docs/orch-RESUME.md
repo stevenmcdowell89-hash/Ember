@@ -10,7 +10,10 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 21:37 poll: quiet on Ember. Me $1.11, ctx 14%.
 - 22:08 poll: quiet on Ember. Me $2.02, ctx 22%.
 - 22:41 poll: quiet on Ember. Me $2.91, ctx 28%.
-- Pending wake: trig_01Jo93EFivxckgk53suy39gW (23:12 UTC, 30-min gap).
+- 23:13 poll: **Steven 22:59 on v6.0 (6j4M5g823mfVq4H8): "Go for it. 1. Yes in hub. 2. No gone - the training one was just meant to be the current, but yes gid rid if you e a new one. 3. Yes" = BUILD OK** (Sleep row in hub; Your week gone, Training week card replaces it; fitness age stays on Longevity). My reply 6j4M88gqgWmHpj7g; task moved to In progress, labels cleared.
+- **RUNNING WORKER r74 session_01Rng7AH4UAgeWVFnPMRsM7n** (Opus 5.5, outcome main, started 23:14): v6.0 build, ~3 rounds (tabs/hub/moved cards; pushes + weekly/monthly; lifestyle additions 1-4 + read-only sedentary probe). v18.0+. Must send_message me before EVERY deploy and wait for OK; tells me after each deploy so I run the real-data live.cjs check (key from Status comment, local only). Progress comment per deploy; final hand-back C_Test to Needs me, HANDOVER-r74.md. Est $30-60.
+- Me $3.88, ctx 35%. Plan: hand over at ~46-55% (next poll or two); successor must send_message the worker its new id.
+- Pending wake: trig_018tSRyyGpWJftXqz71v7kuS (23:30 UTC, 15-min while worker runs). After 23:45 next wake 07:05 London; worker deploy requests wake me anyway.
 
 ## HANDOVER 22 Nov 2026 21:06 UTC (session_01Rng7AG6yhgt3r1WrWvL8n2 at 47% context, depth 4 of 8; START HERE)
 
