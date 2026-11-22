@@ -22,17 +22,23 @@ look. Every new page needs real charts (principle 3). Orchestrator rule: ask bef
 - Checks: `node scripts/test/shots180.cjs <out> [phone,tablet,desk] [routes]` (sample mode, local or `U=` live). All
   `scripts/test/*.mjs` pass (needs `npm install` first).
 
-## Still to do
-- **Round 2 (v18.1):** `src/push.js`: `sunday` → Training week Sunday 09:00 (url `/#tweek`); new type for Lifestyle week Sunday
-  evening (url `/#lweek`, button 2 Longevity `/#healthspan`), default on; Settings push names in app.js (`PUSH_NAME`,
-  `PUSH_DEFAULT`, the descriptions near line 1572); `scripts/test/push.mjs`. Bedtime and weigh-in Back → Lifestyle (PARENT
-  bedtime → life; `m/weight` from a push → life). Monthly report (`Month()`): Training half then Lifestyle half + a-year-ago
-  lines (steps, resting HR, sleep, VO₂ max; blank where Dec 2025–Feb 2026 nights are missing).
-- **Round 3 (v18.2):** weekend shift card + page on Sleep and in Lifestyle week (sleep midpoint Fri–Sat nights vs weeknights,
-  12 weeks, your-normal band); one read-only Garmin probe for sedentary/sitting minutes in the daily summary (no writes; report
-  what comes back); then final shots artifact, task write-back (C_Test, Needs me), "v6.0 done" to the orchestrator.
+## Then (all live by 23:43 UTC)
+- **v18.1** (03d7c9b): Sunday pushes split: `sunday` = Training week 09:00 (`/#tweek`), new `sundayEve` = Lifestyle week
+  18:00–22:00 (`/#lweek`, button Longevity); a missed window is missed (duePushes only emits inside it). Bedtime and
+  `#m/weight|bf|muscle` Back → Lifestyle (`parentOf(r, arg)`). Monthly: Training half, Lifestyle half, A year ago.
+- **v18.2** (0ed87d9): `#wshift` weekend shift (midpoint Fri/Sat nights minus weeknights; under-1-h band); Sleep card;
+  Lifestyle week rows (weekend shift, exercise, high stress, recharge). Exercise headline = last full week.
+- **v18.3 · build 2026-11-22 23:43** (84ef306, cache hd-v18.3): Garmin sitting time. Probe (orchestrator, 21 Nov):
+  `/usersummary-service/usersummary/daily` has sedentarySeconds 52126, activeSeconds 6567, highlyActiveSeconds 2867,
+  sleepingSeconds 24840 (sum 86400); intensity minutes 0. Sync reads it (today each run, yesterday once a day, one older day
+  per run via meta `bf_sed`) into day JSON (`sedMin` etc.; no schema change). Movement › Sitting card. Probe path
+  `/api/events?which=v2&date=&end=` checks the bulk list. Scale-bar "you" labels clamp inside the card near the ends.
+- Screens page: https://claude.ai/artifact/NM6Q5rKdYCz9zpDWEqoG49. Task handed back to Needs me with C_Test.
 
 ## Weak points / notes
 - Exercise minutes (zones) differ from the plan piece "Exercise minutes" (whole session length). Said in the ⓘ; flag to Steven.
 - Weight chart x positions are by weigh-in, not by date.
 - Health monitor dots wrap 3 + 2 on the Heart page card.
+- Sitting history fills ~96 days/day from 22 Nov; Garmin's "sedentary" is awake-and-still, not only sitting.
+- Garmin intensity minutes read 0 even on active days, so Ember's exercise minutes come from session zones.
+- A-year-ago lines are blank for months without Garmin data (Dec 2025–Feb 2026 nights; sparse before Sep 2025).
