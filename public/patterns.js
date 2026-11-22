@@ -220,8 +220,10 @@ export function runPatterns(days, journal = {}, opt = {}) {
     return { id: "beh:" + k, kind: s.good ? "positive" : "negative", beh: k, label: h.b.label, journal: !!h.b.journal, out: o.k, good: s.good, emerging,
       yes: r1(h.ma), no: r1(h.mb), diff: r1(h.diff), d: r2(h.d), q: r4(h.q), nYes: h.nYes, nNo: h.nNo, score: r2(s.score), unit: o.unit,
       text: `${h.b.label} → ${o.when} ${dif(o, h.diff)} ${h.diff > 0 ? "higher" : "lower"} (${val(o, h.ma)} vs ${val(o, h.mb)})`,
-      also: also ? `Also: ${also}` : "", n: `${h.nYes} with vs ${h.nNo} without`, note: s.note || "",
-      lasts: L1[k] ? `Lasts: still ${dif(o, L1[k].diff)} ${L1[k].diff > 0 ? "higher" : "lower"} ${LATER[o.k]} (${val(o, L1[k].ma)} vs ${val(o, L1[k].mb)})` : "" };
+      // v17.0 (Steven 20 Nov: "some of the language … is very dry"): the same line as a sentence, for the Patterns page
+      soft: `${h.b.label}: ${o.when} is usually ${dif(o, h.diff)} ${h.diff > 0 ? "higher" : "lower"} (${val(o, h.ma)}, against ${val(o, h.mb)} on other days).`,
+      also: also ? `Also: ${also}` : "", n: `Based on ${h.nYes} days with it and ${h.nNo} without`, note: s.note || "",
+      lasts: L1[k] ? `It lasts: still ${dif(o, L1[k].diff)} ${L1[k].diff > 0 ? "higher" : "lower"} ${LATER[o.k]} (${val(o, L1[k].ma)} vs ${val(o, L1[k].mb)})` : "" };
   });
   // Twins: two behaviours where ≥ 70% of the rarer one's days are also the other's, same direction → keep the stronger, name the other
   findings.sort((a, b) => b.score - a.score);

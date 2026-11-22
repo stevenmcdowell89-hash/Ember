@@ -147,7 +147,7 @@ input[type=number] { background: var(--bg); color: var(--ink); border: 1px solid
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .legend i.dash { height: 0; border-top: 2px dashed currentColor; background: none !important; width: 14px; border-radius: 0; vertical-align: 3px; }
 .legend .lg-avg { background: #a08bff22; border: 2px solid #a08bffcc; }
-.tip { position: fixed; z-index: 40; pointer-events: none; background: #05070a; border: 1px solid var(--line2); border-radius: 8px; padding: 6px 9px; font: 500 12.5px var(--num); white-space: nowrap; transform: translate(-50%, -110%); box-shadow: 0 6px 20px #0008; }
+.tip { position: fixed; z-index: 40; pointer-events: none; background: #05070a; border: 1px solid var(--line2); border-radius: 8px; padding: 6px 9px; font: 500 12.5px var(--num); white-space: normal; max-width: calc(100vw - 16px); width: max-content; transform: translate(-50%, -110%); box-shadow: 0 6px 20px #0008; }
 .tiphint { color: var(--dim); }
 /* explainer (principle 2) */
 .explain { border-left: 3px solid var(--blue); }
@@ -587,7 +587,7 @@ button.info, .info.static { border-color: var(--line2); color: var(--muted); }
 .sleepc .ks { color: var(--sleep-ink); }
 .half .hmdots { display: flex; gap: 6px; padding: 0; }
 .half .hmdots i { width: 14px; height: 14px; }
-.hm-w { font: 600 15px/1.25 Inter, sans-serif; }
+.hm-w { font: 600 15px/1.25 Inter, sans-serif; overflow-wrap: anywhere; min-width: 0; }
 .half .delta { font: 600 13px Inter, sans-serif; }
 .half .delta.c-amber { color: var(--red); }
 .rs-slot { min-height: 64px; }

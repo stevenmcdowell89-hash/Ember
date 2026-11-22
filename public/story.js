@@ -21,11 +21,15 @@ export const mainAct = (d) => (d?.acts || []).sort((a, b) => (b.wStrain || 0) - 
 const actName = (a) => (a ? a.name || a.cat : null);
 const ready = (d) => d?.ready?.score ?? null;
 
+// v17.0 (Steven 22 Nov 08:34: "Green is peak, yellow is average, red is low … yellow should be considered almost normal"):
+// Ember's three readiness bands, with what each means, so the coach never reads a yellow morning as low
+export const READY_BANDS = "Readiness bands: green 67+ = peak (well recovered); yellow 34–66 = about normal (an ordinary morning, not low); red under 34 = low.";
+export const readyBand = (r) => (r == null ? null : r >= 67 ? "green: peak" : r >= 34 ? "yellow: about normal" : "red: low");
 // One compact line per day (the AI's "recent days" tool, and the brief's evidence)
 export function dayFacts(d) {
   if (!d) return null;
   const a = mainAct(d);
-  return { date: d.date, weekday: weekday(d.date), readiness: ready(d), hrv: r0(d.hrv), restingHR: r0(d.rhr),
+  return { date: d.date, weekday: weekday(d.date), readiness: ready(d), readinessBand: readyBand(ready(d)), hrv: r0(d.hrv), restingHR: r0(d.rhr),
     sleep: dur(d.total), asleep: hm(d.onset), awakeMin: r0(d.awake), remMin: r0(d.rem), deepMin: r0(d.deep), garminSleepScore: d.garminScore ?? null,
     garminSleepFeedback: d.sFeedback || null, strain: r1(d.strain), target: d.target && !d.target.paused ? `${r1(d.target.lo)}–${r1(d.target.hi)} (${d.target.name})` : d.target?.paused ? "paused" : null,
     steps: d.steps ?? null, session: a ? { name: actName(a), start: hm(a.start), minutes: r0(a.dur), zone45Min: r0(a.z45), strain: r1(a.wStrain) } : null,
@@ -59,7 +63,7 @@ export function stories(M, PAT, { i = M.days.length - 1, journal = {}, custom = 
       line: up && rY >= 35 ? `A big jump: readiness ${rY} → ${rT}, HRV ${r0(y.hrv)} → ${r0(d.hrv)} since yesterday morning.` : up ? `Back on your normal: readiness ${rY} → ${rT}, HRV ${r0(y.hrv)} → ${r0(d.hrv)} since yesterday morning.${lows.length >= 4 ? ` After ${back} of your last ${lows.length} low mornings, a quiet day had you back above 50 like this.` : ""}`
         : `Readiness fell from ${rY} to ${rT} since yesterday morning${sY ? `, after ${actName(sY)} (strain ${r1(sY.wStrain)})` : ""}.${lowNow && lows.length >= 4 ? ` After ${back} of your last ${lows.length} low mornings, a quiet day had you back above 50 the next morning.` : ""}`,
       push: up && rY >= 35 ? { title: "A big bounce overnight", body: "Well above yesterday. Tap for why and what today can take." } : up ? { title: cause ? `Back to normal after ${actName(cause).toLowerCase()}` : "Back to normal", body: `One quiet day undid ${cause ? `${weekday(D[i - 2].date)}'s session` : "the dip"}. Tap for what today can take.` }
-        : { title: sY ? `${actName(sY)} is still in your system` : "A low morning", body: lowNow ? "Keep today easy: on your data a quiet day usually brings you back. Tap for why." : "Lower than yesterday. Tap for the likely why." } });
+        : { title: sY ? `${actName(sY)} is still in your system` : lowNow ? "A low morning" : "Down on yesterday", body: lowNow ? "Keep today easy: on your data a quiet day usually brings you back. Tap for why." : rT >= 34 ? "Lower than yesterday, but still about normal for you. Tap for the likely why." : "Lower than yesterday. Tap for the likely why." } });
   }
 
   // 1b. Low without a big swing: how many low mornings in a row, and how his past runs of low mornings ended
@@ -184,7 +188,7 @@ export function runCheck(M, spec = {}, { upto = M.days.length - 1 } = {}) {
 // The guard: Benjamini–Hochberg over every check run this morning (plus the library's own tests), like the Patterns page
 export function guard(checks, libraryTests = 0) {
   const tested = checks.filter((c) => c.p != null), extra = Array(Math.max(0, libraryTests)).fill(1), q = bh([...tested.map((c) => c.p), ...extra]);
-  tested.forEach((c, k) => { c.q = Math.round(q[k] * 1000) / 1000; c.verdict = c.q < CHECK_Q ? "finding: you may say 'on your data'" : "not clear: you may only say 'worth testing'"; });
+  tested.forEach((c, k) => { c.q = Math.round(q[k] * 1000) / 1000; c.verdict = c.q < CHECK_Q ? "finding: you may say 'on your data'" : "not clear: leave this point out of the message"; });
   return checks;
 }
 

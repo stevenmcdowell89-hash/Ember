@@ -42,8 +42,9 @@ export function vsNormal(M, P, DEBT) {
 }
 const word = (s) => (s == null ? "no score yet" : s >= 67 ? "good" : s >= 34 ? "moderate" : "low");
 // v12.3: the prose says what the state means; the numbers are in the table below it, once
-const MEANING = { low: "Your body hasn't absorbed the last day or two yet, so today is a recovery day.",
-  ok: "Recovered enough for a normal session. Save the hard efforts for a better morning.",
+// v17.0 (Steven 22 Nov 08:34): yellow (34–66) is about normal, not low; only red is low
+const MEANING = { low: "Your body is still catching up on the last day or two, so make today an easy one.",
+  ok: "An ordinary morning for you: recovered enough for your usual training.",
   good: "You've recovered well: this is the kind of day when hard training pays back most.",
   none: "Last night's data isn't in yet, so today's readiness isn't worked out." };
 export const tone = (V) => (V.ready.v == null ? "none" : V.ready.v < 34 ? "low" : V.ready.v >= 67 ? "good" : "ok");

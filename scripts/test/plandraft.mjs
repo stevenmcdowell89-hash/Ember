@@ -67,5 +67,8 @@ const vo2 = { aim: "Raise VO2 max", summary: "Two harder sessions and more easy 
   const metY = P.evalWeek(plan.p, P.weekStartOf(y), Cy).pieces[0].r.state === "met";
   ok(!metY || P.weekStartOf(y) !== P.weekStartOf(today) || !ft || ft.kind !== "credit", "credit 'met today' is not repeated the day after");
   const W0 = P.evalWeek({ id: "q", start: today, end: null, pieces: [{ sec: "metrics", type: "z45", v: { x: 180 } }, { sec: "metrics", type: "steps", v: { x: 9000 } }] }, P.weekStartOf(today), C);
-  ok(W0.pieces.every((x) => x.r.state !== "on" || x.r.has > 0), "nothing done yet is never 'on track'"); }
+  // v17.0: one meaning of "on track" (pace-based): a piece with nothing due yet is on track, and the header, each section and
+  // each piece count it the same way
+  ok(W0.pieces.every((x) => x.r.state === "on" || x.r.state === "met"), "nothing due yet is on track (v17.0)");
+  ok(W0.onTrack === W0.pieces.filter((x) => x.r.state === "met" || x.r.state === "on").length, "header count = the pieces' own states"); }
 console.log(`plandraft.mjs: ${n - fails} of ${n} checks passed`); if (fails) process.exit(1);

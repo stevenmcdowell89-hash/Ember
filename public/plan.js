@@ -190,7 +190,8 @@ export function evalPiece(p, ws, ctx, inPlan = () => true) {
     const left = act.filter((r) => r.future || (r.isToday && r.val !== true)).length;
     const done = act.filter((r) => r.date < today).length, exp = target * (done / nAct);
     let state = has >= target ? "met" : res.closed ? "missed" : has + left < target ? "out" : has >= Math.floor(exp + 1e-9) ? "on" : "behind";
-    if (state === "on" && has === 0) state = "todo"; // v14.4: nothing yet and nothing due yet is "to do", not "on track"
+    // v17.0 (Steven 20 Nov 23:16, "consistency on what 'on track' means"): one meaning everywhere, pace-based: at or ahead of
+    // where you'd need to be by now. A piece not started yet with nothing due yet is on track (v14.4's "to do" is gone).
     return { ...res, target, has, left, state, need: Math.max(0, target - has) };
   }
   if (D.kind === "total") {
@@ -198,19 +199,18 @@ export function evalPiece(p, ws, ctx, inPlan = () => true) {
     const has = act.reduce((s, r) => s + (ok(r.val) ? r.val : 0), 0);
     const done = act.filter((r) => r.date < today).length, exp = target * (done / nAct);
     let state = has >= target ? "met" : res.closed ? "missed" : has >= exp * 0.9 - 1e-9 ? "on" : "behind";
-    if (state === "on" && has === 0) state = "todo";
     return { ...res, target, has, state, need: Math.max(0, target - has), left: act.filter((r) => r.date >= today).length };
   }
   if (D.kind === "avg") {
     const vals = act.map((r) => r.val).filter(ok), has = vals.length ? vals.reduce((s, x) => s + x, 0) / vals.length : null;
     // v14.2: today's value so far (steps leave today out of the average until it's over), so a plan started today isn't "no data"
     const tr = act.find((r) => r.isToday), sofar = tr?.d && !ok(tr.val) && D.day ? D.day(tr.d, p.v, {}) : null;
-    const state = has == null ? (res.closed ? "missed" : "todo") : has >= base - 1e-9 ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
+    const state = has == null ? (res.closed ? "missed" : "on") : has >= base - 1e-9 ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
     return { ...res, target: base, has, n: vals.length, state, sofar: ok(sofar) ? sofar : null };
   }
   // "end": the last active day's value with data
   const last = act.filter((r) => ok(r.val)).pop(), has = last ? last.val : null;
-  const state = has == null ? (res.closed ? "missed" : "todo") : has >= base ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
+  const state = has == null ? (res.closed ? "missed" : "on") : has >= base ? (res.closed ? "met" : "on") : res.closed ? "missed" : "behind";
   return { ...res, target: base, has, state };
 }
 const GOOD = new Set(["met", "on", "todo"]);

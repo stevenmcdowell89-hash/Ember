@@ -43,7 +43,7 @@ ok(M3.days.some((d) => d.away === "ill" && d.target.paused === "ill" && d.target
   // C: a lasting effect (two days of lower HRV after padel) shows as "Lasts"; a one-day effect doesn't
   const MC = mk((ds, i) => { if (ds[i].acts?.some((a) => a.cat === "padel")) { if (ds[i + 1].hrv) ds[i + 1].hrv -= 16; if (ds[i + 2].hrv) ds[i + 2].hrv -= 16; } });
   const pc = runPatterns(MC.days, {}).findings.find((f) => f.lasts);
-  ok(pc && /^Lasts: still .* lower/.test(pc.lasts), "a two-day effect shows a Lasts line: " + (pc ? pc.text + " | " + pc.lasts : "missing"));
+  ok(pc && /^It lasts: still .* lower/.test(pc.lasts), "a two-day effect shows a Lasts line: " + (pc ? pc.text + " | " + pc.lasts : "missing"));
   ok(!RB.findings.some((f) => f.lasts), "a one-day effect has no Lasts line anywhere");
   ok(!RB.findings.some((f) => /the night after/.test(f.text + f.lasts)), "never 'the night after'");
   ok(RB.strength === undefined, "no forced weightlifting status");

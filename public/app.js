@@ -191,7 +191,7 @@ function weekCard(M) {
 // weekly review on Longevity, and the morning check-in is gone (stored check-ins are kept; none were ever logged).
 function journalTile() {
   const done = !!journalFor(eveDate()), n = jconf().tracked.length;
-  return `<a class="panel tap jtile" data-go="journal"><div class="row sp"><span class="clbl">Tonight's journal</span><span class="more">›</span></div><span class="hv sm ${done ? "c-green" : ""}">${done ? "Done ✓" : `${n}<small>to tick</small>`}</span></a>`;
+  return `<a class="panel tap half jtile" data-go="journal"><div class="row sp"><span class="clbl">Tonight's journal</span><span class="more">›</span></div><span class="hv sm ${done ? "c-green" : ""}">${done ? "Done ✓" : `${n}<small>to tick</small>`}</span></a>`;
 }
 const dayWord = (date) => (date === M.today.date ? "Today" : date === M.days[M.days.length - 2]?.date ? "Yesterday" : null);
 const curM = () => M; // Home shadows M with the model as it stood on the chosen day
@@ -231,7 +231,7 @@ function Home(date) {
   </a>
   ${T ? `<a class="panel target tap" data-go="${live ? "target" : "day/" + d.date}">
     <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span>${info(live ? "Today's strain target" : "Strain target", `<p>A strain number to aim for, set by ${live ? "this morning's" : "that morning's"} readiness: the better you've recovered, the higher it is. The bar shows the strain so far against the window${live ? " and a normal day by now" : ""}.</p>${tgtFacts(d, T, live).map((t) => `<p>${esc(t)}</p>`).join("")}<p><a class="link" data-go="${live ? "target" : "day/" + d.date}">${live ? "The target page" : "That day"} ›</a></p>`)}<span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
-      <div class="t-main"><span class="t-num">${T.paused ? "–" : f1(T.point)}</span><span class="ks">${T.paused ? "no target today" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</span></div></div><div class="r t-so"><span class="ks">${live ? "so far" : "day strain"}</span><span class="t-sov" style="color:${DOM.strain}">${f1(d.strain)}</span></div></div>
+      <div class="t-main"><span class="t-num" style="color:${DOM.strain}">${f1(d.strain)}</span><span class="ks">${live ? "strain so far" : "day strain"}</span></div></div><div class="r t-so"><span class="ks">target</span><span class="t-sov">${T.paused ? "–" : f1(T.point)}</span><span class="ks">${T.paused ? "paused" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</span></div></div>
     ${targetBar(T, d.strain, typNow)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
     ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}
   </a>` : ""}
@@ -239,7 +239,7 @@ function Home(date) {
     <a class="panel tap half sleepc" data-go="night/${sl.date}"><span class="clbl">${live ? "Last night" : "Night before"}</span><span class="hv">${hmL(sl.total)}</span>
       <div><div class="lbar sl"><i style="width:${Math.min(100, (sleepPct ?? 0) * 100)}%"></i></div><div class="lbar-ax"><span>${sleepPct != null ? f0(sleepPct * 100) + "%" : "–"}</span><span>of ${hmL(need)} needed</span></div></div>
       ${debt != null ? `<div class="hrow"><span>Sleep debt</span><b class="${debt >= 120 ? "c-amber" : ""}">${hmL(debt)}</b></div>` : ""}</a>
-    <a class="panel tap half" data-go="health"><span class="clbl">Health monitor</span>${hmDots(d)}<span class="hm-w" style="color:${HM_COL[HS.level]}">${HS.word}</span><div class="hrow"><span>${esc(HS.sub)}</span></div></a>
+    <a class="panel tap half hmc" data-go="${live ? "health" : "health/" + d.date}"><span class="clbl">Health monitor</span>${hmDots(d)}<span class="hm-w" style="color:${HM_COL[HS.level]}">${HS.word}</span><div class="hrow"><span>${esc(HS.sub)}</span></div></a>
   </section>
   ${planCard(live)}
   ${sunday ? weekCard(M) : ""}
@@ -252,26 +252,27 @@ function Home(date) {
     ${rtile("m/steps", "Steps", `${f0(d.steps)}<small>of ${f0(d.stepGoal || 8000)}</small>`, "", "stepS", "", "")}
   </section>
   <a class="panel today-curve tap" data-go="day/${d.date}">${sec(live ? "Today so far" : "Through the day", more("›"))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</a>
+  ${/* v17.0 (Steven 17 Nov): the day's own sessions in their own section under the day's strain, not a list of past ones */ ""}<section class="panel list todays">${sec(live ? "Today's sessions" : "Sessions that day")}${d.acts.map(actRow).join("") || `<div class="ks">${live ? "No sessions yet today." : "No sessions that day."}</div>`}</section>
   <section class="stiles s3">${stile("m/bb", "Body Battery", f0(bbNow), live ? "now" : "high", bbNow != null ? bbNow / 100 : null, COL.amber)}${stile("vo2", "VO₂ max", vo2 ? f1(vo2.v) : M.cfg.vo2 ? f1(M.cfg.vo2) : "–", vo2 ? short(vo2.date) : M.cfg.vo2Date ? short(M.cfg.vo2Date) : "trend")}${live ? stile("day/" + d.date, "Sessions", d.acts.length, "today", null, null) : stile("day/" + d.date, "Sessions", d.acts.length, "that day", null, null)}</section>
   <section class="pair">
-    <a class="panel tap half" data-go="hs"><span class="clbl">Longevity age</span><span class="hv">${f1(H.hsAge)}</span><div class="ks ${H.hsAge <= H.age ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${H.hsAge <= H.age ? "younger" : "older"} than ${f0(H.age)}</div><div class="ks">${(() => { const dd = H.hsAge - healthspan(M, weekEndIdx(M, 1)).hsAge; return `${sgn(dd, 2)} yr vs ${live ? "last" : "the previous"} week ${dirTag(dd < -0.05 ? "better" : dd > 0.05 ? "worse" : "steady")}`; })()}</div></a>
     ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}</div></a>`
       : `<a class="panel tap half sleepc" data-go="night/${next ? next.date : d.date}"><span class="clbl">Bed that night</span><span class="hv">${next?.onset != null ? clock(next.onset) : "–"}</span><div class="ks">asleep${next?.total != null ? `, ${hmL(next.total)}` : ""}</div><div class="ks">suggested ${clock(P.bedtime)}</div></a>`}
+    ${live ? journalTile() : ""}
   </section>
-  ${live ? journalTile() : ""}
   <a class="panel week tap" data-go="target">${sec(live ? "Last 7 days" : "7 days to " + short(d.date), more("›"))}<div class="wk-hit"><span class="hv sm">${hit7.n}<small>of ${hit7.of} days in the target</small></span></div>${slot("wk")}${legend([[DOM.strain, "day strain"], [COL.muted + "88", "target band"], [COL.ink, "readiness (dots: good / moderate / poor)"]])}</a>
-  <section class="side">`;
-  html += live ? sec("Recent sessions") + `<div class="panel list">${M.acts.slice(-4).reverse().map(actRow).join("") || '<div class="ks">No sessions yet.</div>'}</div>`
-    : sec("Sessions that day") + `<div class="panel list">${d.acts.map(actRow).join("") || '<div class="ks">No sessions that day.</div>'}</div>`;
-  html += `</section></div>` + Footer();
+`;
+  html += `</div>` + Footer();
   view.innerHTML = html; document.documentElement.style.setProperty("--state", scoreCol(R.score));
   const oc = $("#hchip"); if (oc) oc.onclick = (e) => { e.preventDefault(); openCoach(""); };
   const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) go(v >= GM.today.date ? "" : "d/" + v, { replace: true }); };
-const hrs = Array.from({ length: 24 }, (_, h) => h);
+  const hrs = Array.from({ length: 24 }, (_, h) => h);
+  // v17.0 (Steven 17 Nov: "'data to 8.5' … no idea what that means"): the ring reads "4.1 by 08:00": strain so far at the
+  // last full hour Garmin has sent
+  const youH = live ? Math.max(0, Math.min(23, Math.floor(dataMin(d) / 60) - 1)) : null;
   charts.tc = (w) => chart({ w, x: hrs, h: 140, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
     bands: T ? [{ lo: T.lo, hi: T.hi, c: COL.blue, op: 0.16, label: "target" }] : [], yMax: Math.ceil(Math.max(T ? T.hi + 1 : 0, ...(typ || []).map(strainScale), ...(d.strainCurve || []).map(strainScale), 1) / 2) * 2,
     series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.dim, label: "Typical", dash: true, fmt: f1, w: 1.8 }, { v: (d.strainCurve || []).map((t, h) => (h <= hr ? strainScale(t) : null)), c: DOM.strain, label: "Today", area: true, fmt: f1 }],
-    you: live ? Math.max(0, Math.min(23, Math.floor(dataMin(d) / 60) - 1)) : null, youLabel: "data to", caption: live ? "Dashed: your typical day. Band: today's target." : "Dashed: your typical day then. Band: that day's target." });
+    you: youH, youText: youH == null ? undefined : `${f1(strainScale((d.strainCurve || [])[youH] ?? 0))} by ${String(youH + 1).padStart(2, "0")}:00`, caption: live ? "Dashed: your typical day. Band: today's target." : "Dashed: your typical day then. Band: that day's target." });
   charts.wk = (w) => chart({ w, x: last.map((q) => q.date), xfmt: (s, full) => (full ? dlabel(s) : wday(s)), h: 150, y2: { min: 0, max: 100, fmt: f0 }, unit: "strain", yMin: 0,
     series: [{ range: [last.map((q) => q.target?.lo ?? null), last.map((q) => q.target?.hi ?? null)], c: COL.muted, label: "Target", op: 0.22, fmt: f1, colorFn: (i) => TGT_COL[last[i].target?.step ?? 1] },
       { v: last.map((q) => q.strain), c: DOM.strain, label: "Strain", dots: true, r: 4.5, w: 0.01, op: 0, fmt: f1 }, { v: last.map((q) => q.ready.score), c: COL.ink, label: "Readiness", axis2: true, w: 1.2, op: 0.5, dots: true, r: 3.2, colorFn: (v) => scoreCol(v), fmt: (v) => f0(v) + "%" }], fmt: f0,
@@ -1391,8 +1392,10 @@ function hmRow(q) {
     <div class="hmbar"><i class="hmn" style="left:${X(q.lo)}%;width:${X(q.hi) - X(q.lo)}%"></i><i class="hmb" style="left:${X(q.base)}%"></i><b style="left:${X(q.v)}%;background:${c}"></b></div>
     <div class="row sp ks"><span>your normal ${hmFmt(S, q.lo)}–${hmFmt(S, q.hi)}</span><span style="color:${q.state === "in" ? "" : c}">${word}</span></div></a>`;
 }
-function Health() {
-  const d = M.today.health?.counted ? M.today : M.days[M.days.length - 2], H = d.health, HS = healthSummary(d), ds = M.days.slice(-14), last90 = M.days.slice(-90);
+// v17.0 (Steven 18 Nov): opened from a past day on Today (#health/<date>), it shows that night and the 14 nights up to it
+function Health(date) {
+  const di = date ? M.days.findIndex((q) => q.date === date) : -1, end = di >= 0 ? di : M.days.length - 1;
+  const d = di >= 0 || M.today.health?.counted ? M.days[end] : M.days[end - 1], H = d.health, HS = healthSummary(d), ds = M.days.slice(Math.max(0, end - 13), end + 1), last90 = M.days.slice(Math.max(0, end - 89), end + 1);
   const sig = HM_SIGNALS.filter((S) => S.k !== "spo2" || M.days.slice(-30).some((q) => q.spo2 != null));
   const grid = `<div class="hmgrid" style="grid-template-columns:96px repeat(${ds.length},1fr)"><span></span>${ds.map((q) => `<span class="hmh">${wday(q.date)}</span>`).join("")}
     ${sig.map((S) => `<span class="hml">${S.name}</span>` + ds.map((q) => { const x = q.health?.signals.find((z) => z.k === S.k); return `<a class="hmc tap" data-go="night/${q.date}"><i style="background:${HM_DOT(x)};opacity:${x?.state === "in" ? 0.55 : 1}"></i></a>`; }).join("")).join("")}
@@ -1406,8 +1409,8 @@ function Health() {
     extra: `<div class="ex-h">What Garmin gives, and what it doesn't</div><p>Used: HRV, resting HR, sleeping HR, breathing rate while asleep and Garmin's sleep stress (its overnight HRV-based stress score). <b>Blood oxygen (Pulse Ox)</b>: Garmin's API returns no readings for you, which usually means sleep Pulse Ox is switched off on the watch. If you turn it on (watch settings → Health &amp; wellness → Pulse Ox → During sleep), it appears here by itself after 14 nights. It costs some battery. <b>Skin temperature</b> isn't in the Personal API at all, so it can't be shown.</p>` })}
   <section class="panel">${sec("Signals")}${(H?.signals || []).filter((q) => q.k !== "spo2" || q.state !== "none").map(hmRow).join("")}
     <div class="legend"><span><i style="background:${COL.green}"></i>in range</span><span><i style="background:${COL.red}"></i>out of range</span><span><i style="background:${COL.blue}"></i>outside, on the good side</span></div></section>
-  <section class="panel wide">${sec("Last 14 nights", info("Reading the grid", "<p>Each column is a night; each dot is one signal. Green: inside your normal. Red: outside it in the direction illness pushes it. Blue: outside it on the good side (e.g. HRV unusually high). The bottom row is the overall result: green all in range, amber one or two off, red three or more (or resting HR high two mornings running). Tap a night to open it.</p>"))}${grid}
-    <div class="ks" style="margin-top:8px">Last 90 days: ${nRed} red ${nRed === 1 ? "night" : "nights"}, ${nAmb} amber.</div></section>
+  <section class="panel wide">${sec(di >= 0 && end < M.days.length - 1 ? "14 nights to " + short(d.date) : "Last 14 nights", info("Reading the grid", "<p>Each column is a night; each dot is one signal. Green: inside your normal. Red: outside it in the direction illness pushes it. Blue: outside it on the good side (e.g. HRV unusually high). The bottom row is the overall result: green all in range, amber one or two off, red three or more (or resting HR high two mornings running). Tap a night to open it.</p>"))}${grid}
+    <div class="ks" style="margin-top:8px">${di >= 0 && end < M.days.length - 1 ? "90 days to " + short(d.date) : "Last 90 days"}: ${nRed} red ${nRed === 1 ? "night" : "nights"}, ${nAmb} amber.</div></section>
   </div>${Footer()}`;
 }
 
@@ -1652,7 +1655,7 @@ function Plan() {
   info("Weekly plan", `<p><b>What it is.</b> A few habits you pick for the week, each measured on its own from what Ember already records (the evening journal is the only thing you enter). The week is met when every piece is met. It's guidance: nothing nags you.</p>
     <p><b>Three kinds of piece.</b> <b>Metrics</b>: numbers you drive directly (sleep, steps, training minutes). <b>Behaviours</b>: from your evening journal (e.g. no alcohol on 5 evenings). <b>Activities</b>: recorded sessions by type (e.g. 2 padel sessions). Results like HRV, resting HR or VO₂ max aren't pieces: they're what the habits aim to move.</p>
     <p><b>Weeks.</b> Sunday to Saturday. Sleep pieces count the nights that end Sunday to Saturday morning, so the week is complete at the end of Saturday. Starting mid-week makes a part week: day counts and weekly totals scale to the days left. Averages don't scale.</p>
-    <p><b>On track</b> means you're at or ahead of an even pace for the days gone. <b>Behind</b> means you can still make it. <b>Out of reach</b> means not enough days are left for that piece.</p>
+    <p><b>On track</b> means one thing everywhere (the header, each section and each piece): you're at or ahead of an even pace for the days gone. A piece you haven't started yet is on track while nothing is due yet; for an average (sleep hours, steps) it's on track while the average so far meets the aim. <b>Behind</b> means you can still make it. <b>Out of reach</b> means not enough days are left for that piece.</p>
     <p><b>Illness / travel mode</b> pauses the plan: those days leave the week and the targets scale down with them. Replacing or ending a plan mid-week closes that week as "replaced", never "missed".</p>`);
   if (!P) {
     view.innerHTML = back() + `<h1 class="ptitle">Weekly plan</h1><div class="cols">
@@ -1905,10 +1908,10 @@ function storePatterns() {
 function Patterns() {
   const P = runPatternsCached();
   info("Patterns", `<p><b>What this shows.</b> The things you do that moved your sleep and readiness most over the last ${P.window} days: up to five for the better, five for the worse.</p><p><b>Timing, exactly.</b> A behaviour belongs to a day or that evening. <i>That night</i> means the sleep that starts that evening. <i>Next morning's readiness</i> (and resting HR) are the ones worked out from that sleep. Nothing looks further ahead.</p><p><b>One line per behaviour.</b> The headline is next morning's readiness if it moved, otherwise that night's sleep score. HRV, resting HR, REM and the rest usually move together, so they're folded into the “Also” line instead of repeated.</p><p><b>What counts as a behaviour</b>: your journal entries, activity types (padel, strength, runs…), high-strain days (your top quarter), training timing (evening, morning), hard or long sessions, rest days, very active or low-movement days, and bedtime timing. Bedtime timing is never tested against sleep length.</p><p><b>Strain or the activity?</b> When high strain and an activity (say padel) show the same effect, Ember checks high-strain days without that activity. If the effect holds there too, it's the strain, and you see one strain line. If not, it's specific to the activity, and you see the activity. Weightlifting is kept on its own (never folded into strain), and shows only if it has a pattern.</p><p><b>Lasting effects.</b> Where an effect is still there one step later (the following night, or readiness the morning after next) and passes the same guard on its own, the line says “Lasts”. Days where you did the same thing again the next day are left out of that check, so it's not just a repeat.</p><p><b>The fluke guard.</b> A line only shows if it passes a test after correcting for all ${P.tests} comparisons (false-discovery rate 10%), is at least a moderate effect and big enough to matter. Ranked by size × confidence. Illness/travel days are left out. <b>New</b> = didn't show in the 90 days before; <b>stronger</b> = grew a lot.</p><p>These are associations: “padel days” also means late finishes. Where two behaviours fall on mostly the same days, they're shown as one.</p>`, true);
-  const card = (f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div class="pt">${esc(f.text)}${f.emerging ? ` <span class="tag">${f.emerging}</span>` : ""}</div>${f.lasts ? `<div class="ks plast">${esc(f.lasts)}</div>` : ""}${f.note ? `<div class="ks">${esc(f.note)}</div>` : ""}${f.also ? `<div class="ks">${esc(f.also)}</div>` : ""}<div class="ks pn">${esc(f.n)}</div></div></div>`;
+  const card = (f) => `<div class="pf ${f.good ? "good" : "bad"}"><i aria-hidden="true"></i><div><div class="pt">${esc(f.soft || f.text)}${f.emerging ? ` <span class="tag">${f.emerging}</span>` : ""}</div>${f.lasts ? `<div class="ks plast">${esc(f.lasts)}</div>` : ""}${f.note ? `<div class="ks">${esc(f.note)}</div>` : ""}${f.also ? `<div class="ks">${esc(f.also)}</div>` : ""}<div class="ks pn">${esc(f.n)}</div></div></div>`;
   const why = (n, good) => n >= 5 ? "" : `<div class="ks">${n ? `Only ${n}` : "None"} ${good ? "for the better" : "for the worse"} passed the fluke guard. ${P.tested} of ${P.behaviours} behaviours had enough nights to test (6+ with and 6+ without); journal behaviours join once you've logged them for a few weeks.</div>`;
   view.innerHTML = back() + `<h1 class="ptitle">Patterns</h1><div class="cols">
-  <section class="panel wide"><div class="ks">Last ${P.window} days${isSample() ? " (sample data)" : ""}. Each line: what you did → its effect on that night's sleep or next morning's readiness, with your average on those days vs other days.</div></section>
+  <section class="panel wide"><div class="ks">Last ${P.window} days${isSample() ? " (sample data)" : ""}. Each line: something you did, what usually follows in that night's sleep or next morning's readiness, and your average on those days against other days.</div></section>
   <section class="panel"><div class="sec"><span>Top 5 for the better</span></div>${P.positive.map(card).join("")}${why(P.positive.length, true)}</section>
   <section class="panel"><div class="sec"><span>Top 5 for the worse</span></div>${P.negative.map(card).join("")}${why(P.negative.length, false)}</section>
   <section class="panel wide"><div class="sec"><span>New or emerging</span></div>${P.emerging.map(card).join("") || `<div class="ks">Nothing new compared with the 90 days before.</div>`}</section>
@@ -2297,7 +2300,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, healthspan: () => Healthspan(false), hs: () => Healthspan(true), readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: Health, week: Week, vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), strength: Strength, records: () => Records(arg) }[r || ""];
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: () => Health(arg), week: Week, vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), strength: Strength, records: () => Records(arg) }[r || ""];
   if (page) page(); else NotFound("That page isn't in Ember.");
   askButton(r);
   if (pendingCoach) { const p = pendingCoach; pendingCoach = null; openCoach(p.page, { brief: p.kind, arg: p.arg }); }

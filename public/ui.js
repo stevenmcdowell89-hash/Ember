@@ -137,8 +137,8 @@ export function chart(o) {
   let downAt = null, lastI = 0;
   const move = (e) => { if (!n) return; const r = svg.getBoundingClientRect(), i = (lastI = idx(e));
     cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
-    tip.hidden = false; tip.style.left = Math.min(innerWidth - 100, Math.max(100, r.left + (X(i) / W0) * r.width)) + "px"; tip.style.top = r.top + "px";
-    tip.innerHTML = `<b>${xfmt(x[i], true)}</b> ` + series.filter((se) => !se.hideTip).map((se) => { const v = se.range ? (se.range[0][i] == null ? null : `${(se.fmt || fmt)(se.range[0][i])}–${(se.fmt || fmt)(se.range[1][i])}`) : se.v[i] == null ? null : (se.fmt || fmt)(se.v[i]); return `<span style="color:${se.c}">${se.label}: ${v ?? "–"}</span>`; }).join(" · ") + (onPick ? ` <span class="tiphint">tap to open</span>` : ""); };
+    tip.innerHTML = `<b>${xfmt(x[i], true)}</b> ` + series.filter((se) => !se.hideTip).map((se) => { const v = se.range ? (se.range[0][i] == null ? null : `${(se.fmt || fmt)(se.range[0][i])}–${(se.fmt || fmt)(se.range[1][i])}`) : se.v[i] == null ? null : (se.fmt || fmt)(se.v[i]); return `<span style="color:${se.c}">${se.label}: ${v ?? "–"}</span>`; }).join(" · ") + (onPick ? ` <span class="tiphint">tap to open</span>` : "");  tip.hidden = false;
+    const tw = tip.offsetWidth, cx = r.left + (X(i) / W0) * r.width; tip.style.left = Math.min(innerWidth - 8 - tw / 2, Math.max(8 + tw / 2, cx)) + "px"; tip.style.top = r.top + "px"; }; // v17.0: kept inside the screen
   const end = () => { cross.setAttribute("visibility", "hidden"); tip.hidden = true; };
   svg.addEventListener("pointerdown", (e) => { svg.setPointerCapture(e.pointerId); downAt = [e.clientX, Date.now()]; move(e); });
   svg.addEventListener("pointermove", (e) => { if (e.pressure > 0 || e.pointerType === "mouse") move(e); });
