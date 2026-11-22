@@ -320,3 +320,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 23:13 UTC: Steven 22:59 build OK on v6.0. Started r74 build worker session_01Rng7AH4UAgeWVFnPMRsM7n. $3.88, ctx 35%. Next 23:30.
 - 22 Nov 23:23 UTC: Check now: quiet, r74 running. Handing over at 43% ($5.59).
 - 22 Nov 23:23 UTC: successor session_01Rng7AFqNrVnR4L9QxGDsew started; worker told; stopping.
+- 22 Nov 23:24 UTC: r74 asked to deploy round 1 (v18.0 · build 2026-11-22 23:21, 061ec2a) before getting the new id; I OK'd it and told successor session_01Rng7AFqNrVnR4L9QxGDsew to run the real-data check.
