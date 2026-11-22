@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.1 · build 2026-11-22 23:33";
+const BUILD = "v18.2 · build 2026-11-22 23:36";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -2508,7 +2508,7 @@ function LifeHub() {
     <div><div class="hv sm ${younger ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${younger ? "younger" : "older"}</div><div class="ks">than your age, ${f0(H.age)}</div><div class="ks">vs last week <b class="${yrCls(dWk)}">${yrs(dWk)}</b> · heading for ${f1(H.hsAge30)}</div></div></div></a>
   ${hubRow("plan", "This week's focus · plan", top ? esc(top.f.leverTxt) : "Start a plan", `${top ? `worth ${yrs(top.gain, 1)} · ` : ""}${PW ? `plan ${PW.onTrack} of ${PW.n} on track` : "no plan running"}`)}
   ${hubRow("sleep", "Sleep", `${hmL(slp)}<small>7-night avg</small>`, `target 7–9 h · ${toneTag(slT)} · debt ${hmL(DEBT.debt7)} · regularity ${f0(d.sri)}`, spSl)}
-  ${hubRow("move", "Movement", `${f0(st30)}<small>steps a day, 30 days</small>`, `vs ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))} · exercise ${f0(exWeeks(1)[0].ex)} min this week, WHO 150–300`, spSt)}
+  ${hubRow("move", "Movement", `${f0(st30)}<small>steps a day, 30 days</small>`, `vs ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))} · exercise ${f0(exWeeks(2)[0].ex)} min last week (WHO 150–300) · ${toneTag(exTone(exWeeks(2)[0].ex))}`, spSt)}
   ${hubRow("heart", "Heart & health", `${f0(rhr30)}<small>bpm resting HR, 30 days</small>`, `${rhrY != null ? `a year ago ${f0(rhrY)} · ` : ""}health monitor <b style="color:${HM_COL[HS.level]}">${esc(HS.word.toLowerCase())}</b>`, spR)}
   ${hubRow("stressp", "Stress & recharge", `${hmL(hi7)}<small>high stress a day, 7 days</small>`, `${Bh ? `your normal ${hmL(Bh[0])}–${hmL(Bh[1])} · ${toneTag(bandTone(hi7, Bh, "down"), hi7 > Bh[1] ? "above normal" : hi7 < Bh[0] ? "below normal" : "normal")} · ` : ""}Garmin's estimate, never scored`, spX)}
   ${hubRow("body", "Body", wgt ? `${f1(wgt.kg)}<small>kg · ${short(wgt.date)}</small>` : "No weigh-ins", lean ? `lean mass ${lean.txt}, target ${lean.tgt} · ${toneTag(lean.v >= 80 ? "good" : "ok")}` : "from your Index scale", spB)}
@@ -2541,12 +2541,12 @@ function Movement() {
     series: [{ v: d30.map((q) => q.steps), c: COL.teal, label: "Steps", bars: true, fmt: f0 }], bands: [{ lo: STEP_TARGET, hi: null, c: COL.green, label: "8k+" }], you: d30.length - 1, youLabel: "today so far", onPick: (i) => go("day/" + d30[i].date),
     caption: "Bars: steps each day, last 30 days. Green band: 8,000 and up, Longevity's target. Ringed: today so far." });
   charts.mvEx = (w) => chart({ w, x: EW.map((q) => q.from), h: 190, unit: "min/week", fmt: f0, yMin: 0, xticks: 4, xfmt: (s, f) => (f ? "Week of " + short(s) : short(s)),
-    series: [{ v: EW.map((q) => q.ex), c: COL.orange, label: "Exercise minutes", bars: true, fmt: f0 }], bands: [{ lo: WHO_BAND[0], hi: WHO_BAND[1], c: COL.green, label: "150–300" }], you: EW.length - 1, youLabel: "this week so far",
+    series: [{ v: EW.map((q) => q.ex), c: COL.orange, label: "Exercise minutes", bars: true, fmt: f0 }], bands: [{ lo: WHO_BAND[0], hi: WHO_BAND[1], c: COL.green, label: "150–300" }], you: EW.length - 1, youLabel: "so far",
     caption: "Bars: exercise minutes each week (Sunday to Saturday), last 12 weeks. Green band: the WHO guideline, 150–300 min a week. Ringed: this week so far." });
   secPage("Movement", "", `
   <a class="panel tap wide" data-go="m/steps">${sec("Steps", more("›"))}<span class="hv sm">${f0(st30)}<small>a day, 30 days</small></span><div class="ks">target ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))} · today ${f0(d.steps)}</div>${slot("mvSt")}</a>
   <section class="panel wide">${sec("Exercise minutes", info("Exercise minutes", `<p>Minutes your heart rate spent in your zones 1–5 during recorded sessions, with zone 4–5 minutes counted twice: the WHO counts one vigorous minute as two moderate ones. The WHO guideline for adults is 150–300 moderate minutes a week (or the vigorous equivalent); more is fine.</p><p>This is Ember's own count from your sessions' heart rate, not Garmin's intensity minutes (which were 0 on most recent days). Walks only count where your heart rate reached zone 1. Your plan's "Exercise minutes" piece is different: it counts the whole length of each session.</p>`))}
-    <span class="hv sm">${f0(cur.ex)}<small>min this week so far</small></span><div class="ks">WHO 150–300 · ${toneTag(exTone(cur.ex), cur.ex >= WHO_BAND[0] ? (cur.ex > WHO_BAND[1] ? "above the band" : "in the band") : cur.ex >= 75 ? "half way" : "low")} · last week ${f0(prev.ex)} · ${cur.active} active day${cur.active === 1 ? "" : "s"} this week</div>${slot("mvEx")}</section>`,
+    <span class="hv sm">${f0(prev.ex)}<small>min last week</small></span><div class="ks">WHO 150–300 · ${toneTag(exTone(prev.ex), prev.ex >= WHO_BAND[0] ? (prev.ex > WHO_BAND[1] ? "above the band" : "in the band") : prev.ex >= 75 ? "half way" : "low")} · ${prev.active} active day${prev.active === 1 ? "" : "s"} · this week so far ${f0(cur.ex)}</div>${slot("mvEx")}</section>`,
   `<p>How much you move: steps against Longevity's 8,000 a day (the same target everywhere in Ember), and weekly exercise minutes against the WHO guideline.</p>`);
 }
 function Heart() {

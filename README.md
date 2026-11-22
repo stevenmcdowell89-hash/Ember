@@ -726,3 +726,7 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   Longevity). Bedtime and the weight pages (`#m/weight`, weigh-in push) go Back to Lifestyle (`parentOf(r, arg)`). Monthly
   report: a Training half (sessions, time, zones 4–5, load, hard sets, days in target, VO₂ max, activities), a Lifestyle half
   (sleep, bedtimes, steps, resting HR, HRV, readiness) and "A year ago" (steps, resting HR, sleep, VO₂ max for the same month).
+- 2026-11-22 (round 74, **v18.2: weekend shift**, r72 idea 2). `#wshift` (card on the Sleep page, row in the Lifestyle week):
+  sleep midpoint on the nights ending Sat and Sun minus the week's weeknights (`weekendShift`), 12 weekend bars against an
+  under-1-h band (social jet lag, Roenneberg 2012). Lifestyle week also gains exercise minutes, high stress and recharge rows.
+  Movement's exercise headline is last full week (this week so far beside it). Chart "you" labels stay clear of the x-axis.
