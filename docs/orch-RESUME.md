@@ -6,7 +6,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - Took over from session_01Rng7AJ29JRjAQxA4rjrLW5. Told r70 (session_01Rng7AJdx6Qsr58KKZw4Pp3, working) my id; deploy OK stands.
 - First poll: quiet on Ember (his 09:00 "B is fine" is in another project; ignored). Status comment edited.
-- Pending wake: trig_01CPwv1Dh3hQ75xzQJqNJrc5 (moved to 09:46 UTC).
+- Pending wake: trig_01Ktu339HdkoYJ5d9pzYpJFm (10:17 UTC). (09:46 one fired.)
 - 09:16: r70 handed back (comment 6j4CpRhFxfQw8Gqg); v5.0 in Needs me with C_Test. r70 cost $12.04 (41% context), finished: **no workers running**. Me $1.87 at 09:16.
 - 09:15: v17.1 live and checked on real data (comment 6j4CpPPFCHc4W3F8). r70 told to hand back (C_Test → Needs me). Weak point: padel "a month, last 12 months" averages over 12 months.
 - get_session reports no cost and used_tokens 0 for me and r70 so far.
