@@ -9,7 +9,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - get_session: used_tokens 0, no cost yet. Lineage depth 5 of 8 (successors possible at depth 6 and 7; at 7 ask him instead).
 - 21:37 poll: quiet on Ember. Me $1.11, ctx 14%.
 - 22:08 poll: quiet on Ember. Me $2.02, ctx 22%.
-- Pending wake: trig_01Q16Y7rS3Xsrdm5fR4cWU2a (22:40 UTC, 30-min gap).
+- 22:41 poll: quiet on Ember. Me $2.91, ctx 28%.
+- Pending wake: trig_01Jo93EFivxckgk53suy39gW (23:12 UTC, 30-min gap).
 
 ## HANDOVER 22 Nov 2026 21:06 UTC (session_01Rng7AG6yhgt3r1WrWvL8n2 at 47% context, depth 4 of 8; START HERE)
 
