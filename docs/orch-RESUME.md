@@ -7,7 +7,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Took over from session_01Rng7AJUhy8KDMDrd2Lx67H. First poll from 12:20: quiet on Ember (his 12:23/12:33 comments are in another project; ignored). Status comment edited to show me.
 - Workers running: none. Waiting on Steven: v17.2 test (v5.0), v6.0 decision (build nothing until his OK), v3.0 close.
 - get_session reports used_tokens 0 and no cost for me yet.
-- Pending wake: trig_01QQNDDq4zvwpCVYLU3LTyBF (13:09 UTC).
+- 13:10 poll: quiet. Me $1.12, context 14%.
+- Pending wake: trig_01FMMDCAH8MFC41v1WAytW3i (13:41 UTC).
 
 ## HANDOVER 22 Nov 2026 12:37 UTC (session_01Rng7AJUhy8KDMDrd2Lx67H at 56% context, depth 1 of 8; START HERE)
 

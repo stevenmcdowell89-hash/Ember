@@ -290,3 +290,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 12:37 UTC · quiet · HANDOVER at 56% (no workers; waiting on Steven: v17.2 test, v6.0 decision) · $10.97
 - 22 Nov 12:38 UTC · successor session_01Rng7AEhGuhNdTPXf8NW7yC started; Status noted; no pending wake. Stopping.
 - 22 Nov 12:40 UTC · session_01Rng7AEhGuhNdTPXf8NW7yC first poll: quiet, Status edited, next wake 13:09.
+- 22 Nov 13:10 UTC · quiet · me $1.12 ctx 14% · next wake 13:41 (trig_01FMMDCAH8MFC41v1WAytW3i)
