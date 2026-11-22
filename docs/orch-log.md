@@ -273,3 +273,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 09:00 UTC · r70 asked to deploy v17.0 (f354b2a, items 1-9) -> OK given
 - 22 Nov 09:07 UTC · r70: one deploy v17.1 with all 13 items (weighin push default on 7d 08:00, HEDGE guard, readinessBand) -> OK, awaiting 'live'
 - 22 Nov 09:10 UTC · HANDOVER at 60% (worker r70 mid-build, v17.1 deploy OK'd) · $19.65
+- 22 Nov 09:10 UTC · session_01Rng7AJUhy8KDMDrd2Lx67H took over; first poll quiet; r70 building v17.1; next wake 09:26

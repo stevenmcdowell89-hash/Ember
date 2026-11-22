@@ -2,6 +2,13 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 22 Nov 2026 09:10 UTC (session_01Rng7AJUhy8KDMDrd2Lx67H, depth 1 of 8, first poll)
+
+- Took over from session_01Rng7AJ29JRjAQxA4rjrLW5. Told r70 (session_01Rng7AJdx6Qsr58KKZw4Pp3, working) my id; deploy OK stands.
+- First poll: quiet on Ember (his 09:00 "B is fine" is in another project; ignored). Status comment edited.
+- Pending wake: trig_01CPwv1Dh3hQ75xzQJqNJrc5 (09:26 UTC).
+- get_session reports no cost and used_tokens 0 for me and r70 so far.
+
 ## HANDOVER 22 Nov 2026 09:10 UTC (session_01Rng7AJ29JRjAQxA4rjrLW5 at 60% context, depth 0 of 8; START HERE)
 
 - **Live:** v16.8 · build 2026-11-21 11:44 (until r70 deploys v17.1).
