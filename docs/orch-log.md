@@ -285,3 +285,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 11:29 UTC · r72 done: v6.0 proposal https://claude.ai/artifact/1e79EALSUN57H9ZQaqN6DU, hand-back 6j4FRhFmmjW9pqHg, task Needs me C_Decision (rec: Today/Training/Lifestyle, Sleep under Lifestyle, ~3 rounds $30-60). Data facts: zone mins from sessions only; Garmin intensity mins 0 on 10/13 days; last weigh-in 3 Jun 2026 (30 total).
 - 22 Nov 11:31 UTC · r71 'live' v17.2 (49670940) · real-data check passed (padel 1.7/wk, 7.4/mo since 22 Sept) · posted 6j4FV5RjvHrqgVV8; told r71 to hand back
 - 22 Nov 11:32 UTC · r71 handed back (6j4FV6hJJVRMPgx8, Needs me C_Test) · costs r71 $4.23, r72 $4.16, me $8.02 ctx 44% · no workers · waiting: v17.2 test + v6.0 decision
+- 22 Nov 11:36 UTC · quiet (no Steven comments since 11:09) · ctx ~50% · next wake 12:06 (trig_01KMB68hrUmoXte9qyKUxXa3)
