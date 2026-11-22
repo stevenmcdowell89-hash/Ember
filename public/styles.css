@@ -882,3 +882,7 @@ body.coach-on { padding-bottom: calc(62px + env(safe-area-inset-bottom) + var(--
 .vbar u { position: absolute; top: 0; bottom: 0; opacity: .22; text-decoration: none; }
 .vbar .vband { background: transparent !important; border-left-color: #23b26d !important; border-right-color: #23b26d !important; }
 .vbar i { z-index: 1; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+
+/* v17.0 Longevity focus: the ring is the hero; the years line and the lever title sit one step down */
+.hs-d { margin: 4px 0 2px; white-space: nowrap; }
+.lever .lv-t { margin: 6px 0 4px; line-height: 1.15; }
