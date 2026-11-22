@@ -303,3 +303,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 16:42 UTC · quiet; me $2.75, ctx 27%; next wake 17:12.
 - 22 Nov 17:13 UTC · quiet; me $3.70, ctx 33%; next wake 17:44.
 - 22 Nov 17:45 UTC · quiet; me $4.71, ctx 40%; next wake 18:16.
+- 22 Nov 18:17 UTC · quiet; me $5.80, ctx 46%; handover written, starting successor.

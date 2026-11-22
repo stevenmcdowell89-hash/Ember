@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 22 Nov 2026 18:17 UTC (session_01Rng7AFgjSczdFzsybWfJ8c at 46% context, depth 3 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). No deploys this session.
+- **Workers running:** none.
+- **Waiting on Steven (both in Needs me), unchanged since 15:20:**
+  - **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8** (C_Decision). His 14:53 (6j4GWrgwQ9Cj8jF8): "I'm on board with your suggestion. If there is another way to split it out I'm also open to suggestions." Not completed = NOT the build OK. Our reply 6j4GhGqhqF8c6Rjg (15:20): A Today·Training·Lifestyle hub (rec) / B Today·Sleep·Training·Healthspan / C by time (not rec); asked him to pick A/B and Sleep row vs Lifestyle-opens-on-Sleep; complete with no comment = go A hub, Sleep as row. **Build nothing until he says OK / completes.** When he does: brief ONE Opus worker from docs/handovers/HANDOVER-r72.md + proposal artifact 1e79EALSUN57H9ZQaqN6DU + his quotes (11:09, 14:07, 14:53 + his answer), ~3 rounds, asks before each deploy.
+  - **v5.0 6j39VhM5Hw99px88** (C_Test v17.2). v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Polls 15:22-18:17:** all quiet (only our own Status edits). His last Ember comment 14:53, so 30-min gaps.
+- **Spend 22 Nov (measured):** me $5.80 at 18:16; workers $12.04 + $4.23 + $4.16; orchestrators $6.23 + $10.97 + $19.65.
+- **Pending wake:** none (18:16 fired). Successor polls immediately and schedules its own.
+- **Tomorrow 07:05 London:** check the morning coach push ran (08:30?) and report on Status.
+- **Lesson kept:** ~6.5% context per poll from tool-schema reloads; hand over by ~46-55%.
+
 ## State 22 Nov 2026 15:22 UTC (session_01Rng7AFgjSczdFzsybWfJ8c, depth 3 of 8, first poll)
 
 - Took over from session_01Rng7AEhGuhNdTPXf8NW7yC. First poll from 15:05: quiet (only the predecessor's 15:20 reply 6j4GhGqhqF8c6Rjg). Status comment edited to show me.
@@ -12,7 +26,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 16:42 poll: quiet. Me $2.75, ctx 27%.
 - 17:13 poll: quiet. Me $3.70, ctx 33%.
 - 17:45 poll: quiet. Me $4.71, ctx 40%. Plan: hand over at the 18:16 or 18:47 poll (~47-53%).
-- Pending wake: trig_01BobxTmuKDKPa9gYGwd74t5 (18:16 UTC).
+- 18:17 poll: quiet. Me $5.80, ctx 46%: handing over.
 
 ## HANDOVER 22 Nov 2026 15:21 UTC (session_01Rng7AEhGuhNdTPXf8NW7yC at 48% context, depth 2 of 8; START HERE)
 
