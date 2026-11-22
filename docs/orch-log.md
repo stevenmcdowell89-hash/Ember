@@ -310,3 +310,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 19:21 UTC · quiet. $1.74, ctx 20%. Next wake 19:52.
 - 22 Nov 19:53 UTC · quiet. $2.60, ctx 26%. Next wake 20:24.
 - 22 Nov 20:25 UTC · quiet. $3.54, ctx 33%. Next wake 20:56.
+- 22 Nov 20:57 UTC · Steven: v5.0 completed (passed); v6.0 'A, mock up each page first'. Started r73 session_01Rng7AJ1mUxC7pPF9dKHHX5 (mock-up only). $4.55, ctx 39%. Next wake 21:14.
