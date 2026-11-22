@@ -324,3 +324,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 23:24 UTC: new orch session_01Rng7AFqNrVnR4L9QxGDsew. Steven 23:21 asked about 'exactly as mock-up'; replied (layout only, real charts). r74 round-1 deploy OK'd on condition charts are in. Next 23:39.
 - 22 Nov 23:36 UTC: v18.0 (r74 round 1) deployed 23:29, real-data check passed. $1.51, ctx 15%. Next 23:39.
 - 22 Nov 23:39 UTC: v18.1 (r74 round 2: Sunday pushes, monthly halves) deployed 23:33, real-data check passed. Sitting probe: Garmin sends sedentarySeconds (21 Nov 52126 s); passed to r74 for v18.2 with round 3.
+- 22 Nov 23:42 UTC: v18.2 (r74 round 3: weekend shift, Lifestyle week rows) deployed 23:36, real-data check passed. r74 on v18.3 (sitting time, D1 additive column; must describe schema). Next 23:55 (trig_013EQuudPyxN4QSwd6P7Ms4D).
