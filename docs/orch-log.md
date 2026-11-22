@@ -318,3 +318,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 22:08 UTC: quiet. $2.02, ctx 22%. Next 22:40 (trig_01Q16Y7rS3Xsrdm5fR4cWU2a).
 - 22 Nov 22:41 UTC: quiet. $2.91, ctx 28%. Next 23:12 (trig_01Jo93EFivxckgk53suy39gW).
 - 22 Nov 23:13 UTC: Steven 22:59 build OK on v6.0. Started r74 build worker session_01Rng7AH4UAgeWVFnPMRsM7n. $3.88, ctx 35%. Next 23:30.
+- 22 Nov 23:23 UTC: Check now: quiet, r74 running. Handing over at 43% ($5.59).

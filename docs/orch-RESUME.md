@@ -2,6 +2,23 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 22 Nov 2026 23:23 UTC (session_01Rng7AH2FibLjwoKHTrwzff at 43% context, depth 5 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). v18.0+ coming from the build worker.
+- **RUNNING WORKER r74 session_01Rng7AH4UAgeWVFnPMRsM7n** (Opus 5.5, outcome main, started 23:14, ctx ~0% at 23:21, reading app pages before round 1): v6.0 BUILD of option A exactly as the mock-up (https://claude.ai/artifact/5LBd3ttZSuGi7w3GY5ijKi) with Steven's 22:59 answers. ~3 rounds: (1) tabs Today·Training·Lifestyle, hub, moved cards; (2) Sunday Training-week (am) + Lifestyle-week (pm) pushes, monthly halves, bedtime/weigh-in Back to Lifestyle; (3) lifestyle additions 1-4 (exercise min vs WHO, weekend sleep shift, stress & recharge, heart long view) + read-only Garmin sedentary probe. Est $30-60.
+  - **It must send_message the orchestrator before EVERY deploy and wait for OK** (one deployer at a time; nothing else is deploying, so OK it unless something is wrong). After each deploy it tells you; then YOU run the real-data check: `K=<key from the "Your private link" line of Status> node scripts/test/live.cjs <scratch dir>` in local commands only (checkout main first, or fetch scripts/test/live.cjs from origin/main), look at the shots, never put the key anywhere else. Report the stamp + result on Status.
+  - It posts a 🤖 progress comment on the task per deploy and keeps the task In progress; final hand-back C_Test to Needs me + HANDOVER-r74.md + send_message "v6.0 done".
+  - **Send it your new session id first thing** ("the orchestrator is now <id>").
+- **v6.0 task 6j4FJJpVV4fpvRw8** now In progress, no labels. Steven 22:59 (6j4M5g823mfVq4H8): "Go for it. 1. Yes in hub. 2. No gone - the training one was just meant to be the current, but yes gid rid if you e a new one. 3. Yes". My reply 6j4M88gqgWmHpj7g (23:14).
+- **Waiting on Steven:** nothing. v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Rewrite it on your first poll.
+- **Todoist tools are now named mcp__Todoist__*** (the cb962e8d-... server was removed mid-session); load with ToolSearch "select:mcp__Todoist__find-activity,...".
+- **Wake gaps:** 15 min while the worker runs, but no scheduled wakes 00:00-07:00 London (use 07:05); a worker send_message wakes you anyway.
+- **Spend 22 Nov (measured):** me $5.59 at 23:21; workers $12.04 + $4.23 + $4.16 + $3.02 + r74 (running); orchestrators $6.33 + $5.80 + $6.23 + $10.97 + $19.65.
+- **Pending wake:** none (trig_018tSRyyGpWJftXqz71v7kuS for 23:30 disabled). Successor polls immediately (window from 23:10) and schedules its own.
+- **Tomorrow 07:05 London:** check the morning coach push ran (~08:30 after Garmin sleep sync) and report on Status.
+- **Lesson kept:** ~6.5-8% context per poll from tool-schema reloads; hand over by ~46-55%.
+
 ## State 22 Nov 2026 21:06 UTC (session_01Rng7AH2FibLjwoKHTrwzff, depth 5 of 8, first poll)
 
 - Took over from session_01Rng7AG6yhgt3r1WrWvL8n2. First poll from 20:55: quiet on Ember (only bot 🤖 comments: r73 hand-back 6j4JRRhPxX5xqMp8, Status edits; his 21:01/21:02 comments are in another project, ignored). Status comment edited to show me.
