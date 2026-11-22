@@ -2,6 +2,13 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 22 Nov 2026 21:06 UTC (session_01Rng7AH2FibLjwoKHTrwzff, depth 5 of 8, first poll)
+
+- Took over from session_01Rng7AG6yhgt3r1WrWvL8n2. First poll from 20:55: quiet on Ember (only bot 🤖 comments: r73 hand-back 6j4JRRhPxX5xqMp8, Status edits; his 21:01/21:02 comments are in another project, ignored). Status comment edited to show me.
+- Workers running: none. Waiting on Steven: v6.0 mock-up review (3 questions; build nothing until his explicit OK), v3.0 close.
+- get_session: used_tokens 0, no cost yet. Lineage depth 5 of 8 (successors possible at depth 6 and 7; at 7 ask him instead).
+- Pending wake: trig_014fUne32vRufxTx5KbZXbY6 (21:37 UTC, 30-min gap).
+
 ## HANDOVER 22 Nov 2026 21:06 UTC (session_01Rng7AG6yhgt3r1WrWvL8n2 at 47% context, depth 4 of 8; START HERE)
 
 - **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). No deploys this session.
