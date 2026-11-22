@@ -35,7 +35,8 @@ the per-round briefs are in `docs/handovers/`.
 - Say costs plainly. Say plainly when Garmin's data is the limit (e.g. all-day HR only goes back ~4–5 months).
 
 ## The three app principles (also on the in-app "How to read Ember" page)
-1. **One navigation rule.** The tabs (Today, Sleep, Training, Longevity) are places. Tapping any number, tile or chart opens
+1. **One navigation rule.** The tabs (Today, Training, Lifestyle; v18.0) are places. Lifestyle is a short hub whose rows
+   (Longevity, Sleep, Movement, Heart & health, Stress & recharge, Body, Habits, Lifestyle week) each open their own page. Tapping any number, tile or chart opens
    that thing's own page, with Back to return. Nothing switches tab or expands in place. The in-place controls are the date
    (‹ › arrows step through dates like a picker) and, only where one picture has two readings, a view switch (v15.0: the
    muscle map's Recovery | Hypertrophy switch recolours the same map; nothing else on the page moves). Pop-up sheets only for Settings, the ⓘ explainers and the coach:

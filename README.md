@@ -704,3 +704,13 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
     that activity when it's more than a week/month inside the window ("since 22 Sep"); `sportRate()` in app.js.
   - **Manual lifts** (no watch session) show in that day's sessions (day view and Home) at the date and start entered, and
     count in strength Records (hard sets, length). Still no strain.
+- 2026-11-22 (round 74, **v18.0: v6.0 option A, Today · Training · Lifestyle**, Steven 22:59 "Go for it"). Built exactly as
+  the r73 mock-up. Details in `docs/handovers/HANDOVER-r74.md`.
+  - **Principle 1 wording**: the tabs are now Today, Training and Lifestyle. Lifestyle is a short hub (`LifeHub`): the
+    Longevity hero, focus · plan, then one row each for Sleep, Movement, Heart & health, Stress & recharge, Body, Habits and
+    Lifestyle week, each opening its own page (`#sleep`, `#move`, `#heart`, `#stressp`, `#body`, `#habits`, `#lweek`).
+    `#sleep` and `#healthspan` (old tabs) are pages now, with Back to Lifestyle; old links still land on them.
+  - **Today** lost Your week, Last 7 days, the VO₂ max tile and the Sleep regularity tile. The plan card shows only today's
+    pieces (`todayPieces`). Steps use 8,000 everywhere (`STEP_TARGET`), not Garmin's daily goal.
+  - **Training** gained Last 7 days (top), the Training week card and a VO₂ max card (`#vo2`'s home tab is now Training).
+  - **Weekly review** split into Training week (`#tweek`) and Lifestyle week (`#lweek`); `#week` redirects to `#lweek`.
