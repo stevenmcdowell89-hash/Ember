@@ -268,3 +268,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 07:06 UTC · quiet overnight · morning push not yet run (bedtime 21 Nov sent 21:50; AI $1.30) · $11.25 / 48% · next 07:36
 - 22 Nov 07:36 UTC · quiet · morning push still not run (bedtime actually 21:30) · $15.24 / 50% · next 08:06
 - 22 Nov 08:06 UTC · quiet · morning push waiting on Garmin sleep sync (none yet; window to 13:00) · $15.84 / 52% · next 08:36
+- 22 Nov 08:37 UTC · morning push sent 08:30 (readiness 46 yellow) · Steven 08:34 AI wording (drop 'worth testing'; yellow=average) -> v5.0 item 9, offered 'now' · $16.71 / 54% · next 08:52
