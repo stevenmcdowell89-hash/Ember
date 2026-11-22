@@ -90,4 +90,18 @@ if (ece) {
   ok(duePushes({ now: T("2026-11-21T08:20:00Z"), cfg, today: real }).length === 0, "…and yesterday's night (epoch) doesn't count for today");
   const w = duePushes({ now: T("2026-11-19T14:30:00Z"), cfg, today: null, acts: [{ id: "9", name: "Strength", type: "strength_training", startLocal: "2026-11-19 13:23:00", dur: 29 }] });
   ok(w.some((p) => p.type === "workout"), "workout push: Garmin's space-separated startTimeLocal parses too"); }
+// v17.1 weigh-in reminder: x days without a weigh-in, at his time, once per x-day step, off when switched off
+{ const c = cleanCfg({ weigh: { days: 7, at: "09:30" } }), w = (now, o = {}) => duePushes({ now: T(now), cfg: o.cfg || c, lastWeigh: o.last ?? "2026-11-10", done: o.done || new Set() }).filter((p) => p.type === "weighin");
+  ok(c.on.weighin === true && c.weigh.days === 7 && c.weigh.at === "09:30", "weigh-in cfg: on by default, x and time kept");
+  ok(cleanCfg({ weigh: { days: 4, at: "25:00" } }).weigh.days === 7 && cleanCfg({ weigh: { at: "25:00" } }).weigh.at === "08:00", "bad x / time fall back to 7 days / 08:00");
+  ok(w("2026-11-16T10:00:00Z").length === 0, "6 days since: nothing");
+  const a = w("2026-11-17T10:00:00Z"); ok(a.length === 1 && !/\d/.test(a[0].msg.title) && a[0].msg.url === "/#m/weight", "7 days since, after 09:30: one reminder, opens Weight");
+  ok(w("2026-11-17T09:00:00Z").length === 0, "…not before his time");
+  ok(w("2026-11-17T14:00:00Z").length === 0, "…not more than 4 h after it");
+  ok(w("2026-11-19T10:00:00Z", { done: new Set(["weighin|" + a[0].key]) }).length === 0, "sent once in the step: not again 2 days later");
+  ok(w("2026-11-24T10:00:00Z", { done: new Set(["weighin|" + a[0].key]) }).length === 1, "next step (14 days): again");
+  ok(w("2026-11-24T10:00:00Z", { last: "2026-11-20" }).length === 0, "a new reading resets the count");
+  ok(w("2026-11-17T10:00:00Z", { cfg: cleanCfg({ on: { weighin: false } }) }).length === 0, "switched off: nothing");
+  ok(duePushes({ now: T("2026-11-17T10:00:00Z"), cfg: c, lastWeigh: null }).every((p) => p.type !== "weighin"), "no reading at all: nothing (no date to count from)");
+  ok(w("2026-11-25T10:00:00Z", { last: "2026-06-01" }).length === 1, "months overdue (his June reading): one reminder at his time"); }
 console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);

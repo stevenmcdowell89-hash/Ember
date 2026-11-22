@@ -61,15 +61,19 @@ export const TYPES = {
   sunday: { name: "Sunday review + Longevity", ready: true, def: true },
   monthly: { name: "Monthly report", ready: true, def: true },
   nudge: { name: "Live strain nudge", ready: true, def: false }, // v13.3: unlocked, off until he turns it on
+  weighin: { name: "Weigh-in reminder", ready: true, def: true }, // v17.1 (Steven 20 Nov 20:22): after x days without a weigh-in
 };
 export const CFG_V = 2; // v2 (v12.0): monthly became ready, so a "false" saved before v12.0 (when it was locked off) is not his choice
-export const DEFAULT_PUSH_CFG = { on: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.def])), lead: 90, quiet: { from: "23:00", to: "07:00" } };
+export const DEFAULT_PUSH_CFG = { on: Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, t.def])), lead: 90, quiet: { from: "23:00", to: "07:00" }, weigh: { days: 7, at: "08:00" } };
 export const LEADS = [60, 90, 120];
+// v17.1 weigh-in reminder: x (days without a weigh-in) and the time it shows are his to set in Settings → Notifications
+export const WEIGH_DAYS = [3, 5, 7, 10, 14, 21, 30], WEIGH_HOURS = 4;
 const hhmm = (s) => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 export function cleanCfg(c = {}) {
   const d = DEFAULT_PUSH_CFG, on = {};
   for (const k in TYPES) on[k] = TYPES[k].ready ? (typeof c.on?.[k] === "boolean" && !(k === "monthly" && (c.v || 1) < 2) ? c.on[k] : d.on[k]) : false;
-  return { v: CFG_V, on, lead: LEADS.includes(+c.lead) ? +c.lead : d.lead, quiet: { from: hhmm(c.quiet?.from) ? c.quiet.from : d.quiet.from, to: hhmm(c.quiet?.to) ? c.quiet.to : d.quiet.to } };
+  return { v: CFG_V, on, lead: LEADS.includes(+c.lead) ? +c.lead : d.lead, quiet: { from: hhmm(c.quiet?.from) ? c.quiet.from : d.quiet.from, to: hhmm(c.quiet?.to) ? c.quiet.to : d.quiet.to },
+    weigh: { days: WEIGH_DAYS.includes(+c.weigh?.days) ? +c.weigh.days : d.weigh.days, at: hhmm(c.weigh?.at) ? c.weigh.at : d.weigh.at } };
 }
 
 // ---------- London clock ----------
@@ -102,7 +106,8 @@ export const MORNING_UNTIL = 13 * 60, SUNDAY_AT = 9 * 60, SUNDAY_UNTIL = 21 * 60
 // state: "low" | "ok" | "good" | null, from pushState(): last night's HRV and resting HR against his 30-day averages.
 // It only picks the words (no figures in a push: Steven, 18 Nov); the brief the push opens has the numbers.
 const MORNING_BODY = { low: "Your body is still recovering this morning. Tap to see why, with the coach.", good: "You've recovered well overnight. Tap for what today can take.", ok: "Last night's sleep is in. Tap to see how you've recovered." };
-export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set(), state = null, nudge = null }) {
+// lastWeigh: "YYYY-MM-DD" of his newest weight reading (Garmin), or null if there's none
+export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, done = new Set(), state = null, nudge = null, lastWeigh = null }) {
   const L = london(now), out = [], want = (type, key) => cfg.on[type] && !done.has(type + "|" + key);
   // Morning: last night's sleep has landed (stored on the wake date) and it's still the morning
   if (want("morning", L.date) && today && today.sTotal > 0 && wakeDate(today.sEnd) === L.date && L.min < MORNING_UNTIL)
@@ -131,6 +136,14 @@ export function duePushes({ now, cfg, today, acts = [], plans = {}, recs = {}, d
   }
   // Live strain nudge (v13.3): at most one a day; runPush works out whether one is worth sending (public/story.js nudge())
   if (nudge && !nudge.skip && nudge.msg && want("nudge", L.date)) out.push({ type: "nudge", key: L.date, kind: nudge.kind, due: now, until: fromLondon(L.date, nudge.until), msg: nudge.msg });
+  // Weigh-in (v17.1): once x days have passed since the last weigh-in, at his chosen time; then once in each further x days
+  // until a new reading arrives (key = last reading's date # step, so a new reading starts the count again; runPush reads
+  // every weigh-in key ever sent, not just the last 3 days)
+  if (lastWeigh && cfg.weigh) {
+    const x = cfg.weigh.days, since = Math.round((Date.parse(L.date) - Date.parse(lastWeigh)) / 864e5), at = toMin(cfg.weigh.at), key = `${lastWeigh}#${Math.floor(since / x)}`;
+    if (since >= x && L.min >= at && L.min < at + WEIGH_HOURS * 60 && want("weighin", key))
+      out.push({ type: "weighin", key, due: fromLondon(L.date, at), until: fromLondon(L.date, at + WEIGH_HOURS * 60), msg: { title: "Time for a weigh-in", body: `No new weight reading in ${x === 7 ? "a week" : `${x} days`}. A quick step on the scale keeps your body numbers and Longevity score current.`, url: "/#m/weight", actions: [{ action: "a1", title: "Weight", url: "/#m/weight" }] } });
+  }
   // Quiet hours hold a push back; if its window closes before they end, it is logged as skipped instead
   return out.map((p) => {
     if (!inQuiet(L.min, cfg.quiet)) return p;
@@ -164,6 +177,9 @@ export function pushState(rows, date, modes = []) {
   return { state, words };
 }
 
+// The newest weigh-in date in meta 'weight' (Garmin's list, oldest first)
+export const lastWeighOf = (row) => { try { const w = JSON.parse(row?.value || "[]"); return w.length ? w[w.length - 1].date : null; } catch { return null; } };
+
 // ---------- storage ----------
 export async function ensureTables(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS push_log (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, key TEXT NOT NULL, sub TEXT, status TEXT NOT NULL, code INTEGER, detail TEXT, due_at INTEGER, sent_at INTEGER NOT NULL, shown_at INTEGER, clicked_at INTEGER, nonce TEXT)").run();
@@ -196,17 +212,19 @@ export async function runPush(env, now = Date.now()) {
   await ensureTables(env);
   const subs = await liveSubs(env); if (!subs.length) return { skipped: "no phones" };
   const cfg = await getCfg(env), L = london(now);
-  const [today, acts, plans, log, recent, modeRows] = await Promise.all([
+  const [today, acts, plans, log, recent, modeRows, wRow] = await Promise.all([
     env.DB.prepare("SELECT json FROM day WHERE date=?").bind(L.date).first(),
     env.DB.prepare("SELECT json FROM act WHERE start_local >= ? ORDER BY start_local").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT key, value FROM input WHERE kind='bedplan' AND key >= ?").bind(addDays(L.date, -1)).all(),
     env.DB.prepare("SELECT type, key, status, sent_at FROM push_log WHERE sent_at > ?").bind(now - 3 * 864e5).all(),
     env.DB.prepare("SELECT date, json_extract(json, '$.sStart') AS sStart, json_extract(json, '$.sEnd') AS sEnd, json_extract(json, '$.sTotal') AS sTotal, json_extract(json, '$.sAwake') AS sAwake, json_extract(json, '$.sNap') AS sNap, json_extract(json, '$.strain') AS strain, json_extract(json, '$.hrv') AS hrv, json_extract(json, '$.rhr') AS rhr FROM day WHERE date BETWEEN ? AND ? ORDER BY date").bind(addDays(L.date, -125), L.date).all(),
     env.DB.prepare("SELECT key, value FROM input WHERE kind='mode'").all(),
+    env.DB.prepare("SELECT value FROM meta WHERE key='weight'").first(),
   ]);
   const fails = {}, done = new Set();
   for (const r of log.results) { const k = r.type + "|" + r.key; if (r.status === "sent" || r.status === "skipped") done.add(k); if (r.status === "failed") fails[k] = (fails[k] || 0) + 1; }
   for (const k in fails) if (fails[k] >= 3) done.add(k);
+  for (const r of (await env.DB.prepare("SELECT key FROM push_log WHERE type='weighin' AND status IN ('sent','skipped')").all()).results) done.add("weighin|" + r.key);
   const pl = {}; for (const r of plans.results) { const v = JSON.parse(r.value); if (v?.bed && hhmm(v.bed)) pl[r.key] = v.bed; }
   const rows = recent.results.map((r) => ({ date: r.date, j: r })), recs = {};
   const modes = modePeriods(Object.fromEntries(modeRows.results.map((r) => [r.key, JSON.parse(r.value)])));
@@ -234,7 +252,7 @@ export async function runPush(env, now = Date.now()) {
         sentThisWeek: (await env.DB.prepare("SELECT COUNT(DISTINCT key) AS n FROM push_log WHERE type='nudge' AND status='sent' AND sent_at > ?").bind(now - 7 * 864e5).first())?.n || 0 }); }
     catch (e) { console.log("nudge", String(e?.message || e)); }
   }
-  const due = duePushes({ now, cfg, today: tj, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done, state: S.state, nudge: ndg });
+  const due = duePushes({ now, cfg, today: tj, acts: acts.results.map((r) => JSON.parse(r.json)), plans: pl, recs, done, state: S.state, nudge: ndg, lastWeigh: lastWeighOf(wRow) });
   const sent = [];
   for (const p of due) {
     if (p.skip) { await env.DB.prepare("INSERT INTO push_log (type, key, status, detail, due_at, sent_at) VALUES (?, ?, 'skipped', ?, ?, ?)").bind(p.type, p.key, p.skip, p.due, now).run(); continue; }

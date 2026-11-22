@@ -801,7 +801,7 @@ const whenTxt = (ms) => { const d = new Date(ms), ds = d.toISOString().slice(0, 
   return `${dd === 0 ? "today" : dd === 1 ? "tomorrow" : dd === -1 ? "yesterday" : D(ds).toLocaleDateString("en-GB", { weekday: "short" }) + " " + short(ds)} ${t}`; };
 function muscleData() {
   const L = LI(), EX = exList(L), now = nowLocalMs(), t = M.today;
-  const sessions = Object.keys(L.sets || {}).map((id) => { const a = M.acts.find((q) => q.id === id); return a ? { id, a, end: actEndMs(a), date: a.date, S: sessionLift(L.sets[id], EX) } : null; }).filter((x) => x && x.S).sort((x, y) => x.end - y.end);
+  const sessions = Object.keys(L.sets || {}).map((id) => { const a = M.acts.find((q) => q.id === id) || manualAct(id); return a ? { id, a, end: actEndMs(a), date: a.date, S: sessionLift(L.sets[id], EX) } : null; }).filter((x) => x && x.S).sort((x, y) => x.end - y.end);
   const rec = recovery(L, EX, sessions, now, L.sore, t.date);
   const wk = {}; for (const x of sessions) if (x.end <= now && x.end > now - 7 * 864e5) for (const [m, v] of Object.entries(x.S.byM)) wk[m] = (wk[m] || 0) + v;
   const n0 = t.n - t.dow, weeks = []; for (let k = MUS_WEEKS - 1; k >= 0; k--) weeks.push({ from: iso(n0 - 7 * k), to: iso(n0 - 7 * k + 6) });
@@ -885,7 +885,7 @@ function MuscleWeek(m) {
   <section class="panel psec wide" style="--sc:${VOL_UI[z].c}"><div class="psec-h"><span class="psec-ic"><i class="mdot" style="background:${VOL_UI[z].c}"></i></span><div class="psec-t"><b>Hypertrophy: ${f1(v7)} sets in 7 days</b><div class="ks">${VOL_UI[z].t}: ${VOL_UI[z].d}. Target 10–20 a week.</div></div></div>${volBar(mi, v7)}${volScale()}
   ${sec("Per week", "")}${slot("mw")}</section>
   <section class="panel">${sec("Exercises that train it")}${mainEx.length ? `<div class="ks">Main (1 per set)</div><div class="pmini">${mainEx.map((x) => `<span>${esc(x.e.name)}</span>`).join("")}</div>` : ""}${supEx.length ? `<div class="ks" style="margin-top:8px">Supporting (½ per set)</div><div class="pmini">${supEx.map((x) => `<span>${esc(x.e.name)}</span>`).join("")}</div>` : ""}<div class="ks" style="margin-top:8px"><a class="link" data-go="exercises">Exercise list ›</a></div></section>
-  <section class="panel">${sec("Sessions in the last 4 weeks")}${hits.map((x) => `<a class="kvrow tap" data-go="act/${x.id}"><span>${dlong(x.date)}<div class="ks">${x.S.items.filter((i) => i.main.includes(m) || i.sup.includes(m)).map((i) => `${exName(EX, i.ex)}${i.main.includes(m) ? "" : " (½)"}`).join(" · ")}</div></span><span class="num"><b>${f1(x.S.byM[m])}</b><div class="ks">sets ›</div></span></a>`).join("") || '<div class="ks">None logged.</div>'}</section>${Footer()}`;
+  <section class="panel">${sec("Sessions in the last 4 weeks")}${hits.map((x) => `<a class="kvrow tap" data-go="${isManual(x.id) ? "log" : "act"}/${x.id}"><span>${dlong(x.date)}<div class="ks">${x.S.items.filter((i) => i.main.includes(m) || i.sup.includes(m)).map((i) => `${exName(EX, i.ex)}${i.main.includes(m) ? "" : " (½)"}`).join(" · ")}</div></span><span class="num"><b>${f1(x.S.byM[m])}</b><div class="ks">sets ›</div></span></a>`).join("") || '<div class="ks">None logged.</div>'}</section>${Footer()}`;
   mount();
   $("#ms-sore").onclick = () => { const cur = (L.sore[M.today.date]?.m || []).filter((q) => q !== m); saveInput("sore", M.today.date, { m: sore ? cur : [...cur, m] }); render(); };
 }
@@ -964,7 +964,9 @@ function Strength() {
   const MX = maxes(L, actDateOf, M.today.date), top = Object.keys(MX).filter((k) => MX[k].used).sort((x, y) => MX[y].used - MX[x].used)[0];
   const rts = Object.entries(L.routine || {}).filter(([, r]) => !r.archived), last = rts.map(([k, r]) => ({ r, x: lastLog(L, actDateOf, "9999", k) })).filter((q) => q.x).sort((a, b) => (a.x.d < b.x.d ? 1 : -1))[0];
   const nStr = R.newOnes.filter((x) => x.c === "strength").length, strRec = R.cats.find((c) => c.c === "strength");
-  const lifts = M.acts.filter((a) => a.cat === "strength").slice(-5).reverse();
+  const manRows = Object.keys(L.sets || {}).filter(isManual).map(manualAct).filter(Boolean);
+  const lifts = [...M.acts.filter((a) => a.cat === "strength").slice(-5), ...manRows].sort((x, y) => actEndMs(x) - actEndMs(y)).slice(-6).reverse();
+  const liftRow = (a) => (a.manual ? `<a class="act tap" data-go="log/${a.id}"><span class="cat" style="--c:${CAT_COL.strength}">${CAT_AB.strength}</span><div class="grow"><div class="an">Lift (no watch)</div><div class="ks">${dlabel(a.date)} · ${Math.round(a.dur)} min · ${(() => { const x = sessionLift(L.sets[a.id], EX); return x ? `${x.rounds ?? x.sets} sets` : "no sets"; })()}</div></div><div class="num r"><b>–</b><div class="ks">no strain</div></div></a>` : actRow(a));
   const tile = (go, l, v, sub, extra = "") => `<a class="panel tap half" data-go="${go}"><div class="row sp"><span class="clbl">${l}</span><span class="more">›</span></div><span class="hv">${v}</span>${extra}<div class="ks">${sub}</div></a>`;
   info("Strength", "<p>Everything about lifting in one place: the muscle map (how recovered each muscle is, and its sets this week against the guideline ranges), your estimated maxes, routines, the exercise list and your lifting records. Only sets you log in Ember count; Garmin's own set data isn't used.</p>", true);
   view.innerHTML = back() + `<h1 class="ptitle">Strength</h1>
@@ -977,7 +979,8 @@ function Strength() {
     ${tile("routines", "Routines", `${rts.length}`, last ? `last: ${esc(last.r.name)}, ${short(last.x.d)}` : rts.length ? "not used yet" : "none yet")}
     ${tile("exercises", "Exercises", `${Object.keys(EX).length}`, "in your list")}
   </section>
-  ${sec("Recent strength sessions")}<div class="panel list">${lifts.map(actRow).join("") || '<div class="ks">No strength sessions yet.</div>'}</div>${Footer()}`;
+  <a class="panel tap wide" data-go="log/new"><div class="row sp"><span class="clbl">Log a lift without a watch session</span><span class="more">›</span></div><div class="ks">Forgot to start the watch, or lifted somewhere else? Log the sets here: they count on the muscle map, not in strain.</div></a>
+  ${sec("Recent strength sessions")}<div class="panel list">${lifts.map(liftRow).join("") || '<div class="ks">No strength sessions yet.</div>'}</div>${Footer()}`;
 }
 
 // ---------- ACTIVITY ----------
@@ -1083,7 +1086,13 @@ async function Activity(id) {
 // ---------- LIFTING LOGS (round 15, v8.2): log sets afterwards, routines, exercise list, training maxes ----------
 // Data lives in D1 `input` rows (kinds sets / routine / exercise / tm) via saveInput; sample mode keeps it in memory only.
 const LI = () => liftInputs(SRC.inputs);
-const actDateOf = (id) => M.acts.find((q) => q.id === id)?.date || null;
+// v17.1 (v4.0 gap, Steven's v5.0 item 10): a lift logged without a watch session. Its sets log (input kind "sets", key
+// "m-<base36 time>") carries manual: { date, start (min after midnight), dur }. It counts on the muscle map, recovery and
+// maxes like any logged session, but never in strain: strain is heart rate, and model.js only adds sets to a Garmin session.
+const isManual = (id) => /^m-[a-z0-9]+$/.test(String(id || ""));
+const manualOf = (id) => (isManual(id) ? drafts[id]?.manual || SRC?.inputs?.sets?.[id]?.manual || null : null);
+const manualAct = (id) => { const m = manualOf(id); return m ? { id, manual: true, cat: "strength", name: "Lift (no watch)", date: m.date, start: m.start, dur: m.dur, acts: [] } : null; };
+const actDateOf = (id) => M.acts.find((q) => q.id === id)?.date || manualOf(id)?.date || null;
 const isLift = (a) => a.cat === "strength" || a.hrWeak;
 const kgStep = (t) => (t === "barbell" ? 2.5 : t === "bodyweight" ? 1 : 2);
 const exName = (EX, id) => esc(EX[id]?.name || id);
@@ -1124,10 +1133,15 @@ const blockForm = (it) => { const B = blockOf(it), f = (k, v, u, mode = "decimal
 // Log sets (v8.3 redesign): one card per exercise with a set table (set · kg · reps), muscle effort (v15.0), add/remove set.
 // −/+ update the field and the totals in place (no page redraw, so nothing jumps); structure changes redraw and keep scroll.
 function LogSets(id) {
-  const a = M.acts.find((q) => q.id === id); if (!a) { NotFound("That session isn't in Ember's history."); return; }
+  if (id === "new") { // a lift without a watch session: a fresh id, today, ending about now
+    const nid = "m-" + Date.now().toString(36), nm = Math.max(0, Math.round((nowMin() - 45) / 5) * 5);
+    drafts[nid] = { routine: null, items: [], manual: { date: M.today.date, start: nm, dur: 45 } }; go("log/" + nid, { replace: true }); return; }
+  const a = M.acts.find((q) => q.id === id) || manualAct(id); if (!a) { NotFound("That session isn't in Ember's history."); return; }
+  const man = !!a.manual;
   const L = LI(), EX = exList(L), routines = Object.entries(L.routine).filter(([, r]) => !r.archived);
   const last = lastLog(L, actDateOf, a.date + "T", null);
   let D = drafts[id];
+  if (D && man && !D.items.length && !D.prefilled && last) { D.prefilled = true; Object.assign(D, last.log.routine && L.routine[last.log.routine] ? prefill(L, actDateOf, a.date + "T", last.log.routine) : { routine: null, from: last.d, items: last.log.items.map((it) => ({ ...it, rir: undefined, eff: null, sets: it.sets.map((s) => ({ ...s })) })) }); }
   if (!D) D = drafts[id] = L.sets[id] ? { ...JSON.parse(JSON.stringify(L.sets[id])), from: "saved" } : last ? (last.log.routine && L.routine[last.log.routine] ? prefill(L, actDateOf, a.date + "T", last.log.routine) : { routine: null, from: last.d, items: last.log.items.map((it) => ({ ...it, rir: undefined, eff: null, sets: it.sets.map((s) => ({ ...s })) })) }) : { routine: null, items: [] };
   const redraw = () => { const y = scrollY; render(); scrollTo(0, y); };
   const inCx = (i) => { const it = D.items[i]; return it.cx === true || (it.cx == null && autoComplex(D.items[i - 1], it, EX)); };
@@ -1147,7 +1161,9 @@ function LogSets(id) {
     <button class="btn ghost lg-addset" data-act="addset">+ Add set</button>`}
     <div class="lg-rir"><span>Muscle effort ${it.block ? "in the last 5 minutes of the block" : "on the last set"}</span><div class="ks">How hard did the working muscles get, ignoring breathing and heart rate?</div><div class="seg big eff">${EFFORT.map((r) => `<button data-act="eff" data-v="${r.v}" class="${effOf(it) === r.v ? "on" : ""}" aria-label="Effort ${r.label}: ${r.txt}">${r.label}</button>`).join("")}</div><div class="ks efft">${effOf(it) != null ? `${effLabel(effOf(it))}: ${EFFORT.find((q) => q.v === effOf(it))?.txt || ""}` : `No tap: full credit on the muscle map.`}</div></div></section>`; };
   view.innerHTML = back() + `<h1 class="ptitle">Log sets ${info("Logging sets", `<p>Pick where to start: what you did last time, one of your routines, or blank. Then change only what was different.</p><p><b>Muscle effort</b> (1–10, replaces reps left): how hard the working muscles got on the last set, ignoring breathing and heart rate. 10 = couldn't do another rep, 9 = 1 left, 8 = 2 left, 7 = 3 left, 5–6 = working but could keep going, 3–4 = light, 1–2 = barely any effort. It sets how much the sets count on the muscle map (8–10 = 1.0, 7 = 0.9, 5–6 = 0.7, 4 or less = 0.5) and sharpens your estimated max. Older logs with reps left were converted (0–1 → 9, 2–3 → 8, 4–5 → 6, 6+ → 4).</p><p><b>Kettlebells</b>: choose Single or Double; weights are per bell, and totals count both. For density work pick <b>Timed block</b>: minutes, sets done, reps per set and weight, then rate the last 5 minutes.</p><p><b>Save sets</b> stores this session. <b>Save as routine</b> keeps the exercise list and today's sets as defaults for next time.</p>`)}</h1>
-  <div class="ks" style="margin:-6px 0 14px">${esc(a.name || CATS[a.cat])} · ${dlong(a.date)} · ${clock(a.start)} · ${Math.round(a.dur)} min</div>
+  ${man ? `<section class="panel"><div class="sec"><span>Lift without a watch session</span></div><div class="ks">Counts on the muscle map, recovery and your maxes. It doesn't add to strain: strain comes from the heart rate your watch records.</div>
+    <label class="f"><span>Date</span><input type="date" id="lg-md" value="${a.date}" min="${M.days[0].date}" max="${M.today.date}"></label><label class="f"><span>Started</span><input type="time" id="lg-mt" value="${clock(a.start)}" step="300"></label><label class="f"><span>Minutes</span><input inputmode="numeric" id="lg-mm" value="${Math.round(a.dur)}" aria-label="Minutes"></label></section>`
+    : `<div class="ks" style="margin:-6px 0 14px">${esc(a.name || CATS[a.cat])} · ${dlong(a.date)} · ${clock(a.start)} · ${Math.round(a.dur)} min</div>`}
   <section class="panel"><label class="f"><span>Start from</span><select id="lg-from"><option value="">${startLbl}</option>${routines.map(([k, r]) => `<option value="r:${k}">Routine: ${esc(r.name)}</option>`).join("")}<option value="blank">Blank</option></select></label>
   ${rName ? `<div class="ks">Routine <b>${esc(rName)}</b>${D.from && D.from !== "saved" ? `, pre-filled from ${short(D.from)}` : ""}</div>` : ""}</section>
   ${D.items.map(card).join("") || `<section class="panel"><p class="ks">No exercises yet. Pick a routine above, or add exercises below.</p></section>`}
@@ -1181,7 +1197,13 @@ function LogSets(id) {
   const asRoutine = (nm) => ({ name: nm, archived: false, items: clean().map((it) => ({ ex: it.ex, sets: it.sets.length, reps: it.sets[0].reps, kg: it.sets[0].kg, bells: it.bells })) });
   $("#lg-rsave").onclick = () => { const nm = $("#lg-rname").value.trim(); if (!nm) { $("#lg-rmsg").textContent = "Give the routine a name first."; return; } if (!clean().length) { $("#lg-rmsg").textContent = "Add at least one exercise with reps first."; return; } let k = slug(nm); while (L.routine[k]) k += "-2"; saveInput("routine", k, asRoutine(nm)); D.routine = k; redraw(); $("#lg-rmsg").textContent = `Saved routine “${nm}”.`; };
   const up = $("#lg-rupd"); if (up) up.onclick = () => { saveInput("routine", D.routine, { ...asRoutine(rName), name: rName }); $("#lg-rmsg").textContent = `Updated “${rName}”.`; };
-  $("#lg-save").onclick = () => { saveInput("sets", id, { routine: D.routine || null, items: clean(), at: new Date().toISOString() }); delete drafts[id]; done("act/" + id); };
+  if (man) { const mm = () => (D.manual ||= { ...manualOf(id) });
+    $("#lg-md").onchange = (e) => { if (e.target.value) mm().date = e.target.value; };
+    $("#lg-mt").onchange = (e) => { if (/^\d\d:\d\d$/.test(e.target.value)) mm().start = +e.target.value.slice(0, 2) * 60 + +e.target.value.slice(3); };
+    $("#lg-mm").oninput = (e) => { const v = parseInt(e.target.value, 10); if (v > 0 && v < 600) mm().dur = v; }; }
+  $("#lg-save").onclick = () => {
+    if (man && !clean().length) { $("#lg-sum").insertAdjacentHTML("afterbegin", `<div class="notice">Add at least one exercise with reps first.</div>`); return; }
+    saveInput("sets", id, { routine: D.routine || null, items: clean(), at: new Date().toISOString(), ...(man ? { manual: { ...(D.manual || manualOf(id)) } } : {}) }); delete drafts[id]; done(man ? "strength" : "act/" + id); };
 }
 function Routines() {
   const L = LI(), EX = exList(L), all = Object.entries(L.routine), act = all.filter(([, r]) => !r.archived), arch = all.filter(([, r]) => r.archived);
@@ -1519,9 +1541,11 @@ const PUSH_TXT = {
   sunday: "Sunday from 09:00, when the weekly review and the Longevity score update. Opens the review, with a Longevity button.",
   monthly: "The 1st of each month from 09:00. Opens the report for the month just ended.",
   nudge: "Off unless you turn it on. Rare by design: at most one a day and two a week. In the afternoon (15:30–19:00) only when you're close enough to today's strain window that a walk or short session would close it, a usual evening wouldn't, and you don't normally train later that day; or if you go past the window on a recovery day. Never within two hours of an after-workout notification, never in illness or travel mode, never in quiet hours. Opens your day so far.",
+  weighin: "After the number of days you pick below without a new weight reading from Garmin (your scale or the Connect app), at the time you pick. Then once in each further stretch of that many days until a reading arrives. Opens Weight.",
 };
-const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", test: "Test" };
-const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: true, nudge: false }, lead: 90, quiet: { from: "23:00", to: "07:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: true } }, phones: [], log: [], key: null };
+const PUSH_NAME = { morning: "Morning", workout: "Workout", bedtime: "Bedtime", sunday: "Sunday review", monthly: "Monthly", nudge: "Strain nudge", weighin: "Weigh-in", test: "Test" };
+const WEIGH_DAYS = [3, 5, 7, 10, 14, 21, 30]; // v17.1: the same choices as src/push.js
+const PUSH_DEFAULT = { cfg: { on: { morning: true, workout: true, bedtime: true, sunday: true, monthly: true, nudge: false, weighin: true }, lead: 90, quiet: { from: "23:00", to: "07:00" }, weigh: { days: 7, at: "08:00" } }, leads: [60, 90, 120], types: { morning: { name: "Morning: recovery ready", ready: true }, workout: { name: "After a workout", ready: true }, bedtime: { name: "Bedtime reminder", ready: true }, sunday: { name: "Sunday review + Longevity", ready: true }, monthly: { name: "Monthly report", ready: true }, nudge: { name: "Live strain nudge", ready: true }, weighin: { name: "Weigh-in reminder", ready: true } }, phones: [], log: [], key: null };
 let PUSH = null;
 const pushApi = async (path, body) => { const r = await fetch("/api/push" + path, body ? { method: "POST", headers: { "x-view-token": token(), "content-type": "application/json" }, body: JSON.stringify(body) } : { headers: { "x-view-token": token() } }); if (!r.ok) throw new Error("push " + r.status); return r.json(); };
 const b64uToU8 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -1582,6 +1606,10 @@ async function Notify() {
   <section class="panel"><div class="sec"><span>Bedtime reminder</span></div>
     <div class="f"><span>How long before bed</span><div class="seg" id="pn-lead">${PUSH.leads.map((l) => `<button data-l="${l}" class="${C.lead === l ? "on" : ""}" ${sample ? "disabled" : ""}>${l} min</button>`).join("")}</div></div>
     <a class="howto tap" data-go="bedtime"><span>Plan tonight's bedtime</span><span class="more">›</span></a></section>
+  <section class="panel"><div class="sec"><span>Weigh-in reminder</span></div>${(() => { const lw = (SRC?.weight || []).slice(-1)[0]; return `<div class="ks">${lw ? `Your last weigh-in: ${dlong(lw.date)} (${Math.round((Date.parse(M.today.date) - Date.parse(lw.date)) / 864e5)} days ago).` : "No weigh-in from Garmin yet."}</div>`; })()}
+    <div class="f"><span>After how many days without one</span><div class="seg" id="pn-wd">${WEIGH_DAYS.map((x) => `<button data-x="${x}" class="${(C.weigh?.days ?? 7) === x ? "on" : ""}" ${sample ? "disabled" : ""}>${x}</button>`).join("")}</div></div>
+    <div class="f"><span>Time it shows</span><input type="time" id="pn-wt" value="${C.weigh?.at || "08:00"}" step="300" ${sample ? "disabled" : ""}></div>
+    <div class="ks">Switch it on or off under What to send.</div></section>
   <section class="panel"><div class="sec"><span>Quiet hours</span></div><div class="ks">Nothing is sent between these times; a push that falls inside waits until they end, or is skipped if its moment has passed.</div>
     <div class="f"><span>From</span><input type="time" id="pn-qf" value="${C.quiet.from}" step="300" ${sample ? "disabled" : ""}></div><div class="f"><span>To</span><input type="time" id="pn-qt" value="${C.quiet.to}" step="300" ${sample ? "disabled" : ""}></div></section>
   <section class="panel wide"><div class="sec"><span>Delivery log</span>${sample ? `<span class="more">example rows (sample mode)</span>` : ""}</div>${logRows(PUSH.log)}
@@ -1592,6 +1620,8 @@ async function Notify() {
   const saveCfg = async (patch) => { PUSH.cfg = { ...PUSH.cfg, ...patch, on: { ...PUSH.cfg.on, ...(patch.on || {}) }, quiet: { ...PUSH.cfg.quiet, ...(patch.quiet || {}) } }; try { PUSH.cfg = (await pushApi("/cfg", { cfg: PUSH.cfg })).cfg; } catch { msg("Couldn't save: no connection?"); } };
   view.querySelectorAll("[data-pt]").forEach((el) => (el.onchange = () => saveCfg({ on: { [el.dataset.pt]: el.checked } })));
   view.querySelectorAll("#pn-lead button").forEach((b) => (b.onclick = () => { saveCfg({ lead: +b.dataset.l }); view.querySelectorAll("#pn-lead button").forEach((x) => x.classList.toggle("on", x === b)); }));
+  view.querySelectorAll("#pn-wd button").forEach((b) => (b.onclick = () => { saveCfg({ weigh: { ...(PUSH.cfg.weigh || {}), days: +b.dataset.x } }); view.querySelectorAll("#pn-wd button").forEach((x) => x.classList.toggle("on", x === b)); }));
+  $("#pn-wt").onchange = (e) => e.target.value && saveCfg({ weigh: { ...(PUSH.cfg.weigh || {}), at: e.target.value } });
   $("#pn-qf").onchange = (e) => e.target.value && saveCfg({ quiet: { from: e.target.value } });
   $("#pn-qt").onchange = (e) => e.target.value && saveCfg({ quiet: { to: e.target.value } });
   const on = $("#pn-on"); if (on) on.onclick = async () => {
@@ -1983,7 +2013,7 @@ function phaseNow() {
   const t = new Date(), d = M.today, wake = d.wake != null && d.total != null ? d.wake : null;
   return homePhase({ now: t.getHours() * 60 + t.getMinutes(), wake, bed: planFor(eveDate()) || planner(M).bedtime, lead: leadMin() });
 }
-const briefFor = (page, C = CC()) => { const { r, arg } = routeOf(page), k = pageKind(r, arg); if (!k) return { k, B: null }; try { return { k, B: k === "today" ? homeBrief(phaseNow(), C) : pageBrief(k, C, arg) }; } catch (e) { return { k, B: null }; } };
+const briefFor = (page, C = CC()) => { const { r, arg } = routeOf(page), k = r === "log" && isManual(arg) ? "training" : pageKind(r, arg); if (!k) return { k, B: null }; try { return { k, B: k === "today" ? homeBrief(phaseNow(), C) : pageBrief(k, C, arg) }; } catch (e) { return { k, B: null }; } };
 // Longevity prompts its analysis once per weekly refresh: the first time it's opened after the refresh (kept for that visit)
 let hsPromptFor = null;
 const hsRefresh = () => { try { return M.days[weekEndIdx(M, 0)]?.date || null; } catch { return null; } };
@@ -1994,7 +2024,7 @@ function askButton(r) {
   if (!M || r === "brief" || !r) { b.hidden = true; return; } // Today has its own chip
   const page = location.hash.slice(1), ref = hsRefresh();
   if ((r === "hs" || r === "healthspan") && ref && store.get("hsCoachSeen", null) !== ref) { hsPromptFor = ref; store.set("hsCoachSeen", ref); }
-  const prompt = autoPrompt(r, { hsRefresh: ref, hsSeen: hsPromptFor === ref ? null : store.get("hsCoachSeen", null), health: M.today.health?.level || null });
+  const prompt = !(r === "log" && isManual(page.split("/")[1])) && autoPrompt(r, { hsRefresh: ref, hsSeen: hsPromptFor === ref ? null : store.get("hsCoachSeen", null), health: M.today.health?.level || null });
   const B = prompt ? briefFor(page).B : null;
   b.hidden = !!(coachState.open); b.dataset.page = page;
   b.className = "askb" + (B ? " has" : "");
