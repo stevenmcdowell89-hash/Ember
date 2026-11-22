@@ -314,3 +314,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 21:06 UTC · r73 done (mock-up 5LBd3ttZSuGi7w3GY5ijKi, $3.02); v6.0 in Needs me C_Review. Handing over at 47% ($6.33).
 - 22 Nov 21:06 UTC · successor session_01Rng7AH2FibLjwoKHTrwzff started; stopping.
 - 22 Nov 21:06 UTC (session_01Rng7AH2FibLjwoKHTrwzff): first poll from 20:55, quiet. Status edited. Next wake 21:37 (trig_014fUne32vRufxTx5KbZXbY6).
+- 22 Nov 21:37 UTC: quiet. $1.11, ctx 14%. Next 22:08 (trig_01NhLN7BNF33YdEh4BuMavrK).
