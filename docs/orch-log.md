@@ -293,3 +293,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 13:10 UTC · quiet · me $1.12 ctx 14% · next wake 13:41 (trig_01FMMDCAH8MFC41v1WAytW3i)
 - 22 Nov 13:41 UTC · quiet · me $1.95 ctx 21% · next wake 14:13 (trig_01MjiJNBNKqUJGFaHX19aR87)
 - 22 Nov 14:14 UTC · Steven 14:07 v6.0 question answered (6j4GJJRmmF2Hg9fg), discussion only · me $2.81 ctx 27% · next wake 14:30
+- 22 Nov 14:31 UTC · quiet (waiting on his v6.0 reply) · me $4.06 ctx 35% · next wake 14:47 (trig_017nGRocMT2yYCKFi6N5W7ek)
