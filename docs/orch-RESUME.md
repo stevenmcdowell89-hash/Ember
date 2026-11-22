@@ -2,6 +2,15 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 22 Nov 2026 23:50 UTC (session_01Rng7AFqNrVnR4L9QxGDsew, depth 6 of 8; latest)
+
+- **Live: v18.3 · build 2026-11-22 23:43** (real-data check PASSED 23:47; Sitting card shows 2 days, backfills ~96 days/day to Jan 2025). v18.0-v18.3 = the whole v6.0 build.
+- **r74 DONE** ($13.51 measured): hand-back 6j4MHP3XPf76rmX8 on 6j4FJJpVV4fpvRw8 (Needs me, C_Test), screens https://claude.ai/artifact/NM6Q5rKdYCz9zpDWEqoG49, docs/handovers/HANDOVER-r74.md. My follow-up 6j4MHhRFwMxfmQQg (real-data check + measured cost). Open question to him in the hand-back: two "exercise minutes" (Movement zone minutes vs plan session length) - one number?
+- v2 dailysummaries probe: no sedentary field, so sitting history only via the per-day backfill.
+- **Workers running:** none. **Waiting on Steven:** v6.0 test; v3.0 close.
+- Status 6j37XWqgHchH4Cvg updated 23:50. Pending wake **trig_01A5CpfSbPvR6QDJk9dZwg5V 07:05 London** (23:55 one disabled). At 07:05: poll from 23:40 UTC; check the morning coach push (~08:30) and report.
+- Me $5.06, ctx 27%.
+
 ## State 22 Nov 2026 23:24 UTC (session_01Rng7AFqNrVnR4L9QxGDsew, depth 6 of 8, first poll)
 
 - Took over from session_01Rng7AH2FibLjwoKHTrwzff. Sent r74 my id. Depth 6 of 8: I may start ONE successor (depth 7); that one must ask Steven instead.
