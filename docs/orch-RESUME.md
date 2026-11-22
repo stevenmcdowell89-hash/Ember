@@ -7,6 +7,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Took over from session_01Rng7AH2FibLjwoKHTrwzff. Sent r74 my id. Depth 6 of 8: I may start ONE successor (depth 7); that one must ask Steven instead.
 - **Steven 23:21 on v6.0 (6j4M9JpjV8RP5j2g): "What do you mean exactly as the mockup draws it? It was entirely text, no graphs or anything. So I hope you don't mean exactly as the mockup draws it".** Replied 6j4M9hWvRvGrcM4g: mock-up = layout only; moved cards keep charts; every new page gets real principle-3 charts. Relayed to r74 (priority now).
 - r74 had asked my predecessor to deploy round 1 (v18.0 · build 2026-11-22 23:21, commit 061ec2a). I OK'd it conditionally: deploy only once every new page has proper charts; then tell me; I run the real-data live.cjs check.
+- 23:31 r74 DEPLOYED round 1: **v18.0 · build 2026-11-22 23:29** (d40bdf8), charts on every new page. 23:35 my real-data check PASSED (live.cjs 412/800/1280 + tour of #life #move #heart #stressp #body #habits #sleep #tweek #lweek #training; no errors, no overflow). Nit sent: Movement exercise chart label crowds x-axis. r74 now on round 2 (Sunday pushes, monthly halves); asks before deploy. Status updated. Me $1.51, ctx 15%.
 - Status comment rewritten. Pending wake trig_01A1eaVhmZUAaQiMvWx99dKN (23:39 UTC). After that, next wake 07:05 London (worker messages wake me anyway).
 
 ## HANDOVER 22 Nov 2026 23:23 UTC (session_01Rng7AH2FibLjwoKHTrwzff at 43% context, depth 5 of 8; START HERE)
