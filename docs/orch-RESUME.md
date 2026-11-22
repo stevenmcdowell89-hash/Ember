@@ -2,7 +2,7 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
-## HANDOVER 22 Nov 2026 18:17 UTC (session_01Rng7AFgjSczdFzsybWfJ8c at 46% context, depth 3 of 8; START HERE)
+## HANDOVER 22 Nov 2026 18:17 UTC (session_01Rng7AFgjSczdFzsybWfJ8c at 46% context, depth 3 of 8; successor session_01Rng7AG6yhgt3r1WrWvL8n2; START HERE)
 
 - **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). No deploys this session.
 - **Workers running:** none.
