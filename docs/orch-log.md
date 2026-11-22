@@ -278,3 +278,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 09:15 UTC · r70 'live' v17.1 (4f86903d) · real-data check passed 412/800/1280 · coach dry 18-22 Nov: no 'worth testing', yellow not 'low' · posted on task; told r70 to hand back
 - 22 Nov 09:16 UTC · r70 handed back (6j4CpRhFxfQw8Gqg; v5.0 Needs me C_Test) · r70 $12.04, me $1.87, ctx 15% · no workers · next wake 09:46
 - 22 Nov 09:47 UTC · quiet (no Steven comments since 08:39) · me $2.19 ctx 16% · next wake 10:17 (trig_01Ktu339HdkoYJ5d9pzYpJFm)
+- 22 Nov 10:18 UTC · quiet · me $3.06 ctx 23% · next wake 10:48 (trig_01F2wyESGHLMZLktKTd85NVr)
