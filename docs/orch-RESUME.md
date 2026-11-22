@@ -8,7 +8,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Workers running: none. Waiting on Steven: v6.0 A/B + Sleep placement (build nothing until his OK), v17.2 test (v5.0), v3.0 close.
 - get_session: used_tokens 0, no cost yet.
 - 15:38 poll: quiet. Me $1.01, ctx 14%.
-- Pending wake: trig_01PZHdD8zoe4stV1G9iqUXZ7 (16:09 UTC).
+- 16:10 poll: quiet. Me $1.89, ctx 20%.
+- Pending wake: trig_01Etp12jKTYuXPoePxXpMRut (16:41 UTC).
 
 ## HANDOVER 22 Nov 2026 15:21 UTC (session_01Rng7AEhGuhNdTPXf8NW7yC at 48% context, depth 2 of 8; START HERE)
 
