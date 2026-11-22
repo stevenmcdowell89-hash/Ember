@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.2 · build 2026-11-22 23:36";
+const BUILD = "v18.3 · build 2026-11-22 23:41";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -2543,10 +2543,18 @@ function Movement() {
   charts.mvEx = (w) => chart({ w, x: EW.map((q) => q.from), h: 190, unit: "min/week", fmt: f0, yMin: 0, xticks: 4, xfmt: (s, f) => (f ? "Week of " + short(s) : short(s)),
     series: [{ v: EW.map((q) => q.ex), c: COL.orange, label: "Exercise minutes", bars: true, fmt: f0 }], bands: [{ lo: WHO_BAND[0], hi: WHO_BAND[1], c: COL.green, label: "150–300" }], you: EW.length - 1, youLabel: "so far",
     caption: "Bars: exercise minutes each week (Sunday to Saturday), last 12 weeks. Green band: the WHO guideline, 150–300 min a week. Ringed: this week so far." });
+  // v18.3 sitting: Garmin's sedentary time (awake and not moving: sitting, but also standing still), finished days only
+  const sd = d30.filter((q) => q.date !== d.date), sed30 = avgOf(sd, (q) => q.sedMin), nSed = sd.filter((q) => q.sedMin != null).length, Bs = normalBand(M.days.slice(-91, -1).map((q) => q.sedMin));
+  if (nSed >= 2) charts.mvSd = (w) => chart({ w, x: sd.map((q) => q.date), h: 170, unit: "hours", fmt: (v) => hmL(v), yfmt: (v) => f0(v / 60) + "h", yMin: 0, ystep: 240, xticks: 4,
+    series: [{ v: sd.map((q) => q.sedMin), c: COL.muted, label: "Sedentary", bars: true, fmt: (v) => hmL(v) }], bands: Bs ? [{ lo: Bs[0], hi: Bs[1], c: COL.green, label: "your normal" }] : [], avg: Bs ? undefined : sed30, you: sd.length - 1, youLabel: "yesterday", onPick: (i) => go("day/" + sd[i].date),
+    caption: `Bars: Garmin's sedentary time each finished day, last 30 days. ${Bs ? "Shaded: your normal, the middle half of your last 90 days." : "Dashed: your average so far (your normal needs a few more weeks of days)."}` });
+  const sedCard = `<section class="panel wide">${sec("Sitting", info("Sitting (Garmin's sedentary time)", "<p>Garmin splits every day into sleeping, sedentary, active and highly active time; they add up to 24 hours. Sedentary is awake time when you're barely moving: sitting, but also standing still, so it reads higher than sitting alone. That's why it's shown against your own normal rather than the 8-hour sitting line from studies.</p><p>What helps: break long sits every 30–60 minutes with a few minutes of walking. Garmin only started being read for this on 22 Nov 2026; older days fill in over the next week or so (one day per sync).</p>"))}
+    ${nSed ? `<span class="hv sm">${hmL(sed30)}<small>a day, ${nSed} day${nSed === 1 ? "" : "s"}</small></span><div class="ks">${Bs ? `your normal ${hmL(Bs[0])}–${hmL(Bs[1])} · ${toneTag(bandTone(sed30, Bs, "down"), sed30 > Bs[1] ? "above normal" : sed30 < Bs[0] ? "below normal" : "normal")} · ` : ""}Garmin's sedentary time · active ${hmL(avgOf(sd, (q) => q.activeMin))} · highly active ${hmL(avgOf(sd, (q) => q.hiActiveMin))} a day</div>${nSed >= 2 ? slot("mvSd") : ""}` : `<div class="ks">No days yet: Garmin's sedentary time is read from 22 Nov 2026 and older days fill in over the next week.</div>`}</section>`;
   secPage("Movement", "", `
   <a class="panel tap wide" data-go="m/steps">${sec("Steps", more("›"))}<span class="hv sm">${f0(st30)}<small>a day, 30 days</small></span><div class="ks">target ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))} · today ${f0(d.steps)}</div>${slot("mvSt")}</a>
   <section class="panel wide">${sec("Exercise minutes", info("Exercise minutes", `<p>Minutes your heart rate spent in your zones 1–5 during recorded sessions, with zone 4–5 minutes counted twice: the WHO counts one vigorous minute as two moderate ones. The WHO guideline for adults is 150–300 moderate minutes a week (or the vigorous equivalent); more is fine.</p><p>This is Ember's own count from your sessions' heart rate, not Garmin's intensity minutes (which were 0 on most recent days). Walks only count where your heart rate reached zone 1. Your plan's "Exercise minutes" piece is different: it counts the whole length of each session.</p>`))}
-    <span class="hv sm">${f0(prev.ex)}<small>min last week</small></span><div class="ks">WHO 150–300 · ${toneTag(exTone(prev.ex), prev.ex >= WHO_BAND[0] ? (prev.ex > WHO_BAND[1] ? "above the band" : "in the band") : prev.ex >= 75 ? "half way" : "low")} · ${prev.active} active day${prev.active === 1 ? "" : "s"} · this week so far ${f0(cur.ex)}</div>${slot("mvEx")}</section>`,
+    <span class="hv sm">${f0(prev.ex)}<small>min last week</small></span><div class="ks">WHO 150–300 · ${toneTag(exTone(prev.ex), prev.ex >= WHO_BAND[0] ? (prev.ex > WHO_BAND[1] ? "above the band" : "in the band") : prev.ex >= 75 ? "half way" : "low")} · ${prev.active} active day${prev.active === 1 ? "" : "s"} · this week so far ${f0(cur.ex)}</div>${slot("mvEx")}</section>
+  ${sedCard}`,
   `<p>How much you move: steps against Longevity's 8,000 a day (the same target everywhere in Ember), and weekly exercise minutes against the WHO guideline.</p>`);
 }
 function Heart() {

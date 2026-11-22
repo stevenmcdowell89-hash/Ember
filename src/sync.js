@@ -81,6 +81,18 @@ async function mergeDays(env, patches) {
 export const getMeta = async (env, k, d = null) => { const r = await env.DB.prepare("SELECT value FROM meta WHERE key=?").bind(k).first(); return r ? JSON.parse(r.value) : d; };
 export const setMeta = (env, k, v) => env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind(k, JSON.stringify(v)).run();
 
+// v18.3 (r74, Steven's v6.0 sitting check): Garmin's per-day summary carries sedentary / active / highly active / sleeping
+// seconds (they add up to the whole day). The bulk v2 list may not, so the sync reads the single-day summary: today every
+// run, yesterday once a day, and one older day per run going back (cursor bf_sed). Read-only on Garmin; stored in the day
+// row's JSON like every other field (no schema change).
+const SUMMARY = (d) => `/usersummary-service/usersummary/daily?calendarDate=${d}`;
+export function fromSummary(x) {
+  if (!x || x.sedentarySeconds == null) return null;
+  const m = (v) => (v == null ? null : Math.round(v / 60));
+  return { sedMin: m(x.sedentarySeconds), activeMin: m(x.activeSeconds), hiActiveMin: m(x.highlyActiveSeconds), gSleepMin: m(x.sleepingSeconds), sedFullDay: x.durationInMilliseconds === 86400000 };
+}
+async function syncSummary(g, env, date) { const x = await g.safe(SUMMARY(date)), r = fromSummary(x); if (r) await mergeDays(env, { [date]: r }); return !!r; }
+
 // ---------- sync units ----------
 async function syncDays(g, env, start, end) {
   const [daily, hrv, sleep, bb] = await Promise.all([
@@ -222,6 +234,8 @@ export async function runSync(env, { reason = "cron" } = {}) {
   log.recent = await syncDays(g, env, addDays(today, -6), today);
   log.acts = (await syncActs(g, env, 0, 30)).n;
   log.intraday = await syncIntraday(g, env, [today, addDays(today, -1)], zones);
+  // 1a. v18.3 sitting time: today every run, yesterday once a day (it finishes after midnight)
+  try { log.sed = await syncSummary(g, env, today); if ((await getMeta(env, "sed_y")) !== today && (await syncSummary(g, env, addDays(today, -1)))) await setMeta(env, "sed_y", today); } catch (e) { g.errors.push("sed " + e.message); }
   // 1b. streams for recent activities that don't have one yet (3 per run at most)
   try {
     const { results } = await env.DB.prepare("SELECT a.id FROM act a LEFT JOIN act_stream s ON s.id = a.id WHERE s.id IS NULL ORDER BY a.start_local DESC LIMIT 3").all();
@@ -245,6 +259,9 @@ export async function runSync(env, { reason = "cron" } = {}) {
   let bfDay = await getMeta(env, "bf_day", addDays(today, -7)); const dayCap = g.calls + 16;
   while (bfDay >= HISTORY_START && g.calls + 4 <= dayCap && !g.limited) { const s = addDays(bfDay, -27) < HISTORY_START ? HISTORY_START : addDays(bfDay, -27); const e0 = g.errors.length; await syncDays(g, env, s, bfDay); if (g.errors.length > e0) break; bfDay = addDays(s, -1); if (Date.now() - t0 > 20e3) break; }
   await setMeta(env, "bf_day", bfDay);
+  // v18.3: one older day of sitting time per run, newest first (about 96 days a day of runs)
+  let bfSed = await getMeta(env, "bf_sed", addDays(today, -2));
+  if (bfSed >= HISTORY_START && g.calls < BUDGET - 1 && !g.limited) { const e0 = g.errors.length; await syncSummary(g, env, bfSed); if (g.errors.length === e0) { bfSed = addDays(bfSed, -1); await setMeta(env, "bf_sed", bfSed); } }
   let bfHr = await getMeta(env, "bf_hr", addDays(today, -2)); const hrStop = addDays(today, -400);
   while (bfHr >= hrStop && g.calls + 4 <= BUDGET - 1 && !g.limited) { const ds = [bfHr, addDays(bfHr, -1), addDays(bfHr, -2), addDays(bfHr, -3)].filter((d) => d >= hrStop); const e0 = g.errors.length; await syncIntraday(g, env, ds, zones); if (g.errors.length > e0) break; bfHr = addDays(ds[ds.length - 1], -1); if (Date.now() - t0 > 20e3) break; }
   await setMeta(env, "bf_hr", bfHr);
@@ -320,6 +337,7 @@ export async function actStream(env, id, g = null) {
 // Round 17 probe: does Garmin return Move IQ auto-detected events for a date? Read-only, nothing stored.
 // Round 20: Garmin Training Readiness probe (single date, and a date range if Garmin serves one). Read-only, nothing stored.
 export const EVENT_PATHS = { daily: (d) => `/wellness-service/wellness/dailyEvents?calendarDate=${d}`, summary: (d) => `/usersummary-service/usersummary/daily?calendarDate=${d}`,
+  v2: (d, e) => `/usersummary-service/v2/dailysummaries?startDate=${d}&endDate=${e || d}`, // v18.3: does the bulk list carry sedentary time?
   tr: (d) => `/metrics-service/metrics/trainingreadiness/${d}`, trRange: (d, e) => `/metrics-service/metrics/trainingreadiness/${d}/${e}` };
 export async function dailyEvents(env, date, which = "daily", end = null) {
   const g = new Garmin(env), f = EVENT_PATHS[which] || EVENT_PATHS.daily;

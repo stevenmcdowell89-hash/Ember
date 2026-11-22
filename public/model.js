@@ -50,7 +50,7 @@ export function fromGarmin(raw) {
       rhr: x.rhr != null && x.rhr >= 30 && x.rhr <= 100 ? x.rhr : null, steps: x.steps ?? null, stepGoal: x.stepGoal ?? null, stress: x.stress ?? null,
       stressLowMin: x.stressLowMin, stressMedMin: x.stressMedMin, stressHighMin: x.stressHighMin, restMin: x.restMin,
       bbHigh: x.bbHigh ?? null, bbLow: x.bbLow ?? null, bbLatest: x.bbLatest ?? null, bbCharged: x.bbCharged ?? null, bbDrained: x.bbDrained ?? null,
-      resp: x.sResp ?? x.resp ?? null, kcal: x.kcal, kcalActive: x.kcalActive, imMod: x.imMod, imVig: x.imVig, imGoal: x.imGoal, floors: x.floors,
+      resp: x.sResp ?? x.resp ?? null, kcal: x.kcal, kcalActive: x.kcalActive, imMod: x.imMod, imVig: x.imVig, imGoal: x.imGoal, floors: x.floors, sedMin: x.sedMin ?? null, activeMin: x.activeMin ?? null, hiActiveMin: x.hiActiveMin ?? null,
       strain: x.strain ?? null, strainT: x.strainT ?? null, hrEnd: x.hrEnd ?? null, strainCurve: x.strainCurve || null, stressMax: x.stressMax, activityStressMin: x.activityStressMin,
       sQ: x.sQ || null, sAwakeCount: x.sAwakeCount, sRespLo: x.sRespLo, sRespHi: x.sRespHi, sStress: x.sStress, sHR: x.sHR, sFeedback: x.sFeedback, align: x.align || null,
       spo2: x.spo2 ?? null, hrv5mHigh: x.hrv5mHigh, bbPts: x.bbPts || [], bbEv: x.bbEv || [], checkin: null, acts: [] };
@@ -99,7 +99,7 @@ export function sampleData(todayN, nDays = 365) {
     d.mid = (onset + wake) / 2; d.sQ = { duration: total > 420 ? "EXCELLENT" : "FAIR", stress: "GOOD", awake: "GOOD", restless: "GOOD" }; d.sHR = d.rhr + 4; d.sStress = 15; d.sRespLo = 9; d.sRespHi = 18; d.sAwakeCount = 1;
     const T0 = n * 1440; d.bbPts = [[T0 * 6e4, d.bbLow + 4], [(T0 + wake) * 6e4, bbHigh], [(T0 + 780) * 6e4, Math.round((bbHigh + d.bbLow) / 2 + 8)], [(T0 + 1140) * 6e4, d.bbLow + 12], [(T0 + 1300) * 6e4, d.bbLow]];
     d.bbEv = [{ type: "SLEEP", start: iso(n - 1) + "T" + new Date(((onset + 1440) % 1440) * 6e4).toISOString().slice(11, 19), offMin: 0, dur: wake - onset, impact: bbHigh - d.bbLow - 4, fb: "NONE" }, ...(r() < 0.4 ? [{ type: "STRESS", start: d.date + "T14:10:00", offMin: 0, dur: 35, impact: -6, fb: "NONE" }] : [])];
-    d.stressHighMin = Math.round(clamp(30 + gauss(r) * 15, 0, 200)); d.stressMedMin = Math.round(clamp(110 + gauss(r) * 30, 0, 400)); d.stressLowMin = Math.round(clamp(260 + gauss(r) * 50, 0, 600)); d.restMin = Math.round(clamp(500 + gauss(r) * 40, 300, 700));
+    d.stressHighMin = Math.round(clamp(30 + gauss(r) * 15, 0, 200)); d.sedMin = Math.round(clamp(800 + gauss(r) * 60, 500, 1000)); d.activeMin = Math.round(clamp(110 + gauss(r) * 30, 20, 300)); d.hiActiveMin = Math.round(clamp(40 + gauss(r) * 20, 0, 200)); d.stressMedMin = Math.round(clamp(110 + gauss(r) * 30, 0, 400)); d.stressLowMin = Math.round(clamp(260 + gauss(r) * 50, 0, 600)); d.restMin = Math.round(clamp(500 + gauss(r) * 40, 300, 700));
     if (recent > 0 && r() > 0.5) { const c = (b) => Math.round(clamp(b + gauss(r) * 0.7 - (recent <= 3 ? 0.8 : 0), 1, 5)); d.checkin = { energy: c(3.6), soreness: c(3.4) }; }
     const plan = { 1: ["strength"], 2: ["padel"], 3: ["strength"], 4: ["run"], 5: ["padel"], 6: ["padel", "walk"], 0: ["run"] }[dow];
     plan.forEach((cat, k) => {

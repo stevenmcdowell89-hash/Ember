@@ -730,3 +730,10 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   sleep midpoint on the nights ending Sat and Sun minus the week's weeknights (`weekendShift`), 12 weekend bars against an
   under-1-h band (social jet lag, Roenneberg 2012). Lifestyle week also gains exercise minutes, high stress and recharge rows.
   Movement's exercise headline is last full week (this week so far beside it). Chart "you" labels stay clear of the x-axis.
+- 2026-11-22 (round 74, **v18.3: sitting time**). The probe (read-only, 21 Nov) showed Garmin's single-day summary carries
+  sedentary / active / highly active / sleeping seconds (they sum to 24 h). The sync now reads it (`fromSummary`,
+  `/usersummary-service/usersummary/daily`): today every run, yesterday once a day, one older day per run back to 2025-01-01
+  (cursor `bf_sed`), stored in the day row JSON (`sedMin`, `activeMin`, `hiActiveMin`, `gSleepMin`; no schema change).
+  Movement › Sitting: 30 finished days against your normal (dashed avg until there are enough days). Garmin limit: its
+  intensity minutes were 0 on 21 Nov despite 48 min "highly active", which is why Ember counts zone minutes itself.
+  `/api/events?which=v2` probes whether the bulk v2 list carries sedentary time too.
