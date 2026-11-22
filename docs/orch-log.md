@@ -319,3 +319,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 22:41 UTC: quiet. $2.91, ctx 28%. Next 23:12 (trig_01Jo93EFivxckgk53suy39gW).
 - 22 Nov 23:13 UTC: Steven 22:59 build OK on v6.0. Started r74 build worker session_01Rng7AH4UAgeWVFnPMRsM7n. $3.88, ctx 35%. Next 23:30.
 - 22 Nov 23:23 UTC: Check now: quiet, r74 running. Handing over at 43% ($5.59).
+- 22 Nov 23:24 UTC: new orch session_01Rng7AFqNrVnR4L9QxGDsew. Steven 23:21 asked about 'exactly as mock-up'; replied (layout only, real charts). r74 round-1 deploy OK'd on condition charts are in. Next 23:39.
