@@ -12,6 +12,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 18:14 r78 asked to deploy 96ae898 (31 -> 111 exercises, cable type, find box); I verified the 31 old entries unchanged and OK'd. Waiting for "r78 deployed".
 - 18:16 **v18.7 · build 2026-11-23 18:14 live** (3d1e2e3; search label "Search"). 18:20 my real-data check PASSED (live.cjs 3 widths; #exercises Search filters; log picker 6 groups incl Cable; only the existing /api/patterns POST). Told r78 to hand back + "r78 done" with cost. Status updated 18:20 (shows v18.7). Pending wake 18:25 still set.
 - 18:19 **r78 DONE ($4.04 measured, + small research subagent)**: hand-back 6j4X6m3Jf8552H78 (screens https://claude.ai/artifact/Myri78p668Lc4hSSHc6NF7), task 6j4X4CH5x8hHRvgg in Needs me C_Test; my check comment 6j4X6pmcX84V27X8. HANDOVER-r78.md ab7854b. Workers: none. Status updated. Me $1.85, ctx 17%. Pending wake trig_014JVG51jcanDPuJr3JJGYEx 18:25 UTC.
+- 18:26 poll: quiet (only bot comments). Status updated. Me $2.78, ctx 19%. Pending wake trig_01KidVbe4ctST4RVci2rnWD4 18:57 UTC (30-min gaps now).
 
 ## HANDOVER 23 Nov 2026 13:58 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9 at 43% context, depth 7 of 8; START HERE)
 
