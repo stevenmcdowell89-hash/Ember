@@ -8,7 +8,7 @@
 // (dropped); obliques → abs. A muscle that only braces isometrically is left out. His own edits (an `exercise` input with
 // the same key, edited: true) always win over these defaults.
 // A main muscle gets 1 set per set done, a supporting muscle ½ (Pelland et al. 2024: indirect sets fit best at half).
-// size: compound or isolation (strain). type: barbell / dumbbell / kb / bodyweight / machine. kb takes a bell count.
+// size: compound or isolation (strain). type: barbell / dumbbell / kb / bodyweight / cable / machine. kb takes a bell count.
 // ballistic: swings, cleans, snatches and clean & press, where heart rate already sees much of the cost (STRAIN-4 discount).
 const E = (name, main, sup, size, type, ballistic = false) => ({ name, main, sup, size, type, ballistic });
 export const EXERCISES = {
@@ -43,6 +43,93 @@ export const EXERCISES = {
   "kb-row": E("KB row", ["back", "traps", "rear-delts"], ["biceps", "forearms"], "compound", "kb"),
   "kb-tgu": E("KB Turkish get-up", ["abs", "glutes", "front-delts"], ["quads", "hamstrings", "triceps", "side-delts", "traps"], "compound", "kb"),
   "kb-carry": E("KB farmer's carry (reps = metres)", ["forearms", "traps"], ["abs", "glutes"], "compound", "kb"),
+  // v18.7 (r78): the bigger list. Same method and sources as above; per-exercise notes in docs/research/exercise-muscles.md.
+  // Legs and hips
+  "bulgarian-split-squat": E("Bulgarian split squat", ["quads", "glutes"], [], "compound", "dumbbell"),
+  "lunge": E("Lunge (forward, reverse or walking)", ["quads", "glutes"], [], "compound", "dumbbell"),
+  "step-up": E("Step-up", ["quads", "glutes"], [], "compound", "dumbbell"),
+  "db-goblet": E("Dumbbell goblet squat", ["quads", "glutes"], ["calves"], "compound", "dumbbell"),
+  "db-rdl": E("Dumbbell Romanian deadlift", ["glutes", "hamstrings"], ["traps", "forearms"], "compound", "dumbbell"),
+  "sl-rdl": E("Single-leg Romanian deadlift", ["glutes", "hamstrings"], ["forearms"], "compound", "dumbbell"),
+  "sumo-deadlift": E("Sumo deadlift", ["glutes"], ["quads", "hamstrings", "traps", "forearms"], "compound", "barbell"),
+  "trap-bar-deadlift": E("Trap-bar deadlift", ["quads", "glutes"], ["hamstrings", "traps", "forearms"], "compound", "barbell"),
+  "good-morning": E("Good morning", ["hamstrings", "glutes"], [], "compound", "barbell"),
+  "hip-thrust": E("Hip thrust", ["glutes"], [], "compound", "barbell"),
+  "glute-bridge": E("Glute bridge", ["glutes"], [], "compound", "bodyweight"),
+  "bw-squat": E("Bodyweight squat", ["quads", "glutes"], [], "compound", "bodyweight"),
+  "pistol-squat": E("Pistol squat", ["quads", "glutes"], [], "compound", "bodyweight"),
+  "wall-sit": E("Wall sit (reps = seconds)", ["quads"], [], "isolation", "bodyweight"),
+  "nordic-curl": E("Nordic hamstring curl", ["hamstrings"], [], "isolation", "bodyweight"),
+  "back-extension": E("Back extension (45° or flat)", ["glutes", "hamstrings"], [], "compound", "bodyweight"),
+  "sl-calf-raise": E("Single-leg calf raise", ["calves"], [], "isolation", "bodyweight"),
+  "hack-squat": E("Hack squat", ["quads", "glutes"], [], "compound", "machine"),
+  "leg-extension": E("Leg extension", ["quads"], [], "isolation", "machine"),
+  "leg-curl": E("Leg curl (lying or seated)", ["hamstrings"], [], "isolation", "machine"),
+  "calf-raise": E("Standing calf raise", ["calves"], [], "isolation", "machine"),
+  "seated-calf-raise": E("Seated calf raise", ["calves"], [], "isolation", "machine"),
+  "hip-abduction": E("Hip abduction", ["glutes"], [], "isolation", "machine"),
+  "cable-kickback": E("Glute kickback (cable)", ["glutes"], [], "isolation", "cable"),
+  // Chest
+  "incline-bench": E("Incline bench press", ["chest", "front-delts"], ["triceps"], "compound", "barbell"),
+  "close-grip-bench": E("Close-grip bench press", ["chest", "triceps"], ["front-delts"], "compound", "barbell"),
+  "db-incline": E("Incline dumbbell press", ["chest", "front-delts"], ["triceps"], "compound", "dumbbell"),
+  "db-fly": E("Dumbbell fly", ["chest"], ["front-delts"], "isolation", "dumbbell"),
+  "cable-fly": E("Cable fly", ["chest"], ["front-delts"], "isolation", "cable"),
+  "pec-deck": E("Pec deck", ["chest"], ["front-delts"], "isolation", "machine"),
+  "machine-chest-press": E("Machine chest press", ["chest", "front-delts"], ["triceps"], "compound", "machine"),
+  "diamond-push-up": E("Diamond push-up", ["chest", "triceps"], ["front-delts"], "compound", "bodyweight"),
+  "kb-floor-press": E("KB floor press", ["chest", "triceps"], ["front-delts"], "compound", "kb"),
+  // Shoulders
+  "push-press": E("Push press", ["front-delts"], ["triceps", "side-delts", "quads", "glutes"], "compound", "barbell"),
+  "landmine-press": E("Landmine press", ["front-delts", "chest"], ["triceps"], "compound", "barbell"),
+  "upright-row": E("Upright row", ["side-delts", "traps"], ["front-delts", "biceps"], "compound", "barbell"),
+  "arnold-press": E("Arnold press", ["front-delts"], ["triceps", "side-delts"], "compound", "dumbbell"),
+  "front-raise": E("Front raise", ["front-delts"], [], "isolation", "dumbbell"),
+  "rear-delt-fly": E("Rear delt fly", ["rear-delts"], ["traps"], "isolation", "dumbbell"),
+  "shrug": E("Shrug", ["traps"], ["forearms"], "isolation", "dumbbell"),
+  "pike-push-up": E("Pike / handstand push-up", ["front-delts"], ["triceps", "side-delts"], "compound", "bodyweight"),
+  "cable-lat-raise": E("Cable lateral raise", ["side-delts"], [], "isolation", "cable"),
+  "face-pull": E("Face pull", ["rear-delts"], ["traps", "side-delts"], "isolation", "cable"),
+  "machine-shoulder-press": E("Machine shoulder press", ["front-delts"], ["triceps", "side-delts"], "compound", "machine"),
+  "reverse-pec-deck": E("Reverse pec deck", ["rear-delts"], ["traps"], "isolation", "machine"),
+  "kb-push-press": E("KB push press", ["front-delts"], ["triceps", "side-delts", "quads", "glutes"], "compound", "kb"),
+  "kb-thruster": E("KB thruster", ["quads", "glutes", "front-delts"], ["triceps", "side-delts", "calves"], "compound", "kb"),
+  // Back
+  "t-bar-row": E("T-bar row", ["back", "traps", "rear-delts"], ["biceps", "forearms"], "compound", "barbell"),
+  "inverted-row": E("Inverted row", ["back", "traps", "rear-delts"], ["biceps", "forearms"], "compound", "bodyweight"),
+  "dead-hang": E("Dead hang (reps = seconds)", ["forearms"], [], "isolation", "bodyweight"),
+  "cable-row": E("Seated cable row", ["back", "traps", "rear-delts"], ["biceps", "forearms"], "compound", "cable"),
+  "straight-arm-pulldown": E("Straight-arm pulldown", ["back"], ["rear-delts"], "isolation", "cable"),
+  "chest-supported-row": E("Chest-supported row", ["back", "traps", "rear-delts"], ["biceps", "forearms"], "compound", "machine"),
+  "assisted-pull-up": E("Assisted pull-up", ["back"], ["biceps", "rear-delts", "forearms"], "compound", "machine"),
+  "kb-deadlift": E("KB deadlift", ["glutes"], ["quads", "hamstrings", "forearms"], "compound", "kb"),
+  "kb-rdl": E("KB Romanian deadlift", ["glutes", "hamstrings"], ["forearms"], "compound", "kb"),
+  // Arms
+  "bb-curl": E("Barbell / EZ-bar curl", ["biceps"], ["forearms"], "isolation", "barbell"),
+  "preacher-curl": E("Preacher curl", ["biceps"], ["forearms"], "isolation", "barbell"),
+  "skull-crusher": E("Skull crusher", ["triceps"], [], "isolation", "barbell"),
+  "hammer-curl": E("Hammer curl", ["biceps", "forearms"], [], "isolation", "dumbbell"),
+  "incline-curl": E("Incline dumbbell curl", ["biceps"], ["forearms"], "isolation", "dumbbell"),
+  "wrist-curl": E("Wrist curl", ["forearms"], [], "isolation", "dumbbell"),
+  "bench-dip": E("Bench dip", ["triceps"], ["chest", "front-delts"], "compound", "bodyweight"),
+  "cable-curl": E("Cable curl", ["biceps"], ["forearms"], "isolation", "cable"),
+  "pushdown": E("Triceps pushdown", ["triceps"], [], "isolation", "cable"),
+  "cable-oh-ext": E("Overhead triceps extension (cable)", ["triceps"], [], "isolation", "cable"),
+  // Abs and carries
+  "hanging-knee-raise": E("Hanging knee raise", ["abs"], ["forearms"], "isolation", "bodyweight"),
+  "hanging-leg-raise": E("Hanging leg raise", ["abs"], ["forearms"], "isolation", "bodyweight"),
+  "leg-raise": E("Lying leg raise", ["abs"], [], "isolation", "bodyweight"),
+  "ab-wheel": E("Ab wheel rollout", ["abs"], [], "isolation", "bodyweight"),
+  "crunch": E("Crunch", ["abs"], [], "isolation", "bodyweight"),
+  "sit-up": E("Sit-up", ["abs"], [], "isolation", "bodyweight"),
+  "russian-twist": E("Russian twist", ["abs"], [], "isolation", "bodyweight"),
+  "dead-bug": E("Dead bug", ["abs"], [], "isolation", "bodyweight"),
+  "side-plank": E("Side plank (reps = seconds)", ["abs"], [], "isolation", "bodyweight"),
+  "hollow-hold": E("Hollow hold (reps = seconds)", ["abs"], [], "isolation", "bodyweight"),
+  "cable-crunch": E("Cable crunch", ["abs"], [], "isolation", "cable"),
+  "pallof-press": E("Pallof press", ["abs"], [], "isolation", "cable"),
+  "db-carry": E("Farmer's carry, dumbbells (reps = metres)", ["forearms", "traps"], ["abs", "glutes"], "compound", "dumbbell"),
+  "kb-suitcase-carry": E("KB suitcase carry (reps = metres)", ["forearms", "abs"], ["traps"], "compound", "kb"),
 };
 // RP's 14 muscle groups (the split Steven picked, 20 Nov). Since v16.8 every muscle is graded on ONE scale (VOL_EDGES),
 // not RP's per-muscle MEV/MAV/MRV table. big: 72 h recovery window, else 48 h. view: where it sits on the body map.
@@ -85,7 +172,7 @@ export function exMuscles(ex) {
   for (const g of ex.muscles || []) { const to = OLD9[g] || (MUSCLES.includes(g) ? [g] : []); if (to[0] && !main.includes(to[0])) main.push(to[0]); for (const x of to.slice(1)) if (!sup.includes(x)) sup.push(x); }
   return { main, sup: sup.filter((m) => !main.includes(m)) };
 }
-export const TYPES = ["barbell", "dumbbell", "kb", "bodyweight", "machine"];
+export const TYPES = ["barbell", "dumbbell", "kb", "bodyweight", "cable", "machine"]; // cable added v18.7 (steps like machine)
 // Muscle effort (v15.0, replaces "reps left in the tank"): "How hard did the working muscles get, ignoring breathing and
 // heart rate?" Rated per exercise, or per block (how the muscles felt in its last 5 minutes).
 export const EFFORT = [

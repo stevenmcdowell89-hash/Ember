@@ -743,3 +743,10 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   long Sessions list (40 rows + sport chips) is now **Recent sessions** (the latest 5) and an **All sessions ›** row that
   opens `#sessions`: every session newest first, one panel per month with its count, the sport chips moved there (Back →
   Training). Details in `docs/handovers/HANDOVER-r76.md`.
+- 2026-11-23 (round 78, **v18.7: 80 more exercises**, Steven 18:03 "add a lot more to the exercise list, with their muscles
+  worked"). `EXERCISES` in public/lift.js goes from 31 to 111: everything he named (calf raises standing/seated/single-leg,
+  hanging knee raise, Bulgarian split squat, lunge, DB/single-leg/KB RDL) plus common barbell, dumbbell, kettlebell,
+  bodyweight, cable and machine lifts. Same muscle method; existing keys and mappings unchanged; notes per exercise in
+  `docs/research/exercise-muscles.md`. New type **cable** (own group; steps 2 kg like machine). The Exercises page gets a
+  **Find an exercise** box (filters rows by name, muscle or type; empty groups hide). The log picker stays a native
+  grouped select. Details in `docs/handovers/HANDOVER-r78.md`.

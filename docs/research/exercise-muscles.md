@@ -52,3 +52,67 @@ Research: r67 subagent (Opus 5.5), Tavily search/extract + PubMed/Europe PMC abs
 StrengthLog's lists were not re-read in r67 (taken from the r65 read). ExRx muscle lists for squat, RDL, split squat,
 push-up, dip and leg press weren't readable. Lyons 2017 per-muscle numbers are paywalled. NSCA, Muscle & Strength and
 Wikipedia were not consulted. Most hypertrophy trials used untrained men.
+
+## v18.7 additions (r78, 23 Nov 2026): 80 more exercises
+Steven asked for "a lot more ... with their muscles worked" (task 23 Nov). Same method and rules as above; existing keys and
+mappings unchanged. Draft by the r78 worker from the existing rules; checked by an Opus 5.5 research subagent (StrengthLog
+pages, ExRx, Plotkin 2023, Camara 2016, Marchetti 2019; ~2 min, 13 tool calls), which changed 4 rows: hip thrust and glute
+bridge lost hamstrings ½, sumo deadlift's quads went main → ½ (now as Deadlift), face pull gained side delts ½. "as X" =
+follows the existing row's rule and wasn't checked one by one (about 40 rows). New type **cable** (steps like machine).
+Timed / distance moves use "(reps = seconds/metres)".
+
+| exercise | main · sup | size, type | sources | note |
+|---|---|---|---|---|
+| Bulgarian split squat | quads, glutes · – | compound, dumbbell | SL | no hamstrings, as split squat (Kubo 2019) |
+| Lunge (forward, reverse or walking) | quads, glutes · – | compound, dumbbell | SL | one entry for forward, reverse and walking: same muscles at RP's 14 (reverse leans more on glutes, not a new muscle). SL: quads, adductors, glutes |
+| Step-up | quads, glutes · – | compound, dumbbell | SL | SL lists hamstrings ½; left out under the split-squat rule (goes against SL) |
+| Dumbbell goblet squat | quads, glutes · calves | compound, dumbbell | as squat; SL, Kubo 2019 |  |
+| Dumbbell Romanian deadlift | glutes, hamstrings · traps, forearms | compound, dumbbell | as RDL; SL, Zebis 2013 |  |
+| Single-leg Romanian deadlift | glutes, hamstrings · forearms | compound, dumbbell | as RDL | traps dropped (light load) |
+| Sumo deadlift | glutes · quads, hamstrings, traps, forearms | compound, barbell | SL | SL primary glutes + lower back (dropped), quads secondary: same as Deadlift |
+| Trap-bar deadlift | quads, glutes · hamstrings, traps, forearms | compound, barbell | SL; Camara 2016 (PMID 26840440) | more quads, less hamstrings than a straight bar |
+| Good morning | hamstrings, glutes · – | compound, barbell | ExRx; SL | ExRx target hamstrings, synergist glutes; lower back dropped |
+| Hip thrust | glutes · – | compound, barbell | SL; Plotkin 2023 (PMC10349977) | glutes only: hamstrings didn't grow; SL's adductors dropped, quads left out |
+| Glute bridge | glutes · – | compound, bodyweight | SL; Plotkin 2023 by analogy | glutes only |
+| Bodyweight squat | quads, glutes · – | compound, bodyweight | as squat | calves ½ left out (no load) |
+| Pistol squat | quads, glutes · – | compound, bodyweight | as squat |  |
+| Wall sit (reps = seconds) | quads · – | isolation, bodyweight | as squat | isometric quads (reps = seconds) |
+| Nordic hamstring curl | hamstrings · – | isolation, bodyweight | SL; Maeo 2021 | hamstrings |
+| Back extension (45° or flat) | glutes, hamstrings · – | compound, bodyweight | SL | SL: lower back (dropped), glutes, hamstrings |
+| Single-leg calf raise / Standing calf raise / Seated calf raise | calves · – | isolation, bodyweight | SL | calves (seated = soleus) |
+| Hack squat | quads, glutes · – | compound, machine | as leg press; MRI 2026 | no hamstrings |
+| Leg extension | quads · – | isolation, machine | SL | quads |
+| Leg curl (lying or seated) | hamstrings · – | isolation, machine | SL (lying and seated); Marchetti 2019 (PMID 31469769) | gastrocnemius helps but calves not counted |
+| Hip abduction / Glute kickback (cable) | glutes · – | isolation, machine | SL | glute med/max counted as glutes |
+| Incline bench press / Incline dumbbell press / Machine chest press | chest, front delts · triceps | compound, barbell | as bench; bench MRI 2024 |  |
+| Close-grip bench press | chest, triceps · front delts | compound, barbell | ExRx; SL | ExRx target triceps, synergists front delts, pecs |
+| Diamond push-up / KB floor press | chest, triceps · front delts | compound, bodyweight | ExRx close-grip by analogy | chest, triceps · front delts |
+| Dumbbell fly / Cable fly / Pec deck | chest · front delts | isolation, dumbbell | SL | chest · front delts |
+| Push press / KB push press | front delts · triceps, side delts, quads, glutes | compound, barbell | SL; as press | leg drive ½ to quads and glutes |
+| Landmine press | front delts, chest · triceps | compound, barbell | SL | front delts, chest · triceps |
+| Upright row | side delts, traps · front delts, biceps | compound, barbell | ExRx; SL | traps as main is a judgement call (ExRx: synergist) |
+| Arnold press / Machine shoulder press / Pike / handstand push-up | front delts · triceps, side delts | compound, dumbbell | as press |  |
+| Front raise / Cable lateral raise | front delts · – | isolation, dumbbell | SL | front delts / side delts |
+| Rear delt fly / Reverse pec deck | rear delts · traps | isolation, dumbbell | SL | rear delts · traps |
+| Face pull | rear delts · traps, side delts | isolation, cable | SL | rotator cuff dropped; traps, side delts ½ |
+| Shrug | traps · forearms | isolation, dumbbell | SL | forearms ½ = grip without straps |
+| KB thruster | quads, glutes, front delts · triceps, side delts, calves | compound, kb | SL; as front squat + press | SL's hamstrings ½ dropped (squat rule) |
+| T-bar row / Inverted row / Seated cable row / Chest-supported row | back, traps, rear delts · biceps, forearms | compound, barbell | as row; ExRx |  |
+| Straight-arm pulldown | back · rear delts | isolation, cable | ExRx (pullover) | triceps long head ½ possible, left out |
+| Assisted pull-up | back · biceps, rear delts, forearms | compound, machine | as pull-up; Youdas 2010 |  |
+| Dead hang (reps = seconds) | forearms · – | isolation, bodyweight | grip | forearms only (reps = seconds) |
+| KB deadlift / KB Romanian deadlift | glutes · quads, hamstrings, forearms | compound, kb | as deadlift / RDL | traps dropped (light bell) |
+| Barbell / EZ-bar curl / Preacher curl / Incline dumbbell curl / Cable curl | biceps · forearms | isolation, barbell | as curl; SL | biceps · forearms |
+| Hammer curl | biceps, forearms · – | isolation, dumbbell | SL | SL forearms ½; kept main (brachioradialis does more here). Low confidence |
+| Wrist curl | forearms · – | isolation, dumbbell | SL | forearms |
+| Skull crusher / Triceps pushdown / Overhead triceps extension (cable) | triceps · – | isolation, barbell | SL | triceps |
+| Bench dip | triceps · chest, front delts | compound, bodyweight | ExRx; SL | target triceps; front delts, pecs ½ |
+| Hanging knee raise / Hanging leg raise | abs · forearms | isolation, bodyweight | ExRx; SL | iliopsoas dropped; abs main only if you curl the pelvis up; forearms ½ for grip (as pull-up), low confidence |
+| Lying leg raise / Sit-up | abs · – | isolation, bodyweight | ExRx by analogy | hip flexors dropped |
+| Ab wheel rollout / Crunch / Cable crunch / Dead bug / Hollow hold (reps = seconds) | abs · – | isolation, bodyweight | SL | abs |
+| Russian twist / Side plank (reps = seconds) / Pallof press | abs · – | isolation, bodyweight | SL | obliques = abs |
+| Farmer's carry, dumbbells (reps = metres) | forearms, traps · abs, glutes | compound, dumbbell | as KB farmer's carry; McGill 2009 |  |
+| KB suitcase carry (reps = metres) | forearms, abs · traps | compound, kb | McGill 2009 | one-sided load: obliques (abs) main |
+
+Not verified (r78): ExRx pages for sumo, trap-bar, back extension and push press didn't load; several StrengthLog muscle
+lists are images, so only their text was used. Upright row's traps as main and hammer curl's forearms as main are judgement calls.

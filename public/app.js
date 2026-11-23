@@ -1205,7 +1205,7 @@ function SetsPanel(a) {
   : `<p class="ks">Garmin records the session but not the exercises. Add what you did to see kg moved and the sets each muscle got.</p><a class="btn" data-go="log/${a.id}">Log sets</a>`}</section>`;
 }
 const drafts = {};
-const TYPE_LABEL = { barbell: "Barbell", dumbbell: "Dumbbell", kb: "Kettlebell", bodyweight: "Bodyweight", machine: "Machine" };
+const TYPE_LABEL = { barbell: "Barbell", dumbbell: "Dumbbell", kb: "Kettlebell", bodyweight: "Bodyweight", cable: "Cable", machine: "Machine" };
 const cap = (s) => String(s || "").replace(/^./, (c) => c.toUpperCase());
 const exOptions = (EX, sel = "") => TYPES.map((t) => `<optgroup label="${TYPE_LABEL[t]}">${Object.entries(EX).filter(([, e]) => e.type === t).map(([k, e]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</optgroup>`).join("");
 // v15.0: muscles shown as "main · supporting ½"; kettlebell timed block = minutes + sets done + reps per set + weight.
@@ -1325,13 +1325,18 @@ const mChips = (cls, on = []) => `<div class="row wrap mchips" style="gap:8px">$
 const exTag = (k, e, L) => (EXERCISES[k] ? (L.exercise[k] ? "edited by you" : "Ember's estimate") : "yours");
 function Exercises() {
   const L = LI(), EX = exList(L);
-  view.innerHTML = back() + `<h1 class="ptitle">Exercise list ${info("Exercise list", `<p>Each exercise names its <b>main</b> muscles (1 set per set done on the muscle map) and <b>supporting</b> muscles (½), from RP's 14.</p><p><b>Where the muscles come from:</b> Ember's estimate for each built-in exercise, a consensus of several exercise references and muscle-activity studies (updated 21 Nov 2026). Main = the muscles that do most of the work; supporting = a real but smaller share. Lower back and adductors aren't among the 14, so they don't count; obliques count as abs. It's guidance: if you feel a lift differently, change it.</p><p><b>Tap any exercise to change its muscles</b> for how you do it. Your change applies to all your logged sessions, past and future.</p>`)}</h1>
-  ${TYPES.map((t) => `<section class="panel">${sec(TYPE_LABEL[t])}${Object.entries(EX).filter(([, e]) => e.type === t).map(([k, e]) => `<a class="kvrow tap" data-go="exercise/${k}"><span>${esc(e.name)} <span class="ks">· ${exTag(k, e, L)}</span><div class="ks">${esc(musTxt(e))}</div></span><span class="ks">${cap(e.size)} ›</span></a>`).join("")}</section>`).join("")}
+  view.innerHTML = back() + `<h1 class="ptitle">Exercise list ${info("Exercise list", `<p>Each exercise names its <b>main</b> muscles (1 set per set done on the muscle map) and <b>supporting</b> muscles (½), from RP's 14.</p><p><b>Where the muscles come from:</b> Ember's estimate for each built-in exercise, a consensus of several exercise references and muscle-activity studies (updated 21 Nov 2026; the list grew to ${Object.keys(EXERCISES).length} built-in exercises on 23 Nov). Use <b>Find an exercise</b> to search by name or muscle. Main = the muscles that do most of the work; supporting = a real but smaller share. Lower back and adductors aren't among the 14, so they don't count; obliques count as abs. It's guidance: if you feel a lift differently, change it.</p><p><b>Tap any exercise to change its muscles</b> for how you do it. Your change applies to all your logged sessions, past and future.</p>`)}</h1>
+  <section class="panel"><label class="f"><span>Find an exercise</span><input id="ex-q" enterkeyhint="search" autocomplete="off" placeholder="Name or muscle, e.g. calf, lunge, glutes"></label><div class="ks" id="ex-none" hidden>Nothing matches. Add it below.</div></section>
+  ${TYPES.map((t) => `<section class="panel ex-grp">${sec(TYPE_LABEL[t])}${Object.entries(EX).filter(([, e]) => e.type === t).map(([k, e]) => `<a class="kvrow tap" data-go="exercise/${k}" data-s="${esc((e.name + " " + musTxt(e) + " " + TYPE_LABEL[t]).toLowerCase())}"><span>${esc(e.name)} <span class="ks">· ${exTag(k, e, L)}</span><div class="ks">${esc(musTxt(e))}</div></span><span class="ks">${cap(e.size)} ›</span></a>`).join("")}</section>`).join("")}
   <section class="panel">${sec("Add your own")}<label class="f"><span>Name</span><input id="ex-name" placeholder="e.g. KB windmill"></label>
   <label class="f">Type <select id="ex-type">${TYPES.map((t) => `<option value="${t}">${TYPE_LABEL[t]}</option>`).join("")}</select></label><label class="f">Size <select id="ex-size"><option value="compound">Compound</option><option value="isolation">Isolation</option></select></label>
   <div class="ks" style="margin:10px 0 6px"><b>Main muscles</b> (count 1 per set)</div>${mChips("ex-m")}
   <div class="ks" style="margin:12px 0 6px"><b>Supporting muscles</b> (count ½)</div>${mChips("ex-s")}
   <div class="ks" id="ex-msg"></div><div class="row" style="margin-top:12px"><button class="btn" id="ex-add">Add exercise</button></div></section>${Footer()}`;
+  // v18.7: the list is ~110 long, so a filter: rows whose name, muscles or type contain the text stay; empty groups hide.
+  $("#ex-q").oninput = (ev) => { const q = ev.target.value.trim().toLowerCase(); let any = false;
+    view.querySelectorAll(".ex-grp").forEach((g) => { let n = 0; g.querySelectorAll("a[data-s]").forEach((r) => { const ok = !q || r.dataset.s.includes(q); r.hidden = !ok; n += ok; }); g.hidden = !n; any ||= n > 0; });
+    $("#ex-none").hidden = any; };
   $("#ex-add").onclick = () => { const nm = $("#ex-name").value.trim(), ms = [...view.querySelectorAll(".ex-m:checked")].map((c) => c.value), sup = [...view.querySelectorAll(".ex-s:checked")].map((c) => c.value).filter((m) => !ms.includes(m)); if (!nm || !ms.length) { $("#ex-msg").textContent = "Give it a name and at least one main muscle."; return; } let k = "my-" + slug(nm); while (EX[k]) k += "-2"; saveInput("exercise", k, { name: nm, main: ms, sup, size: $("#ex-size").value, type: $("#ex-type").value }); render(); };
 }
 function ExerciseEdit(k) {
