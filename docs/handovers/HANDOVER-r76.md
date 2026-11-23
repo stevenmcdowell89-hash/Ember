@@ -1,6 +1,6 @@
 # Ember: round 76 handover (v18.5, All sessions page)
 
-Worker session_01Rng7ALn… (Opus 5.5), 23 Nov 2026. Task 6j4FJJpVV4fpvRw8. Orchestrator session_01Rng7AFtSe9wPHrHQEpPTj9.
+Worker session_01Rng7AG4mWKhB8eQvH1jLvn (Opus 5.5), 23 Nov 2026. Task 6j4FJJpVV4fpvRw8. Orchestrator session_01Rng7AFtSe9wPHrHQEpPTj9.
 Steven 10:27 (comment 6j4RgF39h8wRrR2g): Today is good; on Training limit the previous sessions at the bottom (pagination
 or its own screen); still sitting with Lifestyle; "did plans get lost?" (answered by the orchestrator: Lifestyle › Weekly
 plan › Start a plan; nothing built for it).
