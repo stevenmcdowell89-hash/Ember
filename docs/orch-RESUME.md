@@ -15,6 +15,9 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 09:22 poll: quiet (only bot comments). Status updated. Me $3.12, ctx 19%. Pending wake trig_012YWpqdoB2YCavpBCiySebP 09:52 UTC.
 - 09:53 poll: quiet. Me $3.60, ctx 21%. Pending wake trig_011UEQCChMbpG8cfcz2QJmac 10:23 UTC.
 - 10:24 poll: quiet. Me $4.08, ctx 23%. Pending wake trig_016F2gB6SMz2vCWxez4gKdZ2 10:54 UTC.
+- 10:55 poll: **Steven 10:27 on v6.0 (6j4RgF39h8wRrR2g):** "This is better. I think 'today' is in a good place." Training: limit previous sessions at the bottom (pagination or behind a sessions screen). Lifestyle: still sitting with it. Q: "did plans get lost? Where do I create a new plan?" Answered 6j4Rq2gr656hM4V8: Lifestyle > Weekly plan > Start a plan (Today card only while a plan runs). Task -> In progress, labels cleared.
+- **RUNNING WORKER r76 session_01Rng7AG4mWKhB8eQvH1jLvn** (Opus, outcome main, 10:55): v18.5 = Training shows last ~3-5 sessions + "All sessions ›" own page. Asks before deploy; hands back only after my real-data check. HANDOVER-r76.md; "r76 done".
+- Status updated 10:55. Me $4.59, ctx 25%. Pending wake trig_01TPXvBYTXx1YEFDeFpwFX77 11:11 UTC.
 
 ## HANDOVER 23 Nov 2026 08:11 UTC (session_01Rng7AFqNrVnR4L9QxGDsew at 43% context, depth 6 of 8; START HERE)
 
