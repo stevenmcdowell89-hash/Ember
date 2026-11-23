@@ -335,3 +335,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 08:50 UTC: v18.4 live, real-data check passed; r75 handing back.
 - 23 Nov 08:51 UTC: r75 done ($2.33), v6.0 back in Needs me C_Test; next wake 09:21.
 - 23 Nov 09:22 UTC: quiet; next wake 09:52.
+- 23 Nov 09:53 UTC: quiet; next wake 10:23.
