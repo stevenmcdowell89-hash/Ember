@@ -1740,7 +1740,7 @@ function Plan() {
   if (!P) {
     view.innerHTML = back() + `<h1 class="ptitle">Weekly plan</h1><div class="cols">
     <section class="panel wide"><div class="kv sm">No plan yet.</div><p class="ks">Pick up to ${MAX_PIECES} habits for the week from three sections: Metrics (sleep, steps, training minutes), Behaviours (your journal) and Activities (sessions by type). Each is measured from your data; the week is met when all are.</p>
-      <button class="btn wide" id="pl-new">Build your plan</button></section>
+      <button class="btn wide" id="pl-new">Create a plan</button></section>
     ${H.weeks.length ? planWeeksPanel(H) : ""}</div>${Footer()}`;
     $("#pl-new").onclick = () => { planDraft = null; go("planedit"); };
     return;
@@ -2502,7 +2502,7 @@ function WeekendShift() {
 
 // The Lifestyle tab: the hub
 function LifeHub() {
-  const H = healthspan(M), L = healthspan(M, weekEndIdx(M, 1)), lv = levers(M, H), younger = H.hsAge <= H.age, dWk = H.hsAge - L.hsAge, top = lv[0];
+  const H = healthspan(M), L = healthspan(M, weekEndIdx(M, 1)), younger = H.hsAge <= H.age, dWk = H.hsAge - L.hsAge;
   const d = M.today, n = lastNight(), d30 = M.days.slice(-30), d7 = M.days.slice(-7), P = thePlan();
   const PW = P ? evalWeek(P, weekStartOf(d.date), pctx()) : null;
   const slp = n.sleep7, slT = slp == null ? "" : slp >= 420 && slp <= 540 ? "good" : slp >= 360 ? "ok" : "poor";
@@ -2518,7 +2518,7 @@ function LifeHub() {
   view.innerHTML = `<h1 class="ptitle">Lifestyle</h1><div class="cols">
   <a class="panel tap wide" data-go="healthspan"><div class="row sp"><span class="clbl">Longevity age</span>${more("›")}</div><div class="row" style="gap:16px">${ring(Math.max(0.04, Math.min(1, 0.5 + (H.age - H.hsAge) / 20)), younger ? COL.green : COL.amber, 84, 8, `<div class="rv">${f1(H.hsAge)}</div><div class="rl">years</div>`)}
     <div><div class="hv sm ${younger ? "c-green" : "c-amber"}">${f1(Math.abs(H.age - H.hsAge))} yrs ${younger ? "younger" : "older"}</div><div class="ks">than your age, ${f0(H.age)}</div><div class="ks">vs last week <b class="${yrCls(dWk)}">${yrs(dWk)}</b> · heading for ${f1(H.hsAge30)}</div></div></div></a>
-  ${hubRow("plan", "This week's focus · plan", top ? esc(top.f.leverTxt) : "Start a plan", `${top ? `worth ${yrs(top.gain, 1)} · ` : ""}${PW ? `plan ${PW.onTrack} of ${PW.n} on track` : "no plan running"}`)}
+  ${planHubRow(P, PW)}
   ${hubRow("sleep", "Sleep", `${hmL(slp)}<small>7-night avg</small>`, `target 7–9 h · ${toneTag(slT)} · debt ${hmL(DEBT.debt7)} · regularity ${f0(d.sri)}`, spSl)}
   ${hubRow("move", "Movement", `${f0(st30)}<small>steps a day, 30 days</small>`, `vs ${f0(STEP_TARGET)} · ${toneTag(stepsTone(st30))} · exercise ${f0(exWeeks(2)[0].ex)} min last week (WHO 150–300) · ${toneTag(exTone(exWeeks(2)[0].ex))}`, spSt)}
   ${hubRow("heart", "Heart & health", `${f0(rhr30)}<small>bpm resting HR, 30 days</small>`, `${rhrY != null ? `a year ago ${f0(rhrY)} · ` : ""}health monitor <b style="color:${HM_COL[HS.level]}">${esc(HS.word.toLowerCase())}</b>`, spR)}
@@ -2527,7 +2527,16 @@ function LifeHub() {
   ${hubRow("habits", "Habits", J.done ? "Done ✓<small>tonight's journal</small>" : `${J.n}<small>to tick tonight</small>`, pat ? `strongest pattern: ${esc(pat.text)}` : "patterns appear once there's enough journal data")}
   ${hubRow("lweek", "Lifestyle week · " + short(W.start) + "–" + short(W.end), `Longevity ${X.hs.a == null ? "–" : f1(X.hs.a)}<small>${X.hs.b == null ? "" : "was " + f1(X.hs.b)}</small>`, `sleep ${hmL(W.a.sleep)} · steps ${f0(X.a.steps)}`)}
   </div>${Footer()}`;
+  const nb = $("#lh-newplan"); if (nb) nb.onclick = () => { planDraft = null; go("planedit"); };
   mount();
+}
+// r77 (Steven 23 Nov 13:27: "If a plan is running it should show me what the plan is. If it's not it should just be a
+// button to create a plan"): the hub's plan row is only the weekly plan. Running: its pieces and this week's count, tap opens
+// #plan. None: one Create a plan button straight to the builder.
+function planHubRow(P, PW) {
+  if (!P || !PW) return `<section class="panel hubrow"><div class="row sp"><span class="clbl">Weekly plan</span></div><button class="btn wide" id="lh-newplan" style="margin-top:8px">Create a plan</button></section>`;
+  const head = PW.status === "paused" ? "Paused<small>illness/travel mode</small>" : PW.status === "met" ? `All ${PW.n} done<small>this week</small>` : `${PW.onTrack} of ${PW.n}<small>on track this week</small>`;
+  return hubRow("plan", "Weekly plan", head, PW.pieces.map((x) => esc(pieceDef(x.p.type).short(x.p.v, cj()))).join(" · "));
 }
 // Section pages (v18.0). Each card keeps the chart of the thing it opens; new cards follow principle 3: a labelled axis, a
 // ring on today (or this week), a caption, and one reference: a band (good range or your normal) or a dashed avg.
