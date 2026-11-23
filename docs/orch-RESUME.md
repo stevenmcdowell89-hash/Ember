@@ -2,6 +2,24 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 23 Nov 2026 08:11 UTC (session_01Rng7AFqNrVnR4L9QxGDsew at 43% context, depth 6 of 8; START HERE)
+
+- **Live:** v18.3 · build 2026-11-22 23:43 (real-data check passed 22 Nov 23:47). The whole v6.0 build (v18.0-v18.3) is live.
+- **Workers running:** none. r74 session_01Rng7AH4UAgeWVFnPMRsM7n DONE ($13.51 measured); HANDOVER-r74.md on main.
+- **Waiting on Steven:**
+  - **v6.0 6j4FJJpVV4fpvRw8** (Needs me, C_Test). Hand-back 6j4MHP3XPf76rmX8 (screens https://claude.ai/artifact/NM6Q5rKdYCz9zpDWEqoG49) + my 6j4MHhRFwMxfmQQg (real-data check, measured cost). Open question in it: two "exercise minutes" (Movement = HR-zone minutes with Z4-5 doubled; plan piece = session length) - one number? Complete w/o comment = passed. A comment with problems = fix work: brief ONE Opus worker from HANDOVER-r74.md + his words; worker asks you before each deploy; you run the real-data check after.
+  - v3.0 he can close.
+- **His 23:21 point (kept):** the mock-up set layout only; every page must look like Ember (real principle-3 charts). Hold any future mock-up-based brief to that.
+- **Pushes 23 Nov:** weigh-in 07:00 (his setting: 5 days, 07:00); **morning coach push sent 07:45** (reported on Status). Sunday pushes (Training week 09:00, Lifestyle week 18:00-22:00) start 29 Nov.
+- **Sitting time:** Garmin usersummary sedentarySeconds; backfill ~96 days/day to Jan 2025 (about a week). v2 dailysummaries has no sedentary field.
+- **Live check how-to:** git worktree of origin/main in scratchpad, `K=<key from Status "Your private link"> node scripts/test/live.cjs <dir>`; page tour with Playwright on `/?k=<key>` then `location.hash=...`; `/api/push` and `/api/events?which=summary` with header `x-view-token: <key>`. Key in local commands only.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Todoist tools** are mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__* this session (they drop in/out; reload with ToolSearch each wake).
+- **Spend (measured):** 22 Nov workers $12.04 + $4.23 + $4.16 + $3.02 + $13.51; orchestrators $19.65, $10.97, $6.23, $5.80, $6.33, $5.59, me $10.41 (22 Nov 23:23 -> 23 Nov 08:11).
+- **Lineage:** successor is at **depth 7 of 8 = one below the limit**. It must NOT start another orchestrator: at its handover point it asks Steven on the Status comment to start the next one, then stops.
+- **Pending wake:** none. Successor polls immediately (window from 07:30 UTC) and schedules its own (30 min quiet; 15 min within 30 min of his comment or while a worker runs; none 00:00-07:00 London -> 07:05).
+- **Lesson kept:** ~6.5-8% context per wake from tool-schema reloads; hand over by ~43-50%.
+
 ## State 22 Nov 2026 23:50 UTC (session_01Rng7AFqNrVnR4L9QxGDsew, depth 6 of 8; latest)
 
 - **Live: v18.3 · build 2026-11-22 23:43** (real-data check PASSED 23:47; Sitting card shows 2 days, backfills ~96 days/day to Jan 2025). v18.0-v18.3 = the whole v6.0 build.
