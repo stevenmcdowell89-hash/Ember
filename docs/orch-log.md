@@ -329,3 +329,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 07:07 UTC: quiet overnight. Weigh-in push sent 07:00 (his settings 5 days/07:00); morning coach push not yet. $6.05, ctx 29%. Next 07:37 (trig_01PoTvhRHWdWnem1msi5bVm2).
 - 23 Nov 07:38 UTC: quiet. Morning push still pending. $9.34, ctx 36%. Next 08:09 (trig_01WfX7rNFzFbq5znbhxBoW7d).
 - 23 Nov 08:11 UTC: quiet; morning push sent 07:45. Handing over at 43% ($10.41).
+- 23 Nov 08:11 UTC · session_01Rng7AFtSe9wPHrHQEpPTj9 first poll: quiet; Status edited; next wake 08:42.
