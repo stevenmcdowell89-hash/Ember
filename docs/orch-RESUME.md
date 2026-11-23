@@ -21,6 +21,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 10:59 **v18.5 · build 2026-11-23 10:59 live** (3f5713c1, commit 12594aa; screens https://claude.ai/artifact/YJHH6gSTPFC4sj9hNXM1fS). 11:00 my real-data check PASSED (5 recent + "All sessions · 220", #sessions by month, Back -> #training). **r76 DONE ($2.01)**: hand-back 6j4Rqw3QWWG23FW8, v6.0 in Needs me C_Test; my check comment 6j4Rqx3jXfMhv77g. Workers: none. 11:11 wake disabled; pending wake trig_0141xSuXuMPye8xGudLLKroT 11:31 UTC. Status updated 11:01.
 - 11:32 poll: quiet (only bot comments). Me $6.69, ctx 30%. Pending wake trig_015aCqVkz27UkhAnPYY33cu5 12:02 UTC.
 - 12:03 poll: quiet. Me $7.29, ctx 32%. Pending wake trig_019Lo4MSpjiqoT7xfNy1cov9 12:33 UTC.
+- 12:34 poll: quiet. Me $7.91, ctx 34%. Pending wake trig_019C9fTZXuFLSyJgrLqDkmxU 13:04 UTC.
 
 ## HANDOVER 23 Nov 2026 08:11 UTC (session_01Rng7AFqNrVnR4L9QxGDsew at 43% context, depth 6 of 8; START HERE)
 

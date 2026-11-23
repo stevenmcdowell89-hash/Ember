@@ -341,3 +341,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 11:01 UTC: v18.5 live + checked; r76 done ($2.01); next wake 11:31.
 - 23 Nov 11:32 UTC: quiet; next wake 12:02.
 - 23 Nov 12:03 UTC: quiet; next wake 12:33.
+- 23 Nov 12:34 UTC: quiet; next wake 13:04.
