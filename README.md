@@ -748,5 +748,5 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   hanging knee raise, Bulgarian split squat, lunge, DB/single-leg/KB RDL) plus common barbell, dumbbell, kettlebell,
   bodyweight, cable and machine lifts. Same muscle method; existing keys and mappings unchanged; notes per exercise in
   `docs/research/exercise-muscles.md`. New type **cable** (own group; steps 2 kg like machine). The Exercises page gets a
-  **Find an exercise** box (filters rows by name, muscle or type; empty groups hide). The log picker stays a native
+  **Search** box (filters rows by name, muscle or type; empty groups hide). The log picker stays a native
   grouped select. Details in `docs/handovers/HANDOVER-r78.md`.
