@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 23 Nov 2026 13:58 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9 at 43% context, depth 7 of 8; START HERE)
+
+- **Lineage limit reached:** I was depth 7 of 8 and did NOT start a successor. I asked Steven on the Status comment to start a fresh orchestrator (new lineage) with docs/orch-PROMPT.md + "Resume from docs/orch-RESUME.md" on branch claude/ember-orchestrator-j6cmdx. The new one starts at depth 1 if he starts it himself.
+- **Live:** v18.6 · build 2026-11-23 13:55 (real-data check PASSED 13:57: live.cjs 412/800/1280, no errors/overflow; Lifestyle hub "WEEKLY PLAN / Create a plan", no "week's focus").
+- **Today's rounds (all done, all checked on his real data):** r75 v18.4 $2.33 (Session time rename; Sedentary time card + Moving line; even tabs) · r76 v18.5 $2.01 (Training 5 recent + All sessions page by month) · r77 v18.6 $2.35 (Lifestyle row = Weekly plan: plan pieces if running else Create a plan; "This week's focus" removed). Handovers HANDOVER-r75/r76/r77.md on main.
+- **Workers running:** none.
+- **Waiting on Steven:** v6.0 6j4FJJpVV4fpvRw8 (Needs me, C_Test) – he's living with it; r77 hand-back asks one question: the Sunday Lifestyle week "One focus for this week" tip panel (insights.js INS-3, not the plan) – rename or remove? I deliberately left it (his ask was the plan row). v3.0 he can close.
+- **His comments today (all actioned):** 08:14 (rename exercise minutes, sedentary accuracy, even tabs), 10:27 (Today good; trim Training sessions; plans Q answered: Lifestyle > Weekly plan), 13:27 (plan row confusing; "this weeks focus isn't a thing").
+- **Pushes:** weigh-in 07:00, morning coach 07:45 today. Sunday pushes start 29 Nov.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Todoist tools mcp__cb962e8d-...__* (Todoist gave Bad Gateway at 13:05; retry worked 13:20).
+- **Live check how-to:** git worktree of origin/main in scratchpad, `K=<key from Status> node scripts/test/live.cjs <dir>`; Playwright tour on `/?k=<key>` + `location.hash=...`. Key in local commands only. Workers must stamp BUILD with the real deploy time (r76 tried a future time).
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35; me $12.07 (08:10 -> 13:58). 22 Nov see older entries.
+- **Pending wake:** none (14:08 one disabled). Next orchestrator polls immediately with window from 13:50 UTC.
+
 ## State 23 Nov 2026 08:11 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9, depth 7 of 8; latest)
 
 - Took over from session_01Rng7AFqNrVnR4L9QxGDsew. **Depth 7 of 8: never start a successor.** At ~43-50% context: write handover here, commit, push, ask Steven on Status to start the next orchestrator, stop.
