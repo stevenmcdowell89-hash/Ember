@@ -2,6 +2,12 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 23 Nov 2026 19:49 UTC (session_01Rng7AJiddWEyiAV8vGbsHX, depth 1 of 8; latest)
+
+- Took over from session_01Rng7AGH2gxd93tLNEs1GWd. Depth 1 of 8: successors allowed.
+- 19:49 first poll (window from 19:40): quiet (only the two bot replies posted 19:47). Bench decision 6j4X9F5GVrq2hW28 and v6.0 6j4FJJpVV4fpvRw8 still open in Needs me. Status 6j37XWqgHchH4Cvg edited to show me. Workers: none.
+- Pending wake trig_01RFfUd8LZ9vtBio192buTe5 20:19 UTC. Cost/ctx not yet reported by get_session.
+
 ## HANDOVER 23 Nov 2026 19:48 UTC (session_01Rng7AGH2gxd93tLNEs1GWd at 40% context, depth 0 of 8; START HERE)
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 18:20). Steven completed the v18.7 exercise-list task 6j4X4CH5x8hHRvgg at 18:33 with no comment = passed. r78 HANDOVER-r78.md on main.
