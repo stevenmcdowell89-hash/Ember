@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.4 · build 2026-11-23 08:45";
+const BUILD = "v18.5 · build 2026-11-23 11:30";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -740,7 +740,7 @@ function Training() {
   charts.wk = (w) => chart({ w, x: weeks.map((w) => w[0].date), h: 180, unit: "TRIMP/week", series: cats.map((c) => ({ v: weeks.map((w) => w.flatMap((q) => q.acts).filter((a) => a.cat === c).reduce((s, a) => s + a.load, 0)), c: CAT_COL[c], label: CATS[c], bars: true, stack: true, fmt: f0 })), fmt: f0, avg: mean(wkTot), you: weeks.length - 1, youLabel: "this week", xfmt: (s, f) => (f ? "Week of " + short(s) : short(s)), caption: "Weekly load, stacked by sport." });
   const z = [0, 0, 0, 0, 0]; M.days.slice(-28).flatMap((q) => q.acts).forEach((a) => a.zones.forEach((s, k) => (z[k] += s / 60)));
   const zt = z.reduce((s, q) => s + q, 0) || 1, zc = [COL.blue, COL.green, COL.amber, COL.orange, COL.red];
-  const list = M.acts.slice().reverse().filter((a) => actFilter === "all" || a.cat === actFilter).slice(0, 40), SS = strengthSummary(), RB = recordBook();
+  const recent = M.acts.slice(-RECENT_N).reverse(), SS = strengthSummary(), RB = recordBook();
   view.innerHTML = `<h1 class="ptitle">Training</h1><div class="cols">
   ${last7Card()}
   ${trainWeekCard()}
@@ -754,10 +754,9 @@ function Training() {
   <section class="panel">${sec("Time in zones · 28 days", `<span class="row" style="gap:8px">${more(`${f0(zt)} min`)}${info("Time in zones", "<p>Zones 1–3 build your aerobic base, and most of your time should be there. Zones 4–5 are hard efforts. These are Garmin's zones for you" + (M.Z.method === "LACTATE_THRESHOLD" ? ", set from your lactate threshold" : "") + ".</p>")}</span>`)}<div class="stack tall">${z.map((q, k) => `<i style="flex:${q};background:${zc[k]}"></i>`).join("")}</div>
     <div class="legend">${z.map((q, k) => `<span><i style="background:${zc[k]}"></i>Z${k + 1} ${f0(q)}′</span>`).join("")}</div><div class="ks">Zone floors: ${M.Z.floors.join(" / ")} bpm</div></section>
   ${sportCats().length ? `<section class="panel wide">${sec("Your activities", info("Your activities", `<p>One overview page per activity you've done at least ${SPORT_MIN} times: how often, your typical session, the trend over the year, evening vs daytime and what it costs your sleep and next morning.</p>`))}<div class="sptiles">${sportCats().map((c) => { const L = sportActs(c); return `<a class="sptile tap" data-go="sport/${c}" style="--c:${CAT_COL[c]}"><span class="cat" style="--c:${CAT_COL[c]}">${CAT_AB[c]}</span><b>${CATS[c]}</b><span class="ks">${L.length} sessions · ${f1(sportRate(L, 84, 7).v)} a week</span><span class="more">›</span></a>`; }).join("")}</div></section>` : ""}
-  <section class="panel wide">${sec("Sessions")}<div class="seg chips" id="af">${["all", ...cats].map((c) => `<button data-c="${c}" class="${actFilter === c ? "on" : ""}">${c === "all" ? "All" : CATS[c]}</button>`).join("")}</div><div class="list">${list.map(actRow).join("")}</div></section>
+  ${/* v18.5 (Steven 23 Nov): only the latest few here; the full history is its own page */ ""}<section class="panel wide">${sec("Recent sessions")}<div class="list">${recent.map(actRow).join("") || '<div class="ks">No sessions yet.</div>'}<a class="act tap allrow" data-go="sessions"><div class="grow"><div class="an">All sessions</div><div class="ks">${M.acts.length} in Ember's history, by month</div></div><span class="more">›</span></a></div></section>
   </div>${Footer()}`;
   mount();
-  $("#af").onclick = (e) => { const b = e.target.closest("button"); if (b) { actFilter = b.dataset.c; render(); } };
 }
 // ---------- WEEKLY HARD SETS PER MUSCLE (round 17) ----------
 // ---------- MUSCLE MAP (v15.0, round 65) ----------
@@ -925,6 +924,19 @@ function recordBook() {
 }
 // the most recent record held (by date), as "Longest run 12.4 km"
 const recLatest = (R) => { let b = null; for (const S of R.cats) for (const r of S.ms) if (!b || r.top[0].a.date > b.top[0].a.date) b = r; return b ? `${b.pill} ${b.m.fmt(b.top[0].v)}` : ""; };
+// v18.5: every session, newest first, grouped by month (opened from Training's "All sessions ›"). The sport chips filter the list
+const RECENT_N = 5;
+function Sessions() {
+  const cats = Object.keys(CATS).filter((c) => M.acts.some((a) => a.cat === c));
+  if (actFilter !== "all" && !cats.includes(actFilter)) actFilter = "all";
+  const list = M.acts.slice().reverse().filter((a) => actFilter === "all" || a.cat === actFilter), groups = [];
+  for (const a of list) { const k = a.date.slice(0, 7); if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k, as: [] }); groups[groups.length - 1].as.push(a); }
+  view.innerHTML = back() + `<h1 class="ptitle">All sessions</h1><div class="cols">
+  <section class="panel wide"><div class="seg chips" id="af">${["all", ...cats].map((c) => `<button data-c="${c}" class="${actFilter === c ? "on" : ""}">${c === "all" ? "All" : CATS[c]}</button>`).join("")}</div><div class="ks">${list.length} session${list.length === 1 ? "" : "s"}${actFilter === "all" ? "" : " of " + CATS[actFilter].toLowerCase()} since ${list.length ? short(list[list.length - 1].date) + " " + list[list.length - 1].date.slice(0, 4) : "–"} · tap one to open it</div></section>
+  ${groups.map((g) => `<section class="panel wide">${sec(new Date(g.k + "-15T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" }), `<span class="ks">${g.as.length} session${g.as.length === 1 ? "" : "s"}</span>`)}<div class="list">${g.as.map(actRow).join("")}</div></section>`).join("") || '<section class="panel wide"><div class="ks">No sessions yet.</div></section>'}
+  </div>${Footer()}`;
+  $("#af").onclick = (e) => { const b = e.target.closest("button"); if (b) { actFilter = b.dataset.c; render(); } };
+}
 function Records(sel) {
   const R = recordBook(), first = M.days[0].date;
   const val = (x, m, best) => `<a class="rv tap ${best ? "best" : ""}" data-go="${actHref(x.a)}"><b>${esc(m.fmt(x.v))}</b>${best ? `<span class="ks">${short(x.a.date)}${x.a.date.slice(0, 4) !== M.today.date.slice(0, 4) ? " " + x.a.date.slice(0, 4) : ""}</span>` : ""}</a>`;
@@ -2633,7 +2645,7 @@ function go(hash, o = {}) {
 // replace this entry with it
 function done(hash) { const t = trail(), i = t.lastIndexOf(hash); if (i >= 0 && depth() >= t.length - i) history.go(-(t.length - i)); else go(hash, { replace: true }); }
 // Where Back goes when there's no Ember page behind this one: the route's tab, or its logical parent
-const PARENT = { act: "training", sport: "training", log: "training", load: "training", strength: "training", records: "training", night: "sleep", consistency: "sleep",
+const PARENT = { act: "training", sessions: "training", sport: "training", log: "training", load: "training", strength: "training", records: "training", night: "sleep", consistency: "sleep",
   bedtime: "life", wshift: "sleep", sleep: "life", healthspan: "life", hs: "life", move: "life", heart: "life", stressp: "life", body: "life", habits: "life", lweek: "life", week: "life", plan: "life", tweek: "training",
   health: "heart", journal: "habits", myjournal: "habits", patterns: "habits", mode: "habits",
   factor: "healthspan", vo2: "training", piece: "plan", planedit: "plan", routine: "routines", maxes: "strength", routines: "strength", exercises: "strength", muscles: "strength", muscle: "muscles" };
@@ -2664,7 +2676,7 @@ function render() {
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
   const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, life: LifeHub, healthspan: () => Healthspan(), hs: () => Healthspan(), move: Movement, heart: Heart, stressp: StressPage, body: BodyPage, habits: Habits, tweek: TrainWeek, lweek: LifeWeek, wshift: WeekendShift, readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
-     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: () => Health(arg),  vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), sport: () => Sport(arg), strength: Strength, records: () => Records(arg) }[r || ""];
+     act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: () => Health(arg),  vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), sport: () => Sport(arg), strength: Strength, records: () => Records(arg), sessions: Sessions }[r || ""];
   if (page) page(); else NotFound("That page isn't in Ember.");
   askButton(r);
   if (pendingCoach) { const p = pendingCoach; pendingCoach = null; openCoach(p.page, { brief: p.kind, arg: p.arg }); }

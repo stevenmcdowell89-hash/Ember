@@ -737,3 +737,9 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   Movement › Sitting: 30 finished days against your normal (dashed avg until there are enough days). Garmin limit: its
   intensity minutes were 0 on 21 Nov despite 48 min "highly active", which is why Ember counts zone minutes itself.
   `/api/events?which=v2` probes whether the bulk v2 list carries sedentary time too.
+- 2026-11-23 (round 75, **v18.4: tidy-ups**): plan piece "Session time", Movement "Sedentary time" with a Moving line, tabs
+  spread evenly. Details in `docs/handovers/HANDOVER-r75.md`.
+- 2026-11-23 (round 76, **v18.5: All sessions page**, Steven 10:27 "limit how many previous sessions are showing"). Training's
+  long Sessions list (40 rows + sport chips) is now **Recent sessions** (the latest 5) and an **All sessions ›** row that
+  opens `#sessions`: every session newest first, one panel per month with its count, the sport chips moved there (Back →
+  Training). Details in `docs/handovers/HANDOVER-r76.md`.
