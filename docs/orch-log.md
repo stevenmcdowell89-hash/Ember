@@ -358,3 +358,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 20:37 UTC · quiet. Next wake 21:07 UTC.
 - 23 Nov 21:08 UTC · quiet. Next wake 21:39 UTC.
 - 23 Nov 21:39 UTC · quiet. Next wake 22:10 UTC (handover likely).
+- 23 Nov 22:11 UTC · Todoist 500 on poll; handing over at 40% ctx (window from 21:29).

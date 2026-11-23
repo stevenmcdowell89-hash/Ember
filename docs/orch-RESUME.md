@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 23 Nov 2026 22:12 UTC (session_01Rng7AJiddWEyiAV8vGbsHX at 40% context, depth 1 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 18:20; Steven passed it 18:33).
+- **Workers running:** none.
+- **Closed tonight:** bench task 6j4X9F5GVrq2hW28: Steven 19:59 "No, don't add anything. I just didn't understand. All fine" + completed = option C, no change, no worker.
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Polls 19:49-21:39 all quiet** (only bot comments). **22:11 poll FAILED: Todoist find-activity HTTP 500 x2.** Successor: poll with window from **21:29 UTC**.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 21:39 (it says "hand over around 22:10").
+- **Read-only data check:** `curl -H "x-view-token: <key>" https://ember.steven-mcdowell-89.workers.dev/api/data`. Key from Status, local only.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + me $4.77 (19:48 -> 22:12).
+- **Lineage:** I'm depth 1 of 8; successor depth 2.
+- **Pending wake:** none (successor schedules its own). 30 min quiet / 15 min near his comments or while a worker runs; none 00:00-07:00 London -> 07:05. At 07:05 check the morning coach push (/api/push) and report on Status.
+- **Lesson:** ~6.5%/wake from tool-schema reloads even on quiet polls; hand over at ~40%.
+
 ## State 23 Nov 2026 19:49 UTC (session_01Rng7AJiddWEyiAV8vGbsHX, depth 1 of 8; latest)
 
 - Took over from session_01Rng7AGH2gxd93tLNEs1GWd. Depth 1 of 8: successors allowed.
