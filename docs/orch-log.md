@@ -362,3 +362,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 22:13 UTC session_01Rng7AFuriipxAzbmKmEXiq: first poll failed (Todoist HTTP 500); retry 22:35.
 - 23 Nov 22:36 UTC: retry poll OK, quiet; Status shows session_01Rng7AFuriipxAzbmKmEXiq; next 23:06.
 - 23 Nov 23:07 UTC: poll quiet; next 23:37.
+- 23 Nov 23:38 UTC: poll quiet; next 24 Nov 07:05.
