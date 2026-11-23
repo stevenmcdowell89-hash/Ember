@@ -18,6 +18,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 10:55 poll: **Steven 10:27 on v6.0 (6j4RgF39h8wRrR2g):** "This is better. I think 'today' is in a good place." Training: limit previous sessions at the bottom (pagination or behind a sessions screen). Lifestyle: still sitting with it. Q: "did plans get lost? Where do I create a new plan?" Answered 6j4Rq2gr656hM4V8: Lifestyle > Weekly plan > Start a plan (Today card only while a plan runs). Task -> In progress, labels cleared.
 - **RUNNING WORKER r76 session_01Rng7AG4mWKhB8eQvH1jLvn** (Opus, outcome main, 10:55): v18.5 = Training shows last ~3-5 sessions + "All sessions ›" own page. Asks before deploy; hands back only after my real-data check. HANDOVER-r76.md; "r76 done".
 - Status updated 10:55. Me $4.59, ctx 25%. Pending wake trig_01TPXvBYTXx1YEFDeFpwFX77 11:11 UTC.
+- 10:59 **v18.5 · build 2026-11-23 10:59 live** (3f5713c1, commit 12594aa; screens https://claude.ai/artifact/YJHH6gSTPFC4sj9hNXM1fS). 11:00 my real-data check PASSED (5 recent + "All sessions · 220", #sessions by month, Back -> #training). **r76 DONE ($2.01)**: hand-back 6j4Rqw3QWWG23FW8, v6.0 in Needs me C_Test; my check comment 6j4Rqx3jXfMhv77g. Workers: none. 11:11 wake disabled; pending wake trig_0141xSuXuMPye8xGudLLKroT 11:31 UTC. Status updated 11:01.
 
 ## HANDOVER 23 Nov 2026 08:11 UTC (session_01Rng7AFqNrVnR4L9QxGDsew at 43% context, depth 6 of 8; START HERE)
 
