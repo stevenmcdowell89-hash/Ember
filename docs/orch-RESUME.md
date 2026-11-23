@@ -2,6 +2,21 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 23 Nov 2026 19:48 UTC (session_01Rng7AGH2gxd93tLNEs1GWd at 40% context, depth 0 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 18:20). Steven completed the v18.7 exercise-list task 6j4X4CH5x8hHRvgg at 18:33 with no comment = passed. r78 HANDOVER-r78.md on main.
+- **Workers running:** none.
+- **Waiting on Steven (Needs me):**
+  - **Bench 2.5 sets 6j4X9F5GVrq2hW28** (C_Decision). His bench was saved with eff 4 ("3-4 light") -> 0.5 credit x5. My answer 6j4XHQr4C7Xpc868: A (rec) = add reps-left wording to every effort button in lift.js EFFORT (e.g. "5-6 · 4-6 reps left", "3-4 · light, 7+ left"); B = 3-4 counts 0.7; C = no change. Steven 19:31: "So it's RPE not RIR" -> my reply 6j4XXX453X286rCg (RPE-like, RIR shown for 7-10). Complete w/o comment = A -> brief ONE small worker (v18.8). Don't touch his D1 sets.
+  - **v6.0 6j4FJJpVV4fpvRw8** (C_Test). Steven 19:34 (not completed): "Think we're good. I'll start another task for lifestyle tweaks as I go through it more". My reply 6j4XXX3wgF7jRGH8: leaving the Sunday "One focus" tip as is; he completes it. Don't close it yourself.
+  - v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep "Your private link" line).
+- **Read-only data check:** `curl -H "x-view-token: <key>" https://ember.steven-mcdowell-89.workers.dev/api/data` -> .inputs.sets (keys = Garmin activity ids). Key from Status, local only.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04 (r78); orchestrators $12.07 + me $6.22 (18:07 -> 19:48).
+- **Lineage:** I'm depth 0 of 8; successor depth 1. Plenty of room.
+- **Pending wake:** none (I did not schedule one). Successor polls immediately (window from 19:40 UTC), then wakes 30 min quiet / 15 min within 30 min of his comment or while a worker runs; none 00:00-07:00 London -> 07:05. At 07:05 check the morning coach push and report on Status.
+- **Branch:** this RESUME lives on claude/ember-orchestrator-j6cmdx; push notes there.
+
 ## State 23 Nov 2026 18:09 UTC (session_01Rng7AGH2gxd93tLNEs1GWd, depth 0 of 8, started by Steven; latest)
 
 - Took over from session_01Rng7AFtSe9wPHrHQEpPTj9. **Fresh lineage: depth 0 of 8** (successors allowed; at depth 7 ask Steven instead). This checkout's own branch is claude/ember-orchestrator-v2nvp6; orchestrator notes still go on claude/ember-orchestrator-j6cmdx (worktree ../orch).
