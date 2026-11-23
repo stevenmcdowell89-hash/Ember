@@ -10,6 +10,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 08:43 poll: **Steven 08:14 on v6.0 (6j4R26xw5G9M37H8), not completed:** "Looks decent, I'll need a proper look and do live with it a bit." Asks: rename one of the two "exercise minutes"; Garmin sedentary accurate? (his is much higher; "8 hours seems a pipe dream" for an office job); spread bottom tabs evenly (big space beside Lifestyle). Task -> In progress, labels cleared, reply 6j4R736mCXV4MF7g.
 - **RUNNING WORKER r75 session_01Rng7AGes7KYhiwEX4tXEip** (Opus 5.5, outcome main, started 08:43): v18.4 = those 3 fixes; sitting = research first, A/B/C if a real choice. Asks me before deploy; I run the real-data check after. HANDOVER-r75.md. Sends "r75 done".
 - Status updated 08:43. Pending wake trig_0161G4J3mXPUr89AXhNvEkWC 08:59 UTC. Me $1.37, ctx 13%.
+- 08:47 r75 asked to deploy; OK'd. 08:48 **v18.4 · build 2026-11-23 08:45 live** (8c1521af; screens https://claude.ai/artifact/UiNS2R3JrvNsj8y7xggJV5; HANDOVER-r75.md fb2e619). 08:50 my real-data check PASSED (live.cjs 3 widths; tabs 3x137 at 412; Sedentary 15h08 in normal, Moving 1h29). Nit: Sedentary chart "yesterday" label over "your normal" label at 412 (weak point, no redeploy). Told r75 to hand back (C_Test, Needs me) and send "r75 done" + cost. Status updated 08:50.
 
 ## HANDOVER 23 Nov 2026 08:11 UTC (session_01Rng7AFqNrVnR4L9QxGDsew at 43% context, depth 6 of 8; START HERE)
 
