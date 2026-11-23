@@ -357,3 +357,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 20:20 UTC · bench task closed by Steven (no change). Status edited. Next wake 20:36 UTC.
 - 23 Nov 20:37 UTC · quiet. Next wake 21:07 UTC.
 - 23 Nov 21:08 UTC · quiet. Next wake 21:39 UTC.
+- 23 Nov 21:39 UTC · quiet. Next wake 22:10 UTC (handover likely).
