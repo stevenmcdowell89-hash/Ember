@@ -25,3 +25,5 @@ sedentary accurate (8 h looks unrealistic); spread the bottom tabs.
 - "Moving" uses Garmin's active time, which counts slow walking that the studies wouldn't call moderate, so it flatters a bit.
 - The sedentary band is still his own normal; there's no fixed evidence band (a Garmin wrist number can't be compared
   with study figures). If he wants a fixed target, the options are in the hand-back.
+- Orchestrator real-data check passed (15h 08m sedentary, normal 14h24–15h38, moving 1h29). Nit: on the 412 sedentary chart the
+  "yesterday" label sits on the band's "your normal" label. Handed back 08:50 with C_Test in Needs me.
