@@ -15,6 +15,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Live check how-to:** git worktree of origin/main in scratchpad, `K=<key from Status> node scripts/test/live.cjs <dir>`; Playwright tour on `/?k=<key>` + `location.hash=...`. Key in local commands only. Workers must stamp BUILD with the real deploy time (r76 tried a future time).
 - **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35; me $12.07 (08:10 -> 13:58). 22 Nov see older entries.
 - **Pending wake:** none (14:08 one disabled). Next orchestrator polls immediately with window from 13:50 UTC.
+- **Steven 23 Nov 18:05 (chat):** he hadn't known I'd stopped. Added Needs me task 6j4X4j2CpCP3xWWg "Start a new Ember orchestrator" (p1, due today, C_Review). **New orchestrator: complete that task on your first poll.** Rule added to orch-PROMPT.md: start-a-new-orchestrator tasks are p1 and due today. Poll window from 13:50 UTC still stands.
 
 ## State 23 Nov 2026 08:11 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9, depth 7 of 8; latest)
 

@@ -81,6 +81,14 @@ Ember, model `claude-opus-5-5` (Opus only), prompt = this whole file + "Resume f
 each live worker "the orchestrator is now <new id>", cancel your pending `send_later` (`update_trigger` enabled: false; never
 delete), note it once in the Status comment, log, then stop.
 
+## When you can't start your successor (lineage limit, or create_session fails)
+Do everything in Handover except starting the new session, then **add a task in Needs me** (`6j37VF4Xxv5xC3Rg`):
+"Start a new Ember orchestrator", **p1, due today** (Steven, 23 Nov: any start-a-new-orchestrator task gets a due date of
+today), label `C_Review`, description = the exact steps (repo Ember, branch `claude/ember-orchestrator-j6cmdx`, Opus 5.5,
+prompt "You are the Ember orchestrator. Read docs/orch-PROMPT.md and follow it, with CLAUDE.md. Resume from
+docs/orch-RESUME.md."). A task notifies him; an edited Status comment does not. Also say it on Status, then stop.
+The new orchestrator completes that task (or he does) once it is running.
+
 ## Worker prompt template (fill the `<>`)
 
 ```
