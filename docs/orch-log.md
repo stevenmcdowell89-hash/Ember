@@ -352,3 +352,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 18:59 UTC: v18.7 passed; bench 2.5-sets question answered (C_Decision, rec A). $3.68, ctx 26%.
 - 23 Nov 19:16 UTC: quiet. $5.20, ctx 34%.
 - 23 Nov 19:48 UTC: replied to 19:31 (RPE) and 19:34 (v6.0 good); handover at 40%.
+- 23 Nov 19:48 UTC: successor session_01Rng7AJiddWEyiAV8vGbsHX started; this session stops.

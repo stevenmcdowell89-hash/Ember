@@ -16,6 +16,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Lineage:** I'm depth 0 of 8; successor depth 1. Plenty of room.
 - **Pending wake:** none (I did not schedule one). Successor polls immediately (window from 19:40 UTC), then wakes 30 min quiet / 15 min within 30 min of his comment or while a worker runs; none 00:00-07:00 London -> 07:05. At 07:05 check the morning coach push and report on Status.
 - **Branch:** this RESUME lives on claude/ember-orchestrator-j6cmdx; push notes there.
+- **Successor started: session_01Rng7AJiddWEyiAV8vGbsHX (depth 1) at 19:48.** Status comment updated.
 
 ## State 23 Nov 2026 18:09 UTC (session_01Rng7AGH2gxd93tLNEs1GWd, depth 0 of 8, started by Steven; latest)
 
