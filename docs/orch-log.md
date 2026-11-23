@@ -349,3 +349,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 18:09 UTC: first poll (new lineage, session_01Rng7AGH2gxd93tLNEs1GWd); orchestrator task completed; r78 started (exercise list, v18.7).
 - 23 Nov 18:19 UTC: v18.7 live 18:14, checked 18:20; r78 done $4.04.
 - 23 Nov 18:26 UTC: quiet. $2.78, ctx 19%.
+- 23 Nov 18:59 UTC: v18.7 passed; bench 2.5-sets question answered (C_Decision, rec A). $3.68, ctx 26%.
