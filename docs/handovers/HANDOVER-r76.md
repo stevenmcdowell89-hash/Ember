@@ -5,7 +5,7 @@ Steven 10:27 (comment 6j4RgF39h8wRrR2g): Today is good; on Training limit the pr
 or its own screen); still sitting with Lifestyle; "did plans get lost?" (answered by the orchestrator: Lifestyle › Weekly
 plan › Start a plan; nothing built for it).
 
-## v18.5 · build 2026-11-23 11:30 (cache hd-v18.5)
+## v18.5 · build 2026-11-23 10:59 (cache hd-v18.5)
 - **Training:** the bottom "Sessions" panel (up to 40 rows with sport chips) is now **Recent sessions**: the latest 5
   (`RECENT_N`), then an **All sessions ›** row ("N in Ember's history, by month"). No in-place pagination (principle 1).
 - **New page `#sessions`** (`Sessions()` in public/app.js, PARENT → training): every Garmin session, newest first, one
