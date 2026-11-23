@@ -10,6 +10,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Workers running:** none. **Waiting on Steven:** v6.0 test; v3.0 close.
 - Status 6j37XWqgHchH4Cvg updated 23:50. Pending wake **trig_01A5CpfSbPvR6QDJk9dZwg5V 07:05 London** (23:55 one disabled). At 07:05: poll from 23:40 UTC; check the morning coach push (~08:30) and report.
 - Me $5.06, ctx 27%.
+- 23 Nov 07:07 poll: quiet. Weigh-in push 07:00 sent; morning push pending (~08:30), check /api/push. Me $6.05, ctx 29%. Pending wake trig_01PoTvhRHWdWnem1msi5bVm2 07:37 UTC.
 
 ## State 22 Nov 2026 23:24 UTC (session_01Rng7AFqNrVnR4L9QxGDsew, depth 6 of 8, first poll)
 

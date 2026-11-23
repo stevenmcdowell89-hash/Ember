@@ -326,3 +326,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Nov 23:39 UTC: v18.1 (r74 round 2: Sunday pushes, monthly halves) deployed 23:33, real-data check passed. Sitting probe: Garmin sends sedentarySeconds (21 Nov 52126 s); passed to r74 for v18.2 with round 3.
 - 22 Nov 23:42 UTC: v18.2 (r74 round 3: weekend shift, Lifestyle week rows) deployed 23:36, real-data check passed. r74 on v18.3 (sitting time, D1 additive column; must describe schema). Next 23:55 (trig_013EQuudPyxN4QSwd6P7Ms4D).
 - 22 Nov 23:50 UTC: v18.3 (sitting time) deployed 23:43, check passed. r74 done ($13.51), v6.0 C_Test in Needs me. Me $5.06, ctx 27%. Next 07:05 London (trig_01A5CpfSbPvR6QDJk9dZwg5V).
+- 23 Nov 07:07 UTC: quiet overnight. Weigh-in push sent 07:00 (his settings 5 days/07:00); morning coach push not yet. $6.05, ctx 29%. Next 07:37 (trig_01PoTvhRHWdWnem1msi5bVm2).
