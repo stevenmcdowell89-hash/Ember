@@ -9,6 +9,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **New request 6j4X4CH5x8hHRvgg** (Steven 18:03): "Can we add a lot more to the exercise list, with their muscles worked etc. Lateral raises, calf raises, hanging knee raises, Bulgarians, rdls, lunges, split squats etc etc and a lot more you can find info for." Moved to In progress; picked-up comment 6j4X54php6mfmvP8.
 - **RUNNING WORKER r78 session_01Rng7AFDeXT1q3X5MFFr6WQ** (Opus 5.5, main, 18:08): v18.7 = named lifts + ~60-90 common lifts, same muscle method (docs/research/exercise-muscles.md), keep existing keys/mappings, minimal picker fix only if needed. Asks me before deploy ("r78 ready to deploy"), tells me "r78 deployed"; I run the real-data check, then OK hand-back; "r78 done" + cost. HANDOVER-r78.md.
 - Status 6j37XWqgHchH4Cvg rewritten (shows me). Pending wake trig_014JVG51jcanDPuJr3JJGYEx 18:25 UTC. Cost/ctx not yet reported by get_session.
+- 18:14 r78 asked to deploy 96ae898 (31 -> 111 exercises, cable type, find box); I verified the 31 old entries unchanged and OK'd. Waiting for "r78 deployed".
 
 ## HANDOVER 23 Nov 2026 13:58 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9 at 43% context, depth 7 of 8; START HERE)
 
