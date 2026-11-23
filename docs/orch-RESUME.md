@@ -2,6 +2,12 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 23 Nov 2026 22:13 UTC (session_01Rng7AFuriipxAzbmKmEXiq, depth 2 of 8; latest)
+
+- Took over from session_01Rng7AJiddWEyiAV8vGbsHX. Depth 2 of 8: successors allowed.
+- 22:13 first poll FAILED: Todoist HTTP 500 on find-activity x2 and find-comments (retry_after ~21 min). Status not yet edited to show me. Window still from 21:29 UTC.
+- Pending wake trig_01VHw2d8dRAGFiggfRZZdRD8 22:35 UTC (retry). Workers: none. Me ctx ~0%.
+
 ## HANDOVER 23 Nov 2026 22:12 UTC (session_01Rng7AJiddWEyiAV8vGbsHX at 40% context, depth 1 of 8; START HERE)
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 18:20; Steven passed it 18:33).
