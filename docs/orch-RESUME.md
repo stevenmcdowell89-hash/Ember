@@ -14,6 +14,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 18:19 **r78 DONE ($4.04 measured, + small research subagent)**: hand-back 6j4X6m3Jf8552H78 (screens https://claude.ai/artifact/Myri78p668Lc4hSSHc6NF7), task 6j4X4CH5x8hHRvgg in Needs me C_Test; my check comment 6j4X6pmcX84V27X8. HANDOVER-r78.md ab7854b. Workers: none. Status updated. Me $1.85, ctx 17%. Pending wake trig_014JVG51jcanDPuJr3JJGYEx 18:25 UTC.
 - 18:26 poll: quiet (only bot comments). Status updated. Me $2.78, ctx 19%. Pending wake trig_01KidVbe4ctST4RVci2rnWD4 18:57 UTC (30-min gaps now).
 - 18:59 poll: Steven COMPLETED v18.7 task 6j4X4CH5x8hHRvgg 18:33 with no comment = passed. **New task 6j4X9F5GVrq2hW28** (18:33): "Did 5x8 bench press, marked it has reps left by the end. It's only credited 2.5 sets?" Read-only check of /api/data: session 25175410414 bench eff 4 ("3-4 light") -> effCredit 0.5 x5 = 2.5 (front squat eff 2 too). Answered 6j4XHQr4C7Xpc868 with A (add reps-left wording to effort buttons, rec) / B (3-4 = 0.7) / C (no change); moved to Needs me C_Decision. Complete w/o comment = A -> brief a small worker. Status updated. Me $3.68, ctx 26%. Pending wake trig_01EBWVp9Vs8kD5GUEGbeogus 19:15 UTC.
+- 19:16 poll: quiet. Status updated (warns handover ~1 h). Me $5.20, ctx 34% (~8%/wake). Pending wake trig_016VbAcDQZmhZdXsZMSsVhfq 19:47 UTC; hand over there if >= 42%.
 
 ## HANDOVER 23 Nov 2026 13:58 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9 at 43% context, depth 7 of 8; START HERE)
 
