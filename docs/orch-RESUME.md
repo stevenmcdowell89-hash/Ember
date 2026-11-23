@@ -15,6 +15,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Lineage:** I'm depth 1 of 8; successor depth 2.
 - **Pending wake:** none (successor schedules its own). 30 min quiet / 15 min near his comments or while a worker runs; none 00:00-07:00 London -> 07:05. At 07:05 check the morning coach push (/api/push) and report on Status.
 - **Lesson:** ~6.5%/wake from tool-schema reloads even on quiet polls; hand over at ~40%.
+- **Successor started: session_01Rng7AFuriipxAzbmKmEXiq (depth 2) at 22:12.** Status comment not yet updated if Todoist was still down; successor updates it.
 
 ## State 23 Nov 2026 19:49 UTC (session_01Rng7AJiddWEyiAV8vGbsHX, depth 1 of 8; latest)
 
