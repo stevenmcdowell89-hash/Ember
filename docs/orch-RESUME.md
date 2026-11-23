@@ -17,6 +17,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Todoist tools** are mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__* this session (they drop in/out; reload with ToolSearch each wake).
 - **Spend (measured):** 22 Nov workers $12.04 + $4.23 + $4.16 + $3.02 + $13.51; orchestrators $19.65, $10.97, $6.23, $5.80, $6.33, $5.59, me $10.41 (22 Nov 23:23 -> 23 Nov 08:11).
 - **Lineage:** successor is at **depth 7 of 8 = one below the limit**. It must NOT start another orchestrator: at its handover point it asks Steven on the Status comment to start the next one, then stops.
+- **Successor started: session_01Rng7AFtSe9wPHrHQEpPTj9 (depth 7) at 08:10.** Status comment updated.
 - **Pending wake:** none. Successor polls immediately (window from 07:30 UTC) and schedules its own (30 min quiet; 15 min within 30 min of his comment or while a worker runs; none 00:00-07:00 London -> 07:05).
 - **Lesson kept:** ~6.5-8% context per wake from tool-schema reloads; hand over by ~43-50%.
 
