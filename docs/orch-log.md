@@ -344,3 +344,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 12:34 UTC: quiet; next wake 13:04.
 - 23 Nov 13:05 UTC: Todoist Bad Gateway x2, poll incomplete; retry 13:20.
 - 23 Nov 13:21 UTC: retry OK, quiet; next wake 13:51 (handover likely).
+- 23 Nov 13:52 UTC: Steven 13:27 plan row confusing; r77 session_01Rng7AJ1jkYEyha8z3mdWoo started (v18.6); wake 14:08.

@@ -24,6 +24,9 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 12:34 poll: quiet. Me $7.91, ctx 34%. Pending wake trig_019C9fTZXuFLSyJgrLqDkmxU 13:04 UTC.
 - 13:05 poll FAILED: Todoist find-activity Bad Gateway x2; Status not updated. Me $8.55, ctx 36%. Retry wake trig_0111WJmKn34pZ7S9UVxWNtyS 13:20 UTC (window from 12:33).
 - 13:21 retry poll OK: quiet since 12:33. Status updated (warns handover ~14:00). Me $9.23, ctx 38%. Pending wake trig_01LgE9RayVBJzBJS9iCSUnj9 13:51 UTC; hand over at that poll if >=42%.
+- 13:52 poll: **Steven 13:27 on v6.0 (6j4VcG95rGf4j6c8):** "This is confusing - if this is where I start a plan it shouldn't be muddled up with 'this weeks focus' which isn't a plan. If a plan is running it should show me what the plan is. If it's not it should just be a button to create a plan. 'this weeks focus' isn't a thing". (Hub row app.js ~2521 "This week's focus · plan" mixed the healthspan lever in.) Reply 6j4VjJj7jqPP4rgg. Task -> In progress, labels cleared.
+- **RUNNING WORKER r77 session_01Rng7AJ1jkYEyha8z3mdWoo** (Opus, main, 13:52): v18.6 = hub row "Weekly plan" (plan pieces if running, else "Create a plan" -> #planedit); remove "This week's focus" everywhere. Asks before deploy; if no OK in 20 min it comments on the task and stops (waiting for next orchestrator). Hands back only after real-data check. HANDOVER-r77.md.
+- Me $9.91, ctx 40%. Pending wake trig (14:08 UTC). Handover right after r77 is checked.
 
 ## HANDOVER 23 Nov 2026 08:11 UTC (session_01Rng7AFqNrVnR4L9QxGDsew at 43% context, depth 6 of 8; START HERE)
 
