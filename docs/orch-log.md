@@ -331,3 +331,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 08:11 UTC: quiet; morning push sent 07:45. Handing over at 43% ($10.41).
 - 23 Nov 08:12 UTC: successor session_01Rng7AFtSe9wPHrHQEpPTj9 started (depth 7, last in chain); Status updated; stopping.
 - 23 Nov 08:11 UTC · session_01Rng7AFtSe9wPHrHQEpPTj9 first poll: quiet; Status edited; next wake 08:42.
+- 23 Nov 08:43 UTC: Steven 08:14 v6.0 fixes (rename exercise min, sitting accuracy, even tabs); started r75 session_01Rng7AGes7KYhiwEX4tXEip; next wake 08:59.

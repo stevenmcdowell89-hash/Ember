@@ -7,6 +7,9 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Took over from session_01Rng7AFqNrVnR4L9QxGDsew. **Depth 7 of 8: never start a successor.** At ~43-50% context: write handover here, commit, push, ask Steven on Status to start the next orchestrator, stop.
 - 08:11 first poll (window from 07:30): quiet on Ember (only bot Status edits). Status comment edited to show me. Workers: none. Waiting on Steven: v6.0 test, v3.0 close. Morning push already sent 07:45.
 - Pending wake trig_015qnVWKgJXqdQ9J83mB14zs 08:42 UTC. Me $0, ctx 0%.
+- 08:43 poll: **Steven 08:14 on v6.0 (6j4R26xw5G9M37H8), not completed:** "Looks decent, I'll need a proper look and do live with it a bit." Asks: rename one of the two "exercise minutes"; Garmin sedentary accurate? (his is much higher; "8 hours seems a pipe dream" for an office job); spread bottom tabs evenly (big space beside Lifestyle). Task -> In progress, labels cleared, reply 6j4R736mCXV4MF7g.
+- **RUNNING WORKER r75 session_01Rng7AGes7KYhiwEX4tXEip** (Opus 5.5, outcome main, started 08:43): v18.4 = those 3 fixes; sitting = research first, A/B/C if a real choice. Asks me before deploy; I run the real-data check after. HANDOVER-r75.md. Sends "r75 done".
+- Status updated 08:43. Pending wake trig_0161G4J3mXPUr89AXhNvEkWC 08:59 UTC. Me $1.37, ctx 13%.
 
 ## HANDOVER 23 Nov 2026 08:11 UTC (session_01Rng7AFqNrVnR4L9QxGDsew at 43% context, depth 6 of 8; START HERE)
 
