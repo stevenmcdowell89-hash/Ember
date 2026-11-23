@@ -360,3 +360,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 21:39 UTC · quiet. Next wake 22:10 UTC (handover likely).
 - 23 Nov 22:11 UTC · Todoist 500 on poll; handing over at 40% ctx (window from 21:29).
 - 23 Nov 22:13 UTC session_01Rng7AFuriipxAzbmKmEXiq: first poll failed (Todoist HTTP 500); retry 22:35.
+- 23 Nov 22:36 UTC: retry poll OK, quiet; Status shows session_01Rng7AFuriipxAzbmKmEXiq; next 23:06.

@@ -7,6 +7,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Took over from session_01Rng7AJiddWEyiAV8vGbsHX. Depth 2 of 8: successors allowed.
 - 22:13 first poll FAILED: Todoist HTTP 500 on find-activity x2 and find-comments (retry_after ~21 min). Status not yet edited to show me. Window still from 21:29 UTC.
 - Pending wake trig_01VHw2d8dRAGFiggfRZZdRD8 22:35 UTC (retry). Workers: none. Me ctx ~0%.
+- 22:36 retry poll OK: quiet since 21:29 (only the 21:39 bot Status edit; one non-Ember comment ignored). Status edited to show me. Me $0.93, ctx 13%. Pending wake trig_01QdfJrC8r4LksGNn5UYdKb7 23:06 UTC.
 
 ## HANDOVER 23 Nov 2026 22:12 UTC (session_01Rng7AJiddWEyiAV8vGbsHX at 40% context, depth 1 of 8; START HERE)
 
