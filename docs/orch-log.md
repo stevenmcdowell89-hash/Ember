@@ -334,3 +334,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 08:43 UTC: Steven 08:14 v6.0 fixes (rename exercise min, sitting accuracy, even tabs); started r75 session_01Rng7AGes7KYhiwEX4tXEip; next wake 08:59.
 - 23 Nov 08:50 UTC: v18.4 live, real-data check passed; r75 handing back.
 - 23 Nov 08:51 UTC: r75 done ($2.33), v6.0 back in Needs me C_Test; next wake 09:21.
+- 23 Nov 09:22 UTC: quiet; next wake 09:52.
