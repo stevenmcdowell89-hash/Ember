@@ -342,3 +342,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 11:32 UTC: quiet; next wake 12:02.
 - 23 Nov 12:03 UTC: quiet; next wake 12:33.
 - 23 Nov 12:34 UTC: quiet; next wake 13:04.
+- 23 Nov 13:05 UTC: Todoist Bad Gateway x2, poll incomplete; retry 13:20.
