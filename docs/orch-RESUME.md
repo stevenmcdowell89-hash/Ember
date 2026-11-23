@@ -2,6 +2,14 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 23 Nov 2026 18:09 UTC (session_01Rng7AGH2gxd93tLNEs1GWd, depth 0 of 8, started by Steven; latest)
+
+- Took over from session_01Rng7AFtSe9wPHrHQEpPTj9. **Fresh lineage: depth 0 of 8** (successors allowed; at depth 7 ask Steven instead). This checkout's own branch is claude/ember-orchestrator-v2nvp6; orchestrator notes still go on claude/ember-orchestrator-j6cmdx (worktree ../orch).
+- 18:09 first poll (window from 13:50): no Steven comments in Ember. Completed "Start a new Ember orchestrator" 6j4X4j2CpCP3xWWg.
+- **New request 6j4X4CH5x8hHRvgg** (Steven 18:03): "Can we add a lot more to the exercise list, with their muscles worked etc. Lateral raises, calf raises, hanging knee raises, Bulgarians, rdls, lunges, split squats etc etc and a lot more you can find info for." Moved to In progress; picked-up comment 6j4X54php6mfmvP8.
+- **RUNNING WORKER r78 session_01Rng7AFDeXT1q3X5MFFr6WQ** (Opus 5.5, main, 18:08): v18.7 = named lifts + ~60-90 common lifts, same muscle method (docs/research/exercise-muscles.md), keep existing keys/mappings, minimal picker fix only if needed. Asks me before deploy ("r78 ready to deploy"), tells me "r78 deployed"; I run the real-data check, then OK hand-back; "r78 done" + cost. HANDOVER-r78.md.
+- Status 6j37XWqgHchH4Cvg rewritten (shows me). Pending wake trig_014JVG51jcanDPuJr3JJGYEx 18:25 UTC. Cost/ctx not yet reported by get_session.
+
 ## HANDOVER 23 Nov 2026 13:58 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9 at 43% context, depth 7 of 8; START HERE)
 
 - **Lineage limit reached:** I was depth 7 of 8 and did NOT start a successor. I asked Steven on the Status comment to start a fresh orchestrator (new lineage) with docs/orch-PROMPT.md + "Resume from docs/orch-RESUME.md" on branch claude/ember-orchestrator-j6cmdx. The new one starts at depth 1 if he starts it himself.
