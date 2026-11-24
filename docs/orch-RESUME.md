@@ -2,6 +2,12 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## RUNNING 24 Nov 2026 17:30 UTC (session_01Rng7AFCQMnuafF4cooevLj, depth 7 of 8)
+
+- Took over from session_01Rng7AFMaGAX1MQmaUbR4Kf. First poll 17:30 quiet. Status comment edited to name me.
+- Pending wake: trig_01RnhwcXYqKMaSRiqMNVdE3r at 18:01 UTC. No workers. Everything else as in the handover below.
+- My successor would be depth 8 = limit: at handover use the "Start a new Ember orchestrator" Needs me task (p1, due today, C_Review).
+
 ## HANDOVER 24 Nov 2026 17:29 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf at 39% context, depth 6 of 8; START HERE)
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
