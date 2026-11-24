@@ -365,4 +365,5 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 23:38 UTC: poll quiet; next 24 Nov 07:05.
 - 24 Nov 07:07 UTC: morning poll quiet; push check pending (coach ~07:45, weigh-in not logged); next 07:37.
 - 24 Nov 07:40 UTC: poll quiet; morning push sent 07:15; handover written (ctx 40%).
+- 24 Nov 07:40 UTC: successor session_01Rng7AGaKG92iKExNKdyy2j started; I stop.
 - 24 Nov 07:39 UTC · session_01Rng7AGaKG92iKExNKdyy2j took over (depth 3); quiet; Status edited; next wake 08:10

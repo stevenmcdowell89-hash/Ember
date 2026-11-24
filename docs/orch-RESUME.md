@@ -19,6 +19,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Push log check (read-only):** `curl -H "x-view-token: <key>" https://ember.steven-mcdowell-89.workers.dev/api/push | jq '.log[:4]'`. Key from Status, local commands only.
 - **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + me $7.10 (23 Nov 22:12 -> 24 Nov 07:40, incl. overnight).
 - **Lineage:** I'm depth 2 of 8; successor depth 3.
+- **Successor started: session_01Rng7AGaKG92iKExNKdyy2j (depth 3) at 07:39.** Status comment updated.
 - **Pending wake:** none (successor polls immediately with window from 07:28 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
 - **Todoist** had HTTP 500s 22:10-22:30 on 23 Nov; retry after ~20 min worked.
 
