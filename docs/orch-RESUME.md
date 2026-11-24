@@ -5,7 +5,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 ## RUNNING 24 Nov 2026 17:30 UTC (session_01Rng7AFCQMnuafF4cooevLj, depth 7 of 8)
 
 - Took over from session_01Rng7AFMaGAX1MQmaUbR4Kf. First poll 17:30 quiet. Status comment edited to name me.
-- Pending wake: trig_01RnhwcXYqKMaSRiqMNVdE3r at 18:01 UTC. No workers. Everything else as in the handover below.
+- Pending wake: trig_01JpoZM74LKcgnm7kruG5ivP at 18:32 UTC. Last poll 18:02 quiet. No workers. Everything else as in the handover below.
 - My successor would be depth 8 = limit: at handover use the "Start a new Ember orchestrator" Needs me task (p1, due today, C_Review).
 
 ## HANDOVER 24 Nov 2026 17:29 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf at 39% context, depth 6 of 8; START HERE)
