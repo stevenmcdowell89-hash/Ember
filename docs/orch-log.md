@@ -370,3 +370,4 @@ One line per poll (London time). Newest at the bottom.
 - 24 Nov 08:12 UTC: poll quiet; next 08:42.
 - 24 Nov 08:43 UTC: poll quiet; next 09:13.
 - 24 Nov 09:14 UTC: poll quiet; next 09:44.
+- 24 Nov 09:45 UTC: poll quiet; next 10:15 (handover).

@@ -10,6 +10,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 08:12 poll: quiet (only my Status edits). Status updated. Me $1.06, ctx 13%. Pending wake trig_017fxCKuymCmZ7QAoWGzdkcp 08:42 UTC.
 - 08:43 poll: quiet. Status updated (says hand-over ~10:15). Me $1.89, ctx 20% (~7%/wake). Pending wake trig_014R9L9HStsfvcw5dCSg53k6 09:13 UTC.
 - 09:14 poll: quiet. Status updated. Me $2.78, ctx 27%. Pending wake trig_01MER5iUrcKdULmkMnrQcxdX 09:44 UTC.
+- 09:45 poll: quiet (his 09:27/09:29 comments are in project 6hwjPpGjh26xCfPP, not Ember: ignored). Status updated. Me $3.74, ctx 34%. Pending wake trig_017CKafi4S5CR5BG9qKyNp57 10:15 UTC: hand over there.
 
 ## HANDOVER 24 Nov 2026 07:40 UTC (session_01Rng7AFuriipxAzbmKmEXiq at 40% context, depth 2 of 8; START HERE)
 
