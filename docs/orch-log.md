@@ -389,3 +389,4 @@ One line per poll (London time). Newest at the bottom.
 - 24 Nov 15:03 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: first poll, quiet. Status updated. Next wake 15:37.
 - 24 Nov 15:38 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: quiet. $0.94, ctx 13%. Next wake 16:08.
 - 24 Nov 16:10 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: poll failed (Todoist 502). $1.76, ctx 20%. Retry 16:26.
+- 24 Nov 16:27 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: retry OK, quiet. $2.64, ctx 26%. Next wake 16:57.

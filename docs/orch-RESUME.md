@@ -9,6 +9,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Pending wake trig_01DpAzJ7Ue68TEQw2y9TgcFR 15:37 UTC. Me ctx 0%, cost not yet reported. Rate limit seven_day allowed_warning.
 - 15:38 poll: quiet (only bot Status edits). Status updated. Me $0.94, ctx 13%. Pending wake trig_01BTuPpuR3bRCuyfdbhmVSRv 16:08 UTC.
 - 16:10 poll FAILED: Todoist find-activity Bad Gateway x3. Status not edited. Me $1.76, ctx 20%. Retry wake trig_01SijCvkcy474pKo4drJpNYB 16:26 UTC (window from 15:28).
+- 16:27 retry poll OK: quiet since 15:28 (only bot Status edits). Status updated. Me $2.64, ctx 26%. Pending wake trig_01H9Qkxr2BKN2CfTWvREECQP 16:57 UTC. Plan: hand over ~17:30 at ~40%.
 
 ## HANDOVER 24 Nov 2026 15:02 UTC (session_01Rng7AGCScgxjxFBJzky5mN at 40% context, depth 5 of 8; START HERE)
 
