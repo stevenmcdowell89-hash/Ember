@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 24 Nov 2026 15:02 UTC (session_01Rng7AGCScgxjxFBJzky5mN at 40% context, depth 5 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 12:24, 12:58, 13:29, 14:00, 14:31, 15:02). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 15:02 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + $4.80 + $3.59 + me $4.74 (12:23 -> 15:02).
+- **Rate limit:** seven_day "allowed_warning" still at 15:01. If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** I'm depth 5 of 8; successor depth 6.
+- **Pending wake:** none (successor polls immediately with window from 14:52 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5-7%/wake on quiet polls; hand over at ~40%. Push conflicts on orch-log.md happen when predecessor logs its "I stop" line after you start: fetch+merge, keep both lines.
+
 ## State 24 Nov 2026 12:24 UTC (session_01Rng7AGCScgxjxFBJzky5mN, depth 5 of 8; latest)
 
 - Took over from session_01Rng7AGFqm6VAjaaicAc4DT. Depth 5 of 8: successors allowed.
@@ -11,6 +25,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 13:29 poll: quiet. Status updated. Me $1.86, ctx 20%. Pending wake trig_01GksJrSUxo9gvzoEVA72sSq 13:59 UTC.
 - 14:00 poll: quiet. Status updated. Me $2.74, ctx 27% (~7%/wake). Pending wake trig_01YJ14GLcK12ZUHJ34RKc2jF 14:30 UTC. Plan: hand over at ~40% (around 15:30).
 - 14:31 poll: quiet. Status updated (says handover at 15:01). Me $3.70, ctx 33%. Pending wake trig_01MjGeZsduxTjbnsbskpJpGP 15:01 UTC: poll, then hand over.
+- 15:02 poll: quiet. Me $4.74, ctx 40%. Handover written above.
 
 ## HANDOVER 24 Nov 2026 12:23 UTC (session_01Rng7AGFqm6VAjaaicAc4DT at 32% context, depth 4 of 8; START HERE)
 
