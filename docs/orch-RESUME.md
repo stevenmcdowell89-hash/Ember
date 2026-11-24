@@ -6,6 +6,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks. My polls 17:30, 18:02, 18:33, 19:04, 19:35, 20:06 all quiet. Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
 - **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
 - **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. **25 Nov after 07:05: check the morning coach push ran** (/api/push log, key from the Status comment's "Your private link" line, local commands only) and report it on Status.
@@ -20,6 +21,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 15:03, 15:38, 16:27, 16:58, 17:28; 16:10 failed on a Todoist 502, the 16:27 retry covered the gap). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
 - **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
 - **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
@@ -46,6 +48,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 12:24, 12:58, 13:29, 14:00, 14:31, 15:02). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
 - **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
 - **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
@@ -72,6 +75,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 10:18, 10:49, 11:20, 11:51, 12:23). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them). His comments in other projects are not Ember: ignore.
 - **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
 - **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
@@ -86,6 +90,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 07:39, 08:12, 08:43, 09:14, 09:45, 10:16). His comments in projects 6hwjPpGjh26xCfPP / 6hx63JQCvG5QQXvg are not Ember: ignore.
 - **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
 - **Pushes 24 Nov:** morning coach push SENT 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
@@ -112,6 +117,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (polls 22:36, 23:07, 23:38, 07:07, 07:38). Comments from him in project 6hwjPpGjh26xCfPP (not Ember) are not ours: ignore.
 - **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
 - **Pushes 24 Nov:** morning coach push SENT 07:15 UTC (key 2026-11-24). Bedtime 23 Nov sent 21:45. **No weigh-in today is correct:** push.js fires once per x-day block since his last weigh-in (3 Jun; his setting days 5, 07:00) -> next weigh-in reminder expected 25 Nov 07:00.
@@ -137,6 +143,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 18:20; Steven passed it 18:33).
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Closed tonight:** bench task 6j4X9F5GVrq2hW28: Steven 19:59 "No, don't add anything. I just didn't understand. All fine" + completed = option C, no change, no worker.
 - **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 19:34; he completes it, don't close it yourself. v3.0 he can close.
 - **Polls 19:49-21:39 all quiet** (only bot comments). **22:11 poll FAILED: Todoist find-activity HTTP 500 x2.** Successor: poll with window from **21:29 UTC**.
@@ -162,6 +169,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 18:20). Steven completed the v18.7 exercise-list task 6j4X4CH5x8hHRvgg at 18:33 with no comment = passed. r78 HANDOVER-r78.md on main.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Waiting on Steven (Needs me):**
   - **Bench 2.5 sets 6j4X9F5GVrq2hW28** (C_Decision). His bench was saved with eff 4 ("3-4 light") -> 0.5 credit x5. My answer 6j4XHQr4C7Xpc868: A (rec) = add reps-left wording to every effort button in lift.js EFFORT (e.g. "5-6 · 4-6 reps left", "3-4 · light, 7+ left"); B = 3-4 counts 0.7; C = no change. Steven 19:31: "So it's RPE not RIR" -> my reply 6j4XXX453X286rCg (RPE-like, RIR shown for 7-10). Complete w/o comment = A -> brief ONE small worker (v18.8). Don't touch his D1 sets.
   - **v6.0 6j4FJJpVV4fpvRw8** (C_Test). Steven 19:34 (not completed): "Think we're good. I'll start another task for lifestyle tweaks as I go through it more". My reply 6j4XXX3wgF7jRGH8: leaving the Sunday "One focus" tip as is; he completes it. Don't close it yourself.
@@ -194,6 +202,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Live:** v18.6 · build 2026-11-23 13:55 (real-data check PASSED 13:57: live.cjs 412/800/1280, no errors/overflow; Lifestyle hub "WEEKLY PLAN / Create a plan", no "week's focus").
 - **Today's rounds (all done, all checked on his real data):** r75 v18.4 $2.33 (Session time rename; Sedentary time card + Moving line; even tabs) · r76 v18.5 $2.01 (Training 5 recent + All sessions page by month) · r77 v18.6 $2.35 (Lifestyle row = Weekly plan: plan pieces if running else Create a plan; "This week's focus" removed). Handovers HANDOVER-r75/r76/r77.md on main.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Waiting on Steven:** v6.0 6j4FJJpVV4fpvRw8 (Needs me, C_Test) – he's living with it; r77 hand-back asks one question: the Sunday Lifestyle week "One focus for this week" tip panel (insights.js INS-3, not the plan) – rename or remove? I deliberately left it (his ask was the plan row). v3.0 he can close.
 - **His comments today (all actioned):** 08:14 (rename exercise minutes, sedentary accuracy, even tabs), 10:27 (Today good; trim Training sessions; plans Q answered: Lifestyle > Weekly plan), 13:27 (plan row confusing; "this weeks focus isn't a thing").
 - **Pushes:** weigh-in 07:00, morning coach 07:45 today. Sunday pushes start 29 Nov.
@@ -333,6 +342,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). No deploys this session.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Waiting on Steven (both in Needs me), unchanged since 15:20:**
   - **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8** (C_Decision). His 14:53 (6j4GWrgwQ9Cj8jF8): "I'm on board with your suggestion. If there is another way to split it out I'm also open to suggestions." Not completed = NOT the build OK. Our reply 6j4GhGqhqF8c6Rjg (15:20): A Today·Training·Lifestyle hub (rec) / B Today·Sleep·Training·Healthspan / C by time (not rec); asked him to pick A/B and Sleep row vs Lifestyle-opens-on-Sleep; complete with no comment = go A hub, Sleep as row. **Build nothing until he says OK / completes.** When he does: brief ONE Opus worker from docs/handovers/HANDOVER-r72.md + proposal artifact 1e79EALSUN57H9ZQaqN6DU + his quotes (11:09, 14:07, 14:53 + his answer), ~3 rounds, asks before each deploy.
   - **v5.0 6j39VhM5Hw99px88** (C_Test v17.2). v3.0 he can close.
@@ -359,6 +369,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - **Live:** v17.2 · build 2026-11-22 11:28 (unchanged since 11:31 real-data check). No deploys this session.
 - **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
 - **Waiting on Steven (both in Needs me):**
   - **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8** (C_Decision). Thread today: his 14:07 "what would I lose? muddled? forced?" + Whoop healthspan framing ("lifestyle stuff relevant all the time for my health and fitness, training is training specific") -> my answer 6j4GJJRmmF2Hg9fg (lose Sleep's own tab + 1 more Sunday push; fix long Lifestyle by making it a HUB: Longevity on top + one row per section opening its own page; VO2/HRV/RHR shared not moved; exercise min in Lifestyle>Movement). His 14:53 (6j4GWrgwQ9Cj8jF8): "I'm on board with your suggestion. If there is another way to split it out I'm also open to suggestions." Not completed = NOT the build OK. My reply 6j4GhGqhqF8c6Rjg: A Today·Training·Lifestyle hub (rec) / B Today·Sleep·Training·Healthspan (Sleep keeps tab, smaller build) / C by time horizon (not rec); asked him to pick A/B and Sleep row vs Lifestyle-opens-on-Sleep; complete with no comment = go A hub, Sleep as row, rest as recommended. **Build nothing until he says OK / completes.** When he does: brief ONE Opus worker from docs/handovers/HANDOVER-r72.md + proposal artifact 1e79EALSUN57H9ZQaqN6DU + his quotes (11:09, 14:07, 14:53 + whatever he answers), ~3 rounds, asks before each deploy.
   - **v5.0 6j39VhM5Hw99px88** (C_Test v17.2). v3.0 he can close.
