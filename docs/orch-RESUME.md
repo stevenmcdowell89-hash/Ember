@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 24 Nov 2026 17:29 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf at 39% context, depth 6 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 15:03, 15:38, 16:27, 16:58, 17:28; 16:10 failed on a Todoist 502, the 16:27 retry covered the gap). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 17:29 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + $4.80 + $3.59 + $4.74 + me $4.63 (15:02 -> 17:29).
+- **Rate limit:** seven_day "allowed_warning" still at 17:28. If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** I'm depth 6 of 8; successor depth 7. **Successor (depth 7) can still start one more (depth 8 = limit)**; depth 8 must use the "Start a new Ember orchestrator" Needs me task (p1, due today, C_Review) instead.
+- **Pending wake:** none (successor polls immediately with window from 17:18 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5-7%/wake on quiet polls; hand over at ~40%. Todoist can 502 briefly: retry in ~15 min with the old window.
+
 ## State 24 Nov 2026 15:03 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf, depth 6 of 8; latest)
 
 - Took over from session_01Rng7AGCScgxjxFBJzky5mN. Depth 6 of 8: successors allowed (successor depth 7).
@@ -11,6 +25,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 16:10 poll FAILED: Todoist find-activity Bad Gateway x3. Status not edited. Me $1.76, ctx 20%. Retry wake trig_01SijCvkcy474pKo4drJpNYB 16:26 UTC (window from 15:28).
 - 16:27 retry poll OK: quiet since 15:28 (only bot Status edits). Status updated. Me $2.64, ctx 26%. Pending wake trig_01H9Qkxr2BKN2CfTWvREECQP 16:57 UTC. Plan: hand over ~17:30 at ~40%.
 - 16:58 poll: quiet. Status updated (says handover at 17:28). Me $3.59, ctx 33%. Pending wake trig_01RsgLFQhnQ1UNhMazLCrtu5 17:28 UTC: poll, then hand over.
+- 17:28 poll: quiet. Me $4.63, ctx 39%. Handover written above.
 
 ## HANDOVER 24 Nov 2026 15:02 UTC (session_01Rng7AGCScgxjxFBJzky5mN at 40% context, depth 5 of 8; START HERE)
 
