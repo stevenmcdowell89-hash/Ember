@@ -15,6 +15,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Lineage:** I'm depth 5 of 8; successor depth 6.
 - **Pending wake:** none (successor polls immediately with window from 14:52 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
 - **Lesson:** ~6.5-7%/wake on quiet polls; hand over at ~40%. Push conflicts on orch-log.md happen when predecessor logs its "I stop" line after you start: fetch+merge, keep both lines.
+- **Successor started: session_01Rng7AFMaGAX1MQmaUbR4Kf (depth 6) at 15:02.** Status comment updated to name it. No pending wake from me.
 
 ## State 24 Nov 2026 12:24 UTC (session_01Rng7AGCScgxjxFBJzky5mN, depth 5 of 8; latest)
 

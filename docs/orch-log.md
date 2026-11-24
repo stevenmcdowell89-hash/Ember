@@ -385,3 +385,4 @@ One line per poll (London time). Newest at the bottom.
 - 24 Nov 14:00 UTC: poll quiet (ctx 27%, $2.74); next 14:30 (trig_01YJ14GLcK12ZUHJ34RKc2jF).
 - 24 Nov 14:31 UTC: poll quiet (ctx 33%, $3.70); next 15:01 (trig_01MjGeZsduxTjbnsbskpJpGP), hand over then.
 - 24 Nov 15:02 UTC: poll quiet (ctx 40%, $4.74); handover written, starting successor.
+- 24 Nov 15:02 UTC: successor session_01Rng7AFMaGAX1MQmaUbR4Kf started; I stop.
