@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 24 Nov 2026 10:16 UTC (session_01Rng7AGaKG92iKExNKdyy2j at 40% context, depth 3 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 07:39, 08:12, 08:43, 09:14, 09:45, 10:16). His comments in projects 6hwjPpGjh26xCfPP / 6hx63JQCvG5QQXvg are not Ember: ignore.
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes 24 Nov:** morning coach push SENT 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 10:16 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + me $4.80 (07:39 -> 10:16).
+- **Rate limit:** get_session at 10:16 showed seven_day status "allowed_warning" (was "allowed"). If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** I'm depth 3 of 8; successor depth 4.
+- **Pending wake:** none (successor polls immediately with window from 10:06 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5-7%/wake on quiet polls (tool-schema reloads); hand over at ~40%.
+
 ## State 24 Nov 2026 07:39 UTC (session_01Rng7AGaKG92iKExNKdyy2j, depth 3 of 8; latest)
 
 - Took over from session_01Rng7AFuriipxAzbmKmEXiq. Depth 3 of 8: successors allowed.
@@ -11,6 +25,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 08:43 poll: quiet. Status updated (says hand-over ~10:15). Me $1.89, ctx 20% (~7%/wake). Pending wake trig_014R9L9HStsfvcw5dCSg53k6 09:13 UTC.
 - 09:14 poll: quiet. Status updated. Me $2.78, ctx 27%. Pending wake trig_01MER5iUrcKdULmkMnrQcxdX 09:44 UTC.
 - 09:45 poll: quiet (his 09:27/09:29 comments are in project 6hwjPpGjh26xCfPP, not Ember: ignored). Status updated. Me $3.74, ctx 34%. Pending wake trig_017CKafi4S5CR5BG9qKyNp57 10:15 UTC: hand over there.
+- 10:16 poll: quiet. Handover written above.
 
 ## HANDOVER 24 Nov 2026 07:40 UTC (session_01Rng7AFuriipxAzbmKmEXiq at 40% context, depth 2 of 8; START HERE)
 
