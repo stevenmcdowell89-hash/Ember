@@ -2,7 +2,18 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
-## HANDOVER 24 Nov 2026 20:07 UTC (session_01Rng7AFCQMnuafF4cooevLj at 39% context, depth 7 of 8; START HERE)
+## HANDOVER 24 Nov 2026 20:09 UTC (session_01Rng7AK89VWLhbPxP7if2ie, depth 8 = limit; START HERE)
+
+- **Why so soon:** at depth 8, send_later / create_trigger are refused too ("cannot start sessions, or create, fire or re-arm routines and reminders"), so this orchestrator cannot schedule its own wakes. It did one poll and stopped. **Lesson for the next chain: a depth-8 orchestrator cannot poll at all; the depth-7 one should have raised the Needs me task instead of starting depth 8.** Next chain: at depth 7, hand over via the Needs me task, not create_session.
+- **Live:** v18.7 · build 2026-11-23 18:14 (passed). Nothing deployed since. **Workers running:** none.
+- **20:08 poll (window from 19:55):** quiet. Quiet since 23 Nov 21:29 (only bot Status edits under his id with the 🤖 prefix).
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test, he said "Think we're good" 23 Nov 19:34; he completes it). v3.0 he can close. **New: "Start a new Ember orchestrator" 6j4q8hQQG53FF7pg** (p1, due today, C_Review): the new orchestrator completes it once running.
+- **25 Nov after 07:05:** check the morning coach push ran (/api/push log, key from Status "Your private link", local only) and report on Status. Weigh-in reminder expected 25 Nov 07:00.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 20:09 by me.
+- **Spend:** previous entries + me (see log line). Rate limit seven_day "allowed_warning" at 20:07.
+- **Pending wake:** none (none possible). Successor polls immediately with window from 19:58 UTC.
+
+## HANDOVER 24 Nov 2026 20:07 UTC (session_01Rng7AFCQMnuafF4cooevLj at 39% context, depth 7 of 8)
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
