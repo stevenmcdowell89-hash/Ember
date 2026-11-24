@@ -383,3 +383,4 @@ One line per poll (London time). Newest at the bottom.
 - 24 Nov 12:58 UTC: poll quiet (ctx 13%, $1.06); next 13:28 (trig_01Xoeoq57S34rUtPfiSzcPNU).
 - 24 Nov 13:29 UTC: poll quiet (ctx 20%, $1.86); next 13:59 (trig_01GksJrSUxo9gvzoEVA72sSq).
 - 24 Nov 14:00 UTC: poll quiet (ctx 27%, $2.74); next 14:30 (trig_01YJ14GLcK12ZUHJ34RKc2jF).
+- 24 Nov 14:31 UTC: poll quiet (ctx 33%, $3.70); next 15:01 (trig_01MjGeZsduxTjbnsbskpJpGP), hand over then.
