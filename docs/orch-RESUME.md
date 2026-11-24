@@ -7,6 +7,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Took over from session_01Rng7AGFqm6VAjaaicAc4DT. Depth 5 of 8: successors allowed.
 - 12:24 first poll (window from 12:13): quiet (only the 12:23 bot Status edit). Status 6j37XWqgHchH4Cvg edited to show me. Workers: none.
 - Pending wake trig_01AeXo1TGR85i9fL3f5whuSu 12:57 UTC. Me ctx 0%, cost not yet reported.
+- 12:58 poll: quiet (only my Status edits). Status updated. Me $1.06, ctx 13%. Pending wake trig_01Xoeoq57S34rUtPfiSzcPNU 13:28 UTC.
 
 ## HANDOVER 24 Nov 2026 12:23 UTC (session_01Rng7AGFqm6VAjaaicAc4DT at 32% context, depth 4 of 8; START HERE)
 
