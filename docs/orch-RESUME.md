@@ -15,6 +15,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Lineage:** I'm depth 3 of 8; successor depth 4.
 - **Pending wake (successor 10:18):** trig_01VPmE5kePerBH17LKSF6Gyz at 10:48 UTC. Original note: none (successor polls immediately with window from 10:06 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
 - **Lesson:** ~6.5-7%/wake on quiet polls (tool-schema reloads); hand over at ~40%.
+- **Successor started: session_01Rng7AGFqm6VAjaaicAc4DT (depth 4) at 10:16.** Status comment updated to name it.
 
 ## State 24 Nov 2026 07:39 UTC (session_01Rng7AGaKG92iKExNKdyy2j, depth 3 of 8; latest)
 
