@@ -21,6 +21,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Lineage:** I'm depth 6 of 8; successor depth 7. **Successor (depth 7) can still start one more (depth 8 = limit)**; depth 8 must use the "Start a new Ember orchestrator" Needs me task (p1, due today, C_Review) instead.
 - **Pending wake:** none (successor polls immediately with window from 17:18 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
 - **Lesson:** ~6.5-7%/wake on quiet polls; hand over at ~40%. Todoist can 502 briefly: retry in ~15 min with the old window.
+- **Successor started: session_01Rng7AFCQMnuafF4cooevLj (depth 7) at 17:29.** Status comment updated to name it.
 
 ## State 24 Nov 2026 15:03 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf, depth 6 of 8; latest)
 
