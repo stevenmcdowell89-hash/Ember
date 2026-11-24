@@ -2,6 +2,12 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 24 Nov 2026 15:03 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf, depth 6 of 8; latest)
+
+- Took over from session_01Rng7AGCScgxjxFBJzky5mN. Depth 6 of 8: successors allowed (successor depth 7).
+- 15:03 first poll (window from 14:52): quiet (only the 15:02 bot Status edit). Status 6j37XWqgHchH4Cvg edited to show me (it says 15:07; fix at next poll). Workers: none.
+- Pending wake trig_01DpAzJ7Ue68TEQw2y9TgcFR 15:37 UTC. Me ctx 0%, cost not yet reported. Rate limit seven_day allowed_warning.
+
 ## HANDOVER 24 Nov 2026 15:02 UTC (session_01Rng7AGCScgxjxFBJzky5mN at 40% context, depth 5 of 8; START HERE)
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
