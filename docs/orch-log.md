@@ -372,3 +372,4 @@ One line per poll (London time). Newest at the bottom.
 - 24 Nov 09:14 UTC: poll quiet; next 09:44.
 - 24 Nov 09:45 UTC: poll quiet; next 10:15 (handover).
 - 24 Nov 10:16 UTC: poll quiet; handover written (ctx 40%).
+- 24 Nov 10:17 UTC: successor session_01Rng7AGFqm6VAjaaicAc4DT started; I stop.
