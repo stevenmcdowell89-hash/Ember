@@ -13,7 +13,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + me $4.80 (07:39 -> 10:16).
 - **Rate limit:** get_session at 10:16 showed seven_day status "allowed_warning" (was "allowed"). If Opus hits its limit, say so on Status and wait; don't switch model.
 - **Lineage:** I'm depth 3 of 8; successor depth 4.
-- **Pending wake (successor):** trig_01RU9eMbp3NVcTpP4B6K3ev1 at 11:19 UTC. Original note: none (successor polls immediately with window from 10:06 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Pending wake (successor):** trig_01JBD8BSUNVQenEuM8k1JYC4 at 11:51 UTC. Original note: none (successor polls immediately with window from 10:06 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
 - **Lesson:** ~6.5-7%/wake on quiet polls (tool-schema reloads); hand over at ~40%.
 - **Successor started: session_01Rng7AGFqm6VAjaaicAc4DT (depth 4) at 10:16.** Status comment updated to name it.
 
@@ -40,7 +40,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + me $7.10 (23 Nov 22:12 -> 24 Nov 07:40, incl. overnight).
 - **Lineage:** I'm depth 2 of 8; successor depth 3.
 - **Successor started: session_01Rng7AGaKG92iKExNKdyy2j (depth 3) at 07:39.** Status comment updated.
-- **Pending wake (successor):** trig_01RU9eMbp3NVcTpP4B6K3ev1 at 11:19 UTC. Original note: none (successor polls immediately with window from 07:28 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Pending wake (successor):** trig_01JBD8BSUNVQenEuM8k1JYC4 at 11:51 UTC. Original note: none (successor polls immediately with window from 07:28 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
 - **Todoist** had HTTP 500s 22:10-22:30 on 23 Nov; retry after ~20 min worked.
 
 ## State 23 Nov 2026 22:13 UTC (session_01Rng7AFuriipxAzbmKmEXiq, depth 2 of 8; latest)
