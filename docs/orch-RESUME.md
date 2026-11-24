@@ -2,7 +2,21 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
-## HANDOVER 24 Nov 2026 10:16 UTC (session_01Rng7AGaKG92iKExNKdyy2j at 40% context, depth 3 of 8; START HERE)
+## HANDOVER 24 Nov 2026 12:23 UTC (session_01Rng7AGFqm6VAjaaicAc4DT at 32% context, depth 4 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 10:18, 10:49, 11:20, 11:51, 12:23). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them). His comments in other projects are not Ember: ignore.
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 12:23 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + $4.80 + me $3.59 (10:16 -> 12:23).
+- **Rate limit:** seven_day "allowed_warning" at 12:22. If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** I'm depth 4 of 8; successor depth 5.
+- **Pending wake:** none (successor polls immediately with window from 12:13 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5-7%/wake on quiet polls (tool-schema reloads each wake); hand over at ~32-40%. One project-wide find-activity call (projectId, since last poll - 10 min) covers comments, moves and completions in one go.
+
+## HANDOVER 24 Nov 2026 10:16 UTC (session_01Rng7AGaKG92iKExNKdyy2j at 40% context, depth 3 of 8)
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
