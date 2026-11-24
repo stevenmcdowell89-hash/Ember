@@ -10,6 +10,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 22:36 retry poll OK: quiet since 21:29 (only the 21:39 bot Status edit; one non-Ember comment ignored). Status edited to show me. Me $0.93, ctx 13%. Pending wake trig_01QdfJrC8r4LksGNn5UYdKb7 23:06 UTC.
 - 23:07 poll: quiet. Status updated. Me $1.79, ctx 20%. Pending wake trig_01YJVYUeMB6W9343Bz3FjTR2 23:37 UTC; after it, 07:05 London.
 - 23:38 poll: quiet. Status updated (sleeping till 07:05). Me $2.66, ctx 26%. Pending wake trig_01JM9SzcqdF5MFtJzEhXmAtP 24 Nov 07:05 UTC (= London); check morning coach push then.
+- 24 Nov 07:07 poll: quiet overnight. /api/push log: bedtime 23 Nov 21:45 sent; 24 Nov morning push not due yet (~07:45); 24 Nov 07:00 weigh-in NOT logged yet (22 & 23 Nov were) - recheck. Status updated. Me $3.62, ctx 33%. Pending wake trig_01Go2wpYcY3bparifhbXGWJt 07:37 UTC; hand over there if >= 40%.
 
 ## HANDOVER 23 Nov 2026 22:12 UTC (session_01Rng7AJiddWEyiAV8vGbsHX at 40% context, depth 1 of 8; START HERE)
 

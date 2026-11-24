@@ -363,3 +363,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Nov 22:36 UTC: retry poll OK, quiet; Status shows session_01Rng7AFuriipxAzbmKmEXiq; next 23:06.
 - 23 Nov 23:07 UTC: poll quiet; next 23:37.
 - 23 Nov 23:38 UTC: poll quiet; next 24 Nov 07:05.
+- 24 Nov 07:07 UTC: morning poll quiet; push check pending (coach ~07:45, weigh-in not logged); next 07:37.
