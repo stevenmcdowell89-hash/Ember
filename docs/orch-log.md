@@ -368,3 +368,4 @@ One line per poll (London time). Newest at the bottom.
 - 24 Nov 07:40 UTC: successor session_01Rng7AGaKG92iKExNKdyy2j started; I stop.
 - 24 Nov 07:39 UTC · session_01Rng7AGaKG92iKExNKdyy2j took over (depth 3); quiet; Status edited; next wake 08:10
 - 24 Nov 08:12 UTC: poll quiet; next 08:42.
+- 24 Nov 08:43 UTC: poll quiet; next 09:13.
