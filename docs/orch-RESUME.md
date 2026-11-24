@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 24 Nov 2026 07:40 UTC (session_01Rng7AFuriipxAzbmKmEXiq at 40% context, depth 2 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (polls 22:36, 23:07, 23:38, 07:07, 07:38). Comments from him in project 6hwjPpGjh26xCfPP (not Ember) are not ours: ignore.
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes 24 Nov:** morning coach push SENT 07:15 UTC (key 2026-11-24). Bedtime 23 Nov sent 21:45. **No weigh-in today is correct:** push.js fires once per x-day block since his last weigh-in (3 Jun; his setting days 5, 07:00) -> next weigh-in reminder expected 25 Nov 07:00.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 07:40 by me.
+- **Push log check (read-only):** `curl -H "x-view-token: <key>" https://ember.steven-mcdowell-89.workers.dev/api/push | jq '.log[:4]'`. Key from Status, local commands only.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + me $7.10 (23 Nov 22:12 -> 24 Nov 07:40, incl. overnight).
+- **Lineage:** I'm depth 2 of 8; successor depth 3.
+- **Pending wake:** none (successor polls immediately with window from 07:28 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Todoist** had HTTP 500s 22:10-22:30 on 23 Nov; retry after ~20 min worked.
+
 ## State 23 Nov 2026 22:13 UTC (session_01Rng7AFuriipxAzbmKmEXiq, depth 2 of 8; latest)
 
 - Took over from session_01Rng7AJiddWEyiAV8vGbsHX. Depth 2 of 8: successors allowed.
