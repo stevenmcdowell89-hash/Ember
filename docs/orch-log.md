@@ -397,3 +397,4 @@ One line per poll (London time). Newest at the bottom.
 - 24 Nov 18:33 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $1.80, ctx 19%. Next wake 19:03 (trig_01Co6afNHAPoZidT5C28LzRR).
 - 24 Nov 19:04 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $2.68, ctx 26%. Next wake 19:34 (trig_012nTVHijSQCuHeJevcASdE8).
 - 24 Nov 19:35 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $3.63, ctx 33%. Next wake 20:05 (trig_01VHuXGm25R5hmFAR2yxAPL8), then hand over.
+- 24 Nov 20:06 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $4.68, ctx 39%. Handover written; starting successor (depth 8).

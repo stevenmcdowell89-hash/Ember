@@ -2,13 +2,21 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
-## RUNNING 24 Nov 2026 17:30 UTC (session_01Rng7AFCQMnuafF4cooevLj, depth 7 of 8)
+## HANDOVER 24 Nov 2026 20:07 UTC (session_01Rng7AFCQMnuafF4cooevLj at 39% context, depth 7 of 8; START HERE)
 
-- Took over from session_01Rng7AFMaGAX1MQmaUbR4Kf. First poll 17:30 quiet. Status comment edited to name me.
-- Pending wake: trig_01VHuXGm25R5hmFAR2yxAPL8 at 20:05 UTC (handover after that poll). Last poll 19:35 quiet (ctx 33%, $3.63). ~6.5% context per wake; hand over at ~40%. No workers. Everything else as in the handover below.
-- Lineage: I am depth 7, so I CAN start one successor (depth 8 = limit). That depth-8 successor must use the "Start a new Ember orchestrator" Needs me task (p1, due today, C_Review) instead.
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks. My polls 17:30, 18:02, 18:33, 19:04, 19:35, 20:06 all quiet. Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. **25 Nov after 07:05: check the morning coach push ran** (/api/push log, key from the Status comment's "Your private link" line, local commands only) and report it on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 20:07 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + $4.80 + $3.59 + $4.74 + $4.63 + me $4.68 (17:29 -> 20:07).
+- **Rate limit:** seven_day "allowed_warning" still at 20:06. If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** successor is **depth 8 = limit: it can NOT start another orchestrator.** At its handover (~40% context) it must write the handover, push, add a Needs me task (6j37VF4Xxv5xC3Rg) "Start a new Ember orchestrator" (p1, due today, C_Review, description = exact steps: repo Ember, branch claude/ember-orchestrator-j6cmdx, Opus 5.5, prompt "You are the Ember orchestrator. Read docs/orch-PROMPT.md and follow it, with CLAUDE.md. Resume from docs/orch-RESUME.md."), say so on Status, then stop.
+- **Pending wake:** none (successor polls immediately with window from 19:55 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5%/wake on quiet polls (tool-list reloads each wake); hand over at ~40%. Todoist can 502 briefly: retry in ~15 min with the old window.
 
-## HANDOVER 24 Nov 2026 17:29 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf at 39% context, depth 6 of 8; START HERE)
+## HANDOVER 24 Nov 2026 17:29 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf at 39% context, depth 6 of 8)
 
 - **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
 - **Workers running:** none.
