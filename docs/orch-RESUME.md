@@ -2,6 +2,13 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 28 Nov 2026 18:00 UTC (session_01Rng7AK6r6mxEx93XFDe4yC, depth 1 of 8; latest)
+
+- Took over from session_01Rng7AFzRJvAieDQam51AMZ. First poll (window from 17:48): no Steven comments; only the bot r79 hand-back (17:56) and task move to Needs me.
+- Strain target task 6j5gQJ9RRpFxG6Qg in Needs me, C_Test (v18.10). Workers running: none.
+- Status comment 6j37XWqgHchH4Cvg edited to name me.
+- Pending wake trig_019RHRJoGMbKoCiqb9xDw9tE 18:21 UTC (20 min while hand-back fresh, until ~19:56; then 90 min).
+
 ## HANDOVER 28 Nov 2026 17:58 UTC (session_01Rng7AFzRJvAieDQam51AMZ, depth 0, at 66% context, measured $24.09; START HERE)
 
 - **Successor:** session_01Rng7AK6r6mxEx93XFDe4yC (depth 1, started 17:57). Poll from dateFrom 2026-11-28T17:48:00Z.
