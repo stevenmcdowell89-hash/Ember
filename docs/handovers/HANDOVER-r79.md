@@ -107,3 +107,8 @@ Steven 18:18: "Can remove the 'today so far' graph from the main page, if lives 
   `panel today-curve tap` in /app.js. Live runs without the key at 412/800/1280 (Today full page, target page, past
   target page, HR window) were clean. `live.cjs` without the key stopped at the muscle-map step again (needs real data).
   The worker doesn't hold his key, so the real-data check was left to the orchestrator.
+- The orchestrator (session_01Rng7AK6r6mxEx93XFDe4yC) ran the real-data check at 18:27 and it passed: live.cjs with his key
+  at 412/800/1280, no page errors, overflow 0, muscle map present, Garmin data to 14:28; on Today the card goes straight on
+  to Last night / Health monitor.
+- Hand-back 18:27: comment (footer v18.11 · build 2026-11-28 18:22, what changed, nothing orphaned, links, weak points,
+  cost ~30 min total). Moved to Needs me with C_Test.
