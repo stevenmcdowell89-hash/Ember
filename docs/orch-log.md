@@ -426,3 +426,4 @@ One line per poll (London time). Newest at the bottom.
 - 28 Nov 20:28 UTC · quiet; 90-min gaps now, next 21:58 (trig_01H4BsbVfA7m9s8ZvTKPtRzD).
 - 28 Nov 21:59 UTC · new task "Couple weird ai responses" (coach padel-only + 180 days) → r79 as v18.12; In progress. Next 22:19.
 - 28 Nov 22:04 UTC · v18.12 live (69806547; coach history tool: all sports by default, 365 days / all stored, rank + counts). Real-data check by me passed. Told r79/r80 not to spend a real chat (writes AI log row); Steven tests by re-asking. Hand-back pending.
+- 28 Nov 22:05 UTC · r80 handed back v18.12 coach fix (Needs me C_Test), worker $17.25 total; Status edited. Next 22:19.
