@@ -410,3 +410,4 @@ One line per poll (London time). Newest at the bottom.
 - 28 Nov 13:16 UTC · quiet; Status refreshed; 90-min gaps now, next 14:46.
 - 28 Nov 14:47 UTC · quiet; next 16:17.
 - 28 Nov 16:18 UTC · quiet; next 17:48.
+- 28 Nov 17:49 UTC · Steven 17:40 on strain task: drop 'how target was set', put all day-so-far content on the page → r79 reworking as v18.10; task → In progress. Next 18:09.
