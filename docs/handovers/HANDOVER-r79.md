@@ -1,0 +1,42 @@
+# Ember: round 79 handover (v18.8, strain target card → how the day built up)
+
+Worker session_01Rng7AFUdg5bWPTsnNkMJox (Opus 5.5), 28 Nov 2026. Task 6j5gQJ9RRpFxG6Qg. Orchestrator session_01Rng7AFzRJvAieDQam51AMZ.
+Steven 11:27: "On the today screen - there's a widget for today's strain target, then one for so far. The info in 'today so
+far', along with it's main graph, should be what I see when clicking on the strain target widget". 11:28: "To me, that big
+strain target widget is to show how I've gotten to that level of strain, not just how the target came to be".
+
+## v18.8 · build 2026-11-28 11:32 (cache hd-v18.8)
+- **Strain target page (`Target(date)`, public/app.js)** now reads top to bottom:
+  1. Hero: **strain so far** big on the left (day strain on a past day), the target and "aim lo–hi" on the right, the bar
+     with its key, the "to go / room left / over" line, and the strain facts (session estimate, logged sets, illness hold).
+  2. **Today so far** (Through the day on a past day): the same chart as Today's panel (typical day dashed, target band,
+     ring at the last full hour), 180 px tall. The panel taps through to `day/<date>`.
+  3. **Today's sessions** (`daySessions` + `sesRow`, as on Today).
+  4. How today's target was set (readiness → target, illness flag, the three fixed ranges): unchanged, now below.
+  5. Target vs what you did (history), load ratio: unchanged.
+  The what / what to do / why / formula stay behind the ⓘ by the page title (it now also says the page shows how the day
+  built up).
+- **`dayCurve(d, T, live, h)`**: the through-the-day chart moved out of Home into one helper; Home calls it with the
+  same arguments, so Today's "Today so far" panel is byte-for-byte the same chart.
+- **Past days:** the card on `d/<date>` used to open the day page; it now opens `target/<date>` (route `target: () =>
+  Target(arg)`), the same page for that day: that day's curve, sessions, "How that day's target was set", the history ring on
+  that day, and a **Day ›** button in the header. Back returns to `d/<date>`.
+- "Typical by now" on the page now uses `typAt(typ, dataMin(d))`, the same as the Today card (it used the current clock
+  hour), so the page and card agree. Target maths untouched.
+- `pastLine` moved from inside Home to top level (the page uses it too).
+- Card ⓘ: now says tapping the card shows how the day's strain built up, with how the target was set further down; its
+  link reads "How today built up ›". No principle changed (tap → own page, Back returns; chart rules unchanged).
+
+## Checks
+- `scripts/test/*.mjs`: all pass.
+- Local sample mode (scratch script: Today → tap card → page → Back; d/<past> → tap card → target/<date> → Back) at 412,
+  800 and 1280: no page errors, no sideways scroll, no POSTs.
+
+## Open question for Steven
+- Today's "Today so far" panel now repeats what the target page leads with. Kept as asked; he may want it removed or
+  shrunk on Today.
+
+## Weak points
+- The ring label on the curve ("5.4 by 11:00") is the strain at the last full hour Garmin has sent, so it can trail the big
+  "strain so far" number (which includes the session estimate and logged sets). Same as on Today before this round.
+- No date arrows on the target page for past days; the date is in the title and Day › opens the day page.

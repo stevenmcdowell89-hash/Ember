@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.7 · build 2026-11-23 18:14";
+const BUILD = "v18.8 · build 2026-11-28 11:32";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -152,6 +152,7 @@ const tgtLine = (T, v, typNow) => {
   if (v <= T.hi) return `In the window. ${f1(T.hi - v)} of room left before you go over.`;
   return `Over target by ${f1(v - T.hi)}. Keep the rest of the day easy.`;
 };
+const pastLine = (T, v) => (v == null ? "No strain data that day." : v < T.lo ? `Finished ${f1(T.lo - v)} under the window.` : v <= T.hi ? "Finished in the window." : `Finished ${f1(v - T.hi)} over the window.`);
 // v9.0: the strain card's stat row says what tgtLine said, as three figures
 const tgtStats = (T, v, typNow, ry) => {
   if (v == null) return `<div class="ks t-line">No strain data yet today.</div>`;
@@ -167,6 +168,17 @@ const tgtFacts = (d, T, live = true) => [
   d.strainM > 0 ? `Includes +${f1(d.strain - d.strainHr)} from your logged sets (heart rate alone: ${f1(d.strainHr)}).` : "",
   T && capTxt(T) ? capTxt(T) + "." : "",
   T && !T.paused && d.strain != null && d.strain > T.hi ? `Over the window by ${f1(d.strain - T.hi)}: keep the rest of the day easy.` : ""].filter(Boolean);
+// v18.8: the through-the-day strain curve (Today's "Today so far" panel and the Strain target page share it).
+// v17.0 (Steven 17 Nov: "'data to 8.5' … no idea what that means"): the ring reads "4.1 by 08:00": strain so far at the
+// last full hour Garmin has sent
+function dayCurve(d, T, live, h = 140) {
+  const typ = typicalCurve(d.date), hr = live ? new Date().getHours() : 23, hrs = Array.from({ length: 24 }, (_, i) => i);
+  const youH = live ? Math.max(0, Math.min(23, Math.floor(dataMin(d) / 60) - 1)) : null;
+  return (w) => chart({ w, x: hrs, h, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
+    bands: T ? [{ lo: T.lo, hi: T.hi, c: COL.blue, op: 0.16, label: "target" }] : [], yMax: Math.ceil(Math.max(T ? T.hi + 1 : 0, ...(typ || []).map(strainScale), ...(d.strainCurve || []).map(strainScale), 1) / 2) * 2,
+    series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.dim, label: "Typical", dash: true, fmt: f1, w: 1.8 }, { v: (d.strainCurve || []).map((t, h) => (h <= hr ? strainScale(t) : null)), c: DOM.strain, label: "Today", area: true, fmt: f1 }],
+    you: youH, youText: youH == null ? undefined : `${f1(strainScale((d.strainCurve || [])[youH] ?? 0))} by ${String(youH + 1).padStart(2, "0")}:00`, caption: live ? "Dashed: your typical day. Band: today's target." : "Dashed: your typical day then. Band: that day's target." });
+}
 function targetBar(T, v, typNow, big = false) {
   const P = (x) => Math.max(0, Math.min(100, (x / 21) * 100));
   return `<div class="tbar ${big ? "big" : ""}"><div class="tb-track"><i class="tb-band" style="left:${P(T.lo)}%;width:${P(T.hi) - P(T.lo)}%"></i><i class="tb-fill" style="width:${P(v ?? 0)}%"></i>${typNow != null ? `<i class="tb-typ" style="left:${P(typNow)}%"></i>` : ""}</div>
@@ -213,7 +225,6 @@ function Home(date) {
   const TS = trendSentence(M), HS = healthSummary(d), sunday = d.dow === 0;
   const ry = T?.ratioY, loadChip = ry == null ? "" : `<span class="ks">· load <b class="${ry > 1.3 ? "c-amber" : ry < 0.8 ? "" : "c-green"}">${ry > 1.3 ? "ramping" : ry < 0.8 ? "light" : "OK"}</b> ${f2(ry)}×</span>`;
   const prev = GM.days[idx - 1], next = GM.days[idx + 1], vo2 = (SRC?.vo2Hist || []).filter((q) => q.date <= d.date).pop();
-  const pastLine = (T, v) => (v == null ? "No strain data that day." : v < T.lo ? `Finished ${f1(T.lo - v)} under the window.` : v <= T.hi ? "Finished in the window." : `Finished ${f1(v - T.hi)} over the window.`);
   const last = M.days.slice(-7), hitDays = live ? last.slice(0, -1) : last, hit7 = { n: hitDays.filter((q) => q.target?.state === "in").length, of: hitDays.filter((q) => q.target?.state).length };
   let html = `<div class="dash">
   <div class="dayhead"><button class="btn ghost sm" ${prev ? `data-go="d/${prev.date}"` : "disabled"} aria-label="Previous day">‹</button><label class="datepick">${(() => { const w = live ? "Today" : dayWord(d.date); return w ? `${w}<span class="ks"> · ${live ? short(d.date) : dlong(d.date)}</span>` : dlong(d.date); })()}<input type="date" id="hpick" value="${d.date}" min="${GM.days[0].date}" max="${GM.today.date}"></label>${live ? homeChip() : `<button class="btn ghost sm" ${next ? `data-go="${next.date === GM.today.date ? "" : "d/" + next.date}"` : "disabled"} aria-label="Next day">›</button>`}</div>
@@ -223,8 +234,8 @@ function Home(date) {
       <div class="drivers" aria-label="Last night against your normal">${drv("HRV", sl.hrv, f0, d.hrvBand, "up", d.hrvBand ? `${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : "")}${drv("RHR", d.rhr ?? y.rhr, f0, d.rhrBand, "down", d.rhrBand ? `${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])}` : "")}${drv("Sleep", sl.total, hm, need != null ? [need, Infinity] : null, "up", need != null ? hm(need) : "")}</div></div>
     <div class="lbar"><i style="width:${Math.max(0, Math.min(100, R.score ?? 0))}%;background:${scoreCol(R.score)}"></i></div><div class="lbar-ax"><span>0</span><span>50</span><span>100</span></div>
   </a>
-  ${T ? `<a class="panel target tap" data-go="${live ? "target" : "day/" + d.date}">
-    <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span>${info(live ? "Today's strain target" : "Strain target", `<p>A strain number to aim for, set by ${live ? "this morning's" : "that morning's"} readiness: the better you've recovered, the higher it is. The bar shows the strain so far against the window${live ? " and a normal day by now" : ""}.</p>${tgtFacts(d, T, live).map((t) => `<p>${esc(t)}</p>`).join("")}<p><a class="link" data-go="${live ? "target" : "day/" + d.date}">${live ? "The target page" : "That day"} ›</a></p>`)}<span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
+  ${T ? `<a class="panel target tap" data-go="${live ? "target" : "target/" + d.date}">
+    <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span>${info(live ? "Today's strain target" : "Strain target", `<p>A strain number to aim for, set by ${live ? "this morning's" : "that morning's"} readiness: the better you've recovered, the higher it is. The bar shows the strain so far against the window${live ? " and a normal day by now" : ""}.</p>${tgtFacts(d, T, live).map((t) => `<p>${esc(t)}</p>`).join("")}<p>Tap the card for how ${live ? "today's" : "that day's"} strain built up: the curve through the day against your typical day, and the sessions. How the target was set is further down that page.</p><p><a class="link" data-go="${live ? "target" : "target/" + d.date}">${live ? "How today built up" : "How that day built up"} ›</a></p>`)}<span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
       <div class="t-main"><span class="t-num" style="color:${DOM.strain}">${f1(d.strain)}</span><span class="ks">${live ? "strain so far" : "day strain"}</span></div></div><div class="r t-so"><span class="ks">target</span><span class="t-sov">${T.paused ? "–" : f1(T.point)}</span><span class="ks">${T.paused ? "paused" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</span></div></div>
     ${targetBar(T, d.strain, typNow)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
     ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}
@@ -253,14 +264,7 @@ function Home(date) {
   view.innerHTML = html; document.documentElement.style.setProperty("--state", scoreCol(R.score));
   const oc = $("#hchip"); if (oc) oc.onclick = (e) => { e.preventDefault(); openCoach(""); };
   const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) go(v >= GM.today.date ? "" : "d/" + v, { replace: true }); };
-  const hrs = Array.from({ length: 24 }, (_, h) => h);
-  // v17.0 (Steven 17 Nov: "'data to 8.5' … no idea what that means"): the ring reads "4.1 by 08:00": strain so far at the
-  // last full hour Garmin has sent
-  const youH = live ? Math.max(0, Math.min(23, Math.floor(dataMin(d) / 60) - 1)) : null;
-  charts.tc = (w) => chart({ w, x: hrs, h: 140, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
-    bands: T ? [{ lo: T.lo, hi: T.hi, c: COL.blue, op: 0.16, label: "target" }] : [], yMax: Math.ceil(Math.max(T ? T.hi + 1 : 0, ...(typ || []).map(strainScale), ...(d.strainCurve || []).map(strainScale), 1) / 2) * 2,
-    series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.dim, label: "Typical", dash: true, fmt: f1, w: 1.8 }, { v: (d.strainCurve || []).map((t, h) => (h <= hr ? strainScale(t) : null)), c: DOM.strain, label: "Today", area: true, fmt: f1 }],
-    you: youH, youText: youH == null ? undefined : `${f1(strainScale((d.strainCurve || [])[youH] ?? 0))} by ${String(youH + 1).padStart(2, "0")}:00`, caption: live ? "Dashed: your typical day. Band: today's target." : "Dashed: your typical day then. Band: that day's target." });
+  charts.tc = dayCurve(d, T, live);
   const rs = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild; }, l14 = M.days.slice(-14);
   charts.hrvS = (w) => rs(rangeSpark(l14.map((q) => q.hrv), { w, band: d.hrvBand, out: !!(d.hrvBand && sl.hrv != null && (sl.hrv < d.hrvBand[0] || sl.hrv > d.hrvBand[1])), label: `HRV last 14 nights against your normal ${d.hrvBand ? f0(d.hrvBand[0]) + " to " + f0(d.hrvBand[1]) : ""}` }));
   charts.rhrS = (w) => rs(rangeSpark(l14.map((q) => q.rhr), { w, band: d.rhrBand, out: !!(d.rhrBand && d.rhr != null && (d.rhr < d.rhrBand[0] || d.rhr > d.rhrBand[1])), label: `Resting HR last 14 days against your normal ${d.rhrBand ? f0(d.rhrBand[0]) + " to " + f0(d.rhrBand[1]) : ""}` }));
@@ -322,29 +326,37 @@ function Readiness() {
 
 // ---------- STRAIN TARGET (round 5) ----------
 let tgtRange = store.get("tgtRange", 30);
-function Target() {
-  const d = M.today, T = d.target; if (!T) { go("", { replace: true }); return; }
-  const typ = typicalCurve(d.date), hr = new Date().getHours(), typNow = typ ? strainScale(typ[Math.min(23, hr)]) : null;
-  const ds = M.days.slice(-tgtRange), past = ds.slice(0, -1).filter((q) => q.target?.state), cnt = (k) => past.filter((q) => q.target.state === k).length;
+function Target(date) {
+  // v18.8 (Steven 28 Nov: "that big strain target widget is to show how I've gotten to that level of strain, not just how the
+  // target came to be"): the page leads with the strain so far and the through-the-day curve from Today's "Today so far"
+  // panel, then the sessions that built it; how the target was set sits further down. target/<date> is the same for a past day.
+  const d = (date && M.byDate[date]) || M.today, live = d === M.today, T = d.target;
+  if (!T) { if (date) NotFound("That day has no strain target."); else go("", { replace: true }); return; }
+  const typNow = live ? typAt(typicalCurve(d.date), dataMin(d)) : null;
+  const ds = M.days.slice(-tgtRange), past = ds.slice(0, -1).filter((q) => q.target?.state), cnt = (k) => past.filter((q) => q.target.state === k).length, youI = ds.indexOf(d);
   const sCol = (q) => (q.target?.state === "in" ? COL.green : q.target?.state === "over" ? COL.orange : COL.muted);
+  charts.tc = dayCurve(d, T, live, 180);
   charts.tg = (w) => chart({ w, x: ds.map((q) => q.date), h: 220, yMin: 0, fmt: f1, unit: "strain", xfmt: (s, f) => (f ? dlabel(s) : ds.length <= 14 ? wday(s) : short(s)),
     series: [{ range: [ds.map((q) => q.target?.lo ?? null), ds.map((q) => q.target?.hi ?? null)], c: COL.muted, label: "Target", op: 0.3, fmt: f1, colorFn: (i) => TGT_COL[ds[i].target?.step ?? 1] },
       { v: ds.map((q) => q.strain), c: DOM.strain, label: "Strain", dots: true, r: 4, w: 0.01, op: 0, fmt: f1, colorFn: (v, i) => sCol(ds[i]) }],
-    you: ds.length - 1, youLabel: "today", onPick: (i) => go("day/" + ds[i].date), caption: "Bars: each day's target window, the target ± 1 (red Recover, amber Maintain, green Build). Dots: the strain you did; green = in the window, orange = over, grey = under. Tap a day to open it." });
+    you: youI >= 0 ? youI : undefined, youLabel: live ? "today" : "that day", onPick: (i) => go("day/" + ds[i].date), caption: "Bars: each day's target window, the target ± 1 (red Recover, amber Maintain, green Build). Dots: the strain you did; green = in the window, orange = over, grey = under. Tap a day to open it." });
   const why = `<div class="ex-h">Why a number, not a band</div><p>Two Moderate mornings aren't the same: a 40 and a 65 ask for different days. So the target is a number that rises with your readiness score, and the label (Recover, Maintain, Build) is only a name for where it sits. Aim for the number; landing within 1 of it counts as hitting it.</p>
     <div class="ex-h">Why no load-ratio cut</div><p>Earlier versions lowered the target when this week's load ran well above your usual. That mostly counted the same thing twice: if recent training is too much, it shows up in your HRV, resting HR and sleep, and readiness lowers the target. The load ratio is still on the Load page for you to use yourself.</p>
     <div class="ex-h">The fixed ranges</div><p>Recover 4.5–7.5, Maintain 7.5–13, Build 12–15. They don't move with how much you've trained. What changes is the strain number, which is measured against your own heart-rate reserve, so as you get fitter the same session gives less strain. Strain counts the whole day, so walking about and normal life count towards it too.</p>`;
   const row = (b, i) => `<tr class="${i === T.step ? "on" : ""}"><td><i class="sw" style="background:${TGT_COL[i]}"></i>${b.name} <span class="ks">${["readiness under 34%", "readiness 34–66%", "readiness 67%+"][i]}</span></td><td>${f1(b.lo)}–${f1(b.hi)} <span class="ks">· target ${["4.5–7.5", "7.5–13", "13–15"][i]}</span></td></tr>`;
-  view.innerHTML = back(badge("Heuristic")) + `<h1 class="ptitle">Strain target</h1><div class="cols">
-  <section class="panel hero-d" style="--acc:${TGT_COL[T.step]}"><div class="row sp"><div><div class="kl">Today · ${tgtWord(T)}</div><div class="t-num big">${f1(T.point)}</div><div class="ks">aim ${f1(T.lo)}–${f1(T.hi)}</div></div><div class="r"><div class="hero-num sm" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">strain so far</div></div></div>
-    ${targetBar(T, d.strain, typNow, true)}${tbKey(T, d.strain, typNow, "strain so far")}
-    <div class="ks t-line">${tgtLine(T, d.strain, typNow)}</div>${tgtFacts(d, T).filter((t) => !/^Over the window/.test(t)).map((t) => `<div class="ks">${esc(t)}</div>`).join("")}</section>
-  ${explain({ what: "A daily strain number to aim for, set by this morning's readiness score. The better you've recovered, the higher it is; it moves a little with every point of readiness, not in three steps.",
-    todo: "Plan the day's training to land within 1 of the number. Below it is fine on a busy day; going well over it on a Recover day is the thing to avoid. If you land near it most days and readiness holds up, you're building fitness without overreaching.", extra: why, how: { fid: "TGT-1", inputs: { "Readiness this morning": (d.ready.score ?? "–") + "%", "Possible-illness flag": T.illness ? "yes" : "no", "Target": f1(T.point), "Window": `${f1(T.lo)}–${f1(T.hi)}` } }, F })}
-  <section class="panel">${sec("How today's target was set")}<table class="kv">
-    <tr><td>Readiness this morning</td><td style="color:${scoreCol(d.ready.score)}">${d.ready.score ?? "–"}% → ${["Recover", "Maintain", "Build"][T.base]} ${f1(tgtPoint(d.ready.score ?? [17, 50, 83][T.base]))}</td></tr>
+  const line = T.paused ? `Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode.` : live ? tgtLine(T, d.strain, typNow) : pastLine(T, d.strain);
+  view.innerHTML = back(`<span class="row" style="gap:6px">${badge("Heuristic")}${live ? "" : `<a class="btn ghost sm" data-go="day/${d.date}">Day ›</a>`}</span>`) + `<h1 class="ptitle">Strain target${live ? "" : `<small class="ks"> · ${dlabel(d.date)}</small>`}</h1><div class="cols">
+  <section class="panel hero-d" style="--acc:${TGT_COL[T.step]}"><div class="row sp"><div><div class="kl">${live ? "Strain so far" : "Day strain"}</div><div class="hero-num" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">of 21</div></div><div class="r"><div class="kl">${live ? "Today" : "That day"} · ${tgtWord(T)}</div><div class="t-num big">${T.paused ? "–" : f1(T.point)}</div><div class="ks">${T.paused ? "paused" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</div></div></div>
+    ${targetBar(T, d.strain, typNow, true)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "strain so far" : "day strain") : ""}
+    <div class="ks t-line">${line}</div>${tgtFacts(d, T, live).filter((t) => !/^Over the window/.test(t)).map((t) => `<div class="ks">${esc(t)}</div>`).join("")}</section>
+  <a class="panel today-curve tap wide" data-go="day/${d.date}">${sec(live ? "Today so far" : "Through the day", more("›"))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</a>
+  <section class="panel list todays">${sec(live ? "Today's sessions" : "Sessions that day")}${daySessions(d).map(sesRow).join("") || `<div class="ks">${live ? "No sessions yet today. Everyday movement counts towards strain too." : "No sessions that day."}</div>`}</section>
+  ${explain({ what: "A daily strain number to aim for, set by the morning's readiness score. The better you've recovered, the higher it is; it moves a little with every point of readiness, not in three steps. This page shows how the day's strain built up against it: the curve through the day against your typical day, and the sessions.",
+    todo: "Plan the day's training to land within 1 of the number. Below it is fine on a busy day; going well over it on a Recover day is the thing to avoid. If you land near it most days and readiness holds up, you're building fitness without overreaching.", extra: why, how: { fid: "TGT-1", inputs: { "Readiness that morning": (d.ready.score ?? "–") + "%", "Possible-illness flag": T.illness ? "yes" : "no", "Target": f1(T.point), "Window": `${f1(T.lo)}–${f1(T.hi)}` } }, F })}
+  <section class="panel">${sec(live ? "How today's target was set" : "How that day's target was set")}<table class="kv">
+    <tr><td>Readiness ${live ? "this" : "that"} morning</td><td style="color:${scoreCol(d.ready.score)}">${d.ready.score ?? "–"}% → ${["Recover", "Maintain", "Build"][T.base]} ${f1(tgtPoint(d.ready.score ?? [17, 50, 83][T.base]))}</td></tr>
     <tr><td>Possible-illness flag</td><td>${T.illness ? "on → held at Recover, at most 6" : "off"}</td></tr>
-    <tr><td><b>Today's target</b></td><td><b style="color:${TGT_COL[T.step]}">${tgtWord(T)} ${f1(T.point)}</b> <span class="ks">aim ${f1(T.lo)}–${f1(T.hi)}</span></td></tr></table>
+    <tr><td><b>${live ? "Today's target" : "That day's target"}</b></td><td><b style="color:${TGT_COL[T.step]}">${tgtWord(T)} ${f1(T.point)}</b> <span class="ks">aim ${f1(T.lo)}–${f1(T.hi)}</span></td></tr></table>
     <div class="ex-h" style="margin-top:14px">Your three ranges (fixed labels)</div><table class="kv">${T.bands.map(row).join("")}</table></section>
   <section class="panel wide">${sec("Target vs what you did", `<div class="seg">${[[14, "14d"], [30, "1M"], [91, "3M"]].map(([n, l]) => `<button data-tr="${n}" class="${tgtRange === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("tg")}
     <div class="statgrid tight"><div class="stat"><span class="kl">In the window</span><span class="kv c-green">${cnt("in")}<small>of ${past.length}</small></span></div><div class="stat"><span class="kl">Under</span><span class="kv">${cnt("below")}</span></div><div class="stat"><span class="kl">Over</span><span class="kv" style="color:${COL.orange}">${cnt("over")}</span></div><div class="stat"><span class="kl">Over on Recover days</span><span class="kv">${past.filter((q) => q.target.step === 0 && q.target.state === "over").length}</span></div></div></section>
@@ -2689,7 +2701,7 @@ function render() {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.go === tabNow));
   if (r !== "m") anchor = null;
   if (r !== "day") dayPan = null;
-  const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, life: LifeHub, healthspan: () => Healthspan(), hs: () => Healthspan(), move: Movement, heart: Heart, stressp: StressPage, body: BodyPage, habits: Habits, tweek: TrainWeek, lweek: LifeWeek, wshift: WeekendShift, readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: Target, howto: HowTo,
+  const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, life: LifeHub, healthspan: () => Healthspan(), hs: () => Healthspan(), move: Movement, heart: Heart, stressp: StressPage, body: BodyPage, habits: Habits, tweek: TrainWeek, lweek: LifeWeek, wshift: WeekendShift, readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: () => Target(arg), howto: HowTo,
      act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: () => Health(arg),  vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), sport: () => Sport(arg), strength: Strength, records: () => Records(arg), sessions: Sessions }[r || ""];
   if (page) page(); else NotFound("That page isn't in Ember.");
   askButton(r);
