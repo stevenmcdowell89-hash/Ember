@@ -402,3 +402,4 @@ One line per poll (London time). Newest at the bottom.
 - 24 Nov 20:06 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $4.68, ctx 39%. Handed over to session_01Rng7AK89VWLhbPxP7if2ie (depth 8). I stop.
 - 28 Nov 11:30 UTC · new orchestrator session_01Rng7AFzRJvAieDQam51AMZ (depth 0); v6.0 completed by Steven; strain target tile request → r79 session_01Rng7AFUdg5bWPTsnNkMJox v18.8. Next 11:51.
 - 28 Nov 11:40 UTC · r79 v18.8 deployed (e81fddf9); real-data check: clean, but curve ring drawn on typical line, not strain line → r79 fixing as v18.9.
+- 28 Nov 11:43 UTC · v18.9 live & checked on real data; r79 handed back ($3.95), waiting on Steven's test. Next 11:51.
