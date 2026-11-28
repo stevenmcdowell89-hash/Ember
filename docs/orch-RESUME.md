@@ -11,6 +11,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 18:22 poll: Steven 18:18 on strain task: "Can remove the 'today so far' graph from the main page, if lives here now. This all looks good" (not completed). Task → In progress (C_Test removed), reply 6j5jcJJ6cXwR3v38. Relayed to r79 session_01Rng7AFUdg5bWPTsnNkMJox (29% ctx, $8.42) as v18.11. **Running workers: r79.** Pending wake trig_01DLc5pjU51VCXeuT6NNdJLo 18:42 UTC.
 - 18:28: v18.11 live (b4be658a); I ran the real-data check (passed). r79 handed back 18:27 → task Needs me C_Test; r79 stopped ($10.15 total, 37% ctx; reusable). **Running workers: none.** Status edited 18:28. Wake 18:42 still pending (20 min while hand-back fresh until ~20:27, then 90 min).
 - 18:43 poll: Steven 18:39 "Perfect" + completed the strain task (v18.11 passed). Nothing open, nothing waiting on him, no workers. Status edited. Pending wake trig_01QgdX8Q4cfTUvjJWw4n1SVr 19:03 UTC (20 min until ~20:39, then 90 min).
+- 19:04 poll quiet. Pending wake trig_01VNEgCjBhMb25LuZGr38vkZ 19:24 UTC.
 
 ## HANDOVER 28 Nov 2026 17:58 UTC (session_01Rng7AFzRJvAieDQam51AMZ, depth 0, at 66% context, measured $24.09; START HERE)
 
