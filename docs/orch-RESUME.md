@@ -4,7 +4,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 ## HANDOVER 28 Nov 2026 17:58 UTC (session_01Rng7AFzRJvAieDQam51AMZ, depth 0, at 66% context, measured $24.09; START HERE)
 
-- **Successor:** started by me via create_session (depth 1). Poll from dateFrom 2026-11-28T17:48:00Z.
+- **Successor:** session_01Rng7AK6r6mxEx93XFDe4yC (depth 1, started 17:57). Poll from dateFrom 2026-11-28T17:48:00Z.
 - **Live:** **v18.10 · build 2026-11-28 17:50** (hd-v18.10, version 2de9832b). Real-data check passed 17:57 (412/800/1280 no errors, no overflow; strain target page = strain so far header → Today so far curve → Sessions → Heart rate → Body Battery → Stress → Target vs what you did → Load ratio; no "how target was set" section).
 - **Strain target task 6j5gQJ9RRpFxG6Qg** (Steven 11:27 + 11:28, then 17:40 "don't need 'how the target was set'... day so far info all on that screen, not a level below"): r79 handed back v18.10 at 17:56 → **Needs me, C_Test**. Open question on the task from the worker: is Today's "Today so far" panel now a duplicate? (Steven hasn't answered; don't act on it until he does.)
 - **Workers running:** none. r79 session_01Rng7AFUdg5bWPTsnNkMJox stopped (measured $7.89 total, 28% context; HANDOVER-r79.md pushed). For a further fix on this task, r79 can be reused (send_message) while under ~65%.
