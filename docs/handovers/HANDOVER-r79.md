@@ -103,3 +103,7 @@ Steven 18:18: "Can remove the 'today so far' graph from the main page, if lives 
   etc.). Nothing is left unreachable.
 - Checks: tests pass; local sample mode at 412/800/1280 (Today, a past day on Today, target page, past target page, day
   page): no page errors, no sideways scroll, no writes. The Today grid closes up cleanly at all three widths.
+- Deployed v18.11 (version b4be658a-e6e7-4d53-abf8-7a83d3e8a795); three curls showed the stamp, plus `hd-v18.11` and no
+  `panel today-curve tap` in /app.js. Live runs without the key at 412/800/1280 (Today full page, target page, past
+  target page, HR window) were clean. `live.cjs` without the key stopped at the muscle-map step again (needs real data).
+  The worker doesn't hold his key, so the real-data check was left to the orchestrator.
