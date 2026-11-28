@@ -38,7 +38,11 @@ export function codeTake(S) {
 // ---------- tools (v13.2: one loop for every surface: morning, day so far, evening, after a workout; and the chat) ----------
 const T_STORIES = { name: "ember_stories", description: "Ember's own candidate angles for this morning, ranked, as facts (no wording). Only available AFTER you have looked at his data yourself and have your own angle: it is a cross-check that you haven't missed something, not a starting point.", input_schema: { type: "object", properties: {} } };
 const T_RECENT = { name: "recent_days", description: "One line of facts per day for the last N days (readiness, HRV, resting HR, sleep, sleep timing and stages, Garmin's sleep score and feedback, strain, the day's main session, steps).", input_schema: { type: "object", properties: { days: { type: "integer", minimum: 3, maximum: 21 } } } };
-const T_SESSIONS = { name: "session_history", description: "Every session of one activity type in the last 180 days (date, start, minutes, zone 4–5 minutes, strain) with the next morning's readiness. Use it to compare a session with others of its kind.", input_schema: { type: "object", properties: { activity: { type: "string", description: "padel, run, ride, walk, strength, other" } }, required: ["activity"] } };
+// v18.12 (Steven 28 Nov 20:29: "Not sure why it couldn't rate other sports originally, then why it only has 180 days?"): the
+// tool used to take one sport and stop at 180 days, so a "rank this against my last year" question came back padel-only and
+// short. It now covers every sport unless one is named, reaches back over all the history Ember holds (D1 from 1 Jan 2025),
+// says where that history starts, and gives counts and today's rank so the coach doesn't count by hand.
+const T_SESSIONS = { name: "session_history", description: "His sessions from the history Ember holds (it starts on the date given as historyStartsOn): date, sport, start, minutes, zone 4–5 minutes, strain, and the next morning's readiness. Leave activity out to cover EVERY sport (padel, run, ride, walk, strength, other); name one only when he asks about that sport or you're comparing a session with others of its kind. days = how far back (default 365; 0 = everything stored). The result gives the window, counts per sport, the latest session's rank by strain, and either every session or, when there are many, the highest-strain ones. One call answers a ranking question across all his activities.", input_schema: { type: "object", properties: { activity: { type: "string", description: "Optional: padel, run, ride, walk, strength or other. Leave out for all sports." }, days: { type: "integer", description: "How many days back; default 365, 0 = all stored history" } } } };
 const T_CHECK = { name: "run_check", description: "Run a comparison over his last 180 days: days matching 'when' against all other days, on one outcome (read the next morning, or that night for sleep outcomes). Ember applies the same fluke guard as its Patterns page across every check you run. Only a result whose verdict starts with 'finding' may be told to him as 'on your data'; a 'not clear' or 'too few days' result is left out of the message entirely.",
   input_schema: { type: "object", properties: {
     when: { type: "object", properties: { activity: { type: "string" }, rest: { type: "boolean" }, startAfter: { type: "string", description: "HH:MM" }, startBefore: { type: "string", description: "HH:MM" }, minZone45: { type: "number" }, minStrain: { type: "number" }, maxStrain: { type: "number" }, minSteps: { type: "number" }, asleepAfter: { type: "string", description: "HH:MM" }, weekday: { type: "string" }, without: { type: "string", description: "leave out every day with this activity, from both sides (e.g. high-strain days without padel against other days without padel)" } } },
@@ -106,13 +110,27 @@ The push title is written by Ember; you write only the body.`, ask: "Write the a
 const systemFor = (surface) => `${SYSTEM_INSIGHT}\n\n${SURFACES[surface].job}\n${COMMON}`;
 export const SYSTEM_COACH = systemFor("morning");
 
+const SPORT = (a) => a.cat || "other";
+function sessionHistory(M, i, input = {}) {
+  const want = String(input.activity || "").toLowerCase().trim(), all = !want || want === "all" || want === "any";
+  const back = Number.isFinite(+input.days) && +input.days > 0 ? Math.round(+input.days) : input.days === 0 ? i + 1 : 365;
+  const k0 = Math.max(0, i - back + 1), rows = [];
+  for (let k = k0; k <= i; k++) for (const a of (M.days[k].acts || [])) {
+    if (!all && SPORT(a) !== want && (a.name || "").toLowerCase() !== want) continue;
+    rows.push({ date: M.days[k].date, weekday: weekday(M.days[k].date), sport: SPORT(a), start: dayFacts({ ...M.days[k], acts: [a] }).session.start, minutes: Math.round(a.dur), zone45Min: Math.round(a.z45 || 0), strain: Math.round((a.wStrain || 0) * 10) / 10, nextMorningReadiness: k + 1 <= i ? M.days[k + 1]?.ready?.score ?? null : null, ...(k === i ? { today: true } : {}) });
+  }
+  const head = { historyStartsOn: M.days[0]?.date, window: { from: M.days[k0]?.date, to: M.days[i]?.date, days: i - k0 + 1 }, sports: all ? "all" : want };
+  if (!rows.length) return { ...head, sessions: 0, note: `no ${all ? "" : want + " "}sessions in this window` };
+  const bySport = {}; for (const r of rows) bySport[r.sport] = (bySport[r.sport] || 0) + 1;
+  const ranked = [...rows].sort((x, y) => y.strain - x.strain), todays = rows.filter((r) => r.today), last = todays.length ? todays.reduce((x, y) => (y.strain > x.strain ? y : x)) : rows[rows.length - 1];
+  const out = { ...head, sessions: rows.length, perSport: bySport, latest: { ...last, rankByStrain: ranked.indexOf(last) + 1, of: rows.length } };
+  return rows.length <= 60 ? { ...out, list: rows } : { ...out, top25ByStrain: ranked.slice(0, 25), note: `${rows.length} sessions; the 25 highest-strain are listed. Ask for one sport or fewer days for the full list.` };
+}
 // The look tools, shared by the coach loop and the chat. ctx: { M, i, nowMin, checks, libTests }
 function lookTool(ctx, name, input = {}) {
   const { M, i } = ctx;
   if (name === "recent_days") return recentDays(M, Math.max(3, Math.min(21, input.days || 10)), i);
-  if (name === "session_history") { const out = []; for (let k = Math.max(0, i - 180); k <= i; k++) for (const a of (M.days[k].acts || []).filter((a) => (a.cat === input.activity || (a.name || "").toLowerCase() === String(input.activity || "").toLowerCase())))
-    out.push({ date: M.days[k].date, weekday: weekday(M.days[k].date), start: dayFacts({ ...M.days[k], acts: [a] }).session.start, minutes: Math.round(a.dur), zone45Min: Math.round(a.z45 || 0), strain: Math.round((a.wStrain || 0) * 10) / 10, nextMorningReadiness: k + 1 <= i ? M.days[k + 1]?.ready?.score ?? null : null, ...(k === i ? { today: true } : {}) });
-    return out.length ? out : "no sessions of that type in 180 days"; }
+  if (name === "session_history") return sessionHistory(M, i, input);
   if (name === "run_check") { const c = runCheck(M, input, { upto: i }); ctx.checks.push(c); guard(ctx.checks, ctx.libTests); return c; }
   if (name === "days_like_today") return daysLike(M, i, ctx.nowMin ?? 1439, { session: typeof input.session === "boolean" ? input.session : null });
   return "unknown tool";
@@ -262,7 +280,7 @@ export async function chatCoach(env, store, { messages = [], facts = "", context
   const { M, PAT, journal = {}, inputs = {} } = mdl, i = M.days.length - 1, ctx = { M, i, nowMin: LDN(now).min, checks: [], libTests: PAT?.tests || 0 }, seen = [], start = Date.now();
   const told = await takesToday(env, M.days[i].date).catch(() => []);
   const sys = `${SYSTEM_INSIGHT}\nIn this chat you answer his questions about his data, in plain prose, in at most 130 words. Add wider knowledge and what it means later, not a read-back of FACTS.
-Tools: you can look at his history (recent_days, session_history, days_like_today) and ask Ember's code for a comparison it doesn't have (run_check, e.g. padel after 20:00 against that night's sleep). Use them when the question is about his history or asks "does X affect Y for me"; answer directly when it doesn't need them. At most four tool calls.
+Tools: you can look at his history (recent_days, session_history, days_like_today) and ask Ember's code for a comparison it doesn't have (run_check, e.g. padel after 20:00 against that night's sleep). Use them when the question is about his history or asks "does X affect Y for me"; answer directly when it doesn't need them. At most four tool calls. A question about "my activities" or "my sessions" covers every sport: call session_history without an activity unless he names one. Never tell him you "can only" do something these tools can do; when his data runs out, say the date it starts (historyStartsOn).
 Evidence: say "on your data" only for a pattern in PATTERNS or a run_check whose verdict starts with "finding"; a "not clear" result is "no clear effect on your data so far", and "too few days" means say so. Give the count of days behind any comparison. Never present a days_like_today description as a cause.
 Readiness: ${READY_BANDS} Never call a yellow morning low.
 Numbers about him only from FACTS, PATTERNS or a tool result, exactly as given; general research figures are fine in their own sentence without "you", attributed to the research.
