@@ -33,4 +33,9 @@ Steven 20:29: "Not sure why it couldn't rate other sports originally, then why i
   (chat writes an AI log row), so the real-data check is the orchestrator's live.cjs pass.
 - Deployed (version 69806547-a423-4f29-ad2b-ea3ddf31f746); curl x2 showed the stamp and hd-v18.12. Sample run on live at
   412/800/1280 (Today, Training): no page errors, no sideways scroll, no writes. Page: https://claude.ai/artifact/CsEdBa4gDLn1VR8nYT2okX
-- Waiting on the orchestrator's real-data pass before the Todoist hand-back.
+- The orchestrator's real-data pass (live.cjs with his key, 22:04) passed: no page errors, overflow 0, map present. It chose not to
+  spend a real coach chat (that writes an AI log row into his D1), so the coach answer itself is untested on his data.
+- Hand-back 22:04 on 6j5mFRMf2FcMRWW8: why (one-sport tool, 180-day cap, self-counted numbers trip the check), what changed,
+  his test ("how does today rank against my last year of activities?"), weak points, cost. Moved to Needs me with C_Test.
+- Note: the orchestrator said "activities from 8 Oct 2024"; the coach actually sees from 1 Jan 2025 (readAll's HISTORY_START),
+  so the hand-back says 1 Jan 2025 and mentions the 13 older sessions stored but not loaded.
