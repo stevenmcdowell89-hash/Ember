@@ -415,3 +415,4 @@ One line per poll (London time). Newest at the bottom.
 - 28 Nov 17:58 UTC · r79 handed back v18.10 (Needs me C_Test), $7.89 total. Orchestrator at 66% ($24.09): handover written, successor started.
 - 28 Nov 17:59 UTC · handed over to session_01Rng7AK6r6mxEx93XFDe4yC; my 18:10 wake disabled; Status edited. Stopped.
 - 28 Nov 18:00 UTC · new orchestrator session_01Rng7AK6r6mxEx93XFDe4yC (depth 1) first poll: quiet (only r79 hand-back). Status edited. Next 18:21 (trig_019RHRJoGMbKoCiqb9xDw9tE).
+- 28 Nov 18:22 UTC · Steven 18:18: remove Today so far graph from Today, page looks good → r79 on v18.11; task → In progress. Next 18:42.

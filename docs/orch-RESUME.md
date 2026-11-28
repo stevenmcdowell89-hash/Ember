@@ -8,6 +8,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Strain target task 6j5gQJ9RRpFxG6Qg in Needs me, C_Test (v18.10). Workers running: none.
 - Status comment 6j37XWqgHchH4Cvg edited to name me.
 - Pending wake trig_019RHRJoGMbKoCiqb9xDw9tE 18:21 UTC (20 min while hand-back fresh, until ~19:56; then 90 min).
+- 18:22 poll: Steven 18:18 on strain task: "Can remove the 'today so far' graph from the main page, if lives here now. This all looks good" (not completed). Task → In progress (C_Test removed), reply 6j5jcJJ6cXwR3v38. Relayed to r79 session_01Rng7AFUdg5bWPTsnNkMJox (29% ctx, $8.42) as v18.11. **Running workers: r79.** Pending wake trig_01DLc5pjU51VCXeuT6NNdJLo 18:42 UTC.
 
 ## HANDOVER 28 Nov 2026 17:58 UTC (session_01Rng7AFzRJvAieDQam51AMZ, depth 0, at 66% context, measured $24.09; START HERE)
 
