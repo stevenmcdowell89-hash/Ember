@@ -31,3 +31,6 @@ Steven 20:29: "Not sure why it couldn't rate other sports originally, then why i
   (Sonnet 5.5 for chat) and everything else.
 - Checks: tests pass; the tool run on sample data for {}, padel, days 0, walk/30 days. No chat was run against his real data
   (chat writes an AI log row), so the real-data check is the orchestrator's live.cjs pass.
+- Deployed (version 69806547-a423-4f29-ad2b-ea3ddf31f746); curl x2 showed the stamp and hd-v18.12. Sample run on live at
+  412/800/1280 (Today, Training): no page errors, no sideways scroll, no writes. Page: https://claude.ai/artifact/CsEdBa4gDLn1VR8nYT2okX
+- Waiting on the orchestrator's real-data pass before the Todoist hand-back.

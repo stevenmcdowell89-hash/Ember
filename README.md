@@ -758,3 +758,8 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   formula stay behind the page ⓘ. The chart is one shared helper, `dayCurve()`. On a past day the card now opens
   `#target/<date>` (that day's curve, sessions and how its target was set; a Day › button) instead of the day page. The
   "Today so far" panel on Today is unchanged. v18.9: the curve's ring sits on the strain line (`chart()` option `youOn`), not the typical-day line. v18.10 (Steven 17:40): the day page's sections (heart rate, Body Battery, stress, sessions; shared helper `daySecs`) are on the target page itself, and the "How today's target was set" section is gone (the ⓘ keeps the explanation). v18.11 (18:18): the "Today so far" panel is removed from Today; that graph now lives only on the target page. Details in `docs/handovers/HANDOVER-r79.md`.
+- 2026-11-28 (round 80, **v18.12: coach history across every sport and all stored days**, Steven 20:29 "Not sure why it
+  couldn't rate other sports originally, then why it only has 180 days?"). The coach's `session_history` tool took one sport
+  and stopped at 180 days; it now covers every sport unless one is named, defaults to a year (0 = all stored, from 1 Jan
+  2025), and returns counts, today's rank by strain and where history starts. The chat prompt says "my activities" means
+  every sport and never "can only". Details in `docs/handovers/HANDOVER-r80.md`.
