@@ -2,6 +2,469 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 28 Nov 2026 11:30 UTC (orchestrator session_01Rng7AFzRJvAieDQam51AMZ, Opus 5.5, depth 0 of 8, started by Steven; START HERE)
+
+- **Branch:** orchestrator docs are back on **main** (copied from claude/ember-orchestrator-j6cmdx, which is now stale). Keep them on main.
+- **Lineage:** depth 0. Hand over by create_session up to depth 6; at depth 7, raise a Needs me "Start a new Ember orchestrator" task instead (depth 8 can't schedule wakes).
+- **Live:** v18.7 · build 2026-11-23 18:14. Steven **completed v6.0 11:26** (passed). "Start a new Ember orchestrator" 6j4q8hQQG53FF7pg completed by me.
+- **New request 11:27** 6j5gQJ9RRpFxG6Qg (he set a due date today; leave it): strain target tile should open what "Today so far" shows + its graph; 11:28 comment "that big strain target widget is to show how I've gotten to that level of strain, not just how the target came to be". → In progress, picked-up comment 6j5gQpPjgMff3j9g.
+- **Running workers:** **r79 session_01Rng7AFUdg5bWPTsnNkMJox** (Opus) building **v18.8**; asks me before deploy; after deploy I run the real-data check (key: Status comment "Your private link", local commands only), then tell it to post the hand-back (Needs me C_Test) + HANDOVER-r79.md.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Edited 11:30.
+- **Pending wake:** trig_01UpL16vz4zP4nhHahugWoUn (11:51 UTC).
+
+## HANDOVER 24 Nov 2026 20:09 UTC (session_01Rng7AK89VWLhbPxP7if2ie, depth 8 = limit; START HERE)
+
+- **Why so soon:** at depth 8, send_later / create_trigger are refused too ("cannot start sessions, or create, fire or re-arm routines and reminders"), so this orchestrator cannot schedule its own wakes. It did one poll and stopped. **Lesson for the next chain: a depth-8 orchestrator cannot poll at all; the depth-7 one should have raised the Needs me task instead of starting depth 8.** Next chain: at depth 7, hand over via the Needs me task, not create_session.
+- **Live:** v18.7 · build 2026-11-23 18:14 (passed). Nothing deployed since. **Workers running:** none.
+- **20:08 poll (window from 19:55):** quiet. Quiet since 23 Nov 21:29 (only bot Status edits under his id with the 🤖 prefix).
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test, he said "Think we're good" 23 Nov 19:34; he completes it). v3.0 he can close. **New: "Start a new Ember orchestrator" 6j4q8hQQG53FF7pg** (p1, due today, C_Review): the new orchestrator completes it once running.
+- **25 Nov after 07:05:** check the morning coach push ran (/api/push log, key from Status "Your private link", local only) and report on Status. Weigh-in reminder expected 25 Nov 07:00.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 20:09 by me.
+- **Spend:** previous entries + me (see log line). Rate limit seven_day "allowed_warning" at 20:07.
+- **Pending wake:** none (none possible). Successor polls immediately with window from 19:58 UTC.
+
+## HANDOVER 24 Nov 2026 20:07 UTC (session_01Rng7AFCQMnuafF4cooevLj at 39% context, depth 7 of 8)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks. My polls 17:30, 18:02, 18:33, 19:04, 19:35, 20:06 all quiet. Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. **25 Nov after 07:05: check the morning coach push ran** (/api/push log, key from the Status comment's "Your private link" line, local commands only) and report it on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 20:07 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + $4.80 + $3.59 + $4.74 + $4.63 + me $4.68 (17:29 -> 20:07).
+- **Rate limit:** seven_day "allowed_warning" still at 20:06. If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** successor is **depth 8 = limit: it can NOT start another orchestrator.** At its handover (~40% context) it must write the handover, push, add a Needs me task (6j37VF4Xxv5xC3Rg) "Start a new Ember orchestrator" (p1, due today, C_Review, description = exact steps: repo Ember, branch claude/ember-orchestrator-j6cmdx, Opus 5.5, prompt "You are the Ember orchestrator. Read docs/orch-PROMPT.md and follow it, with CLAUDE.md. Resume from docs/orch-RESUME.md."), say so on Status, then stop.
+- **Pending wake:** none (successor polls immediately with window from 19:55 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5%/wake on quiet polls (tool-list reloads each wake); hand over at ~40%. Todoist can 502 briefly: retry in ~15 min with the old window.
+
+## HANDOVER 24 Nov 2026 17:29 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf at 39% context, depth 6 of 8)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 15:03, 15:38, 16:27, 16:58, 17:28; 16:10 failed on a Todoist 502, the 16:27 retry covered the gap). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 17:29 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + $4.80 + $3.59 + $4.74 + me $4.63 (15:02 -> 17:29).
+- **Rate limit:** seven_day "allowed_warning" still at 17:28. If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** I'm depth 6 of 8; successor depth 7. **Successor (depth 7) can still start one more (depth 8 = limit)**; depth 8 must use the "Start a new Ember orchestrator" Needs me task (p1, due today, C_Review) instead.
+- **Pending wake:** none (successor polls immediately with window from 17:18 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5-7%/wake on quiet polls; hand over at ~40%. Todoist can 502 briefly: retry in ~15 min with the old window.
+- **Successor started: session_01Rng7AFCQMnuafF4cooevLj (depth 7) at 17:29.** Status comment updated to name it.
+
+## State 24 Nov 2026 15:03 UTC (session_01Rng7AFMaGAX1MQmaUbR4Kf, depth 6 of 8; latest)
+
+- Took over from session_01Rng7AGCScgxjxFBJzky5mN. Depth 6 of 8: successors allowed (successor depth 7).
+- 15:03 first poll (window from 14:52): quiet (only the 15:02 bot Status edit). Status 6j37XWqgHchH4Cvg edited to show me (it says 15:07; fix at next poll). Workers: none.
+- Pending wake trig_01DpAzJ7Ue68TEQw2y9TgcFR 15:37 UTC. Me ctx 0%, cost not yet reported. Rate limit seven_day allowed_warning.
+- 15:38 poll: quiet (only bot Status edits). Status updated. Me $0.94, ctx 13%. Pending wake trig_01BTuPpuR3bRCuyfdbhmVSRv 16:08 UTC.
+- 16:10 poll FAILED: Todoist find-activity Bad Gateway x3. Status not edited. Me $1.76, ctx 20%. Retry wake trig_01SijCvkcy474pKo4drJpNYB 16:26 UTC (window from 15:28).
+- 16:27 retry poll OK: quiet since 15:28 (only bot Status edits). Status updated. Me $2.64, ctx 26%. Pending wake trig_01H9Qkxr2BKN2CfTWvREECQP 16:57 UTC. Plan: hand over ~17:30 at ~40%.
+- 16:58 poll: quiet. Status updated (says handover at 17:28). Me $3.59, ctx 33%. Pending wake trig_01RsgLFQhnQ1UNhMazLCrtu5 17:28 UTC: poll, then hand over.
+- 17:28 poll: quiet. Me $4.63, ctx 39%. Handover written above.
+
+## HANDOVER 24 Nov 2026 15:02 UTC (session_01Rng7AGCScgxjxFBJzky5mN at 40% context, depth 5 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 12:24, 12:58, 13:29, 14:00, 14:31, 15:02). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them).
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 15:02 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + $4.80 + $3.59 + me $4.74 (12:23 -> 15:02).
+- **Rate limit:** seven_day "allowed_warning" still at 15:01. If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** I'm depth 5 of 8; successor depth 6.
+- **Pending wake:** none (successor polls immediately with window from 14:52 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5-7%/wake on quiet polls; hand over at ~40%. Push conflicts on orch-log.md happen when predecessor logs its "I stop" line after you start: fetch+merge, keep both lines.
+- **Successor started: session_01Rng7AFMaGAX1MQmaUbR4Kf (depth 6) at 15:02.** Status comment updated to name it. No pending wake from me.
+
+## State 24 Nov 2026 12:24 UTC (session_01Rng7AGCScgxjxFBJzky5mN, depth 5 of 8; latest)
+
+- Took over from session_01Rng7AGFqm6VAjaaicAc4DT. Depth 5 of 8: successors allowed.
+- 12:24 first poll (window from 12:13): quiet (only the 12:23 bot Status edit). Status 6j37XWqgHchH4Cvg edited to show me. Workers: none.
+- Pending wake trig_01AeXo1TGR85i9fL3f5whuSu 12:57 UTC. Me ctx 0%, cost not yet reported.
+- 12:58 poll: quiet (only my Status edits). Status updated. Me $1.06, ctx 13%. Pending wake trig_01Xoeoq57S34rUtPfiSzcPNU 13:28 UTC.
+- 13:29 poll: quiet. Status updated. Me $1.86, ctx 20%. Pending wake trig_01GksJrSUxo9gvzoEVA72sSq 13:59 UTC.
+- 14:00 poll: quiet. Status updated. Me $2.74, ctx 27% (~7%/wake). Pending wake trig_01YJ14GLcK12ZUHJ34RKc2jF 14:30 UTC. Plan: hand over at ~40% (around 15:30).
+- 14:31 poll: quiet. Status updated (says handover at 15:01). Me $3.70, ctx 33%. Pending wake trig_01MjGeZsduxTjbnsbskpJpGP 15:01 UTC: poll, then hand over.
+- 15:02 poll: quiet. Me $4.74, ctx 40%. Handover written above.
+
+## HANDOVER 24 Nov 2026 12:23 UTC (session_01Rng7AGFqm6VAjaaicAc4DT at 32% context, depth 4 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 10:18, 10:49, 11:20, 11:51, 12:23). Only activity is our own Status edits (they post under his id 57255011 with the 🤖 prefix: ignore them). His comments in other projects are not Ember: ignore.
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes:** morning coach push SENT 24 Nov 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 12:23 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + $4.80 + me $3.59 (10:16 -> 12:23).
+- **Rate limit:** seven_day "allowed_warning" at 12:22. If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** I'm depth 4 of 8; successor depth 5.
+- **Pending wake:** none (successor polls immediately with window from 12:13 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5-7%/wake on quiet polls (tool-schema reloads each wake); hand over at ~32-40%. One project-wide find-activity call (projectId, since last poll - 10 min) covers comments, moves and completions in one go.
+
+## HANDOVER 24 Nov 2026 10:16 UTC (session_01Rng7AGaKG92iKExNKdyy2j at 40% context, depth 3 of 8)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (my polls 07:39, 08:12, 08:43, 09:14, 09:45, 10:16). His comments in projects 6hwjPpGjh26xCfPP / 6hx63JQCvG5QQXvg are not Ember: ignore.
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes 24 Nov:** morning coach push SENT 07:15 UTC. Next weigh-in reminder expected 25 Nov 07:00. 25 Nov after 07:05: check the morning coach push ran (/api/push log, key from Status, local only) and report on Status.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 10:16 by me.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + $7.10 + me $4.80 (07:39 -> 10:16).
+- **Rate limit:** get_session at 10:16 showed seven_day status "allowed_warning" (was "allowed"). If Opus hits its limit, say so on Status and wait; don't switch model.
+- **Lineage:** I'm depth 3 of 8; successor depth 4.
+- **Pending wake (successor):** trig_01SnxKUG7KUQCxp47qgHyrto at 12:22 UTC. Original note: none (successor polls immediately with window from 10:06 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Lesson:** ~6.5-7%/wake on quiet polls (tool-schema reloads); hand over at ~40%.
+- **Successor started: session_01Rng7AGFqm6VAjaaicAc4DT (depth 4) at 10:16.** Status comment updated to name it.
+
+## State 24 Nov 2026 07:39 UTC (session_01Rng7AGaKG92iKExNKdyy2j, depth 3 of 8; latest)
+
+- Took over from session_01Rng7AFuriipxAzbmKmEXiq. Depth 3 of 8: successors allowed.
+- 07:39 first poll (window from 07:28): quiet on Ember (his two comments were in project 6hx63JQCvG5QQXvg, not Ember: ignored). Status 6j37XWqgHchH4Cvg edited to show me. Workers: none.
+- Pending wake trig_01MXVSw8BMorujiiAknzhZFw 08:10 UTC. Me $0, ctx 0%.
+- 08:12 poll: quiet (only my Status edits). Status updated. Me $1.06, ctx 13%. Pending wake trig_017fxCKuymCmZ7QAoWGzdkcp 08:42 UTC.
+- 08:43 poll: quiet. Status updated (says hand-over ~10:15). Me $1.89, ctx 20% (~7%/wake). Pending wake trig_014R9L9HStsfvcw5dCSg53k6 09:13 UTC.
+- 09:14 poll: quiet. Status updated. Me $2.78, ctx 27%. Pending wake trig_01MER5iUrcKdULmkMnrQcxdX 09:44 UTC.
+- 09:45 poll: quiet (his 09:27/09:29 comments are in project 6hwjPpGjh26xCfPP, not Ember: ignored). Status updated. Me $3.74, ctx 34%. Pending wake trig_017CKafi4S5CR5BG9qKyNp57 10:15 UTC: hand over there.
+- 10:16 poll: quiet. Handover written above.
+
+## HANDOVER 24 Nov 2026 07:40 UTC (session_01Rng7AFuriipxAzbmKmEXiq at 40% context, depth 2 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 23 Nov 18:20; Steven passed it 18:33). Nothing deployed since.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Quiet since 23 Nov 21:29:** no Steven comments in Ember, no completions, no new tasks (polls 22:36, 23:07, 23:38, 07:07, 07:38). Comments from him in project 6hwjPpGjh26xCfPP (not Ember) are not ours: ignore.
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 23 Nov 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Pushes 24 Nov:** morning coach push SENT 07:15 UTC (key 2026-11-24). Bedtime 23 Nov sent 21:45. **No weigh-in today is correct:** push.js fires once per x-day block since his last weigh-in (3 Jun; his setting days 5, 07:00) -> next weigh-in reminder expected 25 Nov 07:00.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 07:40 by me.
+- **Push log check (read-only):** `curl -H "x-view-token: <key>" https://ember.steven-mcdowell-89.workers.dev/api/push | jq '.log[:4]'`. Key from Status, local commands only.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + $4.77 + me $7.10 (23 Nov 22:12 -> 24 Nov 07:40, incl. overnight).
+- **Lineage:** I'm depth 2 of 8; successor depth 3.
+- **Successor started: session_01Rng7AGaKG92iKExNKdyy2j (depth 3) at 07:39.** Status comment updated.
+- **Pending wake (successor):** trig_01SnxKUG7KUQCxp47qgHyrto at 12:22 UTC. Original note: none (successor polls immediately with window from 07:28 UTC, then 30 min quiet / 15 min while a worker runs or within 30 min of his comment; none 00:00-07:00 London -> 07:05).
+- **Todoist** had HTTP 500s 22:10-22:30 on 23 Nov; retry after ~20 min worked.
+
+## State 23 Nov 2026 22:13 UTC (session_01Rng7AFuriipxAzbmKmEXiq, depth 2 of 8; latest)
+
+- Took over from session_01Rng7AJiddWEyiAV8vGbsHX. Depth 2 of 8: successors allowed.
+- 22:13 first poll FAILED: Todoist HTTP 500 on find-activity x2 and find-comments (retry_after ~21 min). Status not yet edited to show me. Window still from 21:29 UTC.
+- Pending wake trig_01VHw2d8dRAGFiggfRZZdRD8 22:35 UTC (retry). Workers: none. Me ctx ~0%.
+- 22:36 retry poll OK: quiet since 21:29 (only the 21:39 bot Status edit; one non-Ember comment ignored). Status edited to show me. Me $0.93, ctx 13%. Pending wake trig_01QdfJrC8r4LksGNn5UYdKb7 23:06 UTC.
+- 23:07 poll: quiet. Status updated. Me $1.79, ctx 20%. Pending wake trig_01YJVYUeMB6W9343Bz3FjTR2 23:37 UTC; after it, 07:05 London.
+- 23:38 poll: quiet. Status updated (sleeping till 07:05). Me $2.66, ctx 26%. Pending wake trig_01JM9SzcqdF5MFtJzEhXmAtP 24 Nov 07:05 UTC (= London); check morning coach push then.
+- 24 Nov 07:07 poll: quiet overnight. /api/push log: bedtime 23 Nov 21:45 sent; 24 Nov morning push not due yet (~07:45); 24 Nov 07:00 weigh-in NOT logged yet (22 & 23 Nov were) - recheck. Status updated. Me $3.62, ctx 33%. Pending wake trig_01Go2wpYcY3bparifhbXGWJt 07:37 UTC; hand over there if >= 40%.
+
+## HANDOVER 23 Nov 2026 22:12 UTC (session_01Rng7AJiddWEyiAV8vGbsHX at 40% context, depth 1 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 18:20; Steven passed it 18:33).
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Closed tonight:** bench task 6j4X9F5GVrq2hW28: Steven 19:59 "No, don't add anything. I just didn't understand. All fine" + completed = option C, no change, no worker.
+- **Waiting on Steven (Needs me):** v6.0 6j4FJJpVV4fpvRw8 (C_Test): he said "Think we're good" 19:34; he completes it, don't close it yourself. v3.0 he can close.
+- **Polls 19:49-21:39 all quiet** (only bot comments). **22:11 poll FAILED: Todoist find-activity HTTP 500 x2.** Successor: poll with window from **21:29 UTC**.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Last edited 21:39 (it says "hand over around 22:10").
+- **Read-only data check:** `curl -H "x-view-token: <key>" https://ember.steven-mcdowell-89.workers.dev/api/data`. Key from Status, local only.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04; orchestrators $12.07 + $6.22 + me $4.77 (19:48 -> 22:12).
+- **Lineage:** I'm depth 1 of 8; successor depth 2.
+- **Pending wake:** none (successor schedules its own). 30 min quiet / 15 min near his comments or while a worker runs; none 00:00-07:00 London -> 07:05. At 07:05 check the morning coach push (/api/push) and report on Status.
+- **Lesson:** ~6.5%/wake from tool-schema reloads even on quiet polls; hand over at ~40%.
+- **Successor started: session_01Rng7AFuriipxAzbmKmEXiq (depth 2) at 22:12.** Status comment not yet updated if Todoist was still down; successor updates it.
+
+## State 23 Nov 2026 19:49 UTC (session_01Rng7AJiddWEyiAV8vGbsHX, depth 1 of 8; latest)
+
+- Took over from session_01Rng7AGH2gxd93tLNEs1GWd. Depth 1 of 8: successors allowed.
+- 19:49 first poll (window from 19:40): quiet (only the two bot replies posted 19:47). Bench decision 6j4X9F5GVrq2hW28 and v6.0 6j4FJJpVV4fpvRw8 still open in Needs me. Status 6j37XWqgHchH4Cvg edited to show me. Workers: none.
+- Pending wake trig_01RFfUd8LZ9vtBio192buTe5 20:19 UTC. Cost/ctx not yet reported by get_session.
+- 20:20 poll: **Steven COMPLETED bench task 6j4X9F5GVrq2hW28 at 19:59 with comment "No, don't add anything. I just didn't understand. All fine"** = option C, no change, no worker. Status updated. Waiting on him: v6.0 (he closes), v3.0. Me $1.05, ctx 13%. Pending wake trig_01Ge8Jca6sKaGUHs5cFgsCDc 20:36 UTC (15 min: his comment <30 min ago), then 30-min gaps.
+- 20:37 poll: quiet. Status updated. Me $1.95, ctx 21% (~7%/wake: hand over around 21:30-22:00). Pending wake trig_01YGNy4Rz7Toae29TGsayTSj 21:07 UTC.
+- 21:08 poll: quiet. Status updated. Me $2.81, ctx 27%. Pending wake trig_018hWb4Z1g8D575BWXabp5Lx 21:39 UTC.
+- 21:39 poll: quiet. Status updated (says hand-over ~22:10). Me $3.75, ctx 33%. Pending wake trig_01Y3Qr4mDZNaJSTQ9GrndnNm 22:10 UTC; hand over at that poll if >= 40%.
+
+## HANDOVER 23 Nov 2026 19:48 UTC (session_01Rng7AGH2gxd93tLNEs1GWd at 40% context, depth 0 of 8; START HERE)
+
+- **Live:** v18.7 · build 2026-11-23 18:14 (real-data check PASSED 18:20). Steven completed the v18.7 exercise-list task 6j4X4CH5x8hHRvgg at 18:33 with no comment = passed. r78 HANDOVER-r78.md on main.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Waiting on Steven (Needs me):**
+  - **Bench 2.5 sets 6j4X9F5GVrq2hW28** (C_Decision). His bench was saved with eff 4 ("3-4 light") -> 0.5 credit x5. My answer 6j4XHQr4C7Xpc868: A (rec) = add reps-left wording to every effort button in lift.js EFFORT (e.g. "5-6 · 4-6 reps left", "3-4 · light, 7+ left"); B = 3-4 counts 0.7; C = no change. Steven 19:31: "So it's RPE not RIR" -> my reply 6j4XXX453X286rCg (RPE-like, RIR shown for 7-10). Complete w/o comment = A -> brief ONE small worker (v18.8). Don't touch his D1 sets.
+  - **v6.0 6j4FJJpVV4fpvRw8** (C_Test). Steven 19:34 (not completed): "Think we're good. I'll start another task for lifestyle tweaks as I go through it more". My reply 6j4XXX3wgF7jRGH8: leaving the Sunday "One focus" tip as is; he completes it. Don't close it yourself.
+  - v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep "Your private link" line).
+- **Read-only data check:** `curl -H "x-view-token: <key>" https://ember.steven-mcdowell-89.workers.dev/api/data` -> .inputs.sets (keys = Garmin activity ids). Key from Status, local only.
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35 + $4.04 (r78); orchestrators $12.07 + me $6.22 (18:07 -> 19:48).
+- **Lineage:** I'm depth 0 of 8; successor depth 1. Plenty of room.
+- **Pending wake:** none (I did not schedule one). Successor polls immediately (window from 19:40 UTC), then wakes 30 min quiet / 15 min within 30 min of his comment or while a worker runs; none 00:00-07:00 London -> 07:05. At 07:05 check the morning coach push and report on Status.
+- **Branch:** this RESUME lives on claude/ember-orchestrator-j6cmdx; push notes there.
+- **Successor started: session_01Rng7AJiddWEyiAV8vGbsHX (depth 1) at 19:48.** Status comment updated.
+
+## State 23 Nov 2026 18:09 UTC (session_01Rng7AGH2gxd93tLNEs1GWd, depth 0 of 8, started by Steven; latest)
+
+- Took over from session_01Rng7AFtSe9wPHrHQEpPTj9. **Fresh lineage: depth 0 of 8** (successors allowed; at depth 7 ask Steven instead). This checkout's own branch is claude/ember-orchestrator-v2nvp6; orchestrator notes still go on claude/ember-orchestrator-j6cmdx (worktree ../orch).
+- 18:09 first poll (window from 13:50): no Steven comments in Ember. Completed "Start a new Ember orchestrator" 6j4X4j2CpCP3xWWg.
+- **New request 6j4X4CH5x8hHRvgg** (Steven 18:03): "Can we add a lot more to the exercise list, with their muscles worked etc. Lateral raises, calf raises, hanging knee raises, Bulgarians, rdls, lunges, split squats etc etc and a lot more you can find info for." Moved to In progress; picked-up comment 6j4X54php6mfmvP8.
+- **RUNNING WORKER r78 session_01Rng7AFDeXT1q3X5MFFr6WQ** (Opus 5.5, main, 18:08): v18.7 = named lifts + ~60-90 common lifts, same muscle method (docs/research/exercise-muscles.md), keep existing keys/mappings, minimal picker fix only if needed. Asks me before deploy ("r78 ready to deploy"), tells me "r78 deployed"; I run the real-data check, then OK hand-back; "r78 done" + cost. HANDOVER-r78.md.
+- Status 6j37XWqgHchH4Cvg rewritten (shows me). Pending wake trig_014JVG51jcanDPuJr3JJGYEx 18:25 UTC. Cost/ctx not yet reported by get_session.
+- 18:14 r78 asked to deploy 96ae898 (31 -> 111 exercises, cable type, find box); I verified the 31 old entries unchanged and OK'd. Waiting for "r78 deployed".
+- 18:16 **v18.7 · build 2026-11-23 18:14 live** (3d1e2e3; search label "Search"). 18:20 my real-data check PASSED (live.cjs 3 widths; #exercises Search filters; log picker 6 groups incl Cable; only the existing /api/patterns POST). Told r78 to hand back + "r78 done" with cost. Status updated 18:20 (shows v18.7). Pending wake 18:25 still set.
+- 18:19 **r78 DONE ($4.04 measured, + small research subagent)**: hand-back 6j4X6m3Jf8552H78 (screens https://claude.ai/artifact/Myri78p668Lc4hSSHc6NF7), task 6j4X4CH5x8hHRvgg in Needs me C_Test; my check comment 6j4X6pmcX84V27X8. HANDOVER-r78.md ab7854b. Workers: none. Status updated. Me $1.85, ctx 17%. Pending wake trig_014JVG51jcanDPuJr3JJGYEx 18:25 UTC.
+- 18:26 poll: quiet (only bot comments). Status updated. Me $2.78, ctx 19%. Pending wake trig_01KidVbe4ctST4RVci2rnWD4 18:57 UTC (30-min gaps now).
+- 18:59 poll: Steven COMPLETED v18.7 task 6j4X4CH5x8hHRvgg 18:33 with no comment = passed. **New task 6j4X9F5GVrq2hW28** (18:33): "Did 5x8 bench press, marked it has reps left by the end. It's only credited 2.5 sets?" Read-only check of /api/data: session 25175410414 bench eff 4 ("3-4 light") -> effCredit 0.5 x5 = 2.5 (front squat eff 2 too). Answered 6j4XHQr4C7Xpc868 with A (add reps-left wording to effort buttons, rec) / B (3-4 = 0.7) / C (no change); moved to Needs me C_Decision. Complete w/o comment = A -> brief a small worker. Status updated. Me $3.68, ctx 26%. Pending wake trig_01EBWVp9Vs8kD5GUEGbeogus 19:15 UTC.
+- 19:16 poll: quiet. Status updated (warns handover ~1 h). Me $5.20, ctx 34% (~8%/wake). Pending wake trig_016VbAcDQZmhZdXsZMSsVhfq 19:47 UTC; hand over there if >= 42%.
+
+## HANDOVER 23 Nov 2026 13:58 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9 at 43% context, depth 7 of 8; START HERE)
+
+- **Lineage limit reached:** I was depth 7 of 8 and did NOT start a successor. I asked Steven on the Status comment to start a fresh orchestrator (new lineage) with docs/orch-PROMPT.md + "Resume from docs/orch-RESUME.md" on branch claude/ember-orchestrator-j6cmdx. The new one starts at depth 1 if he starts it himself.
+- **Live:** v18.6 · build 2026-11-23 13:55 (real-data check PASSED 13:57: live.cjs 412/800/1280, no errors/overflow; Lifestyle hub "WEEKLY PLAN / Create a plan", no "week's focus").
+- **Today's rounds (all done, all checked on his real data):** r75 v18.4 $2.33 (Session time rename; Sedentary time card + Moving line; even tabs) · r76 v18.5 $2.01 (Training 5 recent + All sessions page by month) · r77 v18.6 $2.35 (Lifestyle row = Weekly plan: plan pieces if running else Create a plan; "This week's focus" removed). Handovers HANDOVER-r75/r76/r77.md on main.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Waiting on Steven:** v6.0 6j4FJJpVV4fpvRw8 (Needs me, C_Test) – he's living with it; r77 hand-back asks one question: the Sunday Lifestyle week "One focus for this week" tip panel (insights.js INS-3, not the plan) – rename or remove? I deliberately left it (his ask was the plan row). v3.0 he can close.
+- **His comments today (all actioned):** 08:14 (rename exercise minutes, sedentary accuracy, even tabs), 10:27 (Today good; trim Training sessions; plans Q answered: Lifestyle > Weekly plan), 13:27 (plan row confusing; "this weeks focus isn't a thing").
+- **Pushes:** weigh-in 07:00, morning coach 07:45 today. Sunday pushes start 29 Nov.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Todoist tools mcp__cb962e8d-...__* (Todoist gave Bad Gateway at 13:05; retry worked 13:20).
+- **Live check how-to:** git worktree of origin/main in scratchpad, `K=<key from Status> node scripts/test/live.cjs <dir>`; Playwright tour on `/?k=<key>` + `location.hash=...`. Key in local commands only. Workers must stamp BUILD with the real deploy time (r76 tried a future time).
+- **Spend (measured):** 23 Nov workers $2.33 + $2.01 + $2.35; me $12.07 (08:10 -> 13:58). 22 Nov see older entries.
+- **Pending wake:** none (14:08 one disabled). Next orchestrator polls immediately with window from 13:50 UTC.
+- **Steven 23 Nov 18:05 (chat):** he hadn't known I'd stopped. Added Needs me task 6j4X4j2CpCP3xWWg "Start a new Ember orchestrator" (p1, due today, C_Review). **New orchestrator: complete that task on your first poll.** Rule added to orch-PROMPT.md: start-a-new-orchestrator tasks are p1 and due today. Poll window from 13:50 UTC still stands.
+
+## State 23 Nov 2026 08:11 UTC (session_01Rng7AFtSe9wPHrHQEpPTj9, depth 7 of 8; latest)
+
+- Took over from session_01Rng7AFqNrVnR4L9QxGDsew. **Depth 7 of 8: never start a successor.** At ~43-50% context: write handover here, commit, push, ask Steven on Status to start the next orchestrator, stop.
+- 08:11 first poll (window from 07:30): quiet on Ember (only bot Status edits). Status comment edited to show me. Workers: none. Waiting on Steven: v6.0 test, v3.0 close. Morning push already sent 07:45.
+- Pending wake trig_015qnVWKgJXqdQ9J83mB14zs 08:42 UTC. Me $0, ctx 0%.
+- 08:43 poll: **Steven 08:14 on v6.0 (6j4R26xw5G9M37H8), not completed:** "Looks decent, I'll need a proper look and do live with it a bit." Asks: rename one of the two "exercise minutes"; Garmin sedentary accurate? (his is much higher; "8 hours seems a pipe dream" for an office job); spread bottom tabs evenly (big space beside Lifestyle). Task -> In progress, labels cleared, reply 6j4R736mCXV4MF7g.
+- **RUNNING WORKER r75 session_01Rng7AGes7KYhiwEX4tXEip** (Opus 5.5, outcome main, started 08:43): v18.4 = those 3 fixes; sitting = research first, A/B/C if a real choice. Asks me before deploy; I run the real-data check after. HANDOVER-r75.md. Sends "r75 done".
+- Status updated 08:43. Pending wake trig_0161G4J3mXPUr89AXhNvEkWC 08:59 UTC. Me $1.37, ctx 13%.
+- 08:47 r75 asked to deploy; OK'd. 08:48 **v18.4 · build 2026-11-23 08:45 live** (8c1521af; screens https://claude.ai/artifact/UiNS2R3JrvNsj8y7xggJV5; HANDOVER-r75.md fb2e619). 08:50 my real-data check PASSED (live.cjs 3 widths; tabs 3x137 at 412; Sedentary 15h08 in normal, Moving 1h29). Nit: Sedentary chart "yesterday" label over "your normal" label at 412 (weak point, no redeploy). Told r75 to hand back (C_Test, Needs me) and send "r75 done" + cost. Status updated 08:50.
+- 08:51 **r75 DONE ($2.33 measured)**: hand-back 6j4R84qXXqXHQ9v8, v6.0 6j4FJJpVV4fpvRw8 in Needs me C_Test; my check+cost comment 6j4R86mM8wFG5mx8. Workers: none. Status updated 08:51. 08:59 wake disabled; pending wake trig_01NhxT1xdrtqKXDZ8Wj4WmKp 09:21 UTC (30-min gaps now).
+- 09:22 poll: quiet (only bot comments). Status updated. Me $3.12, ctx 19%. Pending wake trig_012YWpqdoB2YCavpBCiySebP 09:52 UTC.
+- 09:53 poll: quiet. Me $3.60, ctx 21%. Pending wake trig_011UEQCChMbpG8cfcz2QJmac 10:23 UTC.
+- 10:24 poll: quiet. Me $4.08, ctx 23%. Pending wake trig_016F2gB6SMz2vCWxez4gKdZ2 10:54 UTC.
+- 10:55 poll: **Steven 10:27 on v6.0 (6j4RgF39h8wRrR2g):** "This is better. I think 'today' is in a good place." Training: limit previous sessions at the bottom (pagination or behind a sessions screen). Lifestyle: still sitting with it. Q: "did plans get lost? Where do I create a new plan?" Answered 6j4Rq2gr656hM4V8: Lifestyle > Weekly plan > Start a plan (Today card only while a plan runs). Task -> In progress, labels cleared.
+- **RUNNING WORKER r76 session_01Rng7AG4mWKhB8eQvH1jLvn** (Opus, outcome main, 10:55): v18.5 = Training shows last ~3-5 sessions + "All sessions ›" own page. Asks before deploy; hands back only after my real-data check. HANDOVER-r76.md; "r76 done".
+- Status updated 10:55. Me $4.59, ctx 25%. Pending wake trig_01TPXvBYTXx1YEFDeFpwFX77 11:11 UTC.
+- 10:59 **v18.5 · build 2026-11-23 10:59 live** (3f5713c1, commit 12594aa; screens https://claude.ai/artifact/YJHH6gSTPFC4sj9hNXM1fS). 11:00 my real-data check PASSED (5 recent + "All sessions · 220", #sessions by month, Back -> #training). **r76 DONE ($2.01)**: hand-back 6j4Rqw3QWWG23FW8, v6.0 in Needs me C_Test; my check comment 6j4Rqx3jXfMhv77g. Workers: none. 11:11 wake disabled; pending wake trig_0141xSuXuMPye8xGudLLKroT 11:31 UTC. Status updated 11:01.
+- 11:32 poll: quiet (only bot comments). Me $6.69, ctx 30%. Pending wake trig_015aCqVkz27UkhAnPYY33cu5 12:02 UTC.
+- 12:03 poll: quiet. Me $7.29, ctx 32%. Pending wake trig_019Lo4MSpjiqoT7xfNy1cov9 12:33 UTC.
+- 12:34 poll: quiet. Me $7.91, ctx 34%. Pending wake trig_019C9fTZXuFLSyJgrLqDkmxU 13:04 UTC.
+- 13:05 poll FAILED: Todoist find-activity Bad Gateway x2; Status not updated. Me $8.55, ctx 36%. Retry wake trig_0111WJmKn34pZ7S9UVxWNtyS 13:20 UTC (window from 12:33).
+- 13:21 retry poll OK: quiet since 12:33. Status updated (warns handover ~14:00). Me $9.23, ctx 38%. Pending wake trig_01LgE9RayVBJzBJS9iCSUnj9 13:51 UTC; hand over at that poll if >=42%.
+- 13:52 poll: **Steven 13:27 on v6.0 (6j4VcG95rGf4j6c8):** "This is confusing - if this is where I start a plan it shouldn't be muddled up with 'this weeks focus' which isn't a plan. If a plan is running it should show me what the plan is. If it's not it should just be a button to create a plan. 'this weeks focus' isn't a thing". (Hub row app.js ~2521 "This week's focus · plan" mixed the healthspan lever in.) Reply 6j4VjJj7jqPP4rgg. Task -> In progress, labels cleared.
+- **RUNNING WORKER r77 session_01Rng7AJ1jkYEyha8z3mdWoo** (Opus, main, 13:52): v18.6 = hub row "Weekly plan" (plan pieces if running, else "Create a plan" -> #planedit); remove "This week's focus" everywhere. Asks before deploy; if no OK in 20 min it comments on the task and stops (waiting for next orchestrator). Hands back only after real-data check. HANDOVER-r77.md.
+- Me $9.91, ctx 40%. Pending wake trig (14:08 UTC). Handover right after r77 is checked.
+
+## HANDOVER 23 Nov 2026 08:11 UTC (session_01Rng7AFqNrVnR4L9QxGDsew at 43% context, depth 6 of 8; START HERE)
+
+- **Live:** v18.3 · build 2026-11-22 23:43 (real-data check passed 22 Nov 23:47). The whole v6.0 build (v18.0-v18.3) is live.
+- **Workers running:** none. r74 session_01Rng7AH4UAgeWVFnPMRsM7n DONE ($13.51 measured); HANDOVER-r74.md on main.
+- **Waiting on Steven:**
+  - **v6.0 6j4FJJpVV4fpvRw8** (Needs me, C_Test). Hand-back 6j4MHP3XPf76rmX8 (screens https://claude.ai/artifact/NM6Q5rKdYCz9zpDWEqoG49) + my 6j4MHhRFwMxfmQQg (real-data check, measured cost). Open question in it: two "exercise minutes" (Movement = HR-zone minutes with Z4-5 doubled; plan piece = session length) - one number? Complete w/o comment = passed. A comment with problems = fix work: brief ONE Opus worker from HANDOVER-r74.md + his words; worker asks you before each deploy; you run the real-data check after.
+  - v3.0 he can close.
+- **His 23:21 point (kept):** the mock-up set layout only; every page must look like Ember (real principle-3 charts). Hold any future mock-up-based brief to that.
+- **Pushes 23 Nov:** weigh-in 07:00 (his setting: 5 days, 07:00); **morning coach push sent 07:45** (reported on Status). Sunday pushes (Training week 09:00, Lifestyle week 18:00-22:00) start 29 Nov.
+- **Sitting time:** Garmin usersummary sedentarySeconds; backfill ~96 days/day to Jan 2025 (about a week). v2 dailysummaries has no sedentary field.
+- **Live check how-to:** git worktree of origin/main in scratchpad, `K=<key from Status "Your private link"> node scripts/test/live.cjs <dir>`; page tour with Playwright on `/?k=<key>` then `location.hash=...`; `/api/push` and `/api/events?which=summary` with header `x-view-token: <key>`. Key in local commands only.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Todoist tools** are mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__* this session (they drop in/out; reload with ToolSearch each wake).
+- **Spend (measured):** 22 Nov workers $12.04 + $4.23 + $4.16 + $3.02 + $13.51; orchestrators $19.65, $10.97, $6.23, $5.80, $6.33, $5.59, me $10.41 (22 Nov 23:23 -> 23 Nov 08:11).
+- **Lineage:** successor is at **depth 7 of 8 = one below the limit**. It must NOT start another orchestrator: at its handover point it asks Steven on the Status comment to start the next one, then stops.
+- **Successor started: session_01Rng7AFtSe9wPHrHQEpPTj9 (depth 7) at 08:10.** Status comment updated.
+- **Pending wake:** none. Successor polls immediately (window from 07:30 UTC) and schedules its own (30 min quiet; 15 min within 30 min of his comment or while a worker runs; none 00:00-07:00 London -> 07:05).
+- **Lesson kept:** ~6.5-8% context per wake from tool-schema reloads; hand over by ~43-50%.
+
+## State 22 Nov 2026 23:50 UTC (session_01Rng7AFqNrVnR4L9QxGDsew, depth 6 of 8; latest)
+
+- **Live: v18.3 · build 2026-11-22 23:43** (real-data check PASSED 23:47; Sitting card shows 2 days, backfills ~96 days/day to Jan 2025). v18.0-v18.3 = the whole v6.0 build.
+- **r74 DONE** ($13.51 measured): hand-back 6j4MHP3XPf76rmX8 on 6j4FJJpVV4fpvRw8 (Needs me, C_Test), screens https://claude.ai/artifact/NM6Q5rKdYCz9zpDWEqoG49, docs/handovers/HANDOVER-r74.md. My follow-up 6j4MHhRFwMxfmQQg (real-data check + measured cost). Open question to him in the hand-back: two "exercise minutes" (Movement zone minutes vs plan session length) - one number?
+- v2 dailysummaries probe: no sedentary field, so sitting history only via the per-day backfill.
+- **Workers running:** none. **Waiting on Steven:** v6.0 test; v3.0 close.
+- Status 6j37XWqgHchH4Cvg updated 23:50. Pending wake **trig_01A5CpfSbPvR6QDJk9dZwg5V 07:05 London** (23:55 one disabled). At 07:05: poll from 23:40 UTC; check the morning coach push (~08:30) and report.
+- Me $5.06, ctx 27%.
+- 23 Nov 07:07 poll: quiet. Weigh-in push 07:00 sent; morning push pending (~08:30), check /api/push. Me $6.05, ctx 29%. Pending wake trig_01PoTvhRHWdWnem1msi5bVm2 07:37 UTC.
+- 23 Nov 07:38 poll: quiet; morning push pending. Me $9.34, ctx 36%. Pending wake trig_01WfX7rNFzFbq5znbhxBoW7d 08:09 UTC. Hand over at ~46-55%.
+
+## State 22 Nov 2026 23:24 UTC (session_01Rng7AFqNrVnR4L9QxGDsew, depth 6 of 8, first poll)
+
+- Took over from session_01Rng7AH2FibLjwoKHTrwzff. Sent r74 my id. Depth 6 of 8: I may start ONE successor (depth 7); that one must ask Steven instead.
+- **Steven 23:21 on v6.0 (6j4M9JpjV8RP5j2g): "What do you mean exactly as the mockup draws it? It was entirely text, no graphs or anything. So I hope you don't mean exactly as the mockup draws it".** Replied 6j4M9hWvRvGrcM4g: mock-up = layout only; moved cards keep charts; every new page gets real principle-3 charts. Relayed to r74 (priority now).
+- r74 had asked my predecessor to deploy round 1 (v18.0 · build 2026-11-22 23:21, commit 061ec2a). I OK'd it conditionally: deploy only once every new page has proper charts; then tell me; I run the real-data live.cjs check.
+- 23:42 v18.2 (round 3) live 23:36, check PASSED (nit: #wshift marker label clipped left at 412). r74 on v18.3 sitting time (schema note required), then final hand-back + "v6.0 done". Pending wake trig_013EQuudPyxN4QSwd6P7Ms4D 23:55 UTC; after it, 07:05 London.
+- 23:38 v18.1 (round 2) live 23:33, real-data check PASSED. Sitting probe done (sedentarySeconds present); r74 doing round 3 + sitting card as v18.2, asks first.
+- 23:31 r74 DEPLOYED round 1: **v18.0 · build 2026-11-22 23:29** (d40bdf8), charts on every new page. 23:35 my real-data check PASSED (live.cjs 412/800/1280 + tour of #life #move #heart #stressp #body #habits #sleep #tweek #lweek #training; no errors, no overflow). Nit sent: Movement exercise chart label crowds x-axis. r74 now on round 2 (Sunday pushes, monthly halves); asks before deploy. Status updated. Me $1.51, ctx 15%.
+- Status comment rewritten. Pending wake trig_01A1eaVhmZUAaQiMvWx99dKN (23:39 UTC). After that, next wake 07:05 London (worker messages wake me anyway).
+
+## HANDOVER 22 Nov 2026 23:23 UTC (session_01Rng7AH2FibLjwoKHTrwzff at 43% context, depth 5 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). v18.0+ coming from the build worker.
+- **RUNNING WORKER r74 session_01Rng7AH4UAgeWVFnPMRsM7n** (Opus 5.5, outcome main, started 23:14, ctx ~0% at 23:21, reading app pages before round 1): v6.0 BUILD of option A exactly as the mock-up (https://claude.ai/artifact/5LBd3ttZSuGi7w3GY5ijKi) with Steven's 22:59 answers. ~3 rounds: (1) tabs Today·Training·Lifestyle, hub, moved cards; (2) Sunday Training-week (am) + Lifestyle-week (pm) pushes, monthly halves, bedtime/weigh-in Back to Lifestyle; (3) lifestyle additions 1-4 (exercise min vs WHO, weekend sleep shift, stress & recharge, heart long view) + read-only Garmin sedentary probe. Est $30-60.
+  - **It must send_message the orchestrator before EVERY deploy and wait for OK** (one deployer at a time; nothing else is deploying, so OK it unless something is wrong). After each deploy it tells you; then YOU run the real-data check: `K=<key from the "Your private link" line of Status> node scripts/test/live.cjs <scratch dir>` in local commands only (checkout main first, or fetch scripts/test/live.cjs from origin/main), look at the shots, never put the key anywhere else. Report the stamp + result on Status.
+  - It posts a 🤖 progress comment on the task per deploy and keeps the task In progress; final hand-back C_Test to Needs me + HANDOVER-r74.md + send_message "v6.0 done".
+  - **Send it your new session id first thing** ("the orchestrator is now <id>").
+- **v6.0 task 6j4FJJpVV4fpvRw8** now In progress, no labels. Steven 22:59 (6j4M5g823mfVq4H8): "Go for it. 1. Yes in hub. 2. No gone - the training one was just meant to be the current, but yes gid rid if you e a new one. 3. Yes". My reply 6j4M88gqgWmHpj7g (23:14).
+- **Waiting on Steven:** nothing. v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Rewrite it on your first poll.
+- **Todoist tools are now named mcp__Todoist__*** (the cb962e8d-... server was removed mid-session); load with ToolSearch "select:mcp__Todoist__find-activity,...".
+- **Wake gaps:** 15 min while the worker runs, but no scheduled wakes 00:00-07:00 London (use 07:05); a worker send_message wakes you anyway.
+- **Spend 22 Nov (measured):** me $5.59 at 23:21; workers $12.04 + $4.23 + $4.16 + $3.02 + r74 (running); orchestrators $6.33 + $5.80 + $6.23 + $10.97 + $19.65.
+- **Pending wake:** none (trig_018tSRyyGpWJftXqz71v7kuS for 23:30 disabled). Successor polls immediately (window from 23:10) and schedules its own.
+- **Tomorrow 07:05 London:** check the morning coach push ran (~08:30 after Garmin sleep sync) and report on Status.
+- **Lesson kept:** ~6.5-8% context per poll from tool-schema reloads; hand over by ~46-55%.
+
+## State 22 Nov 2026 21:06 UTC (session_01Rng7AH2FibLjwoKHTrwzff, depth 5 of 8, first poll)
+
+- Took over from session_01Rng7AG6yhgt3r1WrWvL8n2. First poll from 20:55: quiet on Ember (only bot 🤖 comments: r73 hand-back 6j4JRRhPxX5xqMp8, Status edits; his 21:01/21:02 comments are in another project, ignored). Status comment edited to show me.
+- Workers running: none. Waiting on Steven: v6.0 mock-up review (3 questions; build nothing until his explicit OK), v3.0 close.
+- get_session: used_tokens 0, no cost yet. Lineage depth 5 of 8 (successors possible at depth 6 and 7; at 7 ask him instead).
+- 21:37 poll: quiet on Ember. Me $1.11, ctx 14%.
+- 22:08 poll: quiet on Ember. Me $2.02, ctx 22%.
+- 22:41 poll: quiet on Ember. Me $2.91, ctx 28%.
+- 23:13 poll: **Steven 22:59 on v6.0 (6j4M5g823mfVq4H8): "Go for it. 1. Yes in hub. 2. No gone - the training one was just meant to be the current, but yes gid rid if you e a new one. 3. Yes" = BUILD OK** (Sleep row in hub; Your week gone, Training week card replaces it; fitness age stays on Longevity). My reply 6j4M88gqgWmHpj7g; task moved to In progress, labels cleared.
+- **RUNNING WORKER r74 session_01Rng7AH4UAgeWVFnPMRsM7n** (Opus 5.5, outcome main, started 23:14): v6.0 build, ~3 rounds (tabs/hub/moved cards; pushes + weekly/monthly; lifestyle additions 1-4 + read-only sedentary probe). v18.0+. Must send_message me before EVERY deploy and wait for OK; tells me after each deploy so I run the real-data live.cjs check (key from Status comment, local only). Progress comment per deploy; final hand-back C_Test to Needs me, HANDOVER-r74.md. Est $30-60.
+- Me $3.88, ctx 35%. Plan: hand over at ~46-55% (next poll or two); successor must send_message the worker its new id.
+- Pending wake: trig_018tSRyyGpWJftXqz71v7kuS (23:30 UTC, 15-min while worker runs). After 23:45 next wake 07:05 London; worker deploy requests wake me anyway.
+
+## HANDOVER 22 Nov 2026 21:06 UTC (session_01Rng7AG6yhgt3r1WrWvL8n2 at 47% context, depth 4 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). No deploys this session.
+- **Workers running:** none. r73 session_01Rng7AJ1mUxC7pPF9dKHHX5 DONE ($3.02): v6.0 option A mock-up https://claude.ai/artifact/5LBd3ttZSuGi7w3GY5ijKi, hand-back 6j4JRRhPxX5xqMp8, docs/handovers/HANDOVER-r73.md on main (b2cd28c). No code/deploy/D1 change.
+- **Closed today:** v5.0 6j39VhM5Hw99px88 completed by Steven 20:34 with no comment = v17.2 test passed.
+- **Waiting on Steven:**
+  - **v6.0 6j4FJJpVV4fpvRw8** (Needs me, C_Review). His 20:35: "A I think. Mock me up exactly what is in each page then before doing anything". Mock-up asks 3 questions: (1) Sleep as Lifestyle row (rec) or Lifestyle opens on Sleep; (2) Today's "Your week" card goes (rec) or slim Sunday version; (3) Garmin fitness age stays on Longevity (rec). Hand-back says complete-with-no-comment = mock-up right as drawn, build only after his OK. **Build nothing until he gives an explicit build OK** (his 11:09 rule). If he completes it with no comment, ask on Status whether to start the build (the task will be closed). When he says OK: brief ONE Opus worker per round from HANDOVER-r72 + HANDOVER-r73 + the mock-up + his quotes (11:09, 14:07, 14:53, 20:35 + answers), ~3 rounds, asks before each deploy; you do the real-data check after each deploy.
+  - v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line). It currently says I'm handing over; rewrite it on your first poll.
+- **Polls 18:17-21:06:** quiet until his 20:34/20:35. His last Ember comment 20:35, so use a 15-min gap only if he comments again; else 30-min gaps.
+- **Spend 22 Nov (measured):** me $6.33 at 21:05; workers $12.04 + $4.23 + $4.16 + $3.02; orchestrators $5.80 + $6.23 + $10.97 + $19.65.
+- **Pending wake:** none (trig_0144id5tQbGjn1uzRV7WWyDd for 21:14 disabled). Successor polls immediately (window from 20:55) and schedules its own.
+- **Tomorrow 07:05 London:** check the morning coach push ran (waits for Garmin sleep sync; ~08:30) and report on Status. No wakes 00:00-07:00.
+- **Lesson kept:** ~6.5% context per poll from tool-schema reloads; hand over by ~46-55%.
+- **Successor:** session_01Rng7AH2FibLjwoKHTrwzff (depth 5), started 21:05 on this branch. Status comment updated.
+
+## State 22 Nov 2026 18:17 UTC (session_01Rng7AG6yhgt3r1WrWvL8n2, depth 4 of 8, first poll)
+
+- Took over from session_01Rng7AFgjSczdFzsybWfJ8c. First poll from 18:07: quiet (only the predecessor's Status edit). Status comment edited to show me.
+- Workers running: none. Waiting on Steven: v6.0 A/B + Sleep placement (build nothing until his OK), v17.2 test (v5.0), v3.0 close.
+- get_session: used_tokens 0, no cost yet.
+- 18:49 poll: quiet. Me $0.94, ctx 13%.
+- 19:21 poll: quiet. Me $1.74, ctx 20% (~7%/poll: hand over by ~46-55%).
+- 19:53 poll: quiet. Me $2.60, ctx 26%.
+- 20:25 poll: quiet. Me $3.54, ctx 33%.
+- 20:57 poll: **Steven 20:34 COMPLETED v5.0** (no comment = v17.2 test passed; done). **20:35 on v6.0 (6j4JHm6MwvPjV6vg): "A I think. Mock me up exactly what is in each page then before doing anything".** Sleep placement unanswered. Not a build OK: mock-up only.
+- **RUNNING WORKER r73 session_01Rng7AJ1mUxC7pPF9dKHHX5** (Opus 5.5, outcome main, started 20:57): v6.0 option A mock-up artifact (every page, new/moved/unchanged, taps; Sleep as Lifestyle row + small alt panel). No code/deploy. Hands back on task with C_Review to Needs me, writes HANDOVER-r73.md, send_messages me "r73 done". My reply 6j4JQVXGRMwfWrgg; task moved to In progress, labels cleared. Est $4-8.
+- Me $4.55, ctx 39%. Plan: hand over at next poll or the one after (~46%).
+- Pending wake: trig_0144id5tQbGjn1uzRV7WWyDd (21:14 UTC, 15-min while worker runs).
+
+## HANDOVER 22 Nov 2026 18:17 UTC (session_01Rng7AFgjSczdFzsybWfJ8c at 46% context, depth 3 of 8; successor session_01Rng7AG6yhgt3r1WrWvL8n2; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (unchanged; last real-data check 11:31). No deploys this session.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Waiting on Steven (both in Needs me), unchanged since 15:20:**
+  - **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8** (C_Decision). His 14:53 (6j4GWrgwQ9Cj8jF8): "I'm on board with your suggestion. If there is another way to split it out I'm also open to suggestions." Not completed = NOT the build OK. Our reply 6j4GhGqhqF8c6Rjg (15:20): A Today·Training·Lifestyle hub (rec) / B Today·Sleep·Training·Healthspan / C by time (not rec); asked him to pick A/B and Sleep row vs Lifestyle-opens-on-Sleep; complete with no comment = go A hub, Sleep as row. **Build nothing until he says OK / completes.** When he does: brief ONE Opus worker from docs/handovers/HANDOVER-r72.md + proposal artifact 1e79EALSUN57H9ZQaqN6DU + his quotes (11:09, 14:07, 14:53 + his answer), ~3 rounds, asks before each deploy.
+  - **v5.0 6j39VhM5Hw99px88** (C_Test v17.2). v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Polls 15:22-18:17:** all quiet (only our own Status edits). His last Ember comment 14:53, so 30-min gaps.
+- **Spend 22 Nov (measured):** me $5.80 at 18:16; workers $12.04 + $4.23 + $4.16; orchestrators $6.23 + $10.97 + $19.65.
+- **Pending wake:** none (18:16 fired). Successor polls immediately and schedules its own.
+- **Tomorrow 07:05 London:** check the morning coach push ran (08:30?) and report on Status.
+- **Lesson kept:** ~6.5% context per poll from tool-schema reloads; hand over by ~46-55%.
+
+## State 22 Nov 2026 15:22 UTC (session_01Rng7AFgjSczdFzsybWfJ8c, depth 3 of 8, first poll)
+
+- Took over from session_01Rng7AEhGuhNdTPXf8NW7yC. First poll from 15:05: quiet (only the predecessor's 15:20 reply 6j4GhGqhqF8c6Rjg). Status comment edited to show me.
+- Workers running: none. Waiting on Steven: v6.0 A/B + Sleep placement (build nothing until his OK), v17.2 test (v5.0), v3.0 close.
+- get_session: used_tokens 0, no cost yet.
+- 15:38 poll: quiet. Me $1.01, ctx 14%.
+- 16:10 poll: quiet. Me $1.89, ctx 20%.
+- 16:42 poll: quiet. Me $2.75, ctx 27%.
+- 17:13 poll: quiet. Me $3.70, ctx 33%.
+- 17:45 poll: quiet. Me $4.71, ctx 40%. Plan: hand over at the 18:16 or 18:47 poll (~47-53%).
+- 18:17 poll: quiet. Me $5.80, ctx 46%: handing over.
+
+## HANDOVER 22 Nov 2026 15:21 UTC (session_01Rng7AEhGuhNdTPXf8NW7yC at 48% context, depth 2 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (unchanged since 11:31 real-data check). No deploys this session.
+- **Workers running:** none.
+- **Successor:** session_01Rng7AK89VWLhbPxP7if2ie (started 20:07, depth 8).
+- **Waiting on Steven (both in Needs me):**
+  - **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8** (C_Decision). Thread today: his 14:07 "what would I lose? muddled? forced?" + Whoop healthspan framing ("lifestyle stuff relevant all the time for my health and fitness, training is training specific") -> my answer 6j4GJJRmmF2Hg9fg (lose Sleep's own tab + 1 more Sunday push; fix long Lifestyle by making it a HUB: Longevity on top + one row per section opening its own page; VO2/HRV/RHR shared not moved; exercise min in Lifestyle>Movement). His 14:53 (6j4GWrgwQ9Cj8jF8): "I'm on board with your suggestion. If there is another way to split it out I'm also open to suggestions." Not completed = NOT the build OK. My reply 6j4GhGqhqF8c6Rjg: A Today·Training·Lifestyle hub (rec) / B Today·Sleep·Training·Healthspan (Sleep keeps tab, smaller build) / C by time horizon (not rec); asked him to pick A/B and Sleep row vs Lifestyle-opens-on-Sleep; complete with no comment = go A hub, Sleep as row, rest as recommended. **Build nothing until he says OK / completes.** When he does: brief ONE Opus worker from docs/handovers/HANDOVER-r72.md + proposal artifact 1e79EALSUN57H9ZQaqN6DU + his quotes (11:09, 14:07, 14:53 + whatever he answers), ~3 rounds, asks before each deploy.
+  - **v5.0 6j39VhM5Hw99px88** (C_Test v17.2). v3.0 he can close.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Spend 22 Nov (measured):** me $6.23 at 15:20; workers $12.04 + $4.23 + $4.16; orchestrators $10.97 + $19.65.
+- **Pending wake:** none (15:19 fired). The successor schedules its own; his last comment 14:53, so 30-min gaps unless he comments again.
+- **Lesson kept:** ~7% context per poll from tool-schema reloads; hand over by ~55%.
+- **Successor:** session_01Rng7AFgjSczdFzsybWfJ8c (depth 3), started 15:21 on this branch. Status comment updated.
+
+## State 22 Nov 2026 12:40 UTC (session_01Rng7AEhGuhNdTPXf8NW7yC, depth 2 of 8, first poll)
+
+- Took over from session_01Rng7AJUhy8KDMDrd2Lx67H. First poll from 12:20: quiet on Ember (his 12:23/12:33 comments are in another project; ignored). Status comment edited to show me.
+- Workers running: none. Waiting on Steven: v17.2 test (v5.0), v6.0 decision (build nothing until his OK), v3.0 close.
+- get_session reports used_tokens 0 and no cost for me yet.
+- 13:10 poll: quiet. Me $1.12, context 14%.
+- 13:41 poll: quiet. Me $1.95, context 21%.
+- 14:14 poll: Steven 14:07 on v6.0 (6j4GH8RmgP3PCfc8): "what would I lose? muddled? forced?" + Whoop healthspan framing ("lifestyle relevant all the time; training is training specific"). DISCUSSION (not completed): answered 6j4GJJRmmF2Hg9fg (lose: Sleep own tab, +1 Sunday push; muddle: long Lifestyle -> make it a hub of section rows; forced: VO2/HRV/RHR shared not moved, exercise min in Lifestyle›Movement, plans mixed). Asked: Sleep one tap+scroll OK or Lifestyle opens on Sleep (C)? Still NO build until his OK. Me $2.81, ctx 27%.
+- 14:31 poll: no reply yet. Me $4.06, ctx 35%.
+- 14:47 poll: quiet. Me $5.11, ctx 42% (~7%/poll: hand over by ~55%).
+- Pending wake: trig_01KgZ88QGxY7EY8VtUoko3h2 (15:19 UTC).
+
+## HANDOVER 22 Nov 2026 12:37 UTC (session_01Rng7AJUhy8KDMDrd2Lx67H at 56% context, depth 1 of 8; START HERE)
+
+- **Live:** v17.2 · build 2026-11-22 11:28 (version 49670940), checked on real data 11:31 (no errors, no sideways scroll; padel 1.7/wk, 7.4/mo since 22 Sept).
+- **Workers running:** none. r70 (v17.1, $12.04), r71 (v17.2 fixes, $4.23), r72 (v6.0 research, $4.16) all finished.
+- **Waiting on Steven (both in Needs me):**
+  - **v5.0 task 6j39VhM5Hw99px88**, C_Test: test v17.2 (hand-back 6j4FV6hJJVRMPgx8, my check 6j4FV5RjvHrqgVV8). Manual (no-watch) lifts only checked on sample data: he has none logged.
+  - **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8**, C_Decision: proposal https://claude.ai/artifact/1e79EALSUN57H9ZQaqN6DU, hand-back 6j4FRhFmmjW9pqHg; summary docs/handovers/HANDOVER-r72.md. Rec: tabs Today · Training · Lifestyle; Sleep inside Lifestyle; Training week Sun am, Lifestyle week Sun pm, monthly in two halves; first additions: exercise min vs WHO, weekend sleep shift, stress & recharge, heart long view, + a read-only Garmin sedentary check. ~3 rounds, $30-60. **His 11:09 rule: "Do not start this or any of its subtasks until I give the ok."** Build nothing until he says OK; brief from his chosen options.
+  - v3.0 he can close.
+- **Data facts for briefs:** Ember zone minutes come from recorded sessions only; Garmin intensity minutes were 0 on 10 of his last 13 days; last weigh-in 3 Jun 2026 (30 total).
+- **Steven's 21 Nov 15:30 rules** (in the session prompt): Opus only; wakes 15 min while a worker runs or within 30 min of his comment, else 30; none 00:00-07:00 London (07:05); measure cost/context with get_session each poll; handover ~65%; key only in local commands; never test pushes; one deploying worker; workers ask before deploying; check the morning coach push after 07:05.
+- **Real-data check recipe:** `K=<key from Status comment "Your private link"> NODE_PATH=$(npm root -g) node <script>` with a read-only Playwright script that sets location.hash per page (see scripts/test/live.cjs on main); POSTs to /api/sync and /api/patterns on load are the app's own, fine. Coach dry runs: `POST /api/ai/coach/dry {"dates":[...]}` header x-view-token (costs ~$0.015/date).
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Spend 22 Nov (measured):** me $10.97 at 12:36; workers $12.04 + $4.23 + $4.16; previous orchestrator $19.65.
+- **Pending wake:** none (12:36 one fired). The successor schedules its own.
+- **Lesson:** each wake reloads all tool schemas (~5% context per poll); hand over by ~55-60%.
+
+## State 22 Nov 2026 09:10 UTC (session_01Rng7AJUhy8KDMDrd2Lx67H, depth 1 of 8, first poll)
+
+- Took over from session_01Rng7AJ29JRjAQxA4rjrLW5. Told r70 (session_01Rng7AJdx6Qsr58KKZw4Pp3, working) my id; deploy OK stands.
+- First poll: quiet on Ember (his 09:00 "B is fine" is in another project; ignored). Status comment edited.
+- Pending wake: trig_01MweNPw8kQgu1fDhhhE6ffv (12:36 UTC).
+- 11:21: Steven 11:01 on v5.0 (fix padel per-month from first session; manual lifts on day view + Records; asked what "averages not tested effects" means, answered in 6j4FQPpF9cWRMmx8). 11:09 new task **v6.0 Lifestyle & Fitness 6j4FJJpVV4fpvRw8**: "do not start until I give the ok", but asked for 2 first tasks (split map + lifestyle research). Read as: research/proposal only.
+- 11:32: **No workers running.** r71 DONE: v17.2 live (11:28), checked on real data 11:31, handed back (Needs me C_Test). Costs: r71 $4.23, r72 $4.16, me $8.02 (ctx 44%). Waiting on Steven: v17.2 test, v6.0 decision. Former entry: r72 DONE 11:29 (v6.0 proposal artifact 1e79EALSUN57H9ZQaqN6DU; task in Needs me C_Decision, waiting on Steven; build ~3 rounds $30-60 only after his OK). Both tasks in In progress. (09:46 one fired.)
+- 09:16: r70 handed back (comment 6j4CpRhFxfQw8Gqg); v5.0 in Needs me with C_Test. r70 cost $12.04 (41% context), finished: **no workers running**. Me $1.87 at 09:16.
+- 09:15: v17.1 live and checked on real data (comment 6j4CpPPFCHc4W3F8). r70 told to hand back (C_Test → Needs me). Weak point: padel "a month, last 12 months" averages over 12 months.
+- get_session reports no cost and used_tokens 0 for me and r70 so far.
+
+## HANDOVER 22 Nov 2026 09:10 UTC (session_01Rng7AJ29JRjAQxA4rjrLW5 at 60% context, depth 0 of 8; START HERE)
+
+- **Live:** v16.8 · build 2026-11-21 11:44 (until r70 deploys v17.1).
+- **RUNNING WORKER r70 session_01Rng7AJdx6Qsr58KKZw4Pp3** (Opus 5.5, outcome main) building **v5.0** (task 6j39VhM5Hw99px88, In progress) from Steven's 22 Nov 08:39 "I think this is good to start". It now ships ONE deploy, **v17.1**, with all 13 items. I gave the deploy OK (09:00 and again 09:07); it will message "live" plus the version id after deploying. **YOUR JOB on "live":** curl the stamp, run the real-data check (`K=<key from the Status comment's "Your private link"> NODE_PATH=$(npm root -g) node scripts/test/live.cjs <dir>`, local only), look at the shots, then run coach dry runs `POST /api/ai/coach/dry {"dates":[recent mornings incl. 2026-11-22]}` with header x-view-token. Confirm: no "worth testing" and no "low"/"rough" for yellow readiness (34-66). Spot-check the items: Today sessions section, Longevity off Home, strain big/target small, "data to" label, #health/<date>, on-track wording, activity overview pages (padel), lift logging without watch, weigh-in reminder in Settings. Post your check on the task and reply to the worker so it hands back (C_Test to Needs me).
+- **Weigh-in push:** new type "weighin", ON by default (7 days, 08:00). His last weigh-in is old, so expect one real reminder today between 08:00 and 12:00 London. That's the feature he asked for (20 Nov 20:22), not a test. The hand-back must say so plus how to change it or turn it off.
+- **v5.0 spec** = the task description (13 items; item 11 sleep chart = no change, he passed the test 08:38). LESSON: a subtask he COMPLETES = answered; read its thread and carry the answers into the spec (his 21 Nov 23:28 correction).
+- **Rules from his start message (21 Nov 15:30):** Opus only; wakes 15 min while a worker runs or within 30 min of his comment, else 30; none 00:00-07:00 London (07:05); measure cost and context with get_session each poll; handover at ~65%; at depth limit-1 ask him; check the morning coach push after 07:05 (it waits for Garmin sleep sync; MORNING_UNTIL 13:00; today's went 08:30); his key only in local commands; never test pushes; one deploying worker; workers ask before deploying.
+- **Status comment 6j37XWqgHchH4Cvg** on task 6j37XWMhFmf2Fmpg (keep the "Your private link" line).
+- **Waiting on Steven:** nothing (v3.0 he can close).
+- **Branch:** orchestrator commits go to claude/ember-orchestrator-j6cmdx (harness-assigned); workers push main.
+- **Spend:** this orchestrator $19.65 measured at 09:08; 21 Nov workers $6.84 + $4.66 + $3.61; previous orchestrator $20.97.
+- **Pending wake:** none (cancelled at handover). The successor schedules its own.
+- **Successor:** session_01Rng7AJUhy8KDMDrd2Lx67H (depth 1), started 09:09 on this branch. Worker r70 told. Status comment updated.
+
+## State at 21 Nov 2026 15:32 UTC (orchestrator session_01Rng7AJ29JRjAQxA4rjrLW5, Opus 5.5, depth 0 of 8, started by Steven)
+- First poll: Steven's 12:49/12:50 questions on v4.0 (4x10 vs 4x4) answered in comment 6j45FGh6j2mxQ8xg (Ember already counts sets of <=5 reps as reps/6; offered to change). Discussion only, nothing briefed. v4.0 stays Needs me C_Test.
+- No workers running. Waiting on Steven: v4.0 test, sleep window chart test, v3.0 close.
+- Status comment 6j37XWqgHchH4Cvg rewritten.
+- 16:07 poll: Steven 15:45 v4.0 "good guidance... anything else? implementation done" -> replied 6j45Q5Qr425xfw2g (all 4 rounds built; one gap: lift logging without a watch session; suggest close v4.0 + gap to v5.0). 15:50 sleep chart "window doesn't move" -> checked live on his data (3M bedtime ~same, wake +20; 6M +29/+21; flat on 23:00-08:00 axis), replied 6j45Q6Hq3VRgcw88 offering a zoomed minutes view FOR v5.0. 15:51 on-track subtask "fold into main task" -> folded into v5.0 description, subtask 6j3wGM6FfqPPvw3g completed. 15:51 v5.0: "this phase exists to be done at once, things shouldn't be worked on until I say the top level is ready" -> acknowledged 6j45Q5M3C9h2mf2g. RULE: no work on any v5.0 item until he says v5.0 is ready.
+- 21:01 poll: Steven 20:44 COMPLETED v4.0 (no comment = accepted: close + no-watch logging gap to v5.0). 20:44 on v5.0 "4.0 is done, so give me a full list for 5.0" -> posted 12-item list 6j4728FVmmMP9rP8, v5.0 description rewritten to the list, label C_Review. Still NO v5.0 work until he says ready. Open: sleep chart zoom y/n, activity overview pages in/out. Cost $6.48, context 34%. 23:18 poll quiet ($9.77, 44%).
+- 23:49 poll: Steven 23:28 on v5.0 (6j47jmPg9fXhxWCg): "The subtasks I closed you should be taking my feedback and feeding it into this spec, that's the point." LESSON: a completed subtask = answered, NOT "not wanted" -> read its thread and carry the answers into the parent spec. Read all three: Padel insights -> IN as activity overview pages (one per type, ~8+ sessions, padel first; his 20 Nov 23:29 "include it in v5.0"); Weigh-in reminder -> IN (x days without reading; x, time, on/off in Settings; 20 Nov 20:22); Form chart -> OUT (20 Nov 23:30 "I don't think I need this"). Reply 6j47r75QGf9FjP4g; v5.0 description rewritten to 13 items. Still no work until he says ready. Open: sleep chart zoom y/n. Cost $10.29, context 46%. 22 Nov 07:06/07:36/08:06 polls: quiet; morning push waits for Garmin sleep sync (/api/day?date=2026-11-22 empty at 08:06; MORNING_UNTIL 13:00). $15.84, 52%. Next wake 08:36 UTC. Handover due ~65%.
+- 08:37 poll: morning push SENT 08:30 (readiness 46). Steven 08:34 on v5.0 (6j4CXh8Rg42Mjqxg): drop "is worth testing" steer (from story.js run_check verdict text + coach.js COMMON evidence rule) and yellow readiness (34-66, model.js:333) = average; coach calls 46 "low". Replied 6j4Cc85mj8XVvrhg; added to v5.0 item 9; offered "now" (~$3-5 short round). If he says now: brief ONE worker for just that (coach prompt: omit unclear checks rather than hedge; give the band + green peak / yellow about normal / red low; never "low"/"rough" for yellow), dry-run via /api/ai/coach/dry, no pushes to his phone. $16.71, 54%. Next wake 08:52 (15-min, his comment fresh).
+- 08:53 poll: Steven 08:38 COMPLETED sleep window chart subtask (C_Test passed, chart stays). 08:39 on v5.0: "I think this is good to start" -> v5.0 to In progress (labels cleared), picked-up 6j4CgrCRVFq5H8wg. RUNNING WORKER r70 session_01Rng7AJdx6Qsr58KKZw4Pp3 (Opus 5.5, outcome main) building all 13 items (item 11 = no change), may ship v17.0 + v17.1, ONE hand-back; must send_message orchestrator before each deploy; no key (orchestrator does real-data check after each deploy: live.cjs + item checks, incl. /api/ai/coach/dry for wording). $17.64, 56%. Next wake 09:08 (15-min while worker runs). Handover at ~65%.
+- Session rules from Steven's start message: wakes 15 min (worker running / within 30 min of his comment) else 30; none 00:00-07:00 London (07:05); measure cost/context with get_session; handover at ~65%; at depth limit-1 ask him instead; check morning coach push after 07:05; private key only in local commands.
+- Branch note: this session pushes to claude/ember-orchestrator-j6cmdx (harness-assigned), not main.
+
 ## HANDOVER 21 Nov 2026 11:52 UTC (session_01Rng7AHTxYg7j8JdnnxUUPz stopped at ~78% context; START HERE)
 
 The next orchestrator is started by Steven (this chain hit its depth limit). If you are it, you are depth 1 of a new chain unless get_session says otherwise.

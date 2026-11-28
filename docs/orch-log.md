@@ -247,3 +247,157 @@ One line per poll (London time). Newest at the bottom.
 - 21 Nov 11:40 UTC · v4 B + sleep D decided → r69 session_01Rng7AEmX9RRbVLdyVQT7D8 v16.8. Next 11:56.
 - 21 Nov 11:52 UTC · v16.8 checked on real data, passed → r69 to post hand-backs. Context ~78%: handover written, Steven asked on Status to start the next orchestrator. Stopped.
 - 21 Nov 11:55 UTC · r69 done ($3.61), hand-backs posted; v5.0 moved to Needs me. Stopped.
+- 21 Nov 15:32 UTC · new orchestrator session_01Rng7AJ29JRjAQxA4rjrLW5 first poll · answered v4.0 4x10 vs 4x4 question · no workers · next 16:03
+- 21 Nov 16:07 UTC · replied v4.0 (done, 1 gap), sleep chart (correct, flat), folded on-track into v5.0, v5.0 hold acknowledged · no workers · $1.09 / 14% · next 16:22
+- 21 Nov 16:23 UTC · quiet · $2.46 / 19% · next 16:53
+- 21 Nov 16:53 UTC · quiet · $2.87 / 21% · next 17:23
+- 21 Nov 17:23 UTC · quiet · $3.27 / 23% · next 17:53
+- 21 Nov 17:54 UTC · quiet · $3.68 / 24% · next 18:24
+- 21 Nov 18:25 UTC · quiet · $4.11 / 26% · next 18:55
+- 21 Nov 18:56 UTC · quiet · $4.55 / 28% · next 19:26
+- 21 Nov 19:27 UTC · quiet · $5.01 / 29% · next 19:57
+- 21 Nov 19:58 UTC · quiet · $5.49 / 31% · next 20:28
+- 21 Nov 20:29 UTC · quiet · $5.98 / 33% · next 20:59
+- 21 Nov 21:01 UTC · v4.0 closed by Steven; v5.0 full list posted (C_Review) · $6.48 / 34% · next 21:16
+- 21 Nov 21:17 UTC · quiet · $7.70 / 38% · next 21:47 (trig_01BbVAEH5iZjXzC2U3ZyzyPe)
+- 21 Nov 21:48 UTC · quiet · $8.27 / 39% · next 22:18
+- 21 Nov 22:18 UTC · quiet · $8.76 / 41% · next 22:48
+- 21 Nov 22:48 UTC · quiet · $9.26 / 43% · next 23:18
+- 21 Nov 23:18 UTC · quiet · $9.77 / 44% · next 23:48 then 07:05
+- 21 Nov 23:49 UTC · Steven 23:28: closed subtasks = answers; v5.0 spec now 13 items (activity pages + weigh-in in, form chart out) · $10.29 / 46% · next 07:05
+- 22 Nov 07:06 UTC · quiet overnight · morning push not yet run (bedtime 21 Nov sent 21:50; AI $1.30) · $11.25 / 48% · next 07:36
+- 22 Nov 07:36 UTC · quiet · morning push still not run (bedtime actually 21:30) · $15.24 / 50% · next 08:06
+- 22 Nov 08:06 UTC · quiet · morning push waiting on Garmin sleep sync (none yet; window to 13:00) · $15.84 / 52% · next 08:36
+- 22 Nov 08:37 UTC · morning push sent 08:30 (readiness 46 yellow) · Steven 08:34 AI wording (drop 'worth testing'; yellow=average) -> v5.0 item 9, offered 'now' · $16.71 / 54% · next 08:52
+- 22 Nov 08:53 UTC · Steven 08:38 completed sleep chart (passed), 08:39 v5.0 'good to start' -> worker r70 session_01Rng7AJdx6Qsr58KKZw4Pp3; v5.0 to In progress · $17.64 / 56% · next 09:08
+- 22 Nov 09:00 UTC · r70 asked to deploy v17.0 (f354b2a, items 1-9) -> OK given
+- 22 Nov 09:07 UTC · r70: one deploy v17.1 with all 13 items (weighin push default on 7d 08:00, HEDGE guard, readinessBand) -> OK, awaiting 'live'
+- 22 Nov 09:10 UTC · HANDOVER at 60% (worker r70 mid-build, v17.1 deploy OK'd) · $19.65
+- 22 Nov 09:10 UTC · successor session_01Rng7AJUhy8KDMDrd2Lx67H started; r70 told; my wake cancelled. Stopping.
+- 22 Nov 09:10 UTC · session_01Rng7AJUhy8KDMDrd2Lx67H took over; first poll quiet; r70 building v17.1; next wake 09:26
+- 22 Nov 09:15 UTC · r70 'live' v17.1 (4f86903d) · real-data check passed 412/800/1280 · coach dry 18-22 Nov: no 'worth testing', yellow not 'low' · posted on task; told r70 to hand back
+- 22 Nov 09:16 UTC · r70 handed back (6j4CpRhFxfQw8Gqg; v5.0 Needs me C_Test) · r70 $12.04, me $1.87, ctx 15% · no workers · next wake 09:46
+- 22 Nov 09:47 UTC · quiet (no Steven comments since 08:39) · me $2.19 ctx 16% · next wake 10:17 (trig_01Ktu339HdkoYJ5d9pzYpJFm)
+- 22 Nov 10:18 UTC · quiet · me $3.06 ctx 23% · next wake 10:48 (trig_01F2wyESGHLMZLktKTd85NVr)
+- 22 Nov 10:49 UTC · quiet · me $3.87 ctx 28% · next wake 11:19 (trig_01V6jjTSY1Ro3yBPADP3EPLj)
+- 22 Nov 11:21 UTC · Steven 11:01 (v5.0 weak points: fix padel per-month + manual lifts on day view/Records; Q answered) & 11:09 (new v6.0 task, research only) · started r71 session_01Rng7AGzwqa8uMAjiXZ1z99 (v17.2 fixes) + r72 session_01Rng7AHL2oGimDQFDCmPPMt (v6.0 research, no build) · both tasks In progress · next wake 11:36
+- 22 Nov 11:28 UTC · r71 asked to deploy v17.2 (12fdf00: overview rates from first session; manual lifts on day view/Home/Records) -> OK given; awaiting 'live'
+- 22 Nov 11:29 UTC · r72 done: v6.0 proposal https://claude.ai/artifact/1e79EALSUN57H9ZQaqN6DU, hand-back 6j4FRhFmmjW9pqHg, task Needs me C_Decision (rec: Today/Training/Lifestyle, Sleep under Lifestyle, ~3 rounds $30-60). Data facts: zone mins from sessions only; Garmin intensity mins 0 on 10/13 days; last weigh-in 3 Jun 2026 (30 total).
+- 22 Nov 11:31 UTC · r71 'live' v17.2 (49670940) · real-data check passed (padel 1.7/wk, 7.4/mo since 22 Sept) · posted 6j4FV5RjvHrqgVV8; told r71 to hand back
+- 22 Nov 11:32 UTC · r71 handed back (6j4FV6hJJVRMPgx8, Needs me C_Test) · costs r71 $4.23, r72 $4.16, me $8.02 ctx 44% · no workers · waiting: v17.2 test + v6.0 decision
+- 22 Nov 11:36 UTC · quiet (no Steven comments since 11:09) · ctx ~50% · next wake 12:06 (trig_01KMB68hrUmoXte9qyKUxXa3)
+- 22 Nov 12:06 UTC · quiet · me $9.87 ctx 51% · next wake 12:36 (trig_01MweNPw8kQgu1fDhhhE6ffv)
+- 22 Nov 12:37 UTC · quiet · HANDOVER at 56% (no workers; waiting on Steven: v17.2 test, v6.0 decision) · $10.97
+- 22 Nov 12:38 UTC · successor session_01Rng7AEhGuhNdTPXf8NW7yC started; Status noted; no pending wake. Stopping.
+- 22 Nov 12:40 UTC · session_01Rng7AEhGuhNdTPXf8NW7yC first poll: quiet, Status edited, next wake 13:09.
+- 22 Nov 13:10 UTC · quiet · me $1.12 ctx 14% · next wake 13:41 (trig_01FMMDCAH8MFC41v1WAytW3i)
+- 22 Nov 13:41 UTC · quiet · me $1.95 ctx 21% · next wake 14:13 (trig_01MjiJNBNKqUJGFaHX19aR87)
+- 22 Nov 14:14 UTC · Steven 14:07 v6.0 question answered (6j4GJJRmmF2Hg9fg), discussion only · me $2.81 ctx 27% · next wake 14:30
+- 22 Nov 14:31 UTC · quiet (waiting on his v6.0 reply) · me $4.06 ctx 35% · next wake 14:47 (trig_017nGRocMT2yYCKFi6N5W7ek)
+- 22 Nov 14:47 UTC · quiet · me $5.11 ctx 42% · next wake 15:19 (trig_01KgZ88QGxY7EY8VtUoko3h2)
+- 22 Nov 15:20 UTC · Steven 14:53 v6.0 'on board, open to other splits' -> replied 6j4GhGqhqF8c6Rjg (A/B/C, need his OK) · HANDOVER at 48% · $6.23
+- 22 Nov 15:21 UTC · successor session_01Rng7AFgjSczdFzsybWfJ8c started; Status noted; no pending wake. Stopping.
+- 22 Nov 15:22 UTC · session_01Rng7AFgjSczdFzsybWfJ8c first poll: quiet; Status edited; next wake 15:37.
+- 22 Nov 15:38 UTC · quiet; me $1.01, ctx 14%; next wake 16:09.
+- 22 Nov 16:10 UTC · quiet; me $1.89, ctx 20%; next wake 16:41.
+- 22 Nov 16:42 UTC · quiet; me $2.75, ctx 27%; next wake 17:12.
+- 22 Nov 17:13 UTC · quiet; me $3.70, ctx 33%; next wake 17:44.
+- 22 Nov 17:45 UTC · quiet; me $4.71, ctx 40%; next wake 18:16.
+- 22 Nov 18:17 UTC · quiet; me $5.80, ctx 46%; handover written, starting successor.
+- 22 Nov 18:18 UTC · successor session_01Rng7AG6yhgt3r1WrWvL8n2 started; Status notes handover; session_01Rng7AFgjSczdFzsybWfJ8c stops.
+- 22 Nov 18:17 UTC · session_01Rng7AG6yhgt3r1WrWvL8n2 first poll: quiet. No workers. Next wake 18:48.
+- 22 Nov 18:49 UTC · quiet. $0.94, ctx 13%. Next wake 19:20.
+- 22 Nov 19:21 UTC · quiet. $1.74, ctx 20%. Next wake 19:52.
+- 22 Nov 19:53 UTC · quiet. $2.60, ctx 26%. Next wake 20:24.
+- 22 Nov 20:25 UTC · quiet. $3.54, ctx 33%. Next wake 20:56.
+- 22 Nov 20:57 UTC · Steven: v5.0 completed (passed); v6.0 'A, mock up each page first'. Started r73 session_01Rng7AJ1mUxC7pPF9dKHHX5 (mock-up only). $4.55, ctx 39%. Next wake 21:14.
+- 22 Nov 21:06 UTC · r73 done (mock-up 5LBd3ttZSuGi7w3GY5ijKi, $3.02); v6.0 in Needs me C_Review. Handing over at 47% ($6.33).
+- 22 Nov 21:06 UTC · successor session_01Rng7AH2FibLjwoKHTrwzff started; stopping.
+- 22 Nov 21:06 UTC (session_01Rng7AH2FibLjwoKHTrwzff): first poll from 20:55, quiet. Status edited. Next wake 21:37 (trig_014fUne32vRufxTx5KbZXbY6).
+- 22 Nov 21:37 UTC: quiet. $1.11, ctx 14%. Next 22:08 (trig_01NhLN7BNF33YdEh4BuMavrK).
+- 22 Nov 22:08 UTC: quiet. $2.02, ctx 22%. Next 22:40 (trig_01Q16Y7rS3Xsrdm5fR4cWU2a).
+- 22 Nov 22:41 UTC: quiet. $2.91, ctx 28%. Next 23:12 (trig_01Jo93EFivxckgk53suy39gW).
+- 22 Nov 23:13 UTC: Steven 22:59 build OK on v6.0. Started r74 build worker session_01Rng7AH4UAgeWVFnPMRsM7n. $3.88, ctx 35%. Next 23:30.
+- 22 Nov 23:23 UTC: Check now: quiet, r74 running. Handing over at 43% ($5.59).
+- 22 Nov 23:23 UTC: successor session_01Rng7AFqNrVnR4L9QxGDsew started; worker told; stopping.
+- 22 Nov 23:24 UTC: r74 asked to deploy round 1 (v18.0 · build 2026-11-22 23:21, 061ec2a) before getting the new id; I OK'd it and told successor session_01Rng7AFqNrVnR4L9QxGDsew to run the real-data check.
+- 22 Nov 23:24 UTC: new orch session_01Rng7AFqNrVnR4L9QxGDsew. Steven 23:21 asked about 'exactly as mock-up'; replied (layout only, real charts). r74 round-1 deploy OK'd on condition charts are in. Next 23:39.
+- 22 Nov 23:36 UTC: v18.0 (r74 round 1) deployed 23:29, real-data check passed. $1.51, ctx 15%. Next 23:39.
+- 22 Nov 23:39 UTC: v18.1 (r74 round 2: Sunday pushes, monthly halves) deployed 23:33, real-data check passed. Sitting probe: Garmin sends sedentarySeconds (21 Nov 52126 s); passed to r74 for v18.2 with round 3.
+- 22 Nov 23:42 UTC: v18.2 (r74 round 3: weekend shift, Lifestyle week rows) deployed 23:36, real-data check passed. r74 on v18.3 (sitting time, D1 additive column; must describe schema). Next 23:55 (trig_013EQuudPyxN4QSwd6P7Ms4D).
+- 22 Nov 23:50 UTC: v18.3 (sitting time) deployed 23:43, check passed. r74 done ($13.51), v6.0 C_Test in Needs me. Me $5.06, ctx 27%. Next 07:05 London (trig_01A5CpfSbPvR6QDJk9dZwg5V).
+- 23 Nov 07:07 UTC: quiet overnight. Weigh-in push sent 07:00 (his settings 5 days/07:00); morning coach push not yet. $6.05, ctx 29%. Next 07:37 (trig_01PoTvhRHWdWnem1msi5bVm2).
+- 23 Nov 07:38 UTC: quiet. Morning push still pending. $9.34, ctx 36%. Next 08:09 (trig_01WfX7rNFzFbq5znbhxBoW7d).
+- 23 Nov 08:11 UTC: quiet; morning push sent 07:45. Handing over at 43% ($10.41).
+- 23 Nov 08:12 UTC: successor session_01Rng7AFtSe9wPHrHQEpPTj9 started (depth 7, last in chain); Status updated; stopping.
+- 23 Nov 08:11 UTC · session_01Rng7AFtSe9wPHrHQEpPTj9 first poll: quiet; Status edited; next wake 08:42.
+- 23 Nov 08:43 UTC: Steven 08:14 v6.0 fixes (rename exercise min, sitting accuracy, even tabs); started r75 session_01Rng7AGes7KYhiwEX4tXEip; next wake 08:59.
+- 23 Nov 08:50 UTC: v18.4 live, real-data check passed; r75 handing back.
+- 23 Nov 08:51 UTC: r75 done ($2.33), v6.0 back in Needs me C_Test; next wake 09:21.
+- 23 Nov 09:22 UTC: quiet; next wake 09:52.
+- 23 Nov 09:53 UTC: quiet; next wake 10:23.
+- 23 Nov 10:24 UTC: quiet; next wake 10:54.
+- 23 Nov 10:55 UTC: Steven 10:27 (Today good; trim Training sessions list; plans Q answered); r76 session_01Rng7AG4mWKhB8eQvH1jLvn started; next wake 11:11.
+- 23 Nov 11:01 UTC: v18.5 live + checked; r76 done ($2.01); next wake 11:31.
+- 23 Nov 11:32 UTC: quiet; next wake 12:02.
+- 23 Nov 12:03 UTC: quiet; next wake 12:33.
+- 23 Nov 12:34 UTC: quiet; next wake 13:04.
+- 23 Nov 13:05 UTC: Todoist Bad Gateway x2, poll incomplete; retry 13:20.
+- 23 Nov 13:21 UTC: retry OK, quiet; next wake 13:51 (handover likely).
+- 23 Nov 13:52 UTC: Steven 13:27 plan row confusing; r77 session_01Rng7AJ1jkYEyha8z3mdWoo started (v18.6); wake 14:08.
+- 23 Nov 13:58 UTC: r77 done ($2.35), v18.6 live+checked; HANDOVER written; asked Steven to start next orchestrator; stopping ($12.07).
+- 23 Nov 18:09 UTC: first poll (new lineage, session_01Rng7AGH2gxd93tLNEs1GWd); orchestrator task completed; r78 started (exercise list, v18.7).
+- 23 Nov 18:19 UTC: v18.7 live 18:14, checked 18:20; r78 done $4.04.
+- 23 Nov 18:26 UTC: quiet. $2.78, ctx 19%.
+- 23 Nov 18:59 UTC: v18.7 passed; bench 2.5-sets question answered (C_Decision, rec A). $3.68, ctx 26%.
+- 23 Nov 19:16 UTC: quiet. $5.20, ctx 34%.
+- 23 Nov 19:48 UTC: replied to 19:31 (RPE) and 19:34 (v6.0 good); handover at 40%.
+- 23 Nov 19:48 UTC: successor session_01Rng7AJiddWEyiAV8vGbsHX started; this session stops.
+- 23 Nov 19:49 UTC · session_01Rng7AJiddWEyiAV8vGbsHX first poll: quiet. Status edited. Next wake 20:19 UTC.
+- 23 Nov 20:20 UTC · bench task closed by Steven (no change). Status edited. Next wake 20:36 UTC.
+- 23 Nov 20:37 UTC · quiet. Next wake 21:07 UTC.
+- 23 Nov 21:08 UTC · quiet. Next wake 21:39 UTC.
+- 23 Nov 21:39 UTC · quiet. Next wake 22:10 UTC (handover likely).
+- 23 Nov 22:11 UTC · Todoist 500 on poll; handing over at 40% ctx (window from 21:29).
+- 23 Nov 22:13 UTC session_01Rng7AFuriipxAzbmKmEXiq: first poll failed (Todoist HTTP 500); retry 22:35.
+- 23 Nov 22:36 UTC: retry poll OK, quiet; Status shows session_01Rng7AFuriipxAzbmKmEXiq; next 23:06.
+- 23 Nov 23:07 UTC: poll quiet; next 23:37.
+- 23 Nov 23:38 UTC: poll quiet; next 24 Nov 07:05.
+- 24 Nov 07:07 UTC: morning poll quiet; push check pending (coach ~07:45, weigh-in not logged); next 07:37.
+- 24 Nov 07:40 UTC: poll quiet; morning push sent 07:15; handover written (ctx 40%).
+- 24 Nov 07:40 UTC: successor session_01Rng7AGaKG92iKExNKdyy2j started; I stop.
+- 24 Nov 07:39 UTC · session_01Rng7AGaKG92iKExNKdyy2j took over (depth 3); quiet; Status edited; next wake 08:10
+- 24 Nov 08:12 UTC: poll quiet; next 08:42.
+- 24 Nov 08:43 UTC: poll quiet; next 09:13.
+- 24 Nov 09:14 UTC: poll quiet; next 09:44.
+- 24 Nov 09:45 UTC: poll quiet; next 10:15 (handover).
+- 24 Nov 10:16 UTC: poll quiet; handover written (ctx 40%).
+- 24 Nov 10:17 UTC: successor session_01Rng7AGFqm6VAjaaicAc4DT started; I stop.
+- 24 Nov 10:18 UTC · session_01Rng7AGFqm6VAjaaicAc4DT took over (depth 4/8) · poll quiet · Status edited · next wake 10:48 (trig_01VPmE5kePerBH17LKSF6Gyz)
+- 24 Nov 10:49 UTC: poll quiet (ctx 12%, $0.98); next 11:19 (trig_01RU9eMbp3NVcTpP4B6K3ev1).
+- 24 Nov 11:20 UTC: poll quiet (ctx 19%, $1.80); next 11:51 (trig_01JBD8BSUNVQenEuM8k1JYC4).
+- 24 Nov 11:51 UTC: poll quiet (ctx 26%, $2.66); next 12:22 (trig_01SnxKUG7KUQCxp47qgHyrto).
+- 24 Nov 12:23 UTC: poll quiet (ctx 32%, $3.59); handover written, starting successor.
+- 24 Nov 12:24 UTC: successor session_01Rng7AGCScgxjxFBJzky5mN started; I stop.
+- 24 Nov 12:24 UTC · session_01Rng7AGCScgxjxFBJzky5mN took over (depth 5/8) · poll quiet · Status edited · next wake 12:57 (trig_01AeXo1TGR85i9fL3f5whuSu)
+- 24 Nov 12:58 UTC: poll quiet (ctx 13%, $1.06); next 13:28 (trig_01Xoeoq57S34rUtPfiSzcPNU).
+- 24 Nov 13:29 UTC: poll quiet (ctx 20%, $1.86); next 13:59 (trig_01GksJrSUxo9gvzoEVA72sSq).
+- 24 Nov 14:00 UTC: poll quiet (ctx 27%, $2.74); next 14:30 (trig_01YJ14GLcK12ZUHJ34RKc2jF).
+- 24 Nov 14:31 UTC: poll quiet (ctx 33%, $3.70); next 15:01 (trig_01MjGeZsduxTjbnsbskpJpGP), hand over then.
+- 24 Nov 15:02 UTC: poll quiet (ctx 40%, $4.74); handover written, starting successor.
+- 24 Nov 15:02 UTC: successor session_01Rng7AFMaGAX1MQmaUbR4Kf started; I stop.
+- 24 Nov 15:03 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: first poll, quiet. Status updated. Next wake 15:37.
+- 24 Nov 15:38 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: quiet. $0.94, ctx 13%. Next wake 16:08.
+- 24 Nov 16:10 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: poll failed (Todoist 502). $1.76, ctx 20%. Retry 16:26.
+- 24 Nov 16:27 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: retry OK, quiet. $2.64, ctx 26%. Next wake 16:57.
+- 24 Nov 16:58 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: quiet. $3.59, ctx 33%. Next wake 17:28 (handover).
+- 24 Nov 17:29 UTC session_01Rng7AFMaGAX1MQmaUbR4Kf: quiet; handed over to session_01Rng7AFCQMnuafF4cooevLj (depth 7). $4.63, ctx 39%. I stop.
+- 24 Nov 17:30 UTC · session_01Rng7AFCQMnuafF4cooevLj (depth 7/8) took over · quiet (window 17:18) · no workers · Status edited · next wake 18:01 (trig_01RnhwcXYqKMaSRiqMNVdE3r)
+- 24 Nov 18:02 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $0.99, ctx 13%. Next wake 18:32 (trig_01JpoZM74LKcgnm7kruG5ivP).
+- 24 Nov 18:33 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $1.80, ctx 19%. Next wake 19:03 (trig_01Co6afNHAPoZidT5C28LzRR).
+- 24 Nov 19:04 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $2.68, ctx 26%. Next wake 19:34 (trig_012nTVHijSQCuHeJevcASdE8).
+- 24 Nov 19:35 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $3.63, ctx 33%. Next wake 20:05 (trig_01VHuXGm25R5hmFAR2yxAPL8), then hand over.
+- 24 Nov 20:06 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $4.68, ctx 39%. Handover written; starting successor (depth 8).
+- 24 Nov 20:08 UTC session_01Rng7AK89VWLhbPxP7if2ie: quiet. Depth 8 cannot schedule wakes (send_later refused). Handover written; Needs me task 6j4q8hQQG53FF7pg "Start a new Ember orchestrator" added. I stop.
+- 24 Nov 20:06 UTC session_01Rng7AFCQMnuafF4cooevLj: quiet. $4.68, ctx 39%. Handed over to session_01Rng7AK89VWLhbPxP7if2ie (depth 8). I stop.
+- 28 Nov 11:30 UTC · new orchestrator session_01Rng7AFzRJvAieDQam51AMZ (depth 0); v6.0 completed by Steven; strain target tile request → r79 session_01Rng7AFUdg5bWPTsnNkMJox v18.8. Next 11:51.
