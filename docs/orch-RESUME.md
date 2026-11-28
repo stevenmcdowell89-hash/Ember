@@ -10,7 +10,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **New request 11:27** 6j5gQJ9RRpFxG6Qg (he set a due date today; leave it): strain target tile should open what "Today so far" shows + its graph; 11:28 comment "that big strain target widget is to show how I've gotten to that level of strain, not just how the target came to be". → In progress, picked-up comment 6j5gQpPjgMff3j9g.
 - **11:43: v18.9 · build 2026-11-28 11:37 live** (version 7323f8c3; v18.8 had the curve ring on the typical line, fixed). Real-data check passed 11:42. r79 handed back 11:41 (task → Needs me C_Test; asks whether Today's "Today so far" panel is now a duplicate), $3.95, HANDOVER-r79.md, stopped. **Running workers: none.** Orch $2.88, 18% at 11:43.
 - **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg (keep the "Your private link" line). Edited 11:30.
-- **Pending wake:** trig_01UpL16vz4zP4nhHahugWoUn (11:51 UTC).
+- **Pending wake:** see the last line of docs/orch-log.md (send_later every 20 min while fresh).
 
 ## HANDOVER 24 Nov 2026 20:09 UTC (session_01Rng7AK89VWLhbPxP7if2ie, depth 8 = limit; START HERE)
 
