@@ -429,3 +429,4 @@ One line per poll (London time). Newest at the bottom.
 - 28 Nov 22:05 UTC · r80 handed back v18.12 coach fix (Needs me C_Test), worker $17.25 total; Status edited. Next 22:19.
 - 28 Nov 22:20 UTC · quiet since hand-back; next 22:40 (trig_01DrvqmB3tzHDULRFvDUtS3j).
 - 28 Nov 22:40 UTC · quiet; next 23:00 (trig_01SGmfDSEvQt8VuwUP5EocVz).
+- 28 Nov 23:01 UTC · quiet; next 23:21 (trig_01Tauw9f6559K2xJkHWcozWQ).
