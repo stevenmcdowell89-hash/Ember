@@ -31,6 +31,10 @@ strain target widget is to show how I've gotten to that level of strain, not jus
 - `scripts/test/*.mjs`: all pass.
 - Local sample mode (scratch script: Today → tap card → page → Back; d/<past> → tap card → target/<date> → Back) at 412,
   800 and 1280: no page errors, no sideways scroll, no POSTs.
+- Live after deploy (version e81fddf9-4ac0-40d1-a0b0-31feaa025334): curl showed the stamp, `hd-v18.8` and `dayCurve` in
+  /app.js. `live.cjs` without the key: phone stamp OK, no overflow, then it stopped at the muscle-map step (needs real data,
+  as in r78). The r79 script run against live at 412/800/1280 passed clean (tap → page → Back, today and a past day).
+- Screenshots: https://claude.ai/artifact/8aBfp3coGKozg8zWT2aMmG
 
 ## Open question for Steven
 - Today's "Today so far" panel now repeats what the target page leads with. Kept as asked; he may want it removed or
