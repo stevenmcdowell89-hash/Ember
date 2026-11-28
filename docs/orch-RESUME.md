@@ -12,6 +12,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 18:28: v18.11 live (b4be658a); I ran the real-data check (passed). r79 handed back 18:27 → task Needs me C_Test; r79 stopped ($10.15 total, 37% ctx; reusable). **Running workers: none.** Status edited 18:28. Wake 18:42 still pending (20 min while hand-back fresh until ~20:27, then 90 min).
 - 18:43 poll: Steven 18:39 "Perfect" + completed the strain task (v18.11 passed). Nothing open, nothing waiting on him, no workers. Status edited. Pending wake trig_01QgdX8Q4cfTUvjJWw4n1SVr 19:03 UTC (20 min until ~20:39, then 90 min).
 - 19:04-20:28 polls quiet. 90-min gaps now. Pending wake trig_01H4BsbVfA7m9s8ZvTKPtRzD 21:58 UTC.
+- 21:59 poll: **new task 6j5mFRMf2FcMRWW8 "Couple weird ai responses"** (Steven 20:28, 2 coach screenshots + 20:29 "Not sure why it couldn't rate other sports originally, then why it only has 180 days?"). → In progress, picked-up comment 6j5mjWFr428Q96Rg. Relayed to r79 session_01Rng7AFUdg5bWPTsnNkMJox (37% ctx) as v18.12: diagnose padel-only first answer + 180-day window, fix in our control. I run the real-data live.cjs when it says live. **Running workers: r79.** Pending wake trig_015zbVo2D1QLLDAceVwmYdn8 22:19 UTC.
 
 ## HANDOVER 28 Nov 2026 17:58 UTC (session_01Rng7AFzRJvAieDQam51AMZ, depth 0, at 66% context, measured $24.09; START HERE)
 

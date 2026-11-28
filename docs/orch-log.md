@@ -424,3 +424,4 @@ One line per poll (London time). Newest at the bottom.
 - 28 Nov 19:46 UTC · quiet; next 20:06 (trig_0139nNaMtd8dUJC47332T3ah).
 - 28 Nov 20:07 UTC · quiet; next 20:27 (trig_011wTCHA8hGS6CScSJWCmRw8).
 - 28 Nov 20:28 UTC · quiet; 90-min gaps now, next 21:58 (trig_01H4BsbVfA7m9s8ZvTKPtRzD).
+- 28 Nov 21:59 UTC · new task "Couple weird ai responses" (coach padel-only + 180 days) → r79 as v18.12; In progress. Next 22:19.
