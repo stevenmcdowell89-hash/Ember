@@ -418,3 +418,4 @@ One line per poll (London time). Newest at the bottom.
 - 28 Nov 18:22 UTC · Steven 18:18: remove Today so far graph from Today, page looks good → r79 on v18.11; task → In progress. Next 18:42.
 - 28 Nov 18:27 UTC · v18.11 live (b4be658a); real-data check by me passed (412/800/1280, no errors/overflow, Today so far gone from Today). r79 posting hand-back.
 - 28 Nov 18:28 UTC · r79 handed back v18.11 (Needs me C_Test), $10.15 total; Status edited. Next 18:42.
+- 28 Nov 18:43 UTC · Steven completed strain task with "Perfect" (v18.11 passed). Nothing open. Next 19:03.
