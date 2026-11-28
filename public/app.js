@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.10 · build 2026-11-28 17:50";
+const BUILD = "v18.11 · build 2026-11-28 18:22";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -169,7 +169,7 @@ const tgtFacts = (d, T, live = true) => [
   T && capTxt(T) ? capTxt(T) + "." : "",
   T && !T.paused && d.strain != null && d.strain > T.hi ? `Over the window by ${f1(d.strain - T.hi)}: keep the rest of the day easy.` : ""].filter(Boolean);
 // v18.9: the ring sits on the orange strain line (youOn: 1), not the typical-day line drawn first.
-// v18.8: the through-the-day strain curve (Today's "Today so far" panel and the Strain target page share it).
+// v18.8: the through-the-day strain curve (the Strain target page; Today's "Today so far" panel used it until v18.11).
 // v17.0 (Steven 17 Nov: "'data to 8.5' … no idea what that means"): the ring reads "4.1 by 08:00": strain so far at the
 // last full hour Garmin has sent
 function dayCurve(d, T, live, h = 140) {
@@ -253,7 +253,7 @@ function Home(date) {
     ${rtile("m/rhr", "Resting HR", `${f0(d.rhr ?? y.rhr)}<small>bpm</small>`, delta(d.rhr ?? y.rhr, d.rhr7, "down"), "rhrS", "14 days ago", "today")}
   </section>
   <section class="stiles s3">${/* v18.0: steps against 8,000 everywhere (Longevity's target), not Garmin's daily goal */ stile("m/steps", "Steps", f0(d.steps), `of ${f0(STEP_TARGET)}${d.steps != null ? ` · <span class="${d.steps >= STEP_TARGET ? "c-green" : ""}">${d.steps >= STEP_TARGET ? "good" : d.steps >= 5000 ? "ok" : "low"}</span>` : ""}`, d.steps != null ? d.steps / STEP_TARGET : null, COL.teal)}${stile("m/bb", "Body Battery", f0(bbNow), live ? "now" : "high", bbNow != null ? bbNow / 100 : null, COL.amber)}${live ? stile("day/" + d.date, "Sessions", d.acts.length, "today", null, null) : stile("day/" + d.date, "Sessions", d.acts.length, "that day", null, null)}</section>
-  <a class="panel today-curve tap" data-go="day/${d.date}">${sec(live ? "Today so far" : "Through the day", more("›"))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</a>
+  ${/* v18.11 (Steven 28 Nov 18:18): the "Today so far" graph left Today; it lives on the Strain target page */ ""}
   ${/* v17.0 (Steven 17 Nov): the day's own sessions in their own section under the day's strain, not a list of past ones */ ""}<section class="panel list todays">${sec(live ? "Today's sessions" : "Sessions that day")}${daySessions(d).map(sesRow).join("") || `<div class="ks">${live ? "No sessions yet today." : "No sessions that day."}</div>`}</section>
   <section class="pair">
     ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}</div></a>`
@@ -265,7 +265,6 @@ function Home(date) {
   view.innerHTML = html; document.documentElement.style.setProperty("--state", scoreCol(R.score));
   const oc = $("#hchip"); if (oc) oc.onclick = (e) => { e.preventDefault(); openCoach(""); };
   const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) go(v >= GM.today.date ? "" : "d/" + v, { replace: true }); };
-  charts.tc = dayCurve(d, T, live);
   const rs = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild; }, l14 = M.days.slice(-14);
   charts.hrvS = (w) => rs(rangeSpark(l14.map((q) => q.hrv), { w, band: d.hrvBand, out: !!(d.hrvBand && sl.hrv != null && (sl.hrv < d.hrvBand[0] || sl.hrv > d.hrvBand[1])), label: `HRV last 14 nights against your normal ${d.hrvBand ? f0(d.hrvBand[0]) + " to " + f0(d.hrvBand[1]) : ""}` }));
   charts.rhrS = (w) => rs(rangeSpark(l14.map((q) => q.rhr), { w, band: d.rhrBand, out: !!(d.rhrBand && d.rhr != null && (d.rhr < d.rhrBand[0] || d.rhr > d.rhrBand[1])), label: `Resting HR last 14 days against your normal ${d.rhrBand ? f0(d.rhrBand[0]) + " to " + f0(d.rhrBand[1]) : ""}` }));

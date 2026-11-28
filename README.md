@@ -750,11 +750,11 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   `docs/research/exercise-muscles.md`. New type **cable** (own group; steps 2 kg like machine). The Exercises page gets a
   **Search** box (filters rows by name, muscle or type; empty groups hide). The log picker stays a native
   grouped select. Details in `docs/handovers/HANDOVER-r78.md`.
-- 2026-11-28 (round 79, **v18.8–v18.10: the strain target card shows how the day built up**, Steven 11:27/11:28 "that big strain
+- 2026-11-28 (round 79, **v18.8–v18.11: the strain target card shows how the day built up**, Steven 11:27/11:28 "that big strain
   target widget is to show how I've gotten to that level of strain, not just how the target came to be"). Tapping Today's
   strain target card opens the Strain target page, which now leads with strain so far (big) beside the target and window,
   the bar, then the **Today so far** curve (same chart as Today's panel: your typical day dashed, target band; tap → the
   day page) and **Today's sessions**. How the target was set, the history chart and the load ratio follow; the what / why /
   formula stay behind the page ⓘ. The chart is one shared helper, `dayCurve()`. On a past day the card now opens
   `#target/<date>` (that day's curve, sessions and how its target was set; a Day › button) instead of the day page. The
-  "Today so far" panel on Today is unchanged. v18.9: the curve's ring sits on the strain line (`chart()` option `youOn`), not the typical-day line. v18.10 (Steven 17:40): the day page's sections (heart rate, Body Battery, stress, sessions; shared helper `daySecs`) are on the target page itself, and the "How today's target was set" section is gone (the ⓘ keeps the explanation). Details in `docs/handovers/HANDOVER-r79.md`.
+  "Today so far" panel on Today is unchanged. v18.9: the curve's ring sits on the strain line (`chart()` option `youOn`), not the typical-day line. v18.10 (Steven 17:40): the day page's sections (heart rate, Body Battery, stress, sessions; shared helper `daySecs`) are on the target page itself, and the "How today's target was set" section is gone (the ⓘ keeps the explanation). v18.11 (18:18): the "Today so far" panel is removed from Today; that graph now lives only on the target page. Details in `docs/handovers/HANDOVER-r79.md`.

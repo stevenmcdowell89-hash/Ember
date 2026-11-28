@@ -91,3 +91,15 @@ day so far screen all needs brought onto that screen when I click on strain, not
 - Hand-back 17:56: comment (footer v18.10 · build 2026-11-28 17:50, pull-to-refresh note, page order, links, the open
   question about Today's panel, weak points: long page about 6 phone screens, waits for intraday data, ring trails by up
   to an hour; cost). Moved to Needs me with C_Test.
+
+## v18.11 · build 2026-11-28 18:22 (cache hd-v18.11): "Today so far" off Today
+Steven 18:18: "Can remove the 'today so far' graph from the main page, if lives here now. This all looks good".
+- Today no longer has the "Today so far" panel (`a.panel.today-curve` and its `charts.tc`). The strain target card, the
+  Strain target page (v18.10) and everything else are unchanged. `dayCurve` stays (the target page uses it).
+- The `.dash > .today-curve` CSS rules are now unused on Today; left in place (harmless, the target page's panel isn't in
+  `.dash`). No About page or principle text mentioned the panel.
+- Orphan check: the panel was one way into the day page (`day/<date>`). Still reachable from Today: the Sessions tile, each
+  session's Day › button; from a past day's target page: Day ›; and from charts that open a day (steps, strain history,
+  etc.). Nothing is left unreachable.
+- Checks: tests pass; local sample mode at 412/800/1280 (Today, a past day on Today, target page, past target page, day
+  page): no page errors, no sideways scroll, no writes. The Today grid closes up cleanly at all three widths.
