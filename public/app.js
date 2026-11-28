@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.9 · build 2026-11-28 11:37";
+const BUILD = "v18.10 · build 2026-11-28 17:50";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -236,7 +236,7 @@ function Home(date) {
     <div class="lbar"><i style="width:${Math.max(0, Math.min(100, R.score ?? 0))}%;background:${scoreCol(R.score)}"></i></div><div class="lbar-ax"><span>0</span><span>50</span><span>100</span></div>
   </a>
   ${T ? `<a class="panel target tap" data-go="${live ? "target" : "target/" + d.date}">
-    <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span>${info(live ? "Today's strain target" : "Strain target", `<p>A strain number to aim for, set by ${live ? "this morning's" : "that morning's"} readiness: the better you've recovered, the higher it is. The bar shows the strain so far against the window${live ? " and a normal day by now" : ""}.</p>${tgtFacts(d, T, live).map((t) => `<p>${esc(t)}</p>`).join("")}<p>Tap the card for how ${live ? "today's" : "that day's"} strain built up: the curve through the day against your typical day, and the sessions. How the target was set is further down that page.</p><p><a class="link" data-go="${live ? "target" : "target/" + d.date}">${live ? "How today built up" : "How that day built up"} ›</a></p>`)}<span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
+    <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span>${info(live ? "Today's strain target" : "Strain target", `<p>A strain number to aim for, set by ${live ? "this morning's" : "that morning's"} readiness: the better you've recovered, the higher it is. The bar shows the strain so far against the window${live ? " and a normal day by now" : ""}.</p>${tgtFacts(d, T, live).map((t) => `<p>${esc(t)}</p>`).join("")}<p>Tap the card for how ${live ? "today's" : "that day's"} strain built up: the curve through the day against your typical day, the sessions, heart rate, Body Battery and stress, all on one page.</p><p><a class="link" data-go="${live ? "target" : "target/" + d.date}">${live ? "How today built up" : "How that day built up"} ›</a></p>`)}<span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
       <div class="t-main"><span class="t-num" style="color:${DOM.strain}">${f1(d.strain)}</span><span class="ks">${live ? "strain so far" : "day strain"}</span></div></div><div class="r t-so"><span class="ks">target</span><span class="t-sov">${T.paused ? "–" : f1(T.point)}</span><span class="ks">${T.paused ? "paused" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</span></div></div>
     ${targetBar(T, d.strain, typNow)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
     ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}
@@ -327,12 +327,18 @@ function Readiness() {
 
 // ---------- STRAIN TARGET (round 5) ----------
 let tgtRange = store.get("tgtRange", 30);
-function Target(date) {
+async function Target(date) {
+  // v18.10 (Steven 28 Nov 17:40: "I don't need the 'how the target was set', that's covered in my recovery score. The info that
+  // is on the day so far screen all needs brought onto that screen ... not a level below it"): the day page's sections
+  // (daySecs) are on this page; the "how the target was set" section is gone (the ⓘ keeps the explanation).
   // v18.8 (Steven 28 Nov: "that big strain target widget is to show how I've gotten to that level of strain, not just how the
   // target came to be"): the page leads with the strain so far and the through-the-day curve from Today's "Today so far"
   // panel, then the sessions that built it; how the target was set sits further down. target/<date> is the same for a past day.
   const d = (date && M.byDate[date]) || M.today, live = d === M.today, T = d.target;
   if (!T) { if (date) NotFound("That day has no strain target."); else go("", { replace: true }); return; }
+  const h0 = location.hash; view.innerHTML = `<div class="loading">Loading ${dlabel(d.date)}…</div>`;
+  const I = await intraday(d.date); if (location.hash !== h0) return;
+  const { S, setCharts, wire, typ } = daySecs(d, I);
   const typNow = live ? typAt(typicalCurve(d.date), dataMin(d)) : null;
   const ds = M.days.slice(-tgtRange), past = ds.slice(0, -1).filter((q) => q.target?.state), cnt = (k) => past.filter((q) => q.target.state === k).length, youI = ds.indexOf(d);
   const sCol = (q) => (q.target?.state === "in" ? COL.green : q.target?.state === "over" ? COL.orange : COL.muted);
@@ -344,26 +350,25 @@ function Target(date) {
   const why = `<div class="ex-h">Why a number, not a band</div><p>Two Moderate mornings aren't the same: a 40 and a 65 ask for different days. So the target is a number that rises with your readiness score, and the label (Recover, Maintain, Build) is only a name for where it sits. Aim for the number; landing within 1 of it counts as hitting it.</p>
     <div class="ex-h">Why no load-ratio cut</div><p>Earlier versions lowered the target when this week's load ran well above your usual. That mostly counted the same thing twice: if recent training is too much, it shows up in your HRV, resting HR and sleep, and readiness lowers the target. The load ratio is still on the Load page for you to use yourself.</p>
     <div class="ex-h">The fixed ranges</div><p>Recover 4.5–7.5, Maintain 7.5–13, Build 12–15. They don't move with how much you've trained. What changes is the strain number, which is measured against your own heart-rate reserve, so as you get fitter the same session gives less strain. Strain counts the whole day, so walking about and normal life count towards it too.</p>`;
-  const row = (b, i) => `<tr class="${i === T.step ? "on" : ""}"><td><i class="sw" style="background:${TGT_COL[i]}"></i>${b.name} <span class="ks">${["readiness under 34%", "readiness 34–66%", "readiness 67%+"][i]}</span></td><td>${f1(b.lo)}–${f1(b.hi)} <span class="ks">· target ${["4.5–7.5", "7.5–13", "13–15"][i]}</span></td></tr>`;
   const line = T.paused ? `Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode.` : live ? tgtLine(T, d.strain, typNow) : pastLine(T, d.strain);
   view.innerHTML = back(`<span class="row" style="gap:6px">${badge("Heuristic")}${live ? "" : `<a class="btn ghost sm" data-go="day/${d.date}">Day ›</a>`}</span>`) + `<h1 class="ptitle">Strain target${live ? "" : `<small class="ks"> · ${dlabel(d.date)}</small>`}</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${TGT_COL[T.step]}"><div class="row sp"><div><div class="kl">${live ? "Strain so far" : "Day strain"}</div><div class="hero-num" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">of 21</div></div><div class="r"><div class="kl">${live ? "Today" : "That day"} · ${tgtWord(T)}</div><div class="t-num big">${T.paused ? "–" : f1(T.point)}</div><div class="ks">${T.paused ? "paused" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</div></div></div>
     ${targetBar(T, d.strain, typNow, true)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "strain so far" : "day strain") : ""}
     <div class="ks t-line">${line}</div>${tgtFacts(d, T, live).filter((t) => !/^Over the window/.test(t)).map((t) => `<div class="ks">${esc(t)}</div>`).join("")}</section>
-  <a class="panel today-curve tap wide" data-go="day/${d.date}">${sec(live ? "Today so far" : "Through the day", more("›"))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</a>
-  <section class="panel list todays">${sec(live ? "Today's sessions" : "Sessions that day")}${daySessions(d).map(sesRow).join("") || `<div class="ks">${live ? "No sessions yet today. Everyday movement counts towards strain too." : "No sessions that day."}</div>`}</section>
-  ${explain({ what: "A daily strain number to aim for, set by the morning's readiness score. The better you've recovered, the higher it is; it moves a little with every point of readiness, not in three steps. This page shows how the day's strain built up against it: the curve through the day against your typical day, and the sessions.",
+  <section class="panel today-curve wide">${sec(live ? "Today so far" : "Through the day", more(`<a class="link" data-go="m/strain">${typ ? `typical full day ${f1(strainScale(typ[23]))} · ` : ""}trend ›</a>`))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</section>
+  ${S.sessions}
+  ${S.hr}
+  ${S.bb}
+  ${S.stress}
+  ${explain({ what: "A daily strain number to aim for, set by the morning's readiness score. The better you've recovered, the higher it is; it moves a little with every point of readiness, not in three steps. This page shows how the day's strain built up against it: the curve through the day against your typical day, the sessions, heart rate, Body Battery and stress.",
     todo: "Plan the day's training to land within 1 of the number. Below it is fine on a busy day; going well over it on a Recover day is the thing to avoid. If you land near it most days and readiness holds up, you're building fitness without overreaching.", extra: why, how: { fid: "TGT-1", inputs: { "Readiness that morning": (d.ready.score ?? "–") + "%", "Possible-illness flag": T.illness ? "yes" : "no", "Target": f1(T.point), "Window": `${f1(T.lo)}–${f1(T.hi)}` } }, F })}
-  <section class="panel">${sec(live ? "How today's target was set" : "How that day's target was set")}<table class="kv">
-    <tr><td>Readiness ${live ? "this" : "that"} morning</td><td style="color:${scoreCol(d.ready.score)}">${d.ready.score ?? "–"}% → ${["Recover", "Maintain", "Build"][T.base]} ${f1(tgtPoint(d.ready.score ?? [17, 50, 83][T.base]))}</td></tr>
-    <tr><td>Possible-illness flag</td><td>${T.illness ? "on → held at Recover, at most 6" : "off"}</td></tr>
-    <tr><td><b>${live ? "Today's target" : "That day's target"}</b></td><td><b style="color:${TGT_COL[T.step]}">${tgtWord(T)} ${f1(T.point)}</b> <span class="ks">aim ${f1(T.lo)}–${f1(T.hi)}</span></td></tr></table>
-    <div class="ex-h" style="margin-top:14px">Your three ranges (fixed labels)</div><table class="kv">${T.bands.map(row).join("")}</table></section>
   <section class="panel wide">${sec("Target vs what you did", `<div class="seg">${[[14, "14d"], [30, "1M"], [91, "3M"]].map(([n, l]) => `<button data-tr="${n}" class="${tgtRange === n ? "on" : ""}">${l}</button>`).join("")}</div>`)}${slot("tg")}
     <div class="statgrid tight"><div class="stat"><span class="kl">In the window</span><span class="kv c-green">${cnt("in")}<small>of ${past.length}</small></span></div><div class="stat"><span class="kl">Under</span><span class="kv">${cnt("below")}</span></div><div class="stat"><span class="kl">Over</span><span class="kv" style="color:${COL.orange}">${cnt("over")}</span></div><div class="stat"><span class="kl">Over on Recover days</span><span class="kv">${past.filter((q) => q.target.step === 0 && q.target.state === "over").length}</span></div></div></section>
   <a class="panel tap" data-go="load">${sec("Load ratio", more(`${f2(d.ratio)}× ›`))}<div class="ks">This week's load against your last 4 weeks. Information for you; it doesn't change the target.</div></a>
   </div>${Footer()}`;
+  setCharts();
   mount();
+  wire();
   view.querySelectorAll("[data-tr]").forEach((b) => (b.onclick = () => { tgtRange = +b.dataset.tr; store.set("tgtRange", tgtRange); render(); }));
 }
 
@@ -444,11 +449,10 @@ function stressChart(date, I, w, win) {
     series: [{ v: s.map((p) => p[1]), c: COL.amber, label: "Above resting", bars: true, colorFn: (v) => stressCol(v), fmt: (v) => f0(v) + " bpm", bw: (iw) => Math.max(1, iw / ((b - a) / 2) + 0.4) }],
     bands: [{ lo: 30, hi: 999, c: COL.orange, op: 0.06, label: "high" }], caption: "Estimate: heart rate above resting while awake and not in a session, smoothed over 10 min. Walking raises it too. Blue = calm, amber = medium, orange = high." });
 }
-async function DayView(date) {
-  const d = M.byDate[date]; if (!d) { NotFound("That day isn't in Ember's history."); return; }
-  view.innerHTML = `<div class="loading">Loading ${dlabel(date)}…</div>`;
-  const I = await intraday(date); if (location.hash.slice(1) !== "day/" + date) return;
-  const isToday = date === M.today.date, idx = M.days.indexOf(d), prev = M.days[idx - 1], next = M.days[idx + 1];
+// v18.10: the day page's sections (heart rate, day strain, Body Battery, stress, sessions), shared with the Strain target page,
+// which shows them on the page itself (Steven 28 Nov 17:40: "not a level below it").
+function daySecs(d, I) {
+  const date = d.date, isToday = date === M.today.date, idx = M.days.indexOf(d);
   const win = dayWin ?? (isToday ? 4 : 24), len = win * 60, lastM = I.hr?.length ? I.hr[I.hr.length - 1][0] : 1440;
   const maxStart = 1440 - len; if (dayPan == null || dayPan > maxStart) dayPan = win === 24 ? 0 : Math.max(0, Math.min(maxStart, (isToday ? lastM + 10 : 18 * 60) - len));
   const pts = (I.hr || []).filter(([m]) => m >= dayPan && m <= dayPan + len), hrVals = pts.map((p) => p[1]);
@@ -456,33 +460,52 @@ async function DayView(date) {
   const prevMix = M.days.slice(Math.max(0, idx - 28), idx), typOf = (k) => median(prevMix.map((q) => q[k]));
   const hiT = typOf("stressHighMin"), hiV = d.stressHighMin;
   const bbWin = isToday ? [nowMin() - 1440, nowMin()] : [0, 1440];
-  view.innerHTML = `<div class="pagehead"><button class="btn ghost sm" data-back>‹ Back</button><div class="datenav"><button class="btn ghost sm" ${prev ? `data-go="day/${prev.date}"` : "disabled"}>‹</button><label class="datepick">${dlabel(date)}<input type="date" id="dpick" value="${date}" min="${M.days[0].date}" max="${M.today.date}"></label><button class="btn ghost sm" ${next ? `data-go="day/${next.date}"` : "disabled"}>›</button></div></div>
-  <h1 class="ptitle">${isToday ? "Today" : dlong(date)}</h1>
-  <div class="cols">
-  <section class="panel wide">${sec("Heart rate", more(I.hr?.length ? `data up to ${clock(lastM)}` : "no data"))}
+  const S = { hr: `<section class="panel wide">${sec("Heart rate", more(I.hr?.length ? `data up to ${clock(lastM)}` : "no data"))}
     <div class="seg win">${[24, 12, 6, 4, 1].map((h) => `<button data-win="${h}" class="${win === h ? "on" : ""}">${h === 4 ? "Last 4h" : h + "h"}</button>`).join("")}</div>
     ${win < 24 ? `<div class="pan"><button class="btn ghost sm" id="panL">‹</button><input type="range" id="pan" min="0" max="${maxStart}" step="15" value="${dayPan}"><button class="btn ghost sm" id="panR">›</button><span class="ks">${clock(dayPan)}–${clock(dayPan + len)}</span></div>` : ""}
     ${slot("hr")}${legend([["#a08bff55", "sleep"], ...[...new Set(d.acts.map((a) => a.cat))].map((c) => [CAT_COL[c] + "88", CATS[c]])])}
-    <div class="statgrid tight">${[["Range", hrVals.length ? `${f0(Math.min(...hrVals))}–${f0(Math.max(...hrVals))}` : "–", "bpm in view"], ["Average", f0(mean(hrVals)), "bpm in view"], ["Resting", f0(d.rhr), "bpm, Garmin"], ["Max", f0(d.hrMax ?? Math.max(...(I.hr || [[0, 0]]).map((p) => p[1]))), "bpm, day"]].map(([l, v, s]) => `<div class="stat"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s}</span></div>`).join("")}</div></section>
-  <a class="panel tap" data-go="m/strain">${sec("Day strain", more("›"))}
-    <div class="row" style="gap:14px">${ring((d.strain ?? 0) / 21, DOM.strain, 88, 8, `<div class="rv">${f1(d.strain)}</div>`)}<div><div class="ks">of 21 · ${typ ? `your typical full day ${f1(strainScale(typ[23]))}` : "building typical"}</div>${d.target ? `<div class="ks">target <b style="color:${TGT_COL[d.target.step]}">${tgtWord(d.target)} ${f1(d.target.lo)}–${f1(d.target.hi)}</b>${d.target.state && !isToday ? ` · ${{ in: "in the band", below: "under", over: "over" }[d.target.state]}` : ""}</div>` : ""}</div></div>${slot("st")}</a>
-  <section class="panel">${sec("Body Battery", more(isToday ? "last 24 hours" : "this day"))}${slot("bb")}<div class="row sp ks"><span>charged +${f0(d.bbCharged)}</span><span>drained −${f0(d.bbDrained)}</span><a class="link" data-go="m/bb">trend ›</a></div></section>
-  <section class="panel wide">${sec("Stress through the day", `<span class="row" style="gap:8px">${badge("Heuristic")}${info("Stress through the day", `<p>${F["STRESS-1"].plain}</p><div class="ex-h">Garmin's stress minutes</div><p>Garmin's stress comes from HRV while you're still: 0–25 rest, 26–50 low, 51–75 medium, 76–100 high. Rest and low are good; a lot of high outside exercise usually means pressure, caffeine, illness or a short night.</p>`)}</span>`)}${slot("sx")}
+    <div class="statgrid tight">${[["Range", hrVals.length ? `${f0(Math.min(...hrVals))}–${f0(Math.max(...hrVals))}` : "–", "bpm in view"], ["Average", f0(mean(hrVals)), "bpm in view"], ["Resting", f0(d.rhr), "bpm, Garmin"], ["Max", f0(d.hrMax ?? Math.max(...(I.hr || [[0, 0]]).map((p) => p[1]))), "bpm, day"]].map(([l, v, s]) => `<div class="stat"><span class="kl">${l}</span><span class="kv">${v}</span><span class="ks">${s}</span></div>`).join("")}</div></section>`,
+    strain: `<a class="panel tap" data-go="m/strain">${sec("Day strain", more("›"))}
+    <div class="row" style="gap:14px">${ring((d.strain ?? 0) / 21, DOM.strain, 88, 8, `<div class="rv">${f1(d.strain)}</div>`)}<div><div class="ks">of 21 · ${typ ? `your typical full day ${f1(strainScale(typ[23]))}` : "building typical"}</div>${d.target ? `<div class="ks">target <b style="color:${TGT_COL[d.target.step]}">${tgtWord(d.target)} ${f1(d.target.lo)}–${f1(d.target.hi)}</b>${d.target.state && !isToday ? ` · ${{ in: "in the band", below: "under", over: "over" }[d.target.state]}` : ""}</div>` : ""}</div></div>${slot("st")}</a>`,
+    bb: `<section class="panel">${sec("Body Battery", more(isToday ? "last 24 hours" : "this day"))}${slot("bb")}<div class="row sp ks"><span>charged +${f0(d.bbCharged)}</span><span>drained −${f0(d.bbDrained)}</span><a class="link" data-go="m/bb">trend ›</a></div></section>`,
+    stress: `<section class="panel wide">${sec("Stress through the day", `<span class="row" style="gap:8px">${badge("Heuristic")}${info("Stress through the day", `<p>${F["STRESS-1"].plain}</p><div class="ex-h">Garmin's stress minutes</div><p>Garmin's stress comes from HRV while you're still: 0–25 rest, 26–50 low, 51–75 medium, 76–100 high. Rest and low are good; a lot of high outside exercise usually means pressure, caffeine, illness or a short night.</p>`)}</span>`)}${slot("sx")}
     <div class="ex-h" style="margin-top:12px">Garmin's stress minutes</div><div class="stack">${mix.map(([l, k, c]) => `<i style="flex:${d[k] || 0};background:${c}"></i>`).join("")}</div>
     <table class="kv">${mix.map(([l, k, c]) => { const t = typOf(k); return `<tr><td><i class="sw" style="background:${c}"></i>${l}</td><td>${hmL(d[k])} <span class="ks">${t ? `typical ${hmL(t)}` : ""}</span></td></tr>`; }).join("")}</table>
-    <p class="ks">${hiV == null ? "" : hiT && hiV > hiT * 1.5 + 10 ? `<b class="c-amber">More high stress than usual</b> (${hmL(hiV)} vs your typical ${hmL(hiT)}).` : `<b class="c-green">High stress within your normal</b> (${hmL(hiV)} vs typical ${hmL(hiT)}).`} <a class="link" data-go="m/stress">Stress trend ›</a></p></section>
-  <section class="panel">${sec("Sessions")}${daySessions(d).map(sesRow).join("") || '<div class="ks">No sessions.</div>'}<a class="link" data-go="night/${date}">Sleep that ended this morning ›</a></section>
+    <p class="ks">${hiV == null ? "" : hiT && hiV > hiT * 1.5 + 10 ? `<b class="c-amber">More high stress than usual</b> (${hmL(hiV)} vs your typical ${hmL(hiT)}).` : `<b class="c-green">High stress within your normal</b> (${hmL(hiV)} vs typical ${hmL(hiT)}).`} <a class="link" data-go="m/stress">Stress trend ›</a></p></section>`,
+    sessions: `<section class="panel">${sec("Sessions")}${daySessions(d).map(sesRow).join("") || '<div class="ks">No sessions.</div>'}<a class="link" data-go="night/${date}">Sleep that ended this morning ›</a></section>` };
+  const setCharts = () => {
+    if (pts.length) charts.hr = (w) => chart({ w, x: pts.map((p) => p[0]), xd: [dayPan, dayPan + len], xticks: timeTicks(dayPan, dayPan + len), xfmt: clock, h: 210, fmt: f0, unit: "bpm", ystep: 20,
+      shade: [...sleepShade(date, dayPan, dayPan + len), ...actShade(date, dayPan, dayPan + len)], series: [{ v: hrVals, c: DOM.hr, label: "HR", fmt: (v) => f0(v) + " bpm", w: 1.6, gap: 12 }],
+      refs: d.rhr ? [{ y: d.rhr, label: "resting " + d.rhr, c: COL.muted }] : [], caption: `Dotted line: your resting HR. Garmin records HR every 2 minutes outside workouts.${isToday ? ` Newest sample ${clock(lastM)}; the watch syncs through your phone, so expect a lag.` : ""}` });
+    const hrs = Array.from({ length: 24 }, (_, h) => h);
+    charts.st = (w) => chart({ w, x: hrs, h: 130, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, yMin: 0, fmt: f0, unit: "strain", series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.dim, label: "Typical", dash: true, fmt: f1, w: 1.8 }, { v: (d.strainCurve || []).map((t, h) => (isToday && h > new Date().getHours() ? null : strainScale(t))), c: DOM.strain, label: "This day", area: true, fmt: f1 }], caption: "Running total; dashed = your median day." });
+    charts.bb = (w) => bbChart(date, w, bbWin) || Object.assign(document.createElement("div"), { className: "ks", textContent: "No Body Battery points for this day." });
+    charts.sx = (w) => stressChart(date, I, w, [0, isToday ? Math.max(lastM, 60) : 1440]) || Object.assign(document.createElement("div"), { className: "ks", textContent: "Not enough heart-rate data for a timeline." });
+  };
+  const wire = () => {
+    view.querySelectorAll("[data-win]").forEach((b) => (b.onclick = () => { dayWin = +b.dataset.win; store.set("dayWin2", dayWin); dayPan = null; render(); }));
+    const pan = $("#pan"); if (pan) { pan.onchange = () => { dayPan = +pan.value; render(); }; $("#panL").onclick = () => { dayPan = Math.max(0, dayPan - len / 2); render(); }; $("#panR").onclick = () => { dayPan = Math.min(maxStart, dayPan + len / 2); render(); }; }
+  };
+  return { S, setCharts, wire, typ };
+}
+async function DayView(date) {
+  const d = M.byDate[date]; if (!d) { NotFound("That day isn't in Ember's history."); return; }
+  view.innerHTML = `<div class="loading">Loading ${dlabel(date)}…</div>`;
+  const I = await intraday(date); if (location.hash.slice(1) !== "day/" + date) return;
+  const isToday = date === M.today.date, idx = M.days.indexOf(d), prev = M.days[idx - 1], next = M.days[idx + 1];
+  const { S, setCharts, wire } = daySecs(d, I);
+  view.innerHTML = `<div class="pagehead"><button class="btn ghost sm" data-back>‹ Back</button><div class="datenav"><button class="btn ghost sm" ${prev ? `data-go="day/${prev.date}"` : "disabled"}>‹</button><label class="datepick">${dlabel(date)}<input type="date" id="dpick" value="${date}" min="${M.days[0].date}" max="${M.today.date}"></label><button class="btn ghost sm" ${next ? `data-go="day/${next.date}"` : "disabled"}>›</button></div></div>
+  <h1 class="ptitle">${isToday ? "Today" : dlong(date)}</h1>
+  <div class="cols">
+  ${S.hr}
+  ${S.strain}
+  ${S.bb}
+  ${S.stress}
+  ${S.sessions}
   </div>${Footer()}`;
-  if (pts.length) charts.hr = (w) => chart({ w, x: pts.map((p) => p[0]), xd: [dayPan, dayPan + len], xticks: timeTicks(dayPan, dayPan + len), xfmt: clock, h: 210, fmt: f0, unit: "bpm", ystep: 20,
-    shade: [...sleepShade(date, dayPan, dayPan + len), ...actShade(date, dayPan, dayPan + len)], series: [{ v: hrVals, c: DOM.hr, label: "HR", fmt: (v) => f0(v) + " bpm", w: 1.6, gap: 12 }],
-    refs: d.rhr ? [{ y: d.rhr, label: "resting " + d.rhr, c: COL.muted }] : [], caption: `Dotted line: your resting HR. Garmin records HR every 2 minutes outside workouts.${isToday ? ` Newest sample ${clock(lastM)}; the watch syncs through your phone, so expect a lag.` : ""}` });
-  const hrs = Array.from({ length: 24 }, (_, h) => h);
-  charts.st = (w) => chart({ w, x: hrs, h: 130, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, yMin: 0, fmt: f0, unit: "strain", series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.dim, label: "Typical", dash: true, fmt: f1, w: 1.8 }, { v: (d.strainCurve || []).map((t, h) => (isToday && h > new Date().getHours() ? null : strainScale(t))), c: DOM.strain, label: "This day", area: true, fmt: f1 }], caption: "Running total; dashed = your median day." });
-  charts.bb = (w) => bbChart(date, w, bbWin) || Object.assign(document.createElement("div"), { className: "ks", textContent: "No Body Battery points for this day." });
-  charts.sx = (w) => stressChart(date, I, w, [0, isToday ? Math.max(lastM, 60) : 1440]) || Object.assign(document.createElement("div"), { className: "ks", textContent: "Not enough heart-rate data for a timeline." });
+  setCharts();
   mount();
-  view.querySelectorAll("[data-win]").forEach((b) => (b.onclick = () => { dayWin = +b.dataset.win; store.set("dayWin2", dayWin); dayPan = null; render(); }));
-  const pan = $("#pan"); if (pan) { pan.onchange = () => { dayPan = +pan.value; render(); }; $("#panL").onclick = () => { dayPan = Math.max(0, dayPan - len / 2); render(); }; $("#panR").onclick = () => { dayPan = Math.min(maxStart, dayPan + len / 2); render(); }; }
+  wire();
   $("#dpick").onchange = (e) => { if (e.target.value) go("day/" + e.target.value, { replace: true }); };
 }
 
@@ -2701,7 +2724,7 @@ function render() {
   else if (depth() === 0) tabNow = tabOfRoute(r, arg); // arrived from outside: the tab the page belongs to
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.go === tabNow));
   if (r !== "m") anchor = null;
-  if (r !== "day") dayPan = null;
+  if (r !== "day" && r !== "target") dayPan = null;
   const page = { "": () => Home(), d: () => Home(arg), sleep: Sleep, training: Training, life: LifeHub, healthspan: () => Healthspan(), hs: () => Healthspan(), move: Movement, heart: Heart, stressp: StressPage, body: BodyPage, habits: Habits, tweek: TrainWeek, lweek: LifeWeek, wshift: WeekendShift, readiness: Readiness, consistency: Consistency, bedtime: Bedtime, load: Load, target: () => Target(arg), howto: HowTo,
      act: () => Activity(arg), m: () => Metric(arg), day: () => DayView(arg || M.today.date), night: () => Night(arg || lastNight().date), factor: () => Factor(arg), health: () => Health(arg),  vo2: Vo2, about: () => About(arg), formulas: Formulas, log: () => LogSets(arg), routines: Routines, routine: () => RoutineEdit(arg), exercises: Exercises, exercise: () => ExerciseEdit(arg), maxes: Maxes, muscles: Muscles, muscle: () => MuscleWeek(arg), notify: Notify, journal: () => Journal(arg), myjournal: MyJournal, plan: Plan, piece: () => PlanPiece(arg), planedit: () => PlanEdit(arg), mode: Mode, patterns: Patterns, month: () => Month(arg), sport: () => Sport(arg), strength: Strength, records: () => Records(arg), sessions: Sessions }[r || ""];
   if (page) page(); else NotFound("That page isn't in Ember.");

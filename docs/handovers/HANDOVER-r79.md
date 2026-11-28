@@ -64,3 +64,23 @@ strain target widget is to show how I've gotten to that level of strain, not jus
 - 11:41 comment on the task (footer v18.9 · build 2026-11-28 11:37, links, the question about Today's panel, weak points,
   cost). Moved to Needs me with C_Test. It had no C_Failed label to remove.
 - His due date of 28 Nov on the task was his own; it was left alone.
+
+## v18.10 · build 2026-11-28 17:50 (cache hd-v18.10): the day page's content on the target page
+Steven 17:40: "So, I don't need the 'how the target was set', that's covered in my recovery score. The info that is on the
+day so far screen all needs brought onto that screen when I click on strain, not a level below it".
+- **`daySecs(d, I)`** (public/app.js): the day page's sections (heart rate with its 24h/12h/6h/4h/1h window and pan, Day
+  strain, Body Battery, stress through the day, sessions) and their charts and controls moved into one helper. `DayView`
+  composes them in the same order, so the day page is unchanged.
+- **Strain target page** (`Target` is now async: it loads the day's intraday data like the day page):
+  1. strain so far header with target and window (unchanged);
+  2. Today so far curve (no longer a tap to the day page; its header reads "typical full day X · trend ›", the two things
+     the day page's Day strain panel adds, so that panel isn't repeated);
+  3. Sessions (with "Sleep that ended this morning ›"), Heart rate, Body Battery, Stress through the day: the day page's own sections;
+  4. Target vs what you did and Load ratio, kept below (they're target-specific, not on the day page, so no duplication).
+- **Removed:** the "How today's target was set" section (readiness → target, the three ranges). The ⓘ by the title still
+  explains the target (what / what to do / why / formula with the morning's readiness as an input).
+- Past days: `target/<date>` gets the same sections for that day.
+- Router: `dayPan` (the heart-rate pan) survives re-renders on `target` as on `day`.
+- Card ⓘ and page ⓘ text now list the sections. Target maths, Today and the day page unchanged.
+- Checks: tests pass; local sample mode at 412/800/1280: no page errors, no sideways scroll, no POSTs; tap → page → Back
+  for today and a past day; the heart-rate 12h button and pan work on the target page; the day page looks as before.
