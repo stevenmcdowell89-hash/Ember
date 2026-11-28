@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.8 · build 2026-11-28 11:32";
+const BUILD = "v18.9 · build 2026-11-28 11:37";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -168,6 +168,7 @@ const tgtFacts = (d, T, live = true) => [
   d.strainM > 0 ? `Includes +${f1(d.strain - d.strainHr)} from your logged sets (heart rate alone: ${f1(d.strainHr)}).` : "",
   T && capTxt(T) ? capTxt(T) + "." : "",
   T && !T.paused && d.strain != null && d.strain > T.hi ? `Over the window by ${f1(d.strain - T.hi)}: keep the rest of the day easy.` : ""].filter(Boolean);
+// v18.9: the ring sits on the orange strain line (youOn: 1), not the typical-day line drawn first.
 // v18.8: the through-the-day strain curve (Today's "Today so far" panel and the Strain target page share it).
 // v17.0 (Steven 17 Nov: "'data to 8.5' … no idea what that means"): the ring reads "4.1 by 08:00": strain so far at the
 // last full hour Garmin has sent
@@ -177,7 +178,7 @@ function dayCurve(d, T, live, h = 140) {
   return (w) => chart({ w, x: hrs, h, xfmt: (h, f) => (f ? `by ${String(h + 1).padStart(2, "0")}:00` : String(h).padStart(2, "0") + ":00"), xticks: 4, fmt: f0, yMin: 0, unit: "strain",
     bands: T ? [{ lo: T.lo, hi: T.hi, c: COL.blue, op: 0.16, label: "target" }] : [], yMax: Math.ceil(Math.max(T ? T.hi + 1 : 0, ...(typ || []).map(strainScale), ...(d.strainCurve || []).map(strainScale), 1) / 2) * 2,
     series: [{ v: typ ? typ.map(strainScale) : hrs.map(() => null), c: COL.dim, label: "Typical", dash: true, fmt: f1, w: 1.8 }, { v: (d.strainCurve || []).map((t, h) => (h <= hr ? strainScale(t) : null)), c: DOM.strain, label: "Today", area: true, fmt: f1 }],
-    you: youH, youText: youH == null ? undefined : `${f1(strainScale((d.strainCurve || [])[youH] ?? 0))} by ${String(youH + 1).padStart(2, "0")}:00`, caption: live ? "Dashed: your typical day. Band: today's target." : "Dashed: your typical day then. Band: that day's target." });
+    you: youH, youOn: 1, youText: youH == null ? undefined : `${f1(strainScale((d.strainCurve || [])[youH] ?? 0))} by ${String(youH + 1).padStart(2, "0")}:00`, caption: live ? "Dashed: your typical day. Band: today's target." : "Dashed: your typical day then. Band: that day's target." });
 }
 function targetBar(T, v, typNow, big = false) {
   const P = (x) => Math.max(0, Math.min(100, (x / 21) * 100));

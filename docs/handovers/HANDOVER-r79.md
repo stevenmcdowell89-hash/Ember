@@ -44,3 +44,14 @@ strain target widget is to show how I've gotten to that level of strain, not jus
 - The ring label on the curve ("5.4 by 11:00") is the strain at the last full hour Garmin has sent, so it can trail the big
   "strain so far" number (which includes the session estimate and logged sets). Same as on Today before this round.
 - No date arrows on the target page for past days; the date is in the title and Day › opens the day page.
+
+## v18.9 · build 2026-11-28 11:37 (cache hd-v18.9): ring fix
+- The orchestrator's real-data check found the curve's ring ("17.6 by 11:00") drawn on the dashed typical-day line (y≈4)
+  instead of the orange strain line. Cause: `chart()` puts the "you" ring on the first series with a value at that index,
+  and the typical line is series 0 (drawn first so the orange line sits on top). In sample data the two lines nearly
+  touch, so the local shots didn't show it.
+- Fix: `chart()` takes an opt-in `youOn` (series index; public/ui.js); `dayCurve` passes `youOn: 1`. Every other chart is
+  unchanged. Today's "Today so far" panel and the target page both get it.
+- Ring label vs the big number: both include the session estimate and logged sets (model.js adds them to `strainCurve`
+  from the hour they end). The label is the curve at the last full hour ("by 11:00"); the big number is the whole day to
+  the newest data. So a small gap (17.6 vs 17.7) is strain after 11:00 plus rounding, not a missing add-on.
