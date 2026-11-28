@@ -404,3 +404,4 @@ One line per poll (London time). Newest at the bottom.
 - 28 Nov 11:40 UTC · r79 v18.8 deployed (e81fddf9); real-data check: clean, but curve ring drawn on typical line, not strain line → r79 fixing as v18.9.
 - 28 Nov 11:43 UTC · v18.9 live & checked on real data; r79 handed back ($3.95), waiting on Steven's test. Next 11:51.
 - 28 Nov 11:52 UTC · quiet (bot edits only); waiting on v18.9 test. Next 12:12.
+- 28 Nov 12:13 UTC · quiet; waiting on v18.9 test. Next 12:33.
