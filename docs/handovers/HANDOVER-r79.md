@@ -84,3 +84,10 @@ day so far screen all needs brought onto that screen when I click on strain, not
 - Card ⓘ and page ⓘ text now list the sections. Target maths, Today and the day page unchanged.
 - Checks: tests pass; local sample mode at 412/800/1280: no page errors, no sideways scroll, no POSTs; tap → page → Back
   for today and a past day; the heart-rate 12h button and pan work on the target page; the day page looks as before.
+- Deployed v18.10 (version 2de9832b-8cf7-4a6b-96e7-2a5f9e52edcf). For under a minute one edge node still served the v18.9
+  app.js (one curl and the first desktop run got it); every read after that showed v18.10. Live run at 412/800/1280 clean.
+  The orchestrator's real-data check passed at 17:57 (strain so far 17.8, Build 13.8; ring "17.8 by 14:00" on the line;
+  page order as above; no how-it-was-set section).
+- Hand-back 17:56: comment (footer v18.10 · build 2026-11-28 17:50, pull-to-refresh note, page order, links, the open
+  question about Today's panel, weak points: long page about 6 phone screens, waits for intraday data, ring trails by up
+  to an hour; cost). Moved to Needs me with C_Test.
