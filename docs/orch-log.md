@@ -408,3 +408,4 @@ One line per poll (London time). Newest at the bottom.
 - 28 Nov 12:34 UTC · quiet; next 12:55.
 - 28 Nov 12:55 UTC · quiet; next 13:16.
 - 28 Nov 13:16 UTC · quiet; Status refreshed; 90-min gaps now, next 14:46.
+- 28 Nov 14:47 UTC · quiet; next 16:17.
