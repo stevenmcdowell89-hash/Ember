@@ -55,3 +55,12 @@ strain target widget is to show how I've gotten to that level of strain, not jus
 - Ring label vs the big number: both include the session estimate and logged sets (model.js adds them to `strainCurve`
   from the hour they end). The label is the curve at the last full hour ("by 11:00"); the big number is the whole day to
   the newest data. So a small gap (17.6 vs 17.7) is strain after 11:00 plus rounding, not a missing add-on.
+- Deployed v18.9 (version 7323f8c3-5df8-414c-89da-6ee67451fef9); curl showed the stamp, `hd-v18.9` and `youOn`. The live run
+  at 412/800/1280 passed clean. The orchestrator's real-data check passed at 11:42: the ring and "17.6 by 11:00" sit on the
+  orange line; the page reads 17.7 of 21, Build 13.8, aim 12.8–14.8.
+- Screenshots (v18.9 live shots): https://claude.ai/artifact/8aBfp3coGKozg8zWT2aMmG
+
+## Hand-back
+- 11:41 comment on the task (footer v18.9 · build 2026-11-28 11:37, links, the question about Today's panel, weak points,
+  cost). Moved to Needs me with C_Test. It had no C_Failed label to remove.
+- His due date of 28 Nov on the task was his own; it was left alone.
