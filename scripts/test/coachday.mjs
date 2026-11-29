@@ -90,21 +90,20 @@ const now = fromLondon(M.today.date, 14 * 60 + 10), model = { M, PAT, journal: {
   const f2 = mock(() => res(msg([{ type: "text", text: "Your readiness will be 97 tomorrow." }], "end_turn"))); const r2 = await chatCoach(e, memStore(), { messages: [{ role: "user", content: "Tomorrow?" }], facts: "Readiness 68", fetch: f2, model });
   ok(r2.unchecked?.includes("97"), "chat: a figure from nowhere is still flagged");
   const r3 = await chatCoach({ DB: fakeDB() }, { ...memStore(), async cfg() { return { on: true }; } }, { messages: [{ role: "user", content: "Hi" }], model }); ok(r3.off === "no key" && /needs AI/.test(r3.text), "chat without AI says so plainly"); }
-// ---------- v18.14: the GP line only for health questions (Steven 29 Nov 20:15 "??") ----------
+// ---------- v18.15: no GP swap; when the word list fires, the answer is kept with a not-medical-advice line (Steven 22:35) ----------
 { const Q = "How many times in past year have I landed in my strain target? How many below and how many above";
   const e = { DB: fakeDB(), ANTHROPIC_API_KEY: "sk-test-placeholder" }, s = memStore();
   const f = mock((n, body) => { if (n === 1) return res(use("daily_data", { metrics: ["targetResult"], days: 365, group: "all" })); const c = JSON.parse(body.messages.at(-1).content[0].content), t = c.overall.targetResult.counts;
     return res(msg([{ type: "text", text: `In the past year you landed in your strain target on ${t.in.days} days, below it on ${t.below.days} and above it on ${t.over.days}.\n\nMost misses are below, so the training dose on easy days is a little light. Depressed HRV mornings set a lower window.` }], "end_turn")); });
   const r = await chatCoach(e, s, { messages: [{ role: "user", content: Q }], facts: "Readiness 68", fetch: f, model });
-  ok(r.ai && !/GP/.test(r.text) && /landed in your strain target on \d+ days, below it on \d+ and above it on \d+/.test(r.text) && r.unchecked == null && f.calls.length === 2, "his exact question (20:15) gets the data answer, not the GP line, even with 'training dose' / 'depressed HRV': " + r.text.split("\n")[0]);
-  const { medicalGuard } = await import("../../src/ai.js");
-  for (const q of [Q, "How often have I hit my strain target window, all time?", "How many days was I below my target and how many above, this year?", "Did I land in my strain target more in October or November?", "What dose of training keeps me in the window?"])
-    ok(!medicalGuard(q, "You were in the window on 14 of 153 days. A day with an infection-level load is rare.").gp, `data question keeps its answer (offending sentence cut): "${q}"`);
-  for (const [q, a] of [["Do I have sleep apnoea?", "Sleep apnoea needs a proper diagnosis."], ["Should I take a higher dose of melatonin?", "Melatonin dosage is a question for your GP."], ["Could my high resting HR be an infection?", "A rise like this can come with an infection."], ["Is my HRV a sign of depression?", "Low HRV is linked with depression in studies."]])
-    ok(medicalGuard(q, a).gp, `a real health question still gets the GP line: "${q}"`);
-  const f2 = mock(() => res(msg([{ type: "text", text: "Sleep apnoea would need a diagnosis from your GP." }], "end_turn"))), s2 = memStore();
-  const r2 = await chatCoach(e, s2, { messages: [{ role: "user", content: "Do I have sleep apnoea?" }], facts: "", fetch: f2, model });
-  ok(/GP rather than a coach/.test(r2.text) && s2.rows.some((x) => /medical wording: apnoea/.test(x.detail || "")), "chat: a health question still deflects, and the log names the word that tripped it"); }
+  ok(r.ai && /^In the past year you landed in your strain target on \d+ days, below it on \d+ and above it on \d+/.test(r.text) && /training dose/.test(r.text) && r.unchecked == null && f.calls.length === 2, "his exact question (20:15) gets the whole data answer, no prefix: " + r.text.split("\n")[0]);
+  const { medicalGuard, NOT_MED } = await import("../../src/ai.js");
+  for (const a of ["You were in the window on 14 of 153 days, below on 101 and over on 38.", "Since 1 Jul 2026: 14 in, 101 below, 38 over. Most misses are below, so the training dose on easy days is light.", "Below on 101 days. Depressed HRV mornings set a lower window, so the target drops.", "October had 5 days in the window and November 3."])
+    ok(medicalGuard(a).text === a && !medicalGuard(a).word, `data answer comes through unprefixed: "${a.slice(0, 50)}…"`);
+  for (const [q, a] of [["Do I have sleep apnoea?", "Ember can't tell you that, but loud snoring with daytime sleepiness is a classic sign of sleep apnoea worth raising with your GP."], ["Should I take a higher dose of melatonin?", "Melatonin dosage is one to check with a pharmacist; on your data, nights after a fixed bedtime run longer."], ["Could my high resting HR be an infection?", "A resting HR 5 bpm over your normal can come with an infection, or with hard training and short sleep."], ["Is my HRV a sign of depression?", "Low HRV has been linked with depression in studies, but on its own it says little about one person."]]) {
+    const f3 = mock(() => res(msg([{ type: "text", text: a }], "end_turn"))), s3 = memStore();
+    const r3 = await chatCoach(e, s3, { messages: [{ role: "user", content: q }], facts: "", fetch: f3, model });
+    ok(r3.text === `${NOT_MED}\n\n${a}` && !/GP rather than a coach/.test(r3.text) && s3.rows.some((x) => x.status === "flagged" && /^medical wording: /.test(x.detail || "")), `a real health question: the coach's whole answer, with the prefix, and the word logged: "${q}"`); } }
 
 // ---------- v18.13: the coach sees all of his data (daily_data, query_data) ----------
 { const e = { DB: fakeDB(), ANTHROPIC_API_KEY: "sk-test-placeholder" }, s = memStore();

@@ -783,3 +783,6 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   the medical word list (`MEDICAL`, src/ai.js) ran over the coach's answer and held training words ("dose", "depressed").
   Those words are out; the chat now uses `medicalGuard`: GP line only for a health question (`MEDICAL_Q`), otherwise only
   a sentence naming a condition is cut. Trips are logged as `medical wording: <word>`.
+  v18.15 (Steven 22:35): no more swapping or cutting. When the medical word list fires, the coach's text is kept whole
+  with "The following is not medical advice." in front (chat, page texts, push coaches, plan drafts). The word list, the
+  per-trigger log (`flagged`, `medical wording: <word>`) and the prompts' no-diagnosis rules stay.

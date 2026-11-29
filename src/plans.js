@@ -6,7 +6,7 @@
 // So: the drafting model (Opus 5.5) can only return catalogue pieces through a tool; Ember's code validates them with
 // cleanPlan; nothing is saved until he taps Start on the phone (then it's an ordinary plan row with source "ai" and the goal).
 // Plan mentions: Ember's code picks at most one fact a day (public/plan.js planFact), never in illness/travel mode.
-import { call, MODELS, checkInsight, MEDICAL } from "./ai.js";
+import { call, MODELS, checkInsight, MEDICAL, medPrefix, NOT_MED } from "./ai.js";
 import { CATALOG, ACT_CATS, cleanPlan, catalogueForAI, planCtx, planFact, pieceTitle, aimTxt, usualInfo, pieceKey, currentPlan } from "../public/plan.js";
 import { JOURNAL_CATALOG } from "../public/patterns.js";
 
@@ -50,8 +50,9 @@ export async function draftPlan(env, store, { goal, M, journal = {}, jconf = nul
   const usualForms = cat.filter((c) => c.hisUsualPerWeek != null).flatMap((c) => { const v = c.hisUsualPerWeek; return [Math.round(v), Math.round(v / 60 * 10) / 10, `${Math.floor(v / 60)}h ${String(Math.round(v % 60)).padStart(2, "0")}m`]; });
   const allowed = JSON.stringify(cat) + JSON.stringify(his) + goal + JSON.stringify(pieces.map((p) => aimTxt(p))) + " " + usualForms.join(" ");
   let summary = typeof t.summary === "string" ? t.summary.trim().slice(0, 600) : "", sumAi = true;
-  if (!summary || !checkInsight(summary, allowed).ok || MEDICAL.test(summary)) { summary = `A draft for "${goal}": ${pieces.length} ${pieces.length === 1 ? "habit" : "habits"}, each starting from your usual. Review them below.`; sumAi = false; }
-  const why = (p) => { const w = whyOf[pieceKey(p)] || ""; return w && checkInsight(w, allowed).ok && !MEDICAL.test(w) ? w : ""; };
+  if (MEDICAL.test(summary)) summary = medPrefix(summary); // v18.15: kept, with the not-medical-advice line
+  if (!summary || !checkInsight(summary, allowed).ok) { summary = `A draft for "${goal}": ${pieces.length} ${pieces.length === 1 ? "habit" : "habits"}, each starting from your usual. Review them below.`; sumAi = false; }
+  const why = (p) => { const w = whyOf[pieceKey(p)] || ""; return w && checkInsight(w, allowed).ok ? (MEDICAL.test(w) ? `${NOT_MED} ${w}` : w) : ""; };
   const draft = { id: "d" + now.toString(36), goal, aim: String(t.aim || goal).trim().slice(0, 80), summary, summaryAi: sumAi, dropped: raw.length - pieces.length,
     pieces: pieces.map((p) => ({ ...p, why: why(p), title: pieceTitle(p, ctx), aimTxt: aimTxt(p) })) };
   return { draft, usd: r.usd };

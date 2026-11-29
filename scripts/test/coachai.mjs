@@ -67,7 +67,7 @@ const good = { push_title: "Yesterday's big day is still showing", push_body: "Y
 { const f = mock(() => res(look)); const r = await morningCoach(env, memStore(CAP_USD - 0.001), { M, PAT, fetch: f });
   ok(!r.take && r.fail === "budget" && f.calls.length === 0, "over the $20 cap → no call"); }
 { const f = mock((n) => res(n === 1 ? look : pub({ ...good, brief: "This could be an infection coming on." }))); const r = await morningCoach(env, memStore(), { M, PAT, fetch: f });
-  ok(!r.take && r.fail === "medical wording", "diagnosis wording → rejected"); }
+  ok(r.take?.brief?.startsWith("The following is not medical advice.\n\n") && /infection coming on/.test(r.take.brief) && r.take.notMedical, "v18.15: diagnosis wording → published whole, with the not-medical-advice line in front"); }
 
 // ---------- the cron path (morningTake) against a fake D1 ----------
 { const { morningTake } = await import("../../src/coach.js"); const { d1Store } = await import("../../src/ai.js");

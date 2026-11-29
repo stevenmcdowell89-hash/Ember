@@ -10,7 +10,7 @@ import { runPatterns } from "../public/patterns.js";
 import { stories, recentDays, runCheck, guard, dayFacts, weekday, hm, soFar, daysLike, asOf, libBehaviours, READY_BANDS, readyBand } from "../public/story.js";
 import { logChecks } from "./library.js";
 import { readAll } from "./sync.js";
-import { call, chat, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, medicalGuard, GP_LINE, aiStatus, month } from "./ai.js";
+import { call, chat, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, medicalGuard, medPrefix, aiStatus, month } from "./ai.js";
 import { dailyData, queryData, T_DAILY, T_SQL } from "./data.js";
 import { draftPlan, planFactFor, markPlanFact } from "./plans.js";
 import { planCtx, planSummary } from "../public/plan.js";
@@ -187,15 +187,18 @@ export async function coachLoop(env, store, { surface = "morning", M, PAT, journ
       }
       const allowed = his + "\n" + seen.join("\n"), pushTxt = (t.push_title || "") + (t.push_body || "");
       const mv = typeof t.move === "string" && t.move.trim() ? t.move.trim().slice(0, 140) : null, chk = checkInsight((t.brief || "") + (mv ? "\n" + mv : ""), allowed), med = MEDICAL.test((t.brief || "") + (mv || "") + pushTxt);
-      if (!t.brief || !chk.ok || med) {
-        const why = !t.brief ? "empty brief" : med ? "medical wording" : "numbers not in tool results: " + chk.bad.slice(0, 5).join(", ");
+      // v18.15: medical wording no longer refuses the take: it is published with the not-medical-advice line in front
+      if (med) { const w = ((t.brief || "") + (mv || "") + pushTxt).match(MEDICAL)[0]; await store.log({ at: now, month: month(now), kind: SF.kind, status: "flagged", detail: "medical wording: " + w }); }
+      if (!t.brief || !chk.ok) {
+        const why = !t.brief ? "empty brief" : "numbers not in tool results: " + chk.bad.slice(0, 5).join(", ");
         await store.log({ at: now, month: month(now), kind: SF.kind, status: "rejected", detail: why + (retried ? "" : " (retrying once)") });
         // v13.1: one retry with the reason, then the code take
-        if (!retried) { retried = true; refuse(`Not published: ${why}. ${med ? "Coaching only: no conditions or illnesses." : "Every number about him must appear in HIS DATA or a tool result; remove it or fetch it, and don't state clock times you weren't given."} Fix it and publish again.`); continue; }
-        return { fail: med ? "medical wording" : "unchecked number", calls, usd };
+        if (!retried) { retried = true; refuse(`Not published: ${why}. ${"Every number about him must appear in HIS DATA or a tool result; remove it or fetch it, and don't state clock times you weren't given."} Fix it and publish again.`); continue; }
+        return { fail: "unchecked number", calls, usd };
       }
       const bodyOk = t.push_body && !NUM.test(t.push_body) && t.push_body.length <= 170, titleOk = t.push_title && !NUM.test(t.push_title) && t.push_title.length <= 60;
-      const take = { brief: t.brief.trim(), move: mv, angle: String(t.angle || "").slice(0, 80), ai: true };
+      const take = { brief: med ? medPrefix(t.brief.trim()) : t.brief.trim(), move: mv, ...(med ? { notMedical: true } : {}), angle: String(t.angle || "").slice(0, 80), ai: true };
+      if (MEDICAL.test(pushTxt) && t.push_body) t.push_body = `Not medical advice. ${t.push_body.trim()}`;
       if (morning) { const code = codeTake(S), pushOk = bodyOk && titleOk; Object.assign(take, { push_title: pushOk ? t.push_title.trim() : code.push_title, push_body: pushOk ? t.push_body.trim() : code.push_body, push_ai: !!pushOk }); }
       else if (surface !== "day") Object.assign(take, { push_body: bodyOk ? t.push_body.trim() : null, push_ai: !!bodyOk });
       return { take, checks, calls, usd, stories: S };
@@ -301,14 +304,12 @@ PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${fa
     const uses = (r.r.content || []).filter((b) => b.type === "tool_use");
     if (!uses.length || turn === 5) {
       if (!r.text) break;
-      // v18.14: a data question keeps its answer (a sentence naming a condition is cut); the GP line is for health questions
-      const g = medicalGuard(msgs.filter((m) => m.role === "user" && typeof m.content === "string").at(-1)?.content, r.text);
-      if (g.word) await store.log({ at: now, month: month(now), kind: "chat", status: g.gp ? "rejected" : "trimmed", detail: "medical wording: " + g.word });
-      if (g.gp) return { text: GP_LINE, ai: true };
-      r.text = g.text;
+      // v18.15: the answer is kept whole; when the word list fires it gets "The following is not medical advice." in front
+      const g = medicalGuard(r.text);
+      if (g.word) await store.log({ at: now, month: month(now), kind: "chat", status: "flagged", detail: "medical wording: " + g.word });
       const chk = checkInsight(r.text, facts + "\n" + sys + "\n" + msgs.filter((m) => typeof m.content === "string").map((m) => m.content).join("\n") + "\n" + seen.join("\n"));
       await logChecks(env, "chat", M.days[i].date, ctx.checks, now);
-      return { text: r.text, ai: true, unchecked: chk.ok ? null : chk.bad, calls, checks: ctx.checks.map((c) => ({ when: c.when, outcome: c.outcome, daysWith: c.daysWith, difference: c.difference ?? null, verdict: c.verdict })) };
+      return { text: g.text, ai: true, unchecked: chk.ok ? null : chk.bad, calls, checks: ctx.checks.map((c) => ({ when: c.when, outcome: c.outcome, daysWith: c.daysWith, difference: c.difference ?? null, verdict: c.verdict })) };
     }
     // v14.3: a plan request goes to the drafting model (Opus) once; the draft card is the answer, so the chat ends there
     const dr = uses.find((b) => b.name === "draft_plan");

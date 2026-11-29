@@ -95,3 +95,21 @@ many below and how many above" and got "That sounds like a question for your GP 
 - Orchestrator's real-data live.cjs (21:22): stamp right at 412/800/1280, no page errors, overflow 0, map present.
 - 21:22 hand-back comment on 6j5vC6VPHVV4GJwg (what tripped it, what changed, re-ask test with 14/101/38 of 153, footer,
   links, cost, weak point). Moved to Needs me with C_Test.
+
+## Round 3: v18.15 · build 2026-11-29 22:41 (cache hd-v18.15)
+Steven 22:35: "Just to avoid this in future, can we tweak the guardrails. Let it prefix with something like 'the following
+is not medical advice ' when it does trigger. Just means if we have a false positive it can still get through, but
+guardrails are still in place".
+- When the `MEDICAL` word list fires, the AI text is now kept whole with `NOT_MED` ("The following is not medical
+  advice.") and a blank line in front (`medPrefix` / `medicalGuard(answer)` in src/ai.js). Nothing is swapped for the GP line
+  or cut any more. v18.14's `MEDICAL_Q`, `GP_LINE` and sentence-cutting are gone.
+- Where it applies: the chat (`chatCoach` and the fallback `chat`); page/brief rewrites (`enrich`: was the code text,
+  now the AI text with the prefix, `notMedical: true`); the push coaches (`coachLoop`: medical wording no longer refuses or
+  retries; the brief gets the prefix, and a push body whose push text carries a listed word starts "Not medical advice.");
+  plan drafts (summary prefixed instead of the code summary; a piece's why line gets the sentence inline).
+- Kept: the word list (v18.14 version), a log row per trigger (`status: flagged`, `detail: medical wording: <word>`), and
+  the prompts' no-diagnosis / no-medication rules.
+- Tests: coachday (his wording + 4 data variants come through unprefixed; 4 real health questions get the coach's whole
+  answer with the prefix and a logged word), ai.mjs and coachai.mjs updated from "rejected" to "kept with prefix". All pass.
+- Deployed version 9f420497-8e38-4588-86f5-a89e8be4b418; curl: stamp and hd-v18.15; live.cjs sample 412/800/1280: no
+  page errors, overflow 0.

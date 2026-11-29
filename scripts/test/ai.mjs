@@ -36,7 +36,7 @@ const code = "Readiness is 43% today (moderate; 30-day avg 61%). HRV 39 ms (avg 
 { const f = mock(() => res(reply("Readiness 43%, but you need 8 hours and 20 minutes tonight."))), s = memStore(); const r = await enrich(env, s, { kind: "outlook", key: "b", text: code, fetch: f });
   ok(!r.ai && r.text === code && r.why === "unchecked number" && s.rows.some((x) => x.status === "rejected" && /8/.test(x.detail)), "a number not in his data → code text, logged as rejected"); }
 { const f = mock(() => res(reply("HRV 39 ms suggests an infection; consider medication."))); const r = await enrich(env, memStore(), { kind: "outlook", key: "c", text: code, fetch: f });
-  ok(!r.ai && r.why === "medical wording", "diagnosis-style wording → code text"); }
+  ok(r.ai && r.text === "The following is not medical advice.\n\nHRV 39 ms suggests an infection; consider medication." && r.notMedical, "v18.15: diagnosis-style wording → kept whole, with the not-medical-advice line in front"); }
 { const f = mock(() => res(reply("", { stop: "refusal" }))); const r = await enrich(env, memStore(), { kind: "outlook", key: "d", text: code, fetch: f }); ok(!r.ai && r.why === "refused", "refusal → code text"); }
 { const f = mock(() => res({ type: "error", error: { type: "api_error", message: "boom" } }, 500)); const r = await enrich(env, memStore(), { kind: "outlook", key: "e", text: code, fetch: f }); ok(!r.ai && r.why === "error" && r.text === code, "API 500 → code text"); }
 { const f = mock(() => new Promise(() => {})); const t0 = Date.now(); const r = await enrich(env, memStore(), { kind: "outlook", key: "f", text: code, timeout: 300, fetch: f });
