@@ -459,3 +459,4 @@ One line per poll (London time). Newest at the bottom.
 - 29 Nov 22:45 UTC · r81 handed back v18.15 (Needs me C_Test), r81 $12.97 total, 41% ctx; Status edited. Next 22:59 (trig_013ZHaaSjXoo5AbuY917oyg2).
 - 29 Nov 22:59 UTC · quiet; next 23:19 (trig_019YYJVJzyFJoVoRFSgCL9jf).
 - 29 Nov 23:19 UTC · quiet; next 23:39 (trig_01REtUg68LapxZED4R1jxq7x).
+- 29 Nov 23:40 UTC · quiet; overnight, next 07:05 30 Nov (trig_01DEX1T1zWHziVRB3NpKs8rs).
