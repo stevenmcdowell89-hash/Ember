@@ -11,6 +11,7 @@ import { stories, recentDays, runCheck, guard, dayFacts, weekday, hm, soFar, day
 import { logChecks } from "./library.js";
 import { readAll } from "./sync.js";
 import { call, chat, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, aiStatus, month } from "./ai.js";
+import { dailyData, queryData, T_DAILY, T_SQL } from "./data.js";
 import { draftPlan, planFactFor, markPlanFact } from "./plans.js";
 import { planCtx, planSummary } from "../public/plan.js";
 
@@ -55,7 +56,7 @@ const P_MOVE = { type: "string", description: "The one move: a single concrete a
 const P_BODY = { type: "string", description: "At most 130 characters, no numbers. The one thing worth knowing, so he wants to tap." };
 
 const COMMON = `How to work: look before you write. Before you publish, check your angle against his data with at least one of the look tools (publish is refused until you have). A "not clear" result is a fine answer: leave that point out of the message altogether. Don't hedge it ("is worth testing", "worth keeping an eye on", "whether that holds … is worth testing"): Steven asked for those to go. Never force a finding. Two or three tool calls is usually enough; at most five.
-Backing: a claim about what usually happens to HIM ("evening games cost you", "you sleep worse after days like this", "that usually means…") needs backing you can point to: a pattern listed in HIS DATA, counts you read off session_history or days_like_today, or a run_check. If you want to make such a claim and have no backing, run the check. If you don't run it, don't make the claim.
+Backing: a claim about what usually happens to HIM ("evening games cost you", "you sleep worse after days like this", "that usually means…") needs backing you can point to: a pattern listed in HIS DATA, counts you read off daily_data, session_history or days_like_today, or a run_check. daily_data reaches any daily figure over all his history; never say Ember lacks something without looking. If you want to make such a claim and have no backing, run the check. If you don't run it, don't make the claim.
 Evidence: say "on your data" only for Ember's pattern findings or a run_check whose verdict starts with "finding". Counts are stated as counts ("on 9 of your 14 days like this"). Anything weaker is left out. If nothing stands out, say so in a sentence and keep it short: a quiet day is fine.
 Variety: the memory lists what recent takes led with. Don't lead with the same angle twice running. A subject that led two of the last three (the same sport, the same sleep point) should not lead again unless today's data is clearly about it; a session from two or more days ago is rarely today's story.
 Strain or the activity: where a library pattern's note says whether an effect holds on high-strain days without an activity, or is specific to the activity, that is the answer; give it as the note says. To test "without padel" yourself, use run_check with when.without (a check over all high-strain days includes padel days and can't answer it).
@@ -91,18 +92,18 @@ export function nightWord(d, M, i) {
 }
 // Each surface: its own question, the same loop. words = the brief's limit; push = which push fields the AI words.
 export const SURFACES = {
-  morning: { kind: "coach-morning", tools: [T_RECENT, T_SESSIONS, T_CHECK, T_STORIES, PUB({ push_title: { type: "string", description: "At most 45 characters, no numbers" }, push_body: P_BODY, move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 110 words: the insight (why this morning looks like this, what's different, a pattern only if the data backs it), then what to do today and what it sets up." } }, ["push_title", "push_body", "brief", "move"])],
+  morning: { kind: "coach-morning", tools: [T_RECENT, T_SESSIONS, T_CHECK, T_STORIES, T_DAILY, PUB({ push_title: { type: "string", description: "At most 45 characters, no numbers" }, push_body: P_BODY, move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 110 words: the insight (why this morning looks like this, what's different, a pattern only if the data backs it), then what to do today and what it sets up." } }, ["push_title", "push_body", "brief", "move"])],
     job: `THIS JOB: Steven's morning push and brief, written once when last night's sleep lands. His numbers are already in a table on the brief, so the words are for insight, not a read-back.
 Find what is actually interesting about THIS morning: why it looks like this, what is different from his usual, what his own history says happens next. Form your own angle from his data first. Ember's candidate stories (ember_stories) only open once you have looked yourself; they are Ember's angle, not yours: use them to check you haven't missed something, and never copy their framing. Then ask what about yesterday might explain this morning (a late or hard session, its time in zones 4–5, a late bedtime, a very quiet day, a run of short nights) and test the likeliest one with run_check before you say it: readiness, HRV and resting HR are read the next morning, e.g. {"when":{"activity":"padel","startAfter":"19:00"},"outcome":"readiness"}. A library pattern that already covers it needs no check. If the check is "not clear", leave it out; if nothing about yesterday stands out, don't invent one.
 RECENT MORNINGS is your memory. Tonight's suggested bedtime is in HIS DATA.`, ask: "Write this morning's push and brief. Look first, then publish." },
-  day: { kind: "coach-day", tools: [T_LIKE, T_RECENT, T_SESSIONS, T_CHECK, PUB({ move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 100 words: how today is really going (against his usual by this time and the goals, and how days like this tend to end), then the one thing to do with the rest of it." } }, ["brief", "move"])],
+  day: { kind: "coach-day", tools: [T_LIKE, T_RECENT, T_SESSIONS, T_CHECK, T_DAILY, PUB({ move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 100 words: how today is really going (against his usual by this time and the goals, and how days like this tend to end), then the one thing to do with the rest of it." } }, ["brief", "move"])],
     job: `THIS JOB: "Your day so far", written when Steven opens it during the day. A table on screen already shows strain so far, the target window, steps and sessions, so don't read those back.
 The questions to answer: how is today tracking against his usual by this time of day? What is left to reach the strain window and the step goal, and is it realistic from here? Do days that stood like this usually end well for him (days_like_today), and what did this morning's state ask for? Then one concrete thing to do with the rest of the day. If today is simply on track, say so briefly.`, ask: "Write the take on his day so far. Look first, then publish." },
-  evening: { kind: "coach-evening", tools: [T_LIKE, T_RECENT, T_SESSIONS, T_CHECK, PUB({ push_body: P_BODY, move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 100 words: how the day actually went against the plan and his normal, then what tonight needs because of it." } }, ["push_body", "brief", "move"])],
+  evening: { kind: "coach-evening", tools: [T_LIKE, T_RECENT, T_SESSIONS, T_CHECK, T_DAILY, PUB({ push_body: P_BODY, move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 100 words: how the day actually went against the plan and his normal, then what tonight needs because of it." } }, ["push_body", "brief", "move"])],
     job: `THIS JOB: Steven's evening take, written when his bedtime reminder goes out (the push body and the brief it opens). A table on screen shows today's numbers, and the bedtime card shows tonight's bedtime, so don't read them back.
 The questions to answer: how did today actually go against what this morning asked for (the strain window, the goals) and against his normal day? What does tonight need because of it: is there anything about today (a late or hard session, a short night behind him, a very quiet day) that his own history says changes tonight's sleep or tomorrow morning? Test that with run_check (sleep outcomes are read that night) or days_like_today. Then the one thing to do tonight. Never tell him off for what he didn't do; credit what he did.
 The push title is written by Ember (it carries the bedtime); you write only the body.`, ask: "Write this evening's push body and brief. Look first, then publish." },
-  workout: { kind: "coach-workout", tools: [T_SESSIONS, T_LIKE, T_RECENT, T_CHECK, PUB({ push_body: P_BODY, move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 100 words: what stood out about this session against others of its kind and what it tends to cost him, then what the rest of today and tonight should look like." } }, ["push_body", "brief", "move"])],
+  workout: { kind: "coach-workout", tools: [T_SESSIONS, T_LIKE, T_RECENT, T_CHECK, T_DAILY, PUB({ push_body: P_BODY, move: P_MOVE, brief: { type: "string", description: "Two short paragraphs, at most 100 words: what stood out about this session against others of its kind and what it tends to cost him, then what the rest of today and tonight should look like." } }, ["push_body", "brief", "move"])],
     job: `THIS JOB: Steven's after-workout push body and brief, written when a session lands. THE SESSION is in HIS DATA; a table on screen shows its strain, duration, heart rate and zones against his last few, so don't read them back.
 The questions to answer: what was different about this session against others of its kind (session_history: timing, time in zones 4–5, length, strain), and what did sessions like it cost him the next morning? Where does it leave today against the strain window, and what do the rest of today and tonight need? If it was an ordinary session, say so briefly. For strength sessions heart-rate strain under-reads the work; say so only if it matters.
 The push title is written by Ember; you write only the body.`, ask: "Write the after-workout push body and brief. Look first, then publish." },
@@ -132,10 +133,11 @@ function lookTool(ctx, name, input = {}) {
   if (name === "recent_days") return recentDays(M, Math.max(3, Math.min(21, input.days || 10)), i);
   if (name === "session_history") return sessionHistory(M, i, input);
   if (name === "run_check") { const c = runCheck(M, input, { upto: i }); ctx.checks.push(c); guard(ctx.checks, ctx.libTests); return c; }
+  if (name === "daily_data") return dailyData(M, i, input, ctx.inputs || {});
   if (name === "days_like_today") return daysLike(M, i, ctx.nowMin ?? 1439, { session: typeof input.session === "boolean" ? input.session : null });
   return "unknown tool";
 }
-const LOOKS = ["recent_days", "session_history", "run_check", "days_like_today"];
+const LOOKS = ["recent_days", "session_history", "run_check", "days_like_today", "daily_data"];
 const patternsOf = (PAT) => (PAT?.findings || []).map((f) => ({ pattern: f.text, also: f.also || "", note: f.note || "", basedOn: f.n }));
 const bedOf = (M, i) => { try { return hm(planner({ ...M, days: M.days.slice(0, i + 1), today: M.days[i] }).bedtime); } catch { return null; } };
 
@@ -157,7 +159,7 @@ export function hisData(surface, { M, PAT, i, x = {} }) {
 // Run the tool loop for one surface. Returns { take, checks, calls, usd } or { fail }.
 export async function coachLoop(env, store, { surface = "morning", M, PAT, journal = {}, memory = [], earlier = [], i = M.days.length - 1, x = {}, fetch, now = Date.now(), deadline = COACH.deadline }) {
   const SF = SURFACES[surface], morning = surface === "morning", start = Date.now(), seen = [];
-  const S = morning ? stories(M, PAT, { i, journal }) : null, ctx = { M, i, nowMin: x.nowMin, checks: [], libTests: PAT?.tests || 0 }, checks = ctx.checks;
+  const S = morning ? stories(M, PAT, { i, journal }) : null, ctx = { M, i, nowMin: x.nowMin, checks: [], libTests: PAT?.tests || 0, inputs: { journal } }, checks = ctx.checks;
   const his = JSON.stringify(hisData(surface, { M, PAT, i, x }));
   let calls = 0, usd = 0, looked = false, retried = false;
   const run = (name, input = {}) => {
@@ -270,17 +272,18 @@ export async function takesToday(env, date) {
 }
 // ---------- the chat, with the run-a-check tool (v13.2; requirements: "code computes, the AI explains") ----------
 const T_DRAFT = { name: "draft_plan", description: "When he asks for a plan, or for help working towards a goal over the coming weeks (e.g. 'a plan to raise my VO2 max', 'help me sleep more', 'get me lifting twice a week'), call this with the goal in his words. Ember drafts habit pieces from its plan catalogue and shows them to him as a card he can start, edit or set aside. Nothing is saved unless he starts it. Call it at most once.", input_schema: { type: "object", properties: { goal: { type: "string" } }, required: ["goal"] } };
-const CHAT_TOOLS = [T_RECENT, T_SESSIONS, T_CHECK, T_LIKE, T_DRAFT];
-export async function chatCoach(env, store, { messages = [], facts = "", context = "", fetch, now = Date.now(), deadline = 28000, model = null }) {
+const CHAT_TOOLS = [T_DAILY, T_SQL, T_RECENT, T_SESSIONS, T_CHECK, T_LIKE, T_DRAFT];
+export async function chatCoach(env, store, { messages = [], facts = "", context = "", fetch, now = Date.now(), deadline = 40000, model = null }) {
   const st = await aiStatus(env, store, now);
   if (!st.active) return chat(env, store, { messages, facts, context, fetch, now });
   const msgs = messages.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string").slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return { off: "bad", text: "Ask a question first." };
   let mdl; try { mdl = model || (await modelFor(env)); } catch { return chat(env, store, { messages, facts, context, fetch, now }); }
-  const { M, PAT, journal = {}, inputs = {} } = mdl, i = M.days.length - 1, ctx = { M, i, nowMin: LDN(now).min, checks: [], libTests: PAT?.tests || 0 }, seen = [], start = Date.now();
+  const { M, PAT, journal = {}, inputs = {} } = mdl, i = M.days.length - 1, ctx = { M, i, nowMin: LDN(now).min, checks: [], libTests: PAT?.tests || 0, inputs }, seen = [], start = Date.now();
   const told = await takesToday(env, M.days[i].date).catch(() => []);
   const sys = `${SYSTEM_INSIGHT}\nIn this chat you answer his questions about his data, in plain prose, in at most 130 words. Add wider knowledge and what it means later, not a read-back of FACTS.
-Tools: you can look at his history (recent_days, session_history, days_like_today) and ask Ember's code for a comparison it doesn't have (run_check, e.g. padel after 20:00 against that night's sleep). Use them when the question is about his history or asks "does X affect Y for me"; answer directly when it doesn't need them. At most four tool calls. A question about "my activities" or "my sessions" covers every sport: call session_history without an activity unless he names one. Never tell him you "can only" do something these tools can do; when his data runs out, say the date it starts (historyStartsOn).
+Data access: you can see ALL of his data, not a subset. daily_data gives any daily figure Ember stores or works out (incl. each day's own strain target window and whether the day landed below, in or over it) over all the history Ember holds, listed or counted by week, month, year or all time, with filters; query_data runs a read-only SQL SELECT over the stored tables for anything else (raw Garmin fields, sessions before the history start, lifting sets). session_history ranks sessions, run_check tests "does X affect Y for me", days_like_today compares today with similar days, recent_days is a quick look at the last few days. Use them whenever the question touches his history; answer directly when it doesn't. At most five tool calls. A question about "my activities" or "my sessions" covers every sport.
+Before you ever say you "can't", "don't have" or "only have" something: look with daily_data or query_data first. Only say data is missing when a tool shows it is, and then say plainly what exists and from when (historyStartsOn, firstDayWithData, or the dates a query returns). Some data genuinely runs out: Garmin only serves all-day heart rate for its last few months, and Ember's daily history starts on historyStartsOn. Count with the tools (counts and percentages come back ready to quote); don't count by hand.
 Evidence: say "on your data" only for a pattern in PATTERNS or a run_check whose verdict starts with "finding"; a "not clear" result is "no clear effect on your data so far", and "too few days" means say so. Give the count of days behind any comparison. Never present a days_like_today description as a cause.
 Readiness: ${READY_BANDS} Never call a yellow morning low.
 Numbers about him only from FACTS, PATTERNS or a tool result, exactly as given; general research figures are fine in their own sentence without "you", attributed to the research.
@@ -291,12 +294,12 @@ What the coach told him today: TOLD TODAY below is what Ember's coach (that is y
 
 PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${facts.slice(0, 6000)}\nPATTERNS (Ember's library, through the fluke guard):\n${JSON.stringify(patternsOf(PAT)).slice(0, 8000)}\nTOLD TODAY:\n${JSON.stringify(told.length ? told : "nothing yet today").slice(0, 4000)}\nPLAN:\n${(() => { try { return JSON.stringify(planSummary(inputs.plan || {}, planCtx(M, journal, inputs.jconf?.me?.custom || [])) || "no plan running"); } catch { return "no plan running"; } })()}`;
   let calls = 0;
-  for (let turn = 0; turn < 5; turn++) {
+  for (let turn = 0; turn < 6; turn++) {
     const left = deadline - (Date.now() - start); if (left < 3000) break;
     const r = await call(env, store, { kind: "chat", model: MODELS.day, system: sys, messages: msgs, tools: CHAT_TOOLS, maxTokens: 2000, effort: "low", timeout: left, fetch, now });
     calls++; if (r.fail) return { off: r.fail, text: r.fail === "budget" ? "Chat is paused: this month's AI budget is used up." : "The coach couldn't answer just now. Try again in a minute." };
     const uses = (r.r.content || []).filter((b) => b.type === "tool_use");
-    if (!uses.length || turn === 4) {
+    if (!uses.length || turn === 5) {
       if (!r.text) break;
       if (MEDICAL.test(r.text)) return { text: "That sounds like a question for your GP rather than a coach. Ember can show you the numbers, but it can't diagnose.", ai: true };
       const chk = checkInsight(r.text, facts + "\n" + sys + "\n" + msgs.filter((m) => typeof m.content === "string").map((m) => m.content).join("\n") + "\n" + seen.join("\n"));
@@ -311,7 +314,7 @@ PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${fa
       return { text: d.fail === "budget" ? "Plan drafting is paused: this month's AI budget is used up. You can still build a plan yourself: Today › Weekly plan." : "I couldn't draft that plan just now. You can build one yourself (Today › Weekly plan), or ask again in a minute.", ai: true, calls: calls + 1 };
     }
     msgs.push({ role: "assistant", content: r.r.content });
-    msgs.push({ role: "user", content: uses.map((b) => { const res = JSON.stringify(turn >= 3 ? "No more tool calls: answer now with what you have." : lookTool(ctx, b.name, b.input)); seen.push(res); return { type: "tool_result", tool_use_id: b.id, content: res.slice(0, 12000) }; }) });
+    msgs.push({ role: "user", content: await Promise.all(uses.map(async (b) => { const res = JSON.stringify(turn >= 4 ? "No more tool calls: answer now with what you have." : b.name === "query_data" ? await queryData(env, b.input) : lookTool(ctx, b.name, b.input)); seen.push(res); return { type: "tool_result", tool_use_id: b.id, content: res.slice(0, 12000) }; })) });
   }
   return { off: "late", text: "The coach couldn't answer just now. Try again in a minute." };
 }

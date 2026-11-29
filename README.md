@@ -763,3 +763,19 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   and stopped at 180 days; it now covers every sport unless one is named, defaults to a year (0 = all stored, from 1 Jan
   2025), and returns counts, today's rank by strain and where history starts. The chat prompt says "my activities" means
   every sport and never "can only". Details in `docs/handovers/HANDOVER-r80.md`.
+- 2026-11-29 (round 81, **v18.13: the coach sees all of his data**, Steven 09:09 "can we just get the ai access to the data
+  rather than some weird subset?"). Instead of more special-purpose tools, the coach has two general read-only ones
+  (`src/data.js`). **`daily_data`**: any of ~60 daily figures Ember stores or works out (readiness, HRV, resting HR, sleep
+  stages and timing, strain, each day's own target window `targetLo/targetHi` and whether the day landed `below/in/over`
+  it, load, steps, zones, sessions and sports, stress, Body Battery, weight, VO2 max, journal tags, RPE), any date range
+  over all loaded history, listed or grouped by week / month / year / all with counts and % for words and mean / min / max
+  for numbers, plus `where` filters. It says where a figure starts and why (`dataStarts`: day strain needs Garmin's
+  all-day HR, which runs from 1 Jul 2026 with one stray December day). **`query_data`** (chat only): one SQLite SELECT
+  over `day, act, intraday, act_stream, input, pattern`, wrapped in `LIMIT 201`, results capped at 12,000 characters;
+  refused: anything but SELECT/WITH, `;`, write keywords, `meta` (holds the Garmin login), push, AI and log tables,
+  `sqlite_*`, pragmas. It reaches the 13 pre-2025 sessions, which `readAll` (HISTORY_START 2025-01-01) still doesn't load
+  into the model (there are no day rows before 2025 to hang them on). `daily_data` is on every coach surface; the chat
+  prompt says to look with the tools before ever saying "can't / only have", and to name the date data starts when it
+  genuinely runs out. Chat: up to 5 tool rounds, 40 s. Numbers the tools return pass the "not from your data" check.
+  Cost: ~2,500 more input tokens per AI call (tool definitions), cached within a question. Details in
+  `docs/handovers/HANDOVER-r81.md`.

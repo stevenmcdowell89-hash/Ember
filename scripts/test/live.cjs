@@ -10,7 +10,9 @@ const U = process.env.U || "https://ember.steven-mcdowell-89.workers.dev", K = p
     const t = await pg.evaluate(() => ({ build: document.querySelector(".build")?.textContent, tgt: document.querySelector(".target .t-num")?.textContent, ov: document.documentElement.scrollWidth - innerWidth, chip: document.querySelector("#srcChip")?.textContent }));
     console.log(vn, JSON.stringify(t));
     await pg.screenshot({ path: `${OUT}/${vn}-today.png` });
-    if (vn === "phone") { await pg.goto(U + "/#act/25005934103"); await pg.waitForTimeout(9000); await pg.locator("[data-map]").scrollIntoViewIfNeeded(); await pg.waitForTimeout(1500); await pg.screenshot({ path: `${OUT}/phone-map.png` }); console.log("map canvas:", await pg.evaluate(() => !!document.querySelector(".map canvas"))); }
+    // sample mode (K unset or "sample", r81): no real session to open, so open the coach sheet instead (no AI call is made)
+    if (!K || K === "sample") { const c = pg.locator("#askBtn:visible, #hchip:visible").first(); if (await c.count()) { await c.click().catch(() => {}); await pg.waitForTimeout(1500); await pg.screenshot({ path: `${OUT}/${vn}-coach.png` }); console.log(vn, "coach sheet ov", await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth)); } }
+    else if (vn === "phone") { await pg.goto(U + "/#act/25005934103"); await pg.waitForTimeout(9000); await pg.locator("[data-map]").scrollIntoViewIfNeeded(); await pg.waitForTimeout(1500); await pg.screenshot({ path: `${OUT}/phone-map.png` }); console.log("map canvas:", await pg.evaluate(() => !!document.querySelector(".map canvas"))); }
     await ctx.close();
   }
   console.log(errs.join("\n") || "no page errors"); await b.close();

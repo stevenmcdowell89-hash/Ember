@@ -86,10 +86,23 @@ const now = fromLondon(M.today.date, 14 * 60 + 10), model = { M, PAT, journal: {
   const f = mock((n, body) => { if (n === 1) return res(use("run_check", { when: { minStrain: 12 }, outcome: "readiness" })); const c = JSON.parse(body.messages.at(-1).content[0].content); return res(msg([{ type: "text", text: `After your bigger days your readiness averages ${c.averageWith} against ${c.averageWithout} otherwise, over ${c.daysWith} days.` }], "end_turn")); });
   const r = await chatCoach(e, s, { messages: [{ role: "user", content: "Do big days cost me the next morning?" }], facts: "Readiness 68", fetch: f, model });
   ok(r.ai && r.checks.length === 1 && /^(finding|not clear)/.test(r.checks[0].verdict) && r.unchecked == null && r.calls === 2, "chat: asks Ember's code for a comparison, then explains it; numbers from the check pass the guard");
-  ok(f.calls[0].tools.map((t) => t.name).join() === "recent_days,session_history,run_check,days_like_today,draft_plan" && /PATTERNS/.test(f.calls[0].system[0].text), "chat: the look tools, run_check and draft_plan (v14.3) are offered (no publish), with his patterns");
+  ok(f.calls[0].tools.map((t) => t.name).join() === "daily_data,query_data,recent_days,session_history,run_check,days_like_today,draft_plan" && /PATTERNS/.test(f.calls[0].system[0].text), "chat: the look tools, run_check and draft_plan (v14.3) are offered (no publish), with his patterns; v18.13: daily_data and query_data first");
   const f2 = mock(() => res(msg([{ type: "text", text: "Your readiness will be 97 tomorrow." }], "end_turn"))); const r2 = await chatCoach(e, memStore(), { messages: [{ role: "user", content: "Tomorrow?" }], facts: "Readiness 68", fetch: f2, model });
   ok(r2.unchecked?.includes("97"), "chat: a figure from nowhere is still flagged");
   const r3 = await chatCoach({ DB: fakeDB() }, { ...memStore(), async cfg() { return { on: true }; } }, { messages: [{ role: "user", content: "Hi" }], model }); ok(r3.off === "no key" && /needs AI/.test(r3.text), "chat without AI says so plainly"); }
+// ---------- v18.13: the coach sees all of his data (daily_data, query_data) ----------
+{ const e = { DB: fakeDB(), ANTHROPIC_API_KEY: "sk-test-placeholder" }, s = memStore();
+  const f = mock((n, body) => { if (n === 1) return res(use("daily_data", { metrics: ["targetResult"], group: "all" })); const c = JSON.parse(body.messages.at(-1).content[0].content), t = c.overall.targetResult.counts.in;
+    return res(msg([{ type: "text", text: `Since ${c.firstDayWithData.targetResult} you landed in your target window on ${t.days} of ${c.overall.targetResult.daysWithData} days (${t.pct}%).` }], "end_turn")); });
+  const r = await chatCoach(e, s, { messages: [{ role: "user", content: "How often have I hit my strain target window, all time?" }], facts: "Readiness 68", fetch: f, model });
+  ok(r.ai && r.unchecked == null && /\d+ of \d+ days \(\d+%\)/.test(r.text), "chat: an all-time target-window count comes from daily_data and passes the 'not from your data' check: " + r.text);
+  ok(/Before you ever say you "can't"/.test(f.calls[0].system[0].text) && /all-day heart rate/.test(f.calls[0].system[0].text), "chat prompt: look before saying can't; says plainly where Garmin's data runs out");
+  let ran = null; const e2 = { ...e, DB: { ...e.DB, prepare: (sql) => (/^SELECT \* FROM \(/.test(sql) ? { all: async () => { ran = sql; return { results: [{ yr: "2024", n: 13 }] }; } } : e.DB.prepare(sql)) } };
+  const f2 = mock((n, body) => n === 1 ? res(use("query_data", { sql: "SELECT substr(start_local,1,4) yr, count(*) n FROM act GROUP BY yr" })) : n === 2 ? res(use("query_data", { sql: "SELECT value FROM meta WHERE key='token'" }, "q2")) : res(msg([{ type: "text", text: "You have 13 sessions from 2024 stored." }], "end_turn")));
+  const r2 = await chatCoach(e2, memStore(), { messages: [{ role: "user", content: "Sessions before 2025?" }], facts: "", fetch: f2, model });
+  const res2 = JSON.parse(f2.calls[1].messages.at(-1).content[0].content), res3 = JSON.parse(f2.calls[2].messages.at(-1).content[0].content);
+  ok(/LIMIT 201$/.test(ran) && res2.result[0].n === 13 && r2.unchecked == null, "chat: query_data runs one capped SELECT and its numbers pass the check");
+  ok(/not allowed/.test(res3.error), "chat: query_data refuses the meta table (Garmin login) and anything but SELECT"); }
 
 // ---------- replay (dry run) of a day, an evening and a session ----------
 { const e = { DB: fakeDB(), ANTHROPIC_API_KEY: "sk-test-placeholder" }, modelAt = () => { const { M: P, PAT: PP } = fresh(); return { M: P, PAT: PP, journal: {} }; }, date = M.today.date;
