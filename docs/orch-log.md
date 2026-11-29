@@ -454,3 +454,4 @@ One line per poll (London time). Newest at the bottom.
 - 29 Nov 21:39 UTC · quiet since v18.14 hand-back; next 21:59 (trig_01MfugfNrF74yEY5ucMym1wT).
 - 29 Nov 21:59 UTC · quiet; next 22:19 (trig_01QSp2osm9NZZf2BephofyBP).
 - 29 Nov 22:19 UTC · quiet; next 22:39 (trig_019eSymi9tgJptPHQyZUyeNk).
+- 29 Nov 22:39 UTC · Steven 22:35 on 6j5vC6VPHVV4GJwg: guard should prefix 'The following is not medical advice' instead of swapping → In progress, r81 briefed as v18.15. Next 22:59 (trig_013ZHaaSjXoo5AbuY917oyg2).

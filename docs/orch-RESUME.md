@@ -26,6 +26,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 10:18: v18.13 live (8d48c16d), my real-data check passed 10:17. r81 handed back 10:17 → task 6j5vC6VPHVV4GJwg Needs me C_Test (test: re-ask "all time" question, expect 14/153 from 1 Jul 2026). HANDOVER-r81.md. r81 stopped: $4.44, 23% ctx, reusable. **Running workers: none.** Status edited 10:18. 10:29-19:47 polls quiet. 90-min gaps now. Pending wake trig_016NgEX54guRe2a9jd9qR6ya 21:17 UTC.
 - Me ~25% context; hand over at ~60-65%.
 - 21:22: **v18.14 live** (build 2026-11-29 21:20, hd-v18.14): GP word-filter false positive fixed; r81 handed back 21:23 → 6j5vC6VPHVV4GJwg Needs me C_Test (re-ask strain-target question; ~14/153 in window, 101 below, 38 over). r81 $8.44, 32% ctx, reusable. **Running workers: none.** 21:39-22:19 polls quiet. Pending wake trig_019eSymi9tgJptPHQyZUyeNk 22:39 UTC; 20 min until midnight, then 07:05 30 Nov. Me ~44% ctx.
+- 22:39: **Steven 22:35** on 6j5vC6VPHVV4GJwg (not completed): when the medical guard fires, prefix "The following is not medical advice." and let the answer through (no GP swap/cut). Task → In progress, pick-up 6j63Q7c3c58hVCq8. **Running workers: r81 → v18.15**; it has no key: I run live.cjs when it says live, then it hands back (Needs me C_Test). Pending wake trig_013ZHaaSjXoo5AbuY917oyg2 22:59 UTC (20 min while worker runs; none 00:00-07:00). Me ~46% ctx.
 
 ## HANDOVER 28 Nov 2026 17:58 UTC (session_01Rng7AFzRJvAieDQam51AMZ, depth 0, at 66% context, measured $24.09; START HERE)
 
