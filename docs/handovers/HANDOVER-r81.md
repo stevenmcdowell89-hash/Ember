@@ -113,3 +113,6 @@ guardrails are still in place".
   answer with the prefix and a logged word), ai.mjs and coachai.mjs updated from "rejected" to "kept with prefix". All pass.
 - Deployed version 9f420497-8e38-4588-86f5-a89e8be4b418; curl: stamp and hd-v18.15; live.cjs sample 412/800/1280: no
   page errors, overflow 0.
+- Orchestrator's real-data live.cjs (22:44): stamp right at 412/800/1280, no page errors, overflow 0.
+- 22:43 hand-back comment on 6j5vC6VPHVV4GJwg (what changed incl. the push "Not medical advice." variant, his re-ask test,
+  footer, links, cost, weak points). Moved to Needs me with C_Test.
