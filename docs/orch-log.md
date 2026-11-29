@@ -450,3 +450,4 @@ One line per poll (London time). Newest at the bottom.
 - 29 Nov 19:47 UTC · quiet; next 21:17 (trig_016NgEX54guRe2a9jd9qR6ya).
 - 29 Nov 21:18 UTC · Steven 20:15 "??": coach GP-deflection false positive on strain-target question → r81 fixing as v18.14; task In progress. Next 21:38.
 - 29 Nov 21:22 UTC · v18.14 live (0b3e3416; medical word-filter no longer swaps data answers; "dose"/"depress" removed). Real-data check by me passed. r81 told to hand back.
+- 29 Nov 21:23 UTC · r81 handed back v18.14 (Needs me C_Test), $8.44 total; Status edited. Next 21:38.
