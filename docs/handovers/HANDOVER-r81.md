@@ -92,3 +92,6 @@ many below and how many above" and got "That sounds like a question for your GP 
   strain 12.2 against 9.6–11.6, hence 101/38 instead of the morning's 102/37.)
 - Deployed version 0b3e3416-daf8-4128-b538-3f91acf6b696; curl: stamp and hd-v18.14; live.cjs sample 412/800/1280: no
   page errors, overflow 0.
+- Orchestrator's real-data live.cjs (21:22): stamp right at 412/800/1280, no page errors, overflow 0, map present.
+- 21:22 hand-back comment on 6j5vC6VPHVV4GJwg (what tripped it, what changed, re-ask test with 14/101/38 of 153, footer,
+  links, cost, weak point). Moved to Needs me with C_Test.
