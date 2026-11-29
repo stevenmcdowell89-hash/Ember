@@ -458,3 +458,4 @@ One line per poll (London time). Newest at the bottom.
 - 29 Nov 22:44 UTC · v18.15 live (9f420497, build 22:41); my real-data check passed; r81 told to hand back.
 - 29 Nov 22:45 UTC · r81 handed back v18.15 (Needs me C_Test), r81 $12.97 total, 41% ctx; Status edited. Next 22:59 (trig_013ZHaaSjXoo5AbuY917oyg2).
 - 29 Nov 22:59 UTC · quiet; next 23:19 (trig_019YYJVJzyFJoVoRFSgCL9jf).
+- 29 Nov 23:19 UTC · quiet; next 23:39 (trig_01REtUg68LapxZED4R1jxq7x).
