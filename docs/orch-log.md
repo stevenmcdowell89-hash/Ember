@@ -437,3 +437,4 @@ One line per poll (London time). Newest at the bottom.
 - 29 Nov 10:08 UTC · Steven passed coach history fix (08:54); new task "Another ai limitation" (give coach access to all data) → fresh worker r81 session_01Rng7AHStZZKagNVdLHUuDT as v18.13. Next 10:28.
 - 29 Nov 10:17 UTC · v18.13 live (8d48c16d; coach daily_data + query_data read-only tools). Real-data check by me passed. r81 told to hand back.
 - 29 Nov 10:18 UTC · r81 handed back v18.13 coach data access (Needs me C_Test), $4.44; Status edited. Next 10:28.
+- 29 Nov 10:29 UTC · quiet since v18.13 hand-back; next 10:49 (trig_01QEH6iLrhqqW4neJhvVCZEg).
