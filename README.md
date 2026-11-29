@@ -779,3 +779,7 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   genuinely runs out. Chat: up to 5 tool rounds, 40 s. Numbers the tools return pass the "not from your data" check.
   Cost: ~2,500 more input tokens per AI call (tool definitions), cached within a question. Details in
   `docs/handovers/HANDOVER-r81.md`.
+  v18.14 (Steven 20:15 "??"): the chat's "question for your GP" line false-fired on his strain-target question because
+  the medical word list (`MEDICAL`, src/ai.js) ran over the coach's answer and held training words ("dose", "depressed").
+  Those words are out; the chat now uses `medicalGuard`: GP line only for a health question (`MEDICAL_Q`), otherwise only
+  a sentence naming a condition is cut. Trips are logged as `medical wording: <word>`.

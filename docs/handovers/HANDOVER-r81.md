@@ -69,3 +69,26 @@ they were hand-picked views (`recent_days` ≤ 21 days, `session_history`, `run_
 - Screenshots page: https://claude.ai/artifact/PNYRDrdsqvVfmKywUiy1cp
 - 10:17 comment on 6j5vC6VPHVV4GJwg: what changed, his test question and expected answer (14 of 153, 9 %, from 1 Jul 2026,
   Garmin's all-day HR limit), footer, links, cost before/after, weak points. Moved to Needs me with C_Test.
+
+## Fix round: v18.14 · build 2026-11-29 21:20 (cache hd-v18.14)
+Steven 20:15 "??": on the Lifestyle week page he asked "How many times in past year have I landed in my strain target? How
+many below and how many above" and got "That sounds like a question for your GP rather than a coach…".
+- **What tripped it:** not his question and not the page. ai_log shows two chat calls at 20:12 (8.6k in / 103 out = a tool
+  call, then 9.0k in / 239 out = the answer), so the coach did look at the data. The chat then ran `MEDICAL` (a word list,
+  src/ai.js) over the coach's ANSWER and swapped any match for the GP line. The answer text isn't stored, so the exact
+  word can't be named; the list held everyday training words, `dose` ("training dose") and `depress\w*` ("depressed
+  HRV"), the likely culprits. The rejection wasn't logged either.
+- **Changed:** `MEDICAL` drops `dose` and `depress\w*` (keeps depression, depressive, antidepressant, dosage, medication,
+  medicine). New `medicalGuard(question, answer)` for the chat (`chatCoach` and the fallback `chat`): the GP line only when
+  his QUESTION is about health (`MEDICAL_Q`: symptoms, conditions, pain, medication, supplements, doctor/GP, "should I be
+  worried"…; "dose of training" excluded). For a data question, only a sentence naming a condition is cut and the rest
+  of the answer stands; GP line only if nothing is left. Every trip now logs `medical wording: <word>` in ai_log
+  (status rejected or trimmed). Push coaches, page texts and plan drafts keep using `MEDICAL` as before (narrower now).
+- **Tests:** coachday.mjs +11: his exact wording through chatCoach with an answer containing "training dose" and
+  "depressed HRV" → data answer, numbers pass; 4 near variants keep their answer; 4 real health questions (apnoea,
+  melatonin dose, infection, depression) still get the GP line; the log names the word. All suites pass.
+- **Real data, tool path (read-only, 21:20):** daily_data {targetResult, days 365, group all}: 153 days with a result,
+  in 14 (9 %), below 101 (66 %), over 38 (25 %); runs from 2026-07-01. (Today, 29 Nov, moved from below to over at
+  strain 12.2 against 9.6–11.6, hence 101/38 instead of the morning's 102/37.)
+- Deployed version 0b3e3416-daf8-4128-b538-3f91acf6b696; curl: stamp and hd-v18.14; live.cjs sample 412/800/1280: no
+  page errors, overflow 0.

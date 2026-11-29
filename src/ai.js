@@ -52,7 +52,22 @@ export function checkInsight(text, allowedText) {
 }
 
 // Coaching, not diagnosis: anything that names a condition or treatment goes back to the code version
-export const MEDICAL = /\b(diagnos\w*|disease|disorder|infection|covid|influenza|virus|apnoea|apnea|insomnia|arrhythmia|afib|atrial|depress\w*|anxiety disorder|medication|prescri\w*|dose|supplement dose)\b/i;
+// v18.14 (Steven 29 Nov 20:15 "??"): "dose" and "depress…" went: they are everyday training words ("training dose",
+// "depressed HRV") and a data answer about his strain target was swapped for the GP line. Depression, dosage and
+// medication stay.
+export const MEDICAL = /\b(diagnos\w*|disease|disorder|infection|covid|influenza|virus|apnoea|apnea|insomnia|arrhythmia|afib|atrial|depression|depressive|antidepressant\w*|anxiety disorder|medication|medicine|prescri\w*|dosage|supplement dose)\b/i;
+// A question that is itself about health rather than his numbers: symptoms, conditions, treatment, "should I see a doctor".
+export const MEDICAL_Q = /\b(diagnos\w*|disease|disorder|infection|covid|flu|influenza|virus|apnoea|apnea|insomnia|arrhythmia|afib|atrial|palpitation\w*|chest pain|pain|symptom\w*|sick|ill|illness|condition|depress(ed|ion|ive)?|anxiety|medication|medicine|meds|pill\w*|prescri\w*|dose(?! of (?:training|exercise|cardio|strain|zone|work|running|padel))|dosage|supplement\w*|doctor|gp|blood pressure|cholesterol|diabet\w*|heart attack|stroke|cancer|is it normal|should i be worried|worried)\b/i;
+export const GP_LINE = "That sounds like a question for your GP rather than a coach. Ember can show you the numbers, but it can't diagnose.";
+// The chat's guard. A health question whose answer names a condition or treatment gets the GP line. A data question
+// (his targets, training, sleep, numbers) keeps its answer: only a sentence that names a condition is cut, and the GP
+// line comes only if nothing is left. Returns { text, cut, word } or { gp: true, word }.
+export function medicalGuard(question, answer) {
+  const m = String(answer || "").match(MEDICAL); if (!m) return { text: answer };
+  if (MEDICAL_Q.test(String(question || ""))) return { gp: true, word: m[0] };
+  const paras = String(answer).split(/\n+/).map((p) => p.split(/(?<=[.!?])\s+/).filter((x) => x.trim() && !MEDICAL.test(x)).join(" ")).filter((p) => p.trim());
+  return paras.length ? { text: paras.join("\n\n").trim(), cut: true, word: m[0] } : { gp: true, word: m[0] };
+}
 
 const SYSTEM = `You are the coach inside Ember, Steven's personal health and training app (Garmin data). You re-word short texts that Ember's own code has already written from his data.
 Rules:
@@ -199,8 +214,10 @@ export async function chat(env, store, { messages = [], facts = "", context = ""
   const r = await call(env, store, { kind: "chat", model: MODELS.day, system: sys, messages: msgs, maxTokens: 2000, effort: "low", timeout, fetch, now });
   if (r.fail) return { off: r.fail, text: r.fail === "budget" ? "Chat is paused: this month's AI budget is used up." : "The coach couldn't answer just now. Try again in a minute." };
   const chk = checkInsight(r.text, facts + "\n" + msgs.map((m) => m.content).join("\n"));
-  if (MEDICAL.test(r.text)) return { text: "That sounds like a question for your GP rather than a coach. Ember can show you the numbers, but it can't diagnose.", ai: true };
-  return { text: r.text, ai: true, unchecked: chk.ok ? null : chk.bad };
+  const g = medicalGuard(msgs[msgs.length - 1].content, r.text);
+  if (g.word) await store.log({ at: now || Date.now(), month: month(now), kind: "chat", status: g.gp ? "rejected" : "trimmed", detail: "medical wording: " + g.word });
+  if (g.gp) return { text: GP_LINE, ai: true };
+  return { text: g.text, ai: true, unchecked: chk.ok ? null : chk.bad };
 }
 
 // A one-line push body worded by AI, if available within 3 s; otherwise the code's own body goes out unchanged.

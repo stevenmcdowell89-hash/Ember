@@ -10,7 +10,7 @@ import { runPatterns } from "../public/patterns.js";
 import { stories, recentDays, runCheck, guard, dayFacts, weekday, hm, soFar, daysLike, asOf, libBehaviours, READY_BANDS, readyBand } from "../public/story.js";
 import { logChecks } from "./library.js";
 import { readAll } from "./sync.js";
-import { call, chat, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, aiStatus, month } from "./ai.js";
+import { call, chat, MODELS, SYSTEM_INSIGHT, checkInsight, MEDICAL, medicalGuard, GP_LINE, aiStatus, month } from "./ai.js";
 import { dailyData, queryData, T_DAILY, T_SQL } from "./data.js";
 import { draftPlan, planFactFor, markPlanFact } from "./plans.js";
 import { planCtx, planSummary } from "../public/plan.js";
@@ -301,7 +301,11 @@ PAGE: ${context.slice(0, 300)}\nFACTS (his real numbers, already checked):\n${fa
     const uses = (r.r.content || []).filter((b) => b.type === "tool_use");
     if (!uses.length || turn === 5) {
       if (!r.text) break;
-      if (MEDICAL.test(r.text)) return { text: "That sounds like a question for your GP rather than a coach. Ember can show you the numbers, but it can't diagnose.", ai: true };
+      // v18.14: a data question keeps its answer (a sentence naming a condition is cut); the GP line is for health questions
+      const g = medicalGuard(msgs.filter((m) => m.role === "user" && typeof m.content === "string").at(-1)?.content, r.text);
+      if (g.word) await store.log({ at: now, month: month(now), kind: "chat", status: g.gp ? "rejected" : "trimmed", detail: "medical wording: " + g.word });
+      if (g.gp) return { text: GP_LINE, ai: true };
+      r.text = g.text;
       const chk = checkInsight(r.text, facts + "\n" + sys + "\n" + msgs.filter((m) => typeof m.content === "string").map((m) => m.content).join("\n") + "\n" + seen.join("\n"));
       await logChecks(env, "chat", M.days[i].date, ctx.checks, now);
       return { text: r.text, ai: true, unchecked: chk.ok ? null : chk.bad, calls, checks: ctx.checks.map((c) => ({ when: c.when, outcome: c.outcome, daysWith: c.daysWith, difference: c.difference ?? null, verdict: c.verdict })) };
