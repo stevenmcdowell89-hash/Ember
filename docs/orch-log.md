@@ -435,3 +435,4 @@ One line per poll (London time). Newest at the bottom.
 - 29 Nov 07:06 UTC · quiet overnight; 90-min gaps, next 08:36 (trig_01JmGAHyMzBwLFeg4B2ytjnr).
 - 29 Nov 08:36 UTC · quiet; next 10:06 (trig_01TxQkadoyTGnBBxwrPKz3nY).
 - 29 Nov 10:08 UTC · Steven passed coach history fix (08:54); new task "Another ai limitation" (give coach access to all data) → fresh worker r81 session_01Rng7AHStZZKagNVdLHUuDT as v18.13. Next 10:28.
+- 29 Nov 10:17 UTC · v18.13 live (8d48c16d; coach daily_data + query_data read-only tools). Real-data check by me passed. r81 told to hand back.
