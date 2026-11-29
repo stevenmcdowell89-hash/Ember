@@ -441,3 +441,4 @@ One line per poll (London time). Newest at the bottom.
 - 29 Nov 10:50 UTC · quiet; next 11:10 (trig_018zLedJEm89Y9DFrYFerXNF).
 - 29 Nov 11:11 UTC · quiet; next 11:31 (trig_01HvGKNHbZcZSJrhKuMvFALC).
 - 29 Nov 11:31 UTC · quiet; next 11:51 (trig_01Pv8An9Gu3wh6HboNNVvqdp).
+- 29 Nov 11:52 UTC · quiet; next 12:12 (trig_01981AVNRvLnwktecK1eKGNs), then 90-min gaps.
