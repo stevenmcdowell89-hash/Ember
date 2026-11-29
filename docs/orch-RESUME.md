@@ -23,7 +23,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox idle (47%, $17.25), reusable for small fixes.
 - **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg. Edited 10:08.
 - **Pending wake trig_01G3sf17gk2n9SvqqWPd57C1 10:28 UTC** (20 min while a worker runs).
-- 10:18: v18.13 live (8d48c16d), my real-data check passed 10:17. r81 handed back 10:17 → task 6j5vC6VPHVV4GJwg Needs me C_Test (test: re-ask "all time" question, expect 14/153 from 1 Jul 2026). HANDOVER-r81.md. r81 stopped: $4.44, 23% ctx, reusable. **Running workers: none.** Status edited 10:18. 10:29-13:44 polls quiet. 90-min gaps now. Pending wake trig_013vtGjq3QREd6gH4RxnSzkb 15:14 UTC.
+- 10:18: v18.13 live (8d48c16d), my real-data check passed 10:17. r81 handed back 10:17 → task 6j5vC6VPHVV4GJwg Needs me C_Test (test: re-ask "all time" question, expect 14/153 from 1 Jul 2026). HANDOVER-r81.md. r81 stopped: $4.44, 23% ctx, reusable. **Running workers: none.** Status edited 10:18. 10:29-15:15 polls quiet. 90-min gaps now. Pending wake trig_016hLbQwUoF2bLuR91pF88Rv 16:45 UTC.
 - Me ~25% context; hand over at ~60-65%.
 
 ## HANDOVER 28 Nov 2026 17:58 UTC (session_01Rng7AFzRJvAieDQam51AMZ, depth 0, at 66% context, measured $24.09; START HERE)
