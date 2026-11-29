@@ -15,6 +15,16 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - 21:59 poll: **new task 6j5mFRMf2FcMRWW8 "Couple weird ai responses"** (Steven 20:28, 2 coach screenshots + 20:29 "Not sure why it couldn't rate other sports originally, then why it only has 180 days?"). → In progress, picked-up comment 6j5mjWFr428Q96Rg. Relayed to r79 session_01Rng7AFUdg5bWPTsnNkMJox (37% ctx) as v18.12: diagnose padel-only first answer + 180-day window, fix in our control. I run the real-data live.cjs when it says live. **Running workers: r79.** Pending wake trig_015zbVo2D1QLLDAceVwmYdn8 22:19 UTC.
 - 22:05: v18.12 live (69806547), my real-data check passed 22:04. r80 (same session as r79) handed back 22:04 → task 6j5mFRMf2FcMRWW8 Needs me C_Test (Steven tests by re-asking the coach; no test chat written to D1). Coach sees activities from 1 Jan 2025 (HISTORY_START); 13 older sessions stored but not loaded (said on task). HANDOVER-r80.md. Worker stopped: $17.25 total, 47% ctx (reusable to ~65%). **Running workers: none.** 22:20-23:42 polls quiet. 29 Nov 07:06, 08:36 polls quiet. Pending wake trig_01TxQkadoyTGnBBxwrPKz3nY 10:06 UTC (90-min gaps); 20 min while hand-back fresh (to ~00:00), none 00:00-07:00 (then 07:05).
 
+## State 29 Nov 2026 10:08 UTC (session_01Rng7AK6r6mxEx93XFDe4yC, depth 1 of 8; latest, START HERE)
+
+- **Live:** v18.12 · build 2026-11-28 22:02 (coach history fix). Steven completed that task 6j5mFRMf2FcMRWW8 at 08:54 with no comment = passed.
+- **New task 6j5vC6VPHVV4GJwg "Another ai limitation"** (Steven 09:09, screenshot: coach couldn't count days in strain target window "all time"; 09:09 "Rather than fixing each of these as I run into them, can we just get the ai access to the data rather than some weird subset?"). → In progress, picked-up comment 6j5vVv6VcxPrQCqg.
+- **Running workers: r81 session_01Rng7AHStZZKagNVdLHUuDT** (fresh, Opus) → v18.13: generic read-only coach data access (daily series incl. target window hit/miss + allow-listed SELECT), all history, prompt "look before saying can't", costs. It has no key: it messages me when live and I run live.cjs with the key (K from Status comment), then tell it to hand back.
+- r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox idle (47%, $17.25), reusable for small fixes.
+- **Status comment 6j37XWqgHchH4Cvg** on 6j37XWMhFmf2Fmpg. Edited 10:08.
+- **Pending wake trig_01G3sf17gk2n9SvqqWPd57C1 10:28 UTC** (20 min while a worker runs).
+- Me ~25% context; hand over at ~60-65%.
+
 ## HANDOVER 28 Nov 2026 17:58 UTC (session_01Rng7AFzRJvAieDQam51AMZ, depth 0, at 66% context, measured $24.09; START HERE)
 
 - **Successor:** session_01Rng7AK6r6mxEx93XFDe4yC (depth 1, started 17:57). Poll from dateFrom 2026-11-28T17:48:00Z.
