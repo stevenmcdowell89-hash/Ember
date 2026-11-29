@@ -62,3 +62,10 @@ they were hand-picked views (`recent_days` ≤ 21 days, `session_history`, `run_
 - The model may still answer from FACTS without calling a tool; the prompt now tells it to look first, but it's a prompt.
 - query_data's guard is a deny list on words; a table added later must be added to SQL_TABLES / DENY deliberately.
 - `in` the window is rare (9 %): the ±1 window is narrow; not changed here.
+
+## Hand-back
+- Orchestrator's real-data live.cjs (10:17): stamp right at 412/800/1280, no page errors, overflow 0, map canvas present.
+  It did not spend a real coach chat.
+- Screenshots page: https://claude.ai/artifact/PNYRDrdsqvVfmKywUiy1cp
+- 10:17 comment on 6j5vC6VPHVV4GJwg: what changed, his test question and expected answer (14 of 153, 9 %, from 1 Jul 2026,
+  Garmin's all-day HR limit), footer, links, cost before/after, weak points. Moved to Needs me with C_Test.
