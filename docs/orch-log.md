@@ -470,3 +470,4 @@ One line per poll (London time). Newest at the bottom.
 - 30 Nov 17:36 UTC · quiet; measured me $99.80, ctx 37% (my ~$44/57% estimates were wrong; corrected on Status). Next 19:05 (trig_01LnpABKXZiavyiVKQ5uN4n3).
 - 30 Nov 19:06 UTC · quiet; measured me $103.34, ctx 39%; one quiet poll = $3.54. Next 20:35 (trig_01LpdZ4ZV7enkgYMKWBF4FXM).
 - 30 Nov 20:36 UTC · Steven completed 6j5vC6VPHVV4GJwg 20:30, no comment = v18.15 passed. Nothing waiting on him. Me $107.07, ctx 41%. Next 20:56 (trig_01AvZtH5wS4HJG19WWDMWEKz).
+- 30 Nov 20:57 UTC · quiet; me $110.98, ctx 43%. Next 21:16 (trig_01EQDDCNgoFG8WumNVDuo5Hh).
