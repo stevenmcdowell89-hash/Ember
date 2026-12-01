@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 1 Dec 2026 14:37 UTC (session_01Rng7AK6r6mxEx93XFDe4yC, depth 1 of 8, at 65% context, measured $147.93; START HERE)
+
+- **Live:** v18.15 · build 2026-11-29 22:41 (cache hd-v18.15). Coach medical filter now prefixes "The following is not medical advice." instead of swapping in the GP line. Steven completed that task (6j5vC6VPHVV4GJwg) 30 Nov 20:30 with no comment = passed.
+- **Open items:** none. Nothing waiting on Steven. No workers running.
+  - r81 session_01Rng7AHStZZKagNVdLHUuDT idle ($12.97, ~41% ctx), reusable for small coach fixes (knows the coach data tools + medical guard).
+  - r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox idle ($17.25, 47% ctx), reusable.
+- **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line; the key is only there, never repeat it elsewhere).
+- **Last poll:** 1 Dec 14:37 UTC (quiet; last Steven activity 30 Nov 20:30). Use dateFrom 2026-12-01T14:27:00Z for your first find-activity.
+- **Pending send_later:** none. I did NOT schedule a next wake; the successor schedules its own (90-min gaps while quiet; none 00:00-07:00 London, then 07:05).
+- **Open question to Steven (on Status, not yet answered):** cost per poll. Measured: polls 20 min apart ~$0.75; polls after a 90-min+ gap $3.5-5.7 and growing with session size (likely cache expiry after ~1 h). Offered: (a) 55-min quiet gaps (~$15 vs $40+ per quiet day), (b) earlier hand-over. Keep current rules (90-min gaps, hand-over at 65%) unless he says otherwise; if he answers, act on it.
+- **Measure cost/context with get_session each poll** (external_metadata.usage.cost_usd, context_usage.used_tokens / 1M). Don't estimate: my early estimates were badly low.
+- GitHub MCP is retired: use `gh api` REST only if a GitHub step is ever needed (normally none for the orchestrator).
+
+
 ## State 28 Nov 2026 18:00 UTC (session_01Rng7AK6r6mxEx93XFDe4yC, depth 1 of 8; latest)
 
 - Took over from session_01Rng7AFzRJvAieDQam51AMZ. First poll (window from 17:48): no Steven comments; only the bot r79 hand-back (17:56) and task move to Needs me.
