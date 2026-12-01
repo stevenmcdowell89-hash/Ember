@@ -480,3 +480,4 @@ One line per poll (London time). Newest at the bottom.
 - 1 Dec 08:36 UTC · quiet; me $125.20 (this poll $5.25), ctx 58%. Offered Steven: 55-min gaps and/or early hand-over to cut cost; rules unchanged until he says. Hand over at >=65% per orch-PROMPT. Next 10:05 (trig_01KiJKjNjGrEVM1JyX8mhTWL).
 - 1 Dec 10:06 UTC · quiet; me $130.75 (this poll $5.55), ctx 60%. Next 11:35 (trig_014zQT3b9KzzWQDWwYVPWu7d); hand over at >=65%.
 - 1 Dec 11:36 UTC · quiet; me $136.29 (this poll $5.54), ctx 61%. Next 13:05 (trig_01H5yhwWUCkqFCtTevmQHHfw); hand over at >=65%.
+- 1 Dec 13:06 UTC · quiet; me $142.02 (this poll $5.73), ctx 63%. Next 14:35 (trig_01N5b6x2Mb5VtHUEM49zFsGq); likely hand-over then (>=65%).
