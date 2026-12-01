@@ -478,3 +478,4 @@ One line per poll (London time). Newest at the bottom.
 - 30 Nov 23:48 UTC · quiet; me $114.92, ctx 53%. Overnight; next 07:05 1 Dec (trig_01GTPb4fTMk4LD2Pk5S94L3J).
 - 1 Dec 07:06 UTC · quiet overnight; me $119.95 (this poll $5.03 after 7 h gap), ctx 56%. Cost pattern: 20-min polls ~$0.75, 90-min+ gaps $3.5-5 (cache likely expires ~1 h). Offered Steven 55-min quiet gaps on Status; keeping 90 until he says. Next 08:35 (trig_01LnYZGApweFKfN1rd899MHt).
 - 1 Dec 08:36 UTC · quiet; me $125.20 (this poll $5.25), ctx 58%. Offered Steven: 55-min gaps and/or early hand-over to cut cost; rules unchanged until he says. Hand over at >=65% per orch-PROMPT. Next 10:05 (trig_01KiJKjNjGrEVM1JyX8mhTWL).
+- 1 Dec 10:06 UTC · quiet; me $130.75 (this poll $5.55), ctx 60%. Next 11:35 (trig_014zQT3b9KzzWQDWwYVPWu7d); hand over at >=65%.
