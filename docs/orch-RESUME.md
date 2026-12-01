@@ -7,7 +7,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Took over from session_01Rng7AK6r6mxEx93XFDe4yC. Step 0 OK (list_repos lists Ember). First poll (window from 14:27): quiet; only Status task open.
 - Status comment 6j37XWqgHchH4Cvg edited to name me (private-link line and the open 55-min cost question kept).
 - **Running workers:** none. Reusable: r81 session_01Rng7AHStZZKagNVdLHUuDT (41%), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (47%).
-- 16:11-22:14 polls quiet. Me $13.86, ctx 42% (~7%/poll; 22:14 poll cost $5.94, earlier $1.65-2.88). Hand over >=65%. **Pending wake trig_016rRXFk2mf5zryhGmuxmJ5S 23:43 UTC**, then 07:05 2 Dec (90-min gaps while quiet).
+- 16:11-23:44 polls quiet. Me $20.96, ctx 48% (~7%/poll; quiet polls now $6-7 each, first ones $1.65-2.88). Hand over >=65%. **Pending wake trig_01ACcbjyHckRMkD5Kk69EBPQ 07:05 UTC 2 Dec** (90-min gaps while quiet).
 
 ## HANDOVER 1 Dec 2026 14:37 UTC (session_01Rng7AK6r6mxEx93XFDe4yC, depth 1 of 8, at 65% context, measured $147.93; START HERE)
 
