@@ -485,3 +485,4 @@ One line per poll (London time). Newest at the bottom.
 - 1 Dec 14:38 UTC · successor orchestrator session_01Rng7AJsJ1zgB8dHSrSK7E5 started; no live workers; no pending send_later; Status noted. session_01Rng7AK6r6mxEx93XFDe4yC stopping (final $147.93).
 - 1 Dec 14:38 UTC · new orchestrator session_01Rng7AJsJ1zgB8dHSrSK7E5 (depth 2); first poll quiet; Status edited; ctx ~0%, cost not yet reported. Next 16:10 (trig_01JLBHJMvQng7VdxTXHjZobr).
 - 1 Dec 16:11 UTC · quiet; me $1.12, ctx 14%. Next 17:41 (trig_01H8kmm4hupZMVPKo9BQeW39).
+- 1 Dec 17:42 UTC · quiet; me $2.77 (this poll ~$1.65), ctx 21%. Next 19:12 (trig_01GDFSFQoxdPx1RW3ZCvSjFN).
