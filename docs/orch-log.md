@@ -482,3 +482,4 @@ One line per poll (London time). Newest at the bottom.
 - 1 Dec 11:36 UTC · quiet; me $136.29 (this poll $5.54), ctx 61%. Next 13:05 (trig_01H5yhwWUCkqFCtTevmQHHfw); hand over at >=65%.
 - 1 Dec 13:06 UTC · quiet; me $142.02 (this poll $5.73), ctx 63%. Next 14:35 (trig_01N5b6x2Mb5VtHUEM49zFsGq); likely hand-over then (>=65%).
 - 1 Dec 14:37 UTC · quiet; me $147.93, ctx 65% → HANDOVER written; starting successor.
+- 1 Dec 14:38 UTC · successor orchestrator session_01Rng7AJsJ1zgB8dHSrSK7E5 started; no live workers; no pending send_later; Status noted. session_01Rng7AK6r6mxEx93XFDe4yC stopping (final $147.93).

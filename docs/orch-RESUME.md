@@ -10,7 +10,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   - r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox idle ($17.25, 47% ctx), reusable.
 - **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line; the key is only there, never repeat it elsewhere).
 - **Last poll:** 1 Dec 14:37 UTC (quiet; last Steven activity 30 Nov 20:30). Use dateFrom 2026-12-01T14:27:00Z for your first find-activity.
-- **Pending send_later:** none. I did NOT schedule a next wake; the successor schedules its own (90-min gaps while quiet; none 00:00-07:00 London, then 07:05).
+- **Successor:** session_01Rng7AJsJ1zgB8dHSrSK7E5 (started 14:37). **Pending send_later:** none. I did NOT schedule a next wake; the successor schedules its own (90-min gaps while quiet; none 00:00-07:00 London, then 07:05).
 - **Open question to Steven (on Status, not yet answered):** cost per poll. Measured: polls 20 min apart ~$0.75; polls after a 90-min+ gap $3.5-5.7 and growing with session size (likely cache expiry after ~1 h). Offered: (a) 55-min quiet gaps (~$15 vs $40+ per quiet day), (b) earlier hand-over. Keep current rules (90-min gaps, hand-over at 65%) unless he says otherwise; if he answers, act on it.
 - **Measure cost/context with get_session each poll** (external_metadata.usage.cost_usd, context_usage.used_tokens / 1M). Don't estimate: my early estimates were badly low.
 - GitHub MCP is retired: use `gh api` REST only if a GitHub step is ever needed (normally none for the orchestrator).
