@@ -503,3 +503,4 @@ One line per poll (London time). Newest at the bottom.
 - 2 Dec 19:13 UTC · quiet; me $25.36 (this poll ~$7.02), ctx 48%. Next 20:43 (trig_01ETWwpPnzi8gevxtX3Ta2uA).
 - 2 Dec 20:44 UTC · quiet; me $33.50 (this poll ~$8.13), ctx 54%. Next 22:14 (trig_01RdRwUDDsxqaZ3w66QzDxNb).
 - 2 Dec 22:15 UTC · quiet; me $42.75 (this poll ~$9.25), ctx 61%. Next 23:44 (trig_018YZrSFrarZ3gnbJTuhzjAF): poll then hand over.
+- 2 Dec 23:45 UTC · quiet; me $53.12, ctx 68% → HANDOVER written; starting successor.
