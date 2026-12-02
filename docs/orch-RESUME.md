@@ -2,6 +2,17 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 2 Dec 2026 10:06 UTC (session_01Rng7AJsJ1zgB8dHSrSK7E5, depth 2 of 8, at 68% context, measured $48.93; START HERE)
+
+- **Live:** v18.15 · build 2026-11-29 22:41 (cache hd-v18.15). Nothing deployed since. Steven passed it 30 Nov 20:30.
+- **Open items:** none. Nothing waiting on Steven. No workers running. Only open task in Ember is Status.
+  - Reusable idle workers: r81 session_01Rng7AHStZZKagNVdLHUuDT (~41% ctx), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (~47% ctx).
+- **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line, the key lives only there).
+- **Last poll:** 2 Dec 10:06 UTC, quiet (Ember quiet since 30 Nov 20:30). Use dateFrom 2026-12-02T09:56:00Z for your first find-activity.
+- **Pending send_later:** none (my 10:05 wake already fired). Successor schedules its own: 90-min gaps while quiet; none 00:00-07:00 London, then 07:05.
+- **Open question to Steven on Status (unanswered):** poll every 55 min instead of 90 while quiet, and/or hand over sooner (e.g. ~40%). Keep current rules until he answers.
+- **Cost lesson (measured):** a fresh orchestrator's quiet polls cost $1.1-1.7; they rise every wake as context grows (each wake reloads tool lists, ~7% ctx) and after a 90-min gap the whole session is re-cached: 22:14 $5.94, 23:44 $7.10, 07:06 $8.20, 08:36 $9.32, 10:06 $10.44. Total this session $48.93 over ~11 polls. Take cost/context from get_session each poll; never estimate.
+
 ## State 1 Dec 2026 14:38 UTC (session_01Rng7AJsJ1zgB8dHSrSK7E5, depth 2 of 8; latest, START HERE)
 
 - Took over from session_01Rng7AK6r6mxEx93XFDe4yC. Step 0 OK (list_repos lists Ember). First poll (window from 14:27): quiet; only Status task open.
