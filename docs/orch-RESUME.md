@@ -2,6 +2,19 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 3 Dec 2026 19:06 UTC (session_01Rng7AHxx4xuMCqiodL74HG, depth 4 of 8, at 69% context, measured $52.95; START HERE)
+
+- **Live:** v18.15 · build 2026-11-29 22:41 (cache hd-v18.15). Nothing deployed since. Steven passed it 30 Nov 20:30.
+- **Open items:** none. Nothing waiting on Steven. No workers running. Only open task in Ember is Status.
+  - Reusable idle workers: r81 session_01Rng7AHStZZKagNVdLHUuDT (~41% ctx), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (~47% ctx).
+- **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line, the key lives only there).
+- **Last poll:** 3 Dec 19:06 UTC, quiet (Ember quiet since 30 Nov 20:30). Use dateFrom 2026-12-03T18:56:00Z for your first find-activity.
+- **Pending send_later:** none (my 19:05 wake already fired). Successor: first poll now, then its own wakes: 90-min gaps while quiet (next ~20:35 UTC); none 00:00-07:00 London (then 07:05).
+- **Open question to Steven on Status (unanswered):** poll every 55 min instead of 90 while quiet, and/or hand over sooner (e.g. ~40%). Keep current rules until he answers.
+- **7-day Claude usage limit:** status "allowed_warning" (noted on Status). If Opus is blocked, say so on Status and wait; never switch model.
+- **Cost (measured):** this session $52.95 over 11 quiet polls (first $1.25, then 2.41, 3.56, 4.71, 5.88, 7.04, 8.21, 9.37, ~10.5), same pattern as the previous three orchestrators (~$50 per orchestrator lifetime, ~19 h).
+- **Depth:** successor is depth 5 of 8. At depth 7, raise a Needs me "Start a new Ember orchestrator" task instead of create_session.
+
 ## State 2 Dec 2026 23:46 UTC (session_01Rng7AHxx4xuMCqiodL74HG, depth 4 of 8; latest, START HERE)
 
 - Took over from session_01Rng7AK28LoSz2h9rxJ5ZjY. Step 0 OK (list_repos lists Ember). First poll (window from 23:35): quiet; only Status task open.
