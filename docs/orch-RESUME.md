@@ -9,7 +9,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
   - Reusable idle workers: r81 session_01Rng7AHStZZKagNVdLHUuDT (~41% ctx), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (~47% ctx).
 - **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line, the key lives only there).
 - **Last poll:** 3 Dec 19:06 UTC, quiet (Ember quiet since 30 Nov 20:30). Use dateFrom 2026-12-03T18:56:00Z for your first find-activity.
-- **Pending send_later:** none (my 19:05 wake already fired). Successor: first poll now, then its own wakes: 90-min gaps while quiet (next ~20:35 UTC); none 00:00-07:00 London (then 07:05).
+- **Successor:** session_01Rng7AH34qLF1CDqbaW1S1o (depth 5, started 19:06). **Pending send_later:** none (my 19:05 wake already fired). Successor: first poll now, then its own wakes: 90-min gaps while quiet (next ~20:35 UTC); none 00:00-07:00 London (then 07:05).
 - **Open question to Steven on Status (unanswered):** poll every 55 min instead of 90 while quiet, and/or hand over sooner (e.g. ~40%). Keep current rules until he answers.
 - **7-day Claude usage limit:** status "allowed_warning" (noted on Status). If Opus is blocked, say so on Status and wait; never switch model.
 - **Cost (measured):** this session $52.95 over 11 quiet polls (first $1.25, then 2.41, 3.56, 4.71, 5.88, 7.04, 8.21, 9.37, ~10.5), same pattern as the previous three orchestrators (~$50 per orchestrator lifetime, ~19 h).
