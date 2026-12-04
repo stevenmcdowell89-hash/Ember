@@ -2,6 +2,19 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 4 Dec 2026 14:36 UTC (session_01Rng7AH34qLF1CDqbaW1S1o, depth 5 of 8, at 67% context, measured $52.45; START HERE)
+
+- **Live:** v18.15 · build 2026-11-29 22:41 (cache hd-v18.15). Nothing deployed since. Steven passed it 30 Nov 20:30.
+- **Open items:** none. Nothing waiting on Steven. No workers running. Only open task in Ember is Status.
+  - Reusable idle workers: r81 session_01Rng7AHStZZKagNVdLHUuDT (~41% ctx), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (~47% ctx).
+- **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line, the key lives only there).
+- **Last poll:** 4 Dec 14:36 UTC, quiet (Ember quiet since 30 Nov 20:30). Use dateFrom 2026-12-04T14:26:00Z for your first find-activity.
+- **Pending send_later:** none (my 14:35 wake already fired). Successor: first poll now, then its own wakes: 90-min gaps while quiet (next ~16:05 UTC); none 00:00-07:00 London (then 07:05).
+- **Open question to Steven on Status (unanswered):** poll every 55 min instead of 90 while quiet, and/or hand over sooner (e.g. ~40%). Keep current rules until he answers.
+- **7-day Claude usage limit:** reset on 4 Dec; status "allowed" (no warning) since 11:36. If Opus is blocked, say so on Status and wait; never switch model.
+- **Cost (measured):** this session $52.45 over 11 quiet polls ($1.19, 3.67, 7.29, 12.02, 17.88, 24.85, 32.93, 42.13, 52.45 cumulative), same pattern as the previous four orchestrators (~$50 each, ~19 h).
+- **Depth:** successor is depth 6 of 8. Its successor (depth 7) must raise a Needs me "Start a new Ember orchestrator" task instead of create_session (depth 8 can't schedule wakes).
+
 ## State 3 Dec 2026 19:08 UTC (session_01Rng7AH34qLF1CDqbaW1S1o, depth 5 of 8; latest, START HERE)
 
 - Took over from session_01Rng7AHxx4xuMCqiodL74HG. Step 0 OK (list_repos lists Ember). First poll (window from 18:56): quiet; only Status task open.

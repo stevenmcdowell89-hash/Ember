@@ -525,3 +525,4 @@ One line per poll (London time). Newest at the bottom.
 - 4 Dec 10:06 UTC · quiet; me $24.85 (this poll ~$6.97), ctx 47%; 7-day limit warning no longer reported. Next 11:35 (trig_01Y4VMe1vKYDHrKKJMteyHFG).
 - 4 Dec 11:36 UTC · quiet; me $32.93 (this poll ~$8.09), ctx 54%; 7-day limit status now allowed. Next 13:05 (trig_018QgUFvaC2pEWngcLLxLWEd).
 - 4 Dec 13:06 UTC · quiet; me $42.13 (this poll ~$9.20), ctx 61%. Next 14:35 (trig_01KQQWdno3QwrR4wPkTm9Dic): poll then hand over.
+- 4 Dec 14:36 UTC · quiet; me $52.45, ctx 67% → HANDOVER written; starting successor (depth 6).
