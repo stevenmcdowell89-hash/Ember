@@ -13,6 +13,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Open question to Steven on Status (unanswered):** poll every 55 min instead of 90 while quiet, and/or hand over sooner (e.g. ~40%). Keep current rules until he answers.
 - **7-day Claude usage limit:** reset on 4 Dec; status "allowed" (no warning) since 11:36. If Opus is blocked, say so on Status and wait; never switch model.
 - **Cost (measured):** this session $52.45 over 11 quiet polls ($1.19, 3.67, 7.29, 12.02, 17.88, 24.85, 32.93, 42.13, 52.45 cumulative), same pattern as the previous four orchestrators (~$50 each, ~19 h).
+- **Successor:** session_01Rng7AHFdtXgx6sALcwKnH9 (depth 6, started 14:36).
 - **Depth:** successor is depth 6 of 8. Its successor (depth 7) must raise a Needs me "Start a new Ember orchestrator" task instead of create_session (depth 8 can't schedule wakes).
 
 ## State 3 Dec 2026 19:08 UTC (session_01Rng7AH34qLF1CDqbaW1S1o, depth 5 of 8; latest, START HERE)
