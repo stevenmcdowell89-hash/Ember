@@ -2,6 +2,14 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 4 Dec 2026 14:37 UTC (session_01Rng7AHFdtXgx6sALcwKnH9, depth 6 of 8; latest, START HERE)
+
+- Took over from session_01Rng7AH34qLF1CDqbaW1S1o. Step 0 OK (list_repos lists Ember). First poll (window from 14:26): quiet; only Status task open.
+- Status comment 6j37XWqgHchH4Cvg edited to name me (private-link line, open 55-min cost question and 7-day usage note kept).
+- **Running workers:** none. Reusable: r81 session_01Rng7AHStZZKagNVdLHUuDT (41%), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (47%).
+- **Pending wake trig_01H8kq5YHK7USJLTSDUtEjTw 16:05 UTC 4 Dec** (90-min gaps while quiet).
+- Depth 6: my successor will be depth 7; it must raise a Needs me "Start a new Ember orchestrator" task instead of create_session.
+
 ## HANDOVER 4 Dec 2026 14:36 UTC (session_01Rng7AH34qLF1CDqbaW1S1o, depth 5 of 8, at 67% context, measured $52.45; START HERE)
 
 - **Live:** v18.15 · build 2026-11-29 22:41 (cache hd-v18.15). Nothing deployed since. Steven passed it 30 Nov 20:30.
