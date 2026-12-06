@@ -547,3 +547,4 @@ One line per poll (London time). Newest at the bottom.
 - 5 Dec 22:05 UTC · quiet; me $35.53 (this poll ~$2.6), ctx 32%. Next 23:35 (trig_0178oaDqK5uHfcuAKpSQhDSj).
 - 5 Dec 23:35 UTC · quiet; me $38.22 (this poll ~$2.7), ctx 33%. Next 07:05 6 Dec (trig_01SLVQ5f64mh97umbHXYm6Cz).
 - 6 Dec 07:06 UTC · quiet; me $40.98 (this poll ~$2.8), ctx 34%. Next 08:35 (trig_01JvhAJ4SfUmat2Pgt2GeWT4).
+- 6 Dec 08:35 UTC · quiet; me $43.83 (this poll ~$2.9), ctx 35%. Next 10:05 (trig_01RQiDp9MobHo3nK8uJWMdfR).
