@@ -2,6 +2,19 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 9 Dec 2026 10:06 UTC (session_01Rng7AHFdtXgx6sALcwKnH9, depth 6 of 8, at 64.6% context, measured $198.42; START HERE)
+
+- **Live:** v18.15 · build 2026-11-29 22:41 (cache hd-v18.15). Nothing deployed since. Steven passed it 30 Nov 20:30.
+- **Open items:** none. Nothing waiting on Steven. No workers running. Only open task in Ember is Status. Ember quiet since 30 Nov 20:30 (no Steven activity 4-9 Dec).
+  - Reusable idle workers: r81 session_01Rng7AHStZZKagNVdLHUuDT (~41% ctx), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (~47% ctx).
+- **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line, the key lives only there).
+- **Last poll:** 9 Dec 10:05 UTC, quiet. Use dateFrom 2026-12-09T09:55:00Z for your first find-activity.
+- **Pending send_later:** none (my 10:05 wake already fired). Successor: first poll now, then its own wakes: 90-min gaps while quiet (next ~11:35 UTC); none 00:00-07:00 London (then 07:05).
+- **Open question to Steven on Status (unanswered):** poll every 55 min instead of 90 while quiet, and/or hand over sooner (e.g. ~40%). Keep current rules until he answers.
+- **7-day Claude usage limit:** status "allowed" (no warning) throughout. If Opus is blocked, say so on Status and wait; never switch model.
+- **Cost (measured):** this session $198.42 over 58 quiet polls in ~4.8 days ($1.23 first, rising to ~$5.5/poll by the end), far more than the previous four (~$50 each over ~19 h) because context grew only ~1%/poll, so 65% took ~4.8 days, not ~1 day. Total cost is roughly proportional to time to 65% x growing per-poll cost; an earlier hand-over threshold (e.g. 40%) would cut it a lot. Already on Status as Steven's call.
+- **Depth:** successor is **depth 7 of 8**. At its own hand-over it must NOT create_session (depth 8 can't schedule wakes): instead raise a Needs me task "Start a new Ember orchestrator" (C_Review, no due date) telling Steven how (start a session in the Ember repo with docs/orch-PROMPT.md + "Resume from docs/orch-RESUME.md"), note it on Status, then stop.
+
 ## State 4 Dec 2026 14:37 UTC (session_01Rng7AHFdtXgx6sALcwKnH9, depth 6 of 8; latest, START HERE)
 
 - Took over from session_01Rng7AH34qLF1CDqbaW1S1o. Step 0 OK (list_repos lists Ember). First poll (window from 14:26): quiet; only Status task open.
