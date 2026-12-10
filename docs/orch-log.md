@@ -602,3 +602,4 @@ One line per poll (London time). Newest at the bottom.
 - 10 Dec 11:35 UTC · Todoist connector errored on every call (schema mismatch); couldn't poll. Status edit sent, unverified. me $19.06, ctx 24%. Retry 11:55 (trig_013k2a9uqkYJKyw3osVeP1XG).
 - 10 Dec 11:55 UTC · Todoist connector still erroring; couldn't poll. me $21.19, ctx 25%. Next 13:25 (trig_017W7uhdcPCLkam2NfmXXWLd).
 - 10 Dec 13:25 UTC · Todoist working again; quiet since 09:55. me $21.50, ctx 25%. Next 14:55 (trig_017jhQ9f2WrYzaJ6ULx2uVSD).
+- 10 Dec 14:55 UTC · quiet; me $23.58, ctx 26%. Next 16:25 (trig_012DoYVjqukNjRvDpRVxkhBY).
