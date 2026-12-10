@@ -599,3 +599,4 @@ One line per poll (London time). Newest at the bottom.
 - 10 Dec 07:05 UTC · quiet; me $13.59, ctx 22%. Next 08:35 (trig_011q3brXkVDEV84eNNQnDFtS).
 - 10 Dec 08:35 UTC · quiet; me $15.34, ctx 22%. Next 10:05 (trig_01BUoZ9EHXFvRtw4osYGJnnv).
 - 10 Dec 10:05 UTC · quiet; me $17.17, ctx 23%. Next 11:35 (trig_01U9iuthu8r8jXBCsVQBXctB).
+- 10 Dec 11:35 UTC · Todoist connector errored on every call (schema mismatch); couldn't poll. Status edit sent, unverified. me $19.06, ctx 24%. Retry 11:55 (trig_013k2a9uqkYJKyw3osVeP1XG).

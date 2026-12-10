@@ -7,7 +7,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - Took over from session_01Rng7AHFdtXgx6sALcwKnH9. Step 0 OK (list_repos lists Ember). First poll (window from 09:55): quiet; only Status task open.
 - Status comment 6j37XWqgHchH4Cvg edited to name me (private-link line, open 55-min/40% cost question and usage note kept).
 - **Running workers:** none. Reusable: r81 session_01Rng7AHStZZKagNVdLHUuDT (41%), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (47%).
-- 9 Dec 11:35 - 10 Dec 10:05 polls quiet; me $17.17, ctx 23%. **Pending wake trig_01U9iuthu8r8jXBCsVQBXctB 11:35 UTC 10 Dec** (90-min gaps while quiet).
+- 9 Dec 11:35 - 10 Dec 10:05 polls quiet. 10 Dec 11:35: Todoist connector failed every call (output-schema errors); Status edit sent but unverified. Me $19.06, ctx 24%. **Pending wake trig_013k2a9uqkYJKyw3osVeP1XG 11:55 UTC 10 Dec (retry; first read window from 09:55)**.
 - Depth 7: at my hand-over do NOT create_session; raise a Needs me task "Start a new Ember orchestrator" (C_Review, no due date), note it on Status, stop.
 
 ## HANDOVER 9 Dec 2026 10:06 UTC (session_01Rng7AHFdtXgx6sALcwKnH9, depth 6 of 8, at 64.6% context, measured $198.42; START HERE)
