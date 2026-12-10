@@ -604,3 +604,4 @@ One line per poll (London time). Newest at the bottom.
 - 10 Dec 13:25 UTC · Todoist working again; quiet since 09:55. me $21.50, ctx 25%. Next 14:55 (trig_017jhQ9f2WrYzaJ6ULx2uVSD).
 - 10 Dec 14:55 UTC · quiet; me $23.58, ctx 26%. Next 16:25 (trig_012DoYVjqukNjRvDpRVxkhBY).
 - 10 Dec 16:25 UTC · quiet; me $25.73, ctx 27%. Next 17:55 (trig_017w4VYj9c5LUzvjMDtBpyZB).
+- 10 Dec 17:55 UTC · quiet; me $27.95, ctx 28%. Next 19:25 (trig_01AdpmaVCizQH7rTf8yaJs3a).
