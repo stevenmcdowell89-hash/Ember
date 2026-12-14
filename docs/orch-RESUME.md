@@ -2,6 +2,18 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 14 Dec 2026 16:06 UTC (session_01Rng7AHpy6ZLKfo1LMAasCu, depth 7 of 8, at 65.5% context, measured $212.61; START HERE)
+
+- **Live:** v18.15 · build 2026-11-29 22:41 (cache hd-v18.15). Nothing deployed since. Steven passed it 30 Nov 20:30.
+- **Open items:** one: Needs me task **6j9QphXQ6Mv9mrr8 "Start a new Ember orchestrator"** (C_Review) with steps for Steven. Nothing else waiting on him. No workers running. Ember quiet since 30 Nov 20:30 (no Steven activity 30 Nov-14 Dec).
+  - Reusable idle workers: r81 session_01Rng7AHStZZKagNVdLHUuDT (~41% ctx), r79/r80 session_01Rng7AFUdg5bWPTsnNkMJox (~47% ctx).
+- **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line, the key lives only there). It currently says the orchestrator has STOPPED and points at the Needs me task: rewrite it on your first poll.
+- **Last poll:** 14 Dec 16:05 UTC, quiet. Use dateFrom 2026-12-14T15:55:00Z for your first find-activity.
+- **Pending send_later:** none. No successor was started (depth 7 rule). The next orchestrator is started by Steven, so it is depth 1: it may create_session a successor at its own hand-over again.
+- **First poll for the new orchestrator:** also complete nothing yourself; Steven closes 6j9QphXQ6Mv9mrr8. Reply on it (🤖) that you're running, and edit Status.
+- **Open question to Steven on Status (unanswered):** poll every 55 min instead of 90 while quiet, and/or hand over sooner (e.g. ~40%). Keep current rules until he answers.
+- **Cost (measured):** this session $212.61 over 66 quiet polls in ~5.25 days ($1.21 first, ~$5.5/poll by the end). Context grew ~0.8%/poll. Todoist connector had schema errors 10 Dec 11:35-11:55 (nothing missed).
+
 ## State 9 Dec 2026 10:07 UTC (session_01Rng7AHpy6ZLKfo1LMAasCu, depth 7 of 8; latest, START HERE)
 
 - Took over from session_01Rng7AHFdtXgx6sALcwKnH9. Step 0 OK (list_repos lists Ember). First poll (window from 09:55): quiet; only Status task open.
