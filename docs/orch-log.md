@@ -659,3 +659,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Dec 14:21 UTC · quiet (poll via task + comment-added activity only, skips Status noise). Next 14:42 (trig_01FxDdEeyyYyjCDQYJuBivgA); 55-min gaps from ~15:40 if still quiet.
 - 18 Dec 14:42 UTC · quiet. Next 15:03 (trig_01SjpAVBQZx9th9LTf5qoUWn).
 - 18 Dec 15:04 UTC · quiet. Next 15:24 (trig_01NvNbzW9Gp1TvbmMWvNST4d); then 55-min gaps if quiet.
+- 18 Dec 15:25 UTC · Steven "Do A" (15:12) on Whoop task -> relayed to r82 session as r83 (build A, v18.16); task to Decided; replied. Next 15:45 (trig_01PCpP3tyHfACYVN3aF56fVx).

@@ -6,9 +6,9 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - Took over from the stopped depth-7 orchestrator. Step 0 OK (list_repos lists Ember). Opus 5.5.
 - First poll (window from 14 Dec 15:55): no Steven comments; new Request 6jCM39v4XQJjmPF8 "Whoop is still significantly better ... Why?" (added 18 Dec 13:37) -> moved to In progress, picked up.
-- **Running workers:** none. r82 session_01Rng7AJn7UJximpADKPprJy handed back 13:44 (idle, low context, reusable; HANDOVER-r82.md). Task 6jCM39v4XQJjmPF8 in Needs me, C_Decision, rec A (glance-first Today, ~$15-20); page claude.ai/artifact/V3TUTPeygFc7mJU5L3xXHX. If he picks A/B/C, relay to r82 with send_message.
+- **Running workers:** r83 = same session session_01Rng7AJn7UJximpADKPprJy (19% of 1M ctx at 15:25): building option A (glance-first Today) -> v18.16, after Steven's "Do A" 15:12 UTC on 6jCM39v4XQJjmPF8. Task moved to Decided - awaiting results; worker hands back to Needs me with C_Test (HANDOVER-r83.md). r82 research cost $4.50 measured.
 - Status comment 6j37XWqgHchH4Cvg rewritten (private-link line kept). Replied on 6j9QphXQ6Mv9mrr8 that I'm running; Steven closes it.
-- **Pending wake:** trig_01NvNbzW9Gp1TvbmMWvNST4d 15:24 UTC (20-min gaps while a hand-back is fresh; 55 min when quiet). Ctx 37% at 14:01 (big tool outputs; keep find-activity windows tight).
+- **Pending wake:** trig_01PCpP3tyHfACYVN3aF56fVx 15:45 UTC (20-min gaps while a hand-back is fresh; 55 min when quiet). Ctx 37% at 14:01 (big tool outputs; keep find-activity windows tight).
 
 ## HANDOVER 14 Dec 2026 16:06 UTC (session_01Rng7AHpy6ZLKfo1LMAasCu, depth 7 of 8, at 65.5% context, measured $212.61; START HERE)
 
