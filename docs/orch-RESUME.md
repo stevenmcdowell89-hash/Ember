@@ -6,7 +6,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - Took over from the stopped depth-7 orchestrator. Step 0 OK (list_repos lists Ember). Opus 5.5.
 - First poll (window from 14 Dec 15:55): no Steven comments; new Request 6jCM39v4XQJjmPF8 "Whoop is still significantly better ... Why?" (added 18 Dec 13:37) -> moved to In progress, picked up.
-- **Running workers:** r82 session_01Rng7AJn7UJximpADKPprJy (task 6jCM39v4XQJjmPF8; research + A/B/C decision, no app changes; handover -> HANDOVER-r82.md).
+- **Running workers:** none. r82 session_01Rng7AJn7UJximpADKPprJy handed back 13:44 (idle, low context, reusable; HANDOVER-r82.md). Task 6jCM39v4XQJjmPF8 in Needs me, C_Decision, rec A (glance-first Today, ~$15-20); page claude.ai/artifact/V3TUTPeygFc7mJU5L3xXHX. If he picks A/B/C, relay to r82 with send_message.
 - Status comment 6j37XWqgHchH4Cvg rewritten (private-link line kept). Replied on 6j9QphXQ6Mv9mrr8 that I'm running; Steven closes it.
 - **Pending wake:** trig_01Xpy68roXK4rQMjhC385pnP 14:00 UTC (20-min gaps while worker runs; 55 min when quiet).
 
