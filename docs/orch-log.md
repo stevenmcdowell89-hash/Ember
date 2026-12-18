@@ -670,3 +670,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Dec 18:26 UTC · quiet. Next 19:22 (trig_01PRzpBveznRML8ohKkYum5i).
 - 18 Dec 19:22 UTC · quiet. Next 20:18 (trig_012VgkFsokphfkUykzFcrHGq).
 - 18 Dec 20:18 UTC · quiet. Next 21:14 (trig_012qcAP89hqoUmcBhhAzWYvN).
+- 18 Dec 21:14 UTC · quiet. Next 22:10 (trig_01CFcK17zqw79rhAQoXLRWuK).
