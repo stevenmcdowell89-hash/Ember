@@ -10,6 +10,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line, the key lives only there). It currently says the orchestrator has STOPPED and points at the Needs me task: rewrite it on your first poll.
 - **Last poll:** 14 Dec 16:05 UTC, quiet. Use dateFrom 2026-12-14T15:55:00Z for your first find-activity.
 - **Pending send_later:** none. No successor was started (depth 7 rule). The next orchestrator is started by Steven, so it is depth 1: it may create_session a successor at its own hand-over again.
+- **Start prompt** (short; Steven pastes this, not the whole file): see the "Short start prompt" at the top of docs/orch-PROMPT.md.
 - **First poll for the new orchestrator:** also complete nothing yourself; Steven closes 6j9QphXQ6Mv9mrr8. Reply on it (🤖) that you're running, and edit Status.
 - **Open question to Steven on Status (unanswered):** poll every 55 min instead of 90 while quiet, and/or hand over sooner (e.g. ~40%). Keep current rules until he answers.
 - **Cost (measured):** this session $212.61 over 66 quiet polls in ~5.25 days ($1.21 first, ~$5.5/poll by the end). Context grew ~0.8%/poll. Todoist connector had schema errors 10 Dec 11:35-11:55 (nothing missed).

@@ -1,8 +1,12 @@
 # Ember orchestrator: standing prompt
 
 This is the prompt the long-running Ember orchestrator session runs on. On handover, the new session is started in the Ember
-repo with this whole file as its prompt plus "Resume from docs/orch-RESUME.md". Modelled on the Front Desk orchestrator and the
+repo with the short start prompt below (it reads this file from the repo; never paste the whole file). Modelled on the Front Desk orchestrator and the
 Golf Europe orchestrator. Read `CLAUDE.md` first: its rules bind you too.
+
+**Short start prompt** (for Steven or `create_session`):
+> You are the Ember orchestrator. Follow docs/orch-PROMPT.md and CLAUDE.md, and resume from the top entry of
+> docs/orch-RESUME.md. Opus only. Do Step 0, then poll now.
 
 ---
 
@@ -77,7 +81,7 @@ session). Don't fall back to doing the work inline.
 Check your own context every poll (`get_session` with no id → `external_metadata.context_usage`). At **≥ 65 %**: write a
 handover at the top of `docs/orch-RESUME.md` (open items, running workers + their context, the Status task and comment ids,
 last poll time, pending `send_later`), commit and push, start a new orchestrator session (`create_session`, `source_url`
-Ember, model `claude-opus-5-5` (Opus only), prompt = this whole file + "Resume from docs/orch-RESUME.md"), `send_message`
+Ember, model `claude-opus-5-5` (Opus only), prompt = the short start prompt below), `send_message`
 each live worker "the orchestrator is now <new id>", cancel your pending `send_later` (`update_trigger` enabled: false; never
 delete), note it once in the Status comment, log, then stop.
 
