@@ -912,3 +912,32 @@ body.coach-on { padding-bottom: calc(62px + env(safe-area-inset-bottom) + var(--
 /* v18.3: keep the "you" label on a scale bar inside its card near either end */
 .sb-track > b span.lft { left: -2px; transform: none; }
 .sb-track > b span.rgt { left: auto; right: -2px; transform: none; }
+
+/* ---------- v18.16: glance-first Today (three rings, one sentence, short rows) ---------- */
+.src.live.stale { color: var(--amber); }
+.src.live.stale::before { background: var(--amber); box-shadow: 0 0 0 3px #f6c34422; }
+.rings3 { gap: 10px; }
+.r3 { display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: end; gap: 6px; }
+.g3 { display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; min-width: 0; border-radius: 14px; padding: 4px 0; }
+.g3r { position: relative; width: 100%; max-width: 112px; aspect-ratio: 1; }
+.g3.big .g3r { max-width: 150px; }
+.g3r svg { display: block; width: 100%; height: 100%; }
+.g3in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.g3v { font: 700 24px/1 var(--num); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.g3v small { font-size: 13px; margin-left: 1px; opacity: .75; }
+.g3.big .g3v { font-size: 34px; }
+.g3s { font-size: 11.5px; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+.g3.big .g3s { font-size: 13px; }
+.g3l { font-size: 12.5px; color: var(--muted); text-align: center; }
+.g3:active { background: var(--panel2); }
+.dayline { margin: 2px 0 0; font-size: 15px; line-height: 1.45; }
+.rows3 { padding-top: 4px; padding-bottom: 4px; }
+.rows3 .lrow:last-child { border-bottom: 0; }
+.rows3 .lr .num small { font: 500 12px Inter, sans-serif; color: var(--muted); }
+@media (min-width: 760px) {
+  .dash > .rings3 { grid-column: 1 / -1; }
+  .g3r { max-width: 140px; } .g3.big .g3r { max-width: 180px; } .g3.big .g3v { font-size: 42px; }
+  .rows3 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .rows3 .lrow:nth-last-child(2) { border-bottom: 0; }
+}
+.bmark { font: 500 11px Inter, sans-serif; font-style: normal; vertical-align: 2px; margin-left: 2px; }

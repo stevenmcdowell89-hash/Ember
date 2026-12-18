@@ -7,7 +7,7 @@ import { CATALOG, SECTIONS, MAX_PIECES, ACT_CATS, AVOID, PIECE_STATE, pieceDef, 
 import { sleepDebt, whyCards, yesterdayCauses, trendSentence, healthSummary, weeklyReview } from "./insights.js";
 import { $, hm, hmL, clock, f0, f1, f2, sgn, D, dlabel, dlong, short, monthY, wday, addDays, esc, qual, ord, COL, DOM, ST_COL, CAT_COL, CAT_AB, STG, scoreCol, badge, ring, spark, rangeSpark, chart, legend, linreg, explain, scaleBar, INFO, resetInfo, info } from "./ui.js";
 
-const BUILD = "v18.15 · build 2026-11-29 22:41";
+const BUILD = "v18.16 · build 2026-12-18 15:26";
 const view = $("#view");
 
 // ---------- persistence ----------
@@ -121,7 +121,8 @@ const back = (extra = "") => `<div class="pagehead"><button class="btn ghost sm"
 function chip() {
   const el = $("#srcChip"); if (!el) return;
   el.innerHTML = loadState.status === "loading" ? `<span class="src">loading</span>` : isSample() ? `<span class="src sample">Sample data</span>`
-    : `<span class="src live">${loadState.msg === "refreshing" ? "refreshing…" : upTo() ? (actsTo() ? `HR to ${upTo()} · session to ${clock(actsTo())}` : "data to " + upTo()) : "Garmin"}${loadState.msg && loadState.msg !== "refreshing" ? " · " + loadState.msg : ""}</span>`;
+    : (() => { const A = dataAge(), st = A && A.age > STALE_MIN; // v18.16: "synced HH:MM · n h ago", amber after 2 h
+      return `<span class="src live ${st ? "stale" : ""}">${loadState.msg === "refreshing" ? "refreshing…" : A ? `synced ${A.date === M.today.date ? clock(A.min) : short(A.date) + " " + clock(A.min)} · ${agoTxt(A.age)}` : "Garmin"}${loadState.msg && loadState.msg !== "refreshing" ? " · " + loadState.msg : ""}</span>`; })();
 }
 // "A normal day by now" (v7.2): the typical cumulative strain at the minute today's data reaches (HR, or a session estimated
 // past it), not at the end of the current clock hour. Before v7.2 it read typ[hour] = "by the end of this hour", while the
@@ -200,6 +201,45 @@ function journalTile() {
   const done = !!journalFor(eveDate()), n = jconf().tracked.length;
   return `<a class="panel tap half jtile" data-go="journal"><div class="row sp"><span class="clbl">Tonight's journal</span><span class="more">›</span></div><span class="hv sm ${done ? "c-green" : ""}">${done ? "Done ✓" : `${n}<small>to tick</small>`}</span></a>`;
 }
+// ---------- v18.16 glance-first Today ----------
+// How old the newest Garmin data is (the watch's last upload reaching Garmin), in minutes: the later of the all-day HR
+// and today's last session end. Ember's own cron runs every 15 min; the age is the watch → Garmin gap, Garmin's limit.
+const STALE_MIN = 120;
+const dataAge = () => {
+  const u = SRC?.sync?.hrUpto, t = M?.today; if (!u || !t) return null;
+  const now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+  if (u.date === t.date) { const min = Math.max(u.min, actsTo() ?? -1); return { min, date: u.date, age: Math.max(0, nowM - min) }; }
+  const dd = Math.round((Date.parse(t.date) - Date.parse(u.date)) / 864e5);
+  return { min: u.min, date: u.date, age: Math.max(0, nowM + dd * 1440 - u.min) };
+};
+const agoTxt = (m) => (m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`);
+// One ring: tap opens the thing's own page. win = [lo, hi, colour] marks the target window on the strain ring.
+function gRing(go, frac, col, val, sub, label, win, big) {
+  const r = 42, C = 2 * Math.PI * r, p = Math.max(0, Math.min(1, Number.isFinite(frac) ? frac : 0)), arc = (a, b) => `${(C * Math.max(0.002, b - a)).toFixed(1)} ${C.toFixed(1)}`;
+  return `<a class="g3 tap ${big ? "big" : ""}" data-go="${go}"><div class="g3r"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-opacity=".16" stroke-width="8"/>
+    ${win ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${win[2]}" stroke-opacity=".55" stroke-width="8" stroke-dasharray="${arc(win[0], win[1])}" stroke-dashoffset="${(-C * win[0]).toFixed(1)}" transform="rotate(-90 50 50)"/>` : ""}
+    ${p > 0 ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${arc(0, p)}" transform="rotate(-90 50 50)"/>` : ""}</svg>
+    <div class="g3in"><span class="g3v" style="color:${col}">${val}</span><span class="g3s">${sub}</span></div></div><span class="g3l">${label}</span></a>`;
+}
+// The one sentence under the rings: what today means, from the numbers only (no AI, nothing to wait for).
+function daySentence(d, R, T, sl, need, sleepPct, HS, live, staleAt) {
+  const out = [`<b style="color:${scoreCol(R.score)}">${readyWord(R.score)}.</b>`];
+  if (sl.total != null && need) out.push(sleepPct < 0.85 ? `Short night (${hmL(sl.total)} of ${hmL(need)}).` : sleepPct >= 1 ? `Full night (${hmL(sl.total)}).` : `${hmL(sl.total)} of ${hmL(need)} sleep.`);
+  if (HS.level === "amber" || HS.level === "red") out.push(`${esc(HS.word)}: ${esc(HS.sub)}.`);
+  if (T) {
+    const v = d.strain, w = `${f1(T.lo)}–${f1(T.hi)}`;
+    if (T.paused) out.push(`Strain target paused (${T.paused === "ill" ? "illness" : "travel"} mode).`);
+    else if (!live) out.push(`${pastLine(T, v)} Target was ${w}.`);
+    else if (v == null || v < T.lo) out.push(T.step === 0 ? `Keep it light today: strain ${w}.` : `Aim for strain ${w} today${v ? `; ${f1(T.lo - v)} to go` : ""}.`);
+    else if (v <= T.hi) out.push(`You're in your strain window (${w}); ${f1(T.hi - v)} of room left.`);
+    else out.push(`Over your strain window by ${f1(v - T.hi)}: keep the rest of the day easy.`);
+  }
+  if (staleAt) out.push(`<span class="c-amber">Garmin's newest data is from ${clock(staleAt.min)}, so today's strain and steps are behind until your watch syncs.</span>`);
+  return out.join(" ");
+}
+const lrow = (go, label, sub, val) => `<a class="lrow tap" data-go="${go}"><div class="ln"><b>${label}</b>${sub ? `<span class="ks">${sub}</span>` : ""}</div><div class="lr"><span class="num">${val}</span></div><span class="chev">›</span></a>`;
+// ▲/▼ only when outside the normal band, green if that's the good side
+const bandMark = (v, band, good) => { if (v == null || !band) return ""; const o = v < band[0] ? -1 : v > band[1] ? 1 : 0; if (!o) return ""; const ok = (o > 0) === (good === "up"); return `<i class="bmark ${ok ? "c-green" : "c-bad"}">${o > 0 ? "▲" : "▼"}</i>`; };
 const dayWord = (date) => (date === M.today.date ? "Today" : date === M.days[M.days.length - 2]?.date ? "Yesterday" : null);
 const curM = () => M; // Home shadows M with the model as it stood on the chosen day
 function Home(date) {
@@ -224,50 +264,45 @@ function Home(date) {
   const dayBars = (ds) => { const mx = Math.max(1, ...ds.map((q) => q.strain || 0));
     return `<div class="daybars" role="img" aria-label="Daily strain, last 14 days">${ds.map((q, i) => `<i style="height:${Math.max(4, ((q.strain || 0) / mx) * 100)}%;background:${i === ds.length - 1 ? DOM.strain : q.target?.state === "in" ? COL.blue : "#4a3f38"}"></i>`).join("")}</div>`; };
   const TS = trendSentence(M), HS = healthSummary(d), sunday = d.dow === 0;
+  const fresh = dataAge(), stale = live && !isSample() && fresh != null && fresh.age > STALE_MIN;
   const ry = T?.ratioY, loadChip = ry == null ? "" : `<span class="ks">· load <b class="${ry > 1.3 ? "c-amber" : ry < 0.8 ? "" : "c-green"}">${ry > 1.3 ? "ramping" : ry < 0.8 ? "light" : "OK"}</b> ${f2(ry)}×</span>`;
   const prev = GM.days[idx - 1], next = GM.days[idx + 1], vo2 = (SRC?.vo2Hist || []).filter((q) => q.date <= d.date).pop();
   const last = M.days.slice(-7), hitDays = live ? last.slice(0, -1) : last, hit7 = { n: hitDays.filter((q) => q.target?.state === "in").length, of: hitDays.filter((q) => q.target?.state).length };
   let html = `<div class="dash">
   <div class="dayhead"><button class="btn ghost sm" ${prev ? `data-go="d/${prev.date}"` : "disabled"} aria-label="Previous day">‹</button><label class="datepick">${(() => { const w = live ? "Today" : dayWord(d.date); return w ? `${w}<span class="ks"> · ${live ? short(d.date) : dlong(d.date)}</span>` : dlong(d.date); })()}<input type="date" id="hpick" value="${d.date}" min="${GM.days[0].date}" max="${GM.today.date}"></label>${live ? homeChip() : `<button class="btn ghost sm" ${next ? `data-go="${next.date === GM.today.date ? "" : "d/" + next.date}"` : "disabled"} aria-label="Next day">›</button>`}</div>
   ${modeBanner(d, live)}
-  <a class="panel hero tap" data-go="${live ? "readiness" : "night/" + d.date}" style="--acc:${scoreCol(R.score)}"><i class="glow" aria-hidden="true"></i>
-    <div class="hero-top"><div class="hero-l"><span class="clbl">Readiness</span><div class="hero-row"><span class="hero-num" style="color:${scoreCol(R.score)}">${R.score ?? "–"}<small>%</small></span><span class="hero-w" style="color:${scoreCol(R.score)}">${readyWord(R.score)}</span></div></div>
-      <div class="drivers" aria-label="Last night against your normal">${drv("HRV", sl.hrv, f0, d.hrvBand, "up", d.hrvBand ? `${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])}` : "")}${drv("RHR", d.rhr ?? y.rhr, f0, d.rhrBand, "down", d.rhrBand ? `${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])}` : "")}${drv("Sleep", sl.total, hm, need != null ? [need, Infinity] : null, "up", need != null ? hm(need) : "")}</div></div>
-    <div class="lbar"><i style="width:${Math.max(0, Math.min(100, R.score ?? 0))}%;background:${scoreCol(R.score)}"></i></div><div class="lbar-ax"><span>0</span><span>50</span><span>100</span></div>
-  </a>
-  ${T ? `<a class="panel target tap" data-go="${live ? "target" : "target/" + d.date}">
-    <div class="row sp t-head"><div><div class="row t-lbl"><span class="clbl">${live ? "Today's strain target" : "Strain target"}</span>${info(live ? "Today's strain target" : "Strain target", `<p>A strain number to aim for, set by ${live ? "this morning's" : "that morning's"} readiness: the better you've recovered, the higher it is. The bar shows the strain so far against the window${live ? " and a normal day by now" : ""}.</p>${tgtFacts(d, T, live).map((t) => `<p>${esc(t)}</p>`).join("")}<p>Tap the card for how ${live ? "today's" : "that day's"} strain built up: the curve through the day against your typical day, the sessions, heart rate, Body Battery and stress, all on one page.</p><p><a class="link" data-go="${live ? "target" : "target/" + d.date}">${live ? "How today built up" : "How that day built up"} ›</a></p>`)}<span class="tchip" style="color:${TGT_COL[T.step]};border-color:${TGT_COL[T.step]}">${tgtWord(T)}</span></div>
-      <div class="t-main"><span class="t-num" style="color:${DOM.strain}">${f1(d.strain)}</span><span class="ks">${live ? "strain so far" : "day strain"}</span></div></div><div class="r t-so"><span class="ks">target</span><span class="t-sov">${T.paused ? "–" : f1(T.point)}</span><span class="ks">${T.paused ? "paused" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</span></div></div>
-    ${targetBar(T, d.strain, typNow)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "now" : "day") : ""}
-    ${T.paused ? `<div class="ks t-line">Target paused: ${T.paused === "ill" ? "illness" : "travel"} mode. Move as you feel; this day stays out of your normals.</div>` : live ? tgtStats(T, d.strain, typNow, ry) : `<div class="ks t-line">${pastLine(T, d.strain)} ${loadChip}</div>`}
-  </a>` : ""}
-  <section class="pair">
-    <a class="panel tap half sleepc" data-go="night/${sl.date}"><span class="clbl">${live ? "Last night" : "Night before"}</span><span class="hv">${hmL(sl.total)}</span>
-      <div><div class="lbar sl"><i style="width:${Math.min(100, (sleepPct ?? 0) * 100)}%"></i></div><div class="lbar-ax"><span>${sleepPct != null ? f0(sleepPct * 100) + "%" : "–"}</span><span>of ${hmL(need)} needed</span></div></div>
-      ${debt != null ? `<div class="hrow"><span>Sleep debt</span><b class="${debt >= 120 ? "c-amber" : ""}">${hmL(debt)}</b></div>` : ""}</a>
-    <a class="panel tap half hmc" data-go="${live ? "health" : "health/" + d.date}"><span class="clbl">Health monitor</span>${hmDots(d)}<span class="hm-w" style="color:${HM_COL[HS.level]}">${HS.word}</span><div class="hrow"><span>${esc(HS.sub)}</span></div></a>
+  ${/* v18.16 (Steven 18 Dec, "Do A"): glance first. Three rings (sleep, readiness, strain against today's target),
+     one code-written sentence, then short rows that each open their own page. The strain card's figures live on the
+     Strain target page. */ ""}
+  <section class="panel hero rings3" style="--acc:${scoreCol(R.score)}"><i class="glow" aria-hidden="true"></i>
+    <div class="r3">
+      ${gRing("night/" + sl.date, sleepPct, DOM.sleep, sleepPct != null ? f0(sleepPct * 100) + "<small>%</small>" : "–", hmL(sl.total), live ? "Sleep" : "Sleep before", null, false)}
+      ${gRing(live ? "readiness" : "night/" + d.date, R.score != null ? R.score / 100 : null, scoreCol(R.score), `${R.score ?? "–"}<small>%</small>`, readyWord(R.score), "Readiness", null, true)}
+      ${T ? gRing(live ? "target" : "target/" + d.date, d.strain != null ? d.strain / 21 : 0, DOM.strain, f1(d.strain), T.paused ? "paused" : `of ${f1(T.point)}`, live && stale ? `<span class="c-amber">as of ${clock(fresh.min)}</span>` : `Strain · ${tgtWord(T)}`, T.paused ? null : [T.lo / 21, T.hi / 21, TGT_COL[T.step]], false)
+        : gRing("m/strain", d.strain != null ? d.strain / 21 : 0, DOM.strain, f1(d.strain), "of 21", "Strain", null, false)}
+    </div>
+    <p class="dayline">${daySentence(d, R, T, sl, need, sleepPct, HS, live, stale ? fresh : null)}</p>
   </section>
   ${planCard(live)}
-  <section class="pair">
-    ${rtile("m/hrv", "HRV", `${f0(sl.hrv)}<small>ms</small>`, delta(sl.hrv, d.hrv7, "up"), "hrvS", "14 nights ago", "last night")}
-    ${rtile("m/rhr", "Resting HR", `${f0(d.rhr ?? y.rhr)}<small>bpm</small>`, delta(d.rhr ?? y.rhr, d.rhr7, "down"), "rhrS", "14 days ago", "today")}
-  </section>
-  <section class="stiles s3">${/* v18.0: steps against 8,000 everywhere (Longevity's target), not Garmin's daily goal */ stile("m/steps", "Steps", f0(d.steps), `of ${f0(STEP_TARGET)}${d.steps != null ? ` · <span class="${d.steps >= STEP_TARGET ? "c-green" : ""}">${d.steps >= STEP_TARGET ? "good" : d.steps >= 5000 ? "ok" : "low"}</span>` : ""}`, d.steps != null ? d.steps / STEP_TARGET : null, COL.teal)}${stile("m/bb", "Body Battery", f0(bbNow), live ? "now" : "high", bbNow != null ? bbNow / 100 : null, COL.amber)}${live ? stile("day/" + d.date, "Sessions", d.acts.length, "today", null, null) : stile("day/" + d.date, "Sessions", d.acts.length, "that day", null, null)}</section>
-  ${/* v18.11 (Steven 28 Nov 18:18): the "Today so far" graph left Today; it lives on the Strain target page */ ""}
-  ${/* v17.0 (Steven 17 Nov): the day's own sessions in their own section under the day's strain, not a list of past ones */ ""}<section class="panel list todays">${sec(live ? "Today's sessions" : "Sessions that day")}${daySessions(d).map(sesRow).join("") || `<div class="ks">${live ? "No sessions yet today." : "No sessions that day."}</div>`}</section>
-  <section class="pair">
-    ${live ? `<a class="panel tap half sleepc" data-go="bedtime"><span class="clbl">Tonight</span><span class="hv">${clock(P.bedtime)}</span><div class="ks">to bed, for ${clock(P.wakeTarget)}</div><div class="ks">${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}</div></a>`
-      : `<a class="panel tap half sleepc" data-go="night/${next ? next.date : d.date}"><span class="clbl">Bed that night</span><span class="hv">${next?.onset != null ? clock(next.onset) : "–"}</span><div class="ks">asleep${next?.total != null ? `, ${hmL(next.total)}` : ""}</div><div class="ks">suggested ${clock(P.bedtime)}</div></a>`}
-    ${live ? journalTile() : ""}
+  ${/* the day's own sessions stay a list (each opens its session); with none, one short row in the list below */ ""}${daySessions(d).length ? `<section class="panel list todays">${sec(live ? "Today's sessions" : "Sessions that day")}${daySessions(d).map(sesRow).join("")}</section>` : ""}
+  <section class="panel list rows3">
+    ${lrow(live ? "health" : "health/" + d.date, "Health monitor", esc(HS.sub), `<span style="color:${HM_COL[HS.level]}">${esc(HS.word)}</span>`)}
+    ${lrow("m/hrv", "HRV", d.hrvBand ? `your normal ${f0(d.hrvBand[0])}–${f0(d.hrvBand[1])} ms` : "last night", `${f0(sl.hrv)}<small> ms</small> ${bandMark(sl.hrv, d.hrvBand, "up")}`)}
+    ${lrow("m/rhr", "Resting HR", d.rhrBand ? `your normal ${f0(d.rhrBand[0])}–${f0(d.rhrBand[1])} bpm` : "", `${f0(d.rhr ?? y.rhr)}<small> bpm</small> ${bandMark(d.rhr ?? y.rhr, d.rhrBand, "down")}`)}
+    ${lrow("night/" + sl.date, live ? "Last night" : "Night before", `${hmL(sl.total)} of ${hmL(need)} needed`, debt != null ? `<span class="${debt >= 120 ? "c-amber" : ""}">${hmL(debt)}</span><small> debt</small>` : hmL(sl.total))}
+    ${daySessions(d).length ? "" : lrow("day/" + d.date, "Sessions", live ? "none yet today" : "none that day", "0")}
+    ${lrow("m/steps", "Steps", `of ${f0(STEP_TARGET)}`, `<span class="${d.steps >= STEP_TARGET ? "c-green" : ""}">${f0(d.steps)}</span>`)}
+    ${lrow("m/bb", "Body Battery", live ? "now" : "high", f0(bbNow))}
+    ${live ? lrow("bedtime", "Tonight", `to bed, for ${clock(P.wakeTarget)} · ${planFor(eveDate()) ? `your plan ${planFor(eveDate())}` : `need ${hmL(P.need)}`}`, clock(P.bedtime))
+      : lrow("night/" + (next ? next.date : d.date), "Bed that night", `suggested ${clock(P.bedtime)}`, next?.onset != null ? clock(next.onset) : "–")}
+    ${live ? (() => { const done = !!journalFor(eveDate()); return lrow("journal", "Tonight's journal", done ? "done" : "tick it before bed", done ? `<span class="c-green">Done ✓</span>` : `${jconf().tracked.length}<small> to tick</small>`); })() : ""}
   </section>
 `;
   html += `</div>` + Footer();
   view.innerHTML = html; document.documentElement.style.setProperty("--state", scoreCol(R.score));
   const oc = $("#hchip"); if (oc) oc.onclick = (e) => { e.preventDefault(); openCoach(""); };
   const hp = $("#hpick"); if (hp) hp.onchange = (e) => { const v = e.target.value; if (v) go(v >= GM.today.date ? "" : "d/" + v, { replace: true }); };
-  const rs = (html) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild; }, l14 = M.days.slice(-14);
-  charts.hrvS = (w) => rs(rangeSpark(l14.map((q) => q.hrv), { w, band: d.hrvBand, out: !!(d.hrvBand && sl.hrv != null && (sl.hrv < d.hrvBand[0] || sl.hrv > d.hrvBand[1])), label: `HRV last 14 nights against your normal ${d.hrvBand ? f0(d.hrvBand[0]) + " to " + f0(d.hrvBand[1]) : ""}` }));
-  charts.rhrS = (w) => rs(rangeSpark(l14.map((q) => q.rhr), { w, band: d.rhrBand, out: !!(d.rhrBand && d.rhr != null && (d.rhr < d.rhrBand[0] || d.rhr > d.rhrBand[1])), label: `Resting HR last 14 days against your normal ${d.rhrBand ? f0(d.rhrBand[0]) + " to " + f0(d.rhrBand[1]) : ""}` }));
+  /* v18.16: the HRV / resting HR sparklines left Today with their tiles; they are on their own pages */
   mount();
 }
 const actRow = (a) => `<a class="act tap" data-go="act/${a.id}"><span class="cat" style="--c:${CAT_COL[a.cat]}">${CAT_AB[a.cat]}</span><div class="grow"><div class="an">${esc(a.name || CATS[a.cat])}${a.pr ? ' <span class="pr">PR</span>' : ""}</div>
@@ -353,7 +388,7 @@ async function Target(date) {
   view.innerHTML = back(`<span class="row" style="gap:6px">${badge("Heuristic")}${live ? "" : `<a class="btn ghost sm" data-go="day/${d.date}">Day ›</a>`}</span>`) + `<h1 class="ptitle">Strain target${live ? "" : `<small class="ks"> · ${dlabel(d.date)}</small>`}</h1><div class="cols">
   <section class="panel hero-d" style="--acc:${TGT_COL[T.step]}"><div class="row sp"><div><div class="kl">${live ? "Strain so far" : "Day strain"}</div><div class="hero-num" style="color:${DOM.strain}">${f1(d.strain)}</div><div class="ks">of 21</div></div><div class="r"><div class="kl">${live ? "Today" : "That day"} · ${tgtWord(T)}</div><div class="t-num big">${T.paused ? "–" : f1(T.point)}</div><div class="ks">${T.paused ? "paused" : `aim ${f1(T.lo)}–${f1(T.hi)}`}</div></div></div>
     ${targetBar(T, d.strain, typNow, true)}${d.strain != null && !T.paused ? tbKey(T, d.strain, typNow, live ? "strain so far" : "day strain") : ""}
-    <div class="ks t-line">${line}</div>${tgtFacts(d, T, live).filter((t) => !/^Over the window/.test(t)).map((t) => `<div class="ks">${esc(t)}</div>`).join("")}</section>
+    ${/* v18.16: Today's stat row (to go / normal by now / load) lives here now; live, it says what the line said */ live && !T.paused ? tgtStats(T, d.strain, typNow, d.target?.ratioY) : `<div class="ks t-line">${line}</div>`}${tgtFacts(d, T, live).filter((t) => !/^Over the window/.test(t)).map((t) => `<div class="ks">${esc(t)}</div>`).join("")}</section>
   <section class="panel today-curve wide">${sec(live ? "Today so far" : "Through the day", more(`<a class="link" data-go="m/strain">${typ ? `typical full day ${f1(strainScale(typ[23]))} · ` : ""}trend ›</a>`))}${slot("tc")}${legend([[DOM.strain, live ? "strain today" : "strain"], [COL.dim, "your typical day", "dash"], [COL.band, "target band"]])}</section>
   ${S.sessions}
   ${S.hr}

@@ -786,3 +786,16 @@ History: round notes below; the per-round briefs are in `docs/handovers/`.
   v18.15 (Steven 22:35): no more swapping or cutting. When the medical word list fires, the coach's text is kept whole
   with "The following is not medical advice." in front (chat, page texts, push coaches, plan drafts). The word list, the
   per-trigger log (`flagged`, `medical wording: <word>`) and the prompts' no-diagnosis rules stay.
+- **Round 82 (research, 18 Dec 2026): why Whoop gets checked and Ember doesn't.** Task `6jCM39v4XQJjmPF8`; no app change.
+  Answer + options A/B/C in `docs/handovers/HANDOVER-r82.md`. He chose **A** (15:12 "Do A").
+- **Round 83 (v18.16, 2026-12-18): glance-first Today (option A).** Today opens on three rings in one hero card: Sleep %
+  of need, Readiness % (larger, centre; its colour is the day's colour) and Strain so far on 0–21 with today's target
+  window marked on the ring. Each ring opens its own page (last night, Readiness, Strain target). Under them one
+  sentence written by code (no AI): the readiness word, the night, health signals if off, and the strain aim / room left
+  / over. Then today's sessions (only if any) and one list of short rows (Health monitor, HRV and resting HR with their
+  normal, last night + sleep debt, sessions, steps, Body Battery, tonight's bedtime, journal), each opening its page.
+  The strain card, the HRV/RHR sparkline tiles and the step / Body Battery / sessions tiles left Today; the strain card's
+  stat row (to reach window, normal by now, load) moved to the Strain target page. Header chip: "synced HH:MM · n ago"
+  from the newest Garmin data (all-day HR or a later session end), amber after 2 h (`STALE_MIN`); when stale, the strain
+  ring says "as of HH:MM" and the sentence says strain and steps are behind until the watch syncs (Garmin's limit:
+  Ember's cron is every 15 min, the gap is the watch's upload). Principles unchanged.

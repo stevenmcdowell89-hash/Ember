@@ -7,7 +7,7 @@ const U = process.env.U || "https://ember.steven-mcdowell-89.workers.dev", K = p
     const ctx = await b.newContext({ viewport: { width: w, height: h }, ignoreHTTPSErrors: true }); const pg = await ctx.newPage();
     pg.on("pageerror", (e) => errs.push(`${vn} ${e.message}`));
     await pg.goto(U + "/?k=" + K); await pg.waitForTimeout(5000);
-    const t = await pg.evaluate(() => ({ build: document.querySelector(".build")?.textContent, tgt: document.querySelector(".target .t-num")?.textContent, ov: document.documentElement.scrollWidth - innerWidth, chip: document.querySelector("#srcChip")?.textContent }));
+    const t = await pg.evaluate(() => ({ build: document.querySelector(".build")?.textContent, rings: [...document.querySelectorAll(".g3v")].map((e) => e.textContent).join(" | "), ov: document.documentElement.scrollWidth - innerWidth, chip: document.querySelector("#srcChip")?.textContent }));
     console.log(vn, JSON.stringify(t));
     await pg.screenshot({ path: `${OUT}/${vn}-today.png` });
     // sample mode (K unset or "sample", r81): no real session to open, so open the coach sheet instead (no AI call is made)
