@@ -652,3 +652,4 @@ One line per poll (London time). Newest at the bottom.
 - 14 Dec 13:05 UTC · quiet; me $201.59, ctx 64%. Next 14:35 (trig_01AusSdjKan9bqhodaXWnvAp).
 - 14 Dec 14:35 UTC · quiet; me $207.06, ctx 64.6%. Next 16:05 (trig_01TwkeHMrRV43eaWp46mC5N6): poll then hand over.
 - 14 Dec 16:05 UTC · quiet; me $212.61, ctx 65.5% → HANDOVER written; depth 7 so no successor: Needs me task 6j9QphXQ6Mv9mrr8 "Start a new Ember orchestrator" for Steven; Status says stopped; no send_later pending. Stopping.
+- 18 Dec · Steven chose 55-min quiet polls (hand-over stays at 65%); orch-PROMPT.md and RESUME updated. No orchestrator running until he starts one.

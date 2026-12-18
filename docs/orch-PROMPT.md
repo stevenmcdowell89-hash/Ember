@@ -73,7 +73,9 @@ session). Don't fall back to doing the work inline.
 ## Wake gaps (Europe/London time)
 - About **20 min** if there was activity (his or a worker's) in the last 2 hours, and **always 20 min while a worker is
   running or a hand-back is fresh**.
-- **90 min** if quiet.
+- **55 min** if quiet (Steven, 18 Dec 2026). Keep every gap under 60 min: the prompt cache lasts about an hour, so a
+  55-min gap re-reads the conversation cheaply, while a 90-min gap rewrites all of it at full price (~3× the cost per poll).
+  Schedule each wake from the end of the previous poll so drift never pushes a gap past 60 min.
 - **Overnight 00:00–07:00: no wakes.** If the next wake would land in that window, schedule it for **07:05**.
 - Idle polls stay minimal: nothing changed → edit Status, log, sleep.
 
