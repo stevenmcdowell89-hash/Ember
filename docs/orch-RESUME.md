@@ -2,6 +2,14 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 18 Dec 2026 13:40 UTC (session_01Rng7AJ84G2ndcqGXwJQo85, depth 0, started by Steven; latest, START HERE)
+
+- Took over from the stopped depth-7 orchestrator. Step 0 OK (list_repos lists Ember). Opus 5.5.
+- First poll (window from 14 Dec 15:55): no Steven comments; new Request 6jCM39v4XQJjmPF8 "Whoop is still significantly better ... Why?" (added 18 Dec 13:37) -> moved to In progress, picked up.
+- **Running workers:** r82 session_01Rng7AJn7UJximpADKPprJy (task 6jCM39v4XQJjmPF8; research + A/B/C decision, no app changes; handover -> HANDOVER-r82.md).
+- Status comment 6j37XWqgHchH4Cvg rewritten (private-link line kept). Replied on 6j9QphXQ6Mv9mrr8 that I'm running; Steven closes it.
+- **Pending wake:** trig_01Xpy68roXK4rQMjhC385pnP 14:00 UTC (20-min gaps while worker runs; 55 min when quiet).
+
 ## HANDOVER 14 Dec 2026 16:06 UTC (session_01Rng7AHpy6ZLKfo1LMAasCu, depth 7 of 8, at 65.5% context, measured $212.61; START HERE)
 
 - **Live:** v18.15 · build 2026-11-29 22:41 (cache hd-v18.15). Nothing deployed since. Steven passed it 30 Nov 20:30.
