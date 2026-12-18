@@ -672,3 +672,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Dec 20:18 UTC · quiet. Next 21:14 (trig_012qcAP89hqoUmcBhhAzWYvN).
 - 18 Dec 21:14 UTC · quiet. Next 22:10 (trig_01CFcK17zqw79rhAQoXLRWuK).
 - 18 Dec 22:10 UTC · quiet. Next 23:06 (trig_01M5HgbjeD3v2nYFaBauDZ1j); after that 07:05.
+- 18 Dec 23:06 UTC · quiet. Overnight; next 07:05 19 Dec (trig_01UKMDZ9UDfDGpLZDdTMCwNB). Use dateFrom 2026-12-18T22:56Z.
