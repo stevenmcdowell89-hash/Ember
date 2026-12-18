@@ -656,3 +656,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Dec 13:40 UTC · new orchestrator session_01Rng7AJ84G2ndcqGXwJQo85 (depth 0) started by Steven. Request 6jCM39v4XQJjmPF8 (Whoop vs Ember, why) picked up -> worker r82 session_01Rng7AJn7UJximpADKPprJy. Next 14:00 (trig_01Xpy68roXK4rQMjhC385pnP).
 - 18 Dec 13:45 UTC · r82 handed back (Whoop vs Ember, C_Decision, rec A); checked; Status updated. Next 14:00 (trig_01Xpy68roXK4rQMjhC385pnP).
 - 18 Dec 14:01 UTC · quiet; waiting on Steven (Whoop C_Decision). me $1.28, ctx 37%. Next 14:21 (trig_01V6jgMhNqjeGDkg1Cf7SoxA).
+- 18 Dec 14:21 UTC · quiet (poll via task + comment-added activity only, skips Status noise). Next 14:42 (trig_01FxDdEeyyYyjCDQYJuBivgA); 55-min gaps from ~15:40 if still quiet.

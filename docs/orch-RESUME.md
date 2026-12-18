@@ -8,7 +8,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - First poll (window from 14 Dec 15:55): no Steven comments; new Request 6jCM39v4XQJjmPF8 "Whoop is still significantly better ... Why?" (added 18 Dec 13:37) -> moved to In progress, picked up.
 - **Running workers:** none. r82 session_01Rng7AJn7UJximpADKPprJy handed back 13:44 (idle, low context, reusable; HANDOVER-r82.md). Task 6jCM39v4XQJjmPF8 in Needs me, C_Decision, rec A (glance-first Today, ~$15-20); page claude.ai/artifact/V3TUTPeygFc7mJU5L3xXHX. If he picks A/B/C, relay to r82 with send_message.
 - Status comment 6j37XWqgHchH4Cvg rewritten (private-link line kept). Replied on 6j9QphXQ6Mv9mrr8 that I'm running; Steven closes it.
-- **Pending wake:** trig_01V6jgMhNqjeGDkg1Cf7SoxA 14:21 UTC (20-min gaps while a hand-back is fresh; 55 min when quiet). Ctx 37% at 14:01 (big tool outputs; keep find-activity windows tight).
+- **Pending wake:** trig_01FxDdEeyyYyjCDQYJuBivgA 14:42 UTC (20-min gaps while a hand-back is fresh; 55 min when quiet). Ctx 37% at 14:01 (big tool outputs; keep find-activity windows tight).
 
 ## HANDOVER 14 Dec 2026 16:06 UTC (session_01Rng7AHpy6ZLKfo1LMAasCu, depth 7 of 8, at 65.5% context, measured $212.61; START HERE)
 
