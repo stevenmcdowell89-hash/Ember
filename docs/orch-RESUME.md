@@ -13,7 +13,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Also waiting on Steven:** close 6j9QphXQ6Mv9mrr8 "Start a new Ember orchestrator" (I replied that I'm running; never close it yourself).
 - **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line).
 - **Last poll:** 19 Dec 08:01 UTC. Use dateFrom 2026-12-19T07:55:00Z.
-- **Pending send_later:** none (the 08:01 wake fired; I scheduled no other). Successor: poll now, 20-min gaps while r84 runs.
+- **Successor:** session_01Rng7AFjvgWpV6Kk779iUb1 (depth 1, started 08:02; worker told). **Pending send_later:** none (the 08:01 wake fired; I scheduled no other). Successor: poll now, 20-min gaps while r84 runs.
 - **Tip:** poll with find-activity objectType task + objectType comment eventType added (project filter). That skips the Status-comment edits that flood context. This session hit 37% after 3 polls with the unfiltered call, then ~1%/poll after.
 - **Cost (measured):** me ~$8.5 over 27 polls (~19 h). r82+r83 worker $8.67.
 
