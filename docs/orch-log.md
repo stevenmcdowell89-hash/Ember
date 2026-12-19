@@ -679,3 +679,4 @@ One line per poll (London time). Newest at the bottom.
 - 19 Dec 08:05 UTC · new orchestrator session_01Rng7AFjvgWpV6Kk779iUb1 took over; quiet (no new Steven comments); r84 working (27%). Next 08:23 (trig_01Ht8KQR8yNXkK2ziZJut9uQ).
 - 19 Dec 08:08 UTC · r84 hand-back verified (Needs me, C_Decision, A/B/C mock-ups; no deploy). Status updated. Next 08:23 (trig_01Ht8KQR8yNXkK2ziZJut9uQ).
 - 19 Dec 08:24 UTC · quiet; waiting on Steven's A/B/C pick. Next 08:44 (trig_014PSMsE4ordh4ijNEGBeiN6).
+- 19 Dec 08:45 UTC · quiet; waiting on A/B/C pick. Next 09:05 (trig_01EjmgHPYujabpshd4FppLiM).
