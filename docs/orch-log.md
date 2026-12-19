@@ -674,3 +674,4 @@ One line per poll (London time). Newest at the bottom.
 - 18 Dec 22:10 UTC · quiet. Next 23:06 (trig_01M5HgbjeD3v2nYFaBauDZ1j); after that 07:05.
 - 18 Dec 23:06 UTC · quiet. Overnight; next 07:05 19 Dec (trig_01UKMDZ9UDfDGpLZDdTMCwNB). Use dateFrom 2026-12-18T22:56Z.
 - 19 Dec 07:05 UTC · quiet overnight. me $6.45 measured, ctx 61%. Next 08:01 (trig_01XYtP3Q72wBSoReCdLE7LUG); hand over at >=65%.
+- 19 Dec 08:01 UTC · Steven 07:54 "Don't love this - 3 rings and a load of text" -> relayed to same worker as r84 (diagnose + mock-up directions, C_Decision, no deploy); task to In progress; replied. ctx ~64% -> HANDOVER written.

@@ -2,6 +2,21 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 19 Dec 2026 08:03 UTC (session_01Rng7AJ84G2ndcqGXwJQo85, depth 0, at ~64% context, measured ~$8.5; START HERE)
+
+- **Live:** v18.16 · build 2026-12-18 15:26 (cache hd-v18.16): glance-first Today (option A). Deployed by r83, stamp curl-checked.
+- **Open item:** task **6jCM39v4XQJjmPF8** ("Whoop is still significantly better ... Why?"), now **In progress**, label C_Test (worker will swap to C_Decision).
+  - History: 18 Dec 13:37 Steven asked why. r82 research -> C_Decision, rec A. 15:12 Steven "Do A". r83 built v18.16 -> C_Test (15:31).
+  - **19 Dec 07:54 Steven (not completed): "Don't love this - now it's just 3 rings and a load of text, it doesn't look like a good app".** Treated as vague fix work: research and mock-ups first, no deploy.
+- **Running worker:** r84 = session_01Rng7AJn7UJximpADKPprJy (same session as r82/r83, ~27% of a 1M ctx), briefed 08:01: diagnose why v18.16 reads as rings plus text, 2-3 visual directions as phone mock-ups on his real data (claude.ai artifact), C_Decision with recommendation, no deploy, HANDOVER-r84.md. Told to report to the new orchestrator id.
+  - When it hands back: check the task (Needs me + C_Decision), the artifact link, and measure its cost with get_session (it under-reported once). Relay his pick to the same worker.
+- **Also waiting on Steven:** close 6j9QphXQ6Mv9mrr8 "Start a new Ember orchestrator" (I replied that I'm running; never close it yourself).
+- **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line).
+- **Last poll:** 19 Dec 08:01 UTC. Use dateFrom 2026-12-19T07:55:00Z.
+- **Pending send_later:** none (the 08:01 wake fired; I scheduled no other). Successor: poll now, 20-min gaps while r84 runs.
+- **Tip:** poll with find-activity objectType task + objectType comment eventType added (project filter). That skips the Status-comment edits that flood context. This session hit 37% after 3 polls with the unfiltered call, then ~1%/poll after.
+- **Cost (measured):** me ~$8.5 over 27 polls (~19 h). r82+r83 worker $8.67.
+
 ## State 18 Dec 2026 13:40 UTC (session_01Rng7AJ84G2ndcqGXwJQo85, depth 0, started by Steven; latest, START HERE)
 
 - Took over from the stopped depth-7 orchestrator. Step 0 OK (list_repos lists Ember). Opus 5.5.
