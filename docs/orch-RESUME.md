@@ -2,6 +2,14 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 19 Dec 2026 08:05 UTC (session_01Rng7AFjvgWpV6Kk779iUb1, depth 1, started by the previous orchestrator; latest, START HERE)
+
+- Took over from session_01Rng7AJ84G2ndcqGXwJQo85. Step 0 OK (list_repos lists Ember). Opus 5.5.
+- First poll (window from 07:55): only the predecessor's own 08:01 reply and move. No new Steven comments.
+- **Running workers:** r84 session_01Rng7AJn7UJximpADKPprJy (27% ctx, working; told the orchestrator is now me). Task 6jCM39v4XQJjmPF8 In progress.
+- Status comment 6j37XWqgHchH4Cvg edited (private-link line kept).
+- **Pending wake:** trig_01Ht8KQR8yNXkK2ziZJut9uQ 08:23 UTC (20-min gaps while r84 runs).
+
 ## HANDOVER 19 Dec 2026 08:03 UTC (session_01Rng7AJ84G2ndcqGXwJQo85, depth 0, at ~64% context, measured ~$8.5; START HERE)
 
 - **Live:** v18.16 · build 2026-12-18 15:26 (cache hd-v18.16): glance-first Today (option A). Deployed by r83, stamp curl-checked.
