@@ -6,7 +6,8 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 
 - Took over from session_01Rng7AJ84G2ndcqGXwJQo85. Step 0 OK (list_repos lists Ember). Opus 5.5.
 - First poll (window from 07:55): only the predecessor's own 08:01 reply and move. No new Steven comments.
-- **Running workers:** r84 session_01Rng7AJn7UJximpADKPprJy (27% ctx, working; told the orchestrator is now me). Task 6jCM39v4XQJjmPF8 In progress.
+- **Running workers:** none. r84 session_01Rng7AJn7UJximpADKPprJy (27% ctx, reusable) handed back 08:05 (forwarded by the old orchestrator); verified: task 6jCM39v4XQJjmPF8 in Needs me + C_Decision, mock-ups https://claude.ai/artifact/27PwtbhfLJiZ7V7ygvPzYg (A rings+cards rec, B Whoop-style, C one hero), HANDOVER-r84.md pushed (15192ee). No deploy. Cost still reads $8.67 (r84 not counted yet).
+- **Waiting on Steven:** A/B/C pick (complete with no comment = A). Relay his pick to the same worker.
 - Status comment 6j37XWqgHchH4Cvg edited (private-link line kept).
 - **Pending wake:** trig_01Ht8KQR8yNXkK2ziZJut9uQ 08:23 UTC (20-min gaps while r84 runs).
 
