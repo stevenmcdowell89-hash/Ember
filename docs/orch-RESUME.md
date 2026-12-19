@@ -9,7 +9,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Running workers:** none. r84 session_01Rng7AJn7UJximpADKPprJy (27% ctx, reusable) handed back 08:05 (forwarded by the old orchestrator); verified: task 6jCM39v4XQJjmPF8 in Needs me + C_Decision, mock-ups https://claude.ai/artifact/27PwtbhfLJiZ7V7ygvPzYg (A rings+cards rec, B Whoop-style, C one hero), HANDOVER-r84.md pushed (15192ee). No deploy. Cost still reads $8.67 (r84 not counted yet).
 - **Waiting on Steven:** A/B/C pick (complete with no comment = A). Relay his pick to the same worker.
 - Status comment 6j37XWqgHchH4Cvg edited (private-link line kept).
-- **Pending wake:** trig_013Zp3SpXDmtNCBtGrCtZDuY 20:03 UTC (55-min quiet gaps). Last poll 19:07 UTC.
+- **Pending wake:** trig_01MTnsLt57hQaVSM3zyPKRBj 20:59 UTC (55-min quiet gaps). Last poll 20:03 UTC.
 
 ## HANDOVER 19 Dec 2026 08:03 UTC (session_01Rng7AJ84G2ndcqGXwJQo85, depth 0, at ~64% context, measured ~$8.5; START HERE)
 
