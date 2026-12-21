@@ -719,3 +719,4 @@ One line per poll (London time). Newest at the bottom.
 - 20 Dec 23:54 UTC · quiet; waiting on A/B/C pick. Overnight; next 07:05 21 Dec (trig_015DxG5kT8yXqfr4wYzdQrPP).
 - 21 Dec 07:06 UTC · quiet overnight; waiting on A/B/C pick. me $18.87, ctx 35%. Next 08:02 (trig_011gJxTKb6fk5yGG3kwE1WDe).
 - 21 Dec 08:02 UTC · quiet; waiting on A/B/C pick. Next 08:58 (trig_015Yj7jNcaR6Nc8mmEeDpGqR).
+- 21 Dec 08:58 UTC · quiet; waiting on A/B/C pick. Next 09:54 (trig_018wTxaeh8fDEhbTdgPb5euh).
