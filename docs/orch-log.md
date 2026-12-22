@@ -750,3 +750,4 @@ One line per poll (London time). Newest at the bottom.
 - 22 Dec 17:22 UTC · quiet; waiting on A/B/C pick. Next 18:18 (trig_01Sxjf6rVB6wqS2zwfiWmqWU).
 - 22 Dec 18:18 UTC · quiet; waiting on A/B/C pick. Next 19:14 (trig_01KZiTCorvWoLTRusAG9pQ97).
 - 22 Dec 19:14 UTC · quiet; waiting on A/B/C pick. Next 20:10 (trig_01RLUcqeE3eCjdDwjExMqvJ5).
+- 22 Dec 19:30 UTC · manual check (asked in session): quiet; Whoop task still Needs me/C_Decision, no new comments. Todoist connector reconnected under new name (mcp__Todoist__*). Next 20:10 (trig_01RLUcqeE3eCjdDwjExMqvJ5).
