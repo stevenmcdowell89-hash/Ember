@@ -768,3 +768,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Dec 14:39 UTC · handed over to session_01Rng7AHCQv48w2bHHeuzhTR (depth 2); r84 told; Status updated; no send_later pending. Stopping.
 - 23 Dec 14:40 UTC · session_01Rng7AHCQv48w2bHHeuzhTR (depth 2) first poll: quiet; waiting on Steven's A/B/C pick; next wake 15:35.
 - 23 Dec 15:35 UTC · quiet; waiting on A/B/C pick. ctx 2%. Next 16:31 (trig_01JQx72TFRibc9U5xAZXLM25).
+- 23 Dec 16:31 UTC · quiet; waiting on A/B/C pick. ctx 2%. Next 17:27 (trig_0171B9AoVRkKEPqurJ85Wqqz).
