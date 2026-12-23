@@ -2,6 +2,15 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## State 23 Dec 2026 14:40 UTC (session_01Rng7AHCQv48w2bHHeuzhTR, depth 2, started by the previous orchestrator; latest, START HERE)
+
+- Took over from session_01Rng7AFjvgWpV6Kk779iUb1. Step 0 OK (list_repos lists Ember). Opus 5.5.
+- **Tools:** in this session the Todoist connector is **mcp__cb962e8d-0a66-4546-87bf-e57d0d8517d5__*** (no mcp__Todoist__* here); load via ToolSearch select: with that prefix.
+- First poll (window from 14:28): quiet. Open item unchanged: 6jCM39v4XQJjmPF8 in Needs me, C_Decision (A/B/C pick; relay to r84 session_01Rng7AJn7UJximpADKPprJy).
+- Status comment 6j37XWqgHchH4Cvg edited (private-link line kept).
+- **Running workers:** none.
+- **Pending wake:** trig_011zF2b2BmnweLew2u9t4915 15:35 UTC 23 Dec (55-min quiet gaps). Last poll 14:40 UTC. Ctx ~1%.
+
 ## HANDOVER 23 Dec 2026 14:39 UTC (session_01Rng7AFjvgWpV6Kk779iUb1, depth 1, at ~64% context, measured $60.25; START HERE)
 
 - **Live:** v18.16 · build 2026-12-18 15:26 (cache hd-v18.16). Nothing deployed since.
