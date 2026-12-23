@@ -11,7 +11,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - **Running workers:** none.
 - **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line).
 - **Last poll:** 23 Dec 14:38 UTC, quiet (no Steven activity since 19 Dec 07:54). Use dateFrom 2026-12-23T14:28:00Z.
-- **Pending send_later:** none (my 14:38 wake fired; I scheduled no other). Successor: poll now, then 55-min quiet gaps; none 00:00-07:00 London (then 07:05).
+- **Successor:** session_01Rng7AHCQv48w2bHHeuzhTR (depth 2, started 14:39). r84 told. **Pending send_later:** none (my 14:38 wake fired; I scheduled no other). Successor: poll now, then 55-min quiet gaps; none 00:00-07:00 London (then 07:05).
 - **Tools:** the Todoist connector is now **mcp__Todoist__*** (renamed 22 Dec 19:30). Load via ToolSearch "select:mcp__Todoist__find-activity,mcp__Todoist__find-tasks,mcp__Todoist__fetch-object,mcp__Todoist__find-comments,mcp__Todoist__add-comments,mcp__Todoist__update-comments,mcp__Todoist__update-tasks,mcp__Todoist__add-tasks". The Artifact tool is now mcp__claude-artifacts__* (read_artifact etc.).
 - **Tip:** poll with find-activity objectType comment (eventType added) + objectType task, project filter; keeps context growth ~0.5%/poll.
 - **Cost (measured):** me $60.25 over ~88 polls in ~4.3 days (~$0.50/poll early, ~$1/poll near 60%).
