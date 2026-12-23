@@ -2,6 +2,20 @@
 
 Newest handover at the top. A new orchestrator session reads the top entry, then follows `docs/orch-PROMPT.md`.
 
+## HANDOVER 23 Dec 2026 14:39 UTC (session_01Rng7AFjvgWpV6Kk779iUb1, depth 1, at ~64% context, measured $60.25; START HERE)
+
+- **Live:** v18.16 · build 2026-12-18 15:26 (cache hd-v18.16). Nothing deployed since.
+- **Open item (waiting on Steven since 19 Dec 08:05):** task **6jCM39v4XQJjmPF8** ("Whoop is still significantly better ... Why?"), in **Needs me**, label **C_Decision**. r84 posted the diagnosis of v18.16 ("3 rings and a load of text") and three directions: **A rings + 2-column cards (recommended)**, B Whoop-style day, C one hero. Mock-ups https://claude.ai/artifact/27PwtbhfLJiZ7V7ygvPzYg. Handover docs/handovers/HANDOVER-r84.md.
+  - When he answers: complete with no comment = A; relay his pick to the same worker **r84 session_01Rng7AJn7UJximpADKPprJy** (idle, ~27% of 1M ctx, reusable; its r84 cost not yet measured, est. $2-4). Move the task to Decided/In progress, reply in-thread, 20-min wakes while it runs.
+- **Also waiting on Steven:** close 6j9QphXQ6Mv9mrr8 "Start a new Ember orchestrator" (never close it yourself).
+- **Running workers:** none.
+- **Status task** 6j37XWMhFmf2Fmpg, live comment **6j37XWqgHchH4Cvg** (edit in place; keep the "Your private link" line).
+- **Last poll:** 23 Dec 14:38 UTC, quiet (no Steven activity since 19 Dec 07:54). Use dateFrom 2026-12-23T14:28:00Z.
+- **Pending send_later:** none (my 14:38 wake fired; I scheduled no other). Successor: poll now, then 55-min quiet gaps; none 00:00-07:00 London (then 07:05).
+- **Tools:** the Todoist connector is now **mcp__Todoist__*** (renamed 22 Dec 19:30). Load via ToolSearch "select:mcp__Todoist__find-activity,mcp__Todoist__find-tasks,mcp__Todoist__fetch-object,mcp__Todoist__find-comments,mcp__Todoist__add-comments,mcp__Todoist__update-comments,mcp__Todoist__update-tasks,mcp__Todoist__add-tasks". The Artifact tool is now mcp__claude-artifacts__* (read_artifact etc.).
+- **Tip:** poll with find-activity objectType comment (eventType added) + objectType task, project filter; keeps context growth ~0.5%/poll.
+- **Cost (measured):** me $60.25 over ~88 polls in ~4.3 days (~$0.50/poll early, ~$1/poll near 60%).
+
 ## State 19 Dec 2026 08:05 UTC (session_01Rng7AFjvgWpV6Kk779iUb1, depth 1, started by the previous orchestrator; latest, START HERE)
 
 - Took over from session_01Rng7AJ84G2ndcqGXwJQo85. Step 0 OK (list_repos lists Ember). Opus 5.5.

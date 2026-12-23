@@ -764,3 +764,4 @@ One line per poll (London time). Newest at the bottom.
 - 23 Dec 11:47 UTC · quiet; waiting on A/B/C pick. Next 12:44 (trig_01Uhygz8o5Aa3qHcyQpCob7F).
 - 23 Dec 12:44 UTC · quiet; waiting on A/B/C pick. me $58.54, ctx 63%. Next 13:41 (trig_01CHkUnKjg1j8KsnWHpqUcdU).
 - 23 Dec 13:41 UTC · quiet; waiting on A/B/C pick. me $59.39, ctx 63%. Next 14:38 (trig_01CbiHNgHbfViKAbicm58NtL).
+- 23 Dec 14:38 UTC · quiet; ctx 64% -> HANDOVER written; starting successor.
