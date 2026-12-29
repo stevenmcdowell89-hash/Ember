@@ -876,3 +876,4 @@ One line per poll (London time). Newest at the bottom.
 - 29 Dec 08:02 UTC · quiet; waiting on A/B/C pick. ctx 37%. Next 08:58 (trig_01UuYuLyQUmEmhWPRyaq1yQf).
 - 29 Dec 08:58 UTC · quiet; waiting on A/B/C pick. ctx 37%. Next 09:54 (trig_016uR1NcPKxCGDRVc6rFvM44).
 - 29 Dec 09:54 UTC · quiet; waiting on A/B/C pick. ctx 38%. Next 10:50 (trig_01SSKRZwSmZ3we5fMKy2ZVod).
+- 29 Dec 10:50 UTC · quiet; waiting on A/B/C pick. ctx 38%. Next 11:47 (trig_01Ke9LDHgAQxxSe2La6u1bvi).
