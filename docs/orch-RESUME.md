@@ -9,7 +9,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - First poll (window from 14:28): quiet. Open item unchanged: 6jCM39v4XQJjmPF8 in Needs me, C_Decision (A/B/C pick; relay to r84 session_01Rng7AJn7UJximpADKPprJy).
 - Status comment 6j37XWqgHchH4Cvg edited (private-link line kept).
 - **Running workers:** none.
-- **Pending wake:** trig_014b7Re1MUL5StjNQ3b1r8Qd 00:00 UTC 30 Dec (last before night; then 07:05 London 30 Dec). Last poll 23:03 UTC 29 Dec (use dateFrom 22:53Z). Ctx ~42%.
+- **Pending wake:** trig_01WNaJqNwzfXqFqJPebmnA9X 07:05 UTC 30 Dec (overnight gap). Last poll 00:00 UTC 30 Dec (use dateFrom 23:50Z 29 Dec). Ctx ~43%.
 
 ## HANDOVER 23 Dec 2026 14:39 UTC (session_01Rng7AFjvgWpV6Kk779iUb1, depth 1, at ~64% context, measured $60.25; START HERE)
 
