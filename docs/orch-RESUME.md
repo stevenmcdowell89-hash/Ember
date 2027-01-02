@@ -9,7 +9,7 @@ Newest handover at the top. A new orchestrator session reads the top entry, then
 - First poll (window from 14:28): quiet. Open item unchanged: 6jCM39v4XQJjmPF8 in Needs me, C_Decision (A/B/C pick; relay to r84 session_01Rng7AJn7UJximpADKPprJy).
 - Status comment 6j37XWqgHchH4Cvg edited (private-link line kept).
 - **Running workers:** none.
-- **Pending wake:** trig_01Nae6zBgrUe7htX2FPZbYi1 11:46 UTC 2 Jan (55-min quiet gaps). Last poll 10:49 UTC 2 Jan (use dateFrom 10:39Z). Ctx 37% MEASURED via get_session (earlier ~63% figures were stale estimates carried across a compaction; always measure). Me $131.10 measured (first poll after the night gap costs ~$2.70: cache rewrite).
+- **Pending wake:** trig_01LX5SM59sgCFTdZLghGXkv9 12:42 UTC 2 Jan (55-min quiet gaps). Last poll 11:46 UTC 2 Jan (use dateFrom 11:36Z). Ctx 38% MEASURED via get_session (earlier ~63% figures were stale estimates carried across a compaction; always measure). Me $131.64 measured (first poll after the night gap costs ~$2.70: cache rewrite).
 
 ## HANDOVER 23 Dec 2026 14:39 UTC (session_01Rng7AFjvgWpV6Kk779iUb1, depth 1, at ~64% context, measured $60.25; START HERE)
 

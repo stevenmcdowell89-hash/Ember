@@ -953,3 +953,4 @@ One line per poll (London time). Newest at the bottom.
 - 2 Jan 08:57 UTC · quiet; waiting on A/B/C pick. ctx 35% measured. Me $130.03. Next 09:53 (trig_01VaAizGUJcxhB2K98qMnTjZ).
 - 2 Jan 09:53 UTC · quiet; waiting on A/B/C pick. ctx 36% measured. Me $130.56. Next 10:49 (trig_01LzS9biKGHnhw5xkwm5Y7AH).
 - 2 Jan 10:49 UTC · quiet; waiting on A/B/C pick. ctx 37% measured. Me $131.10. Next 11:46 (trig_01Nae6zBgrUe7htX2FPZbYi1).
+- 2 Jan 11:46 UTC · quiet; waiting on A/B/C pick. ctx 38% measured. Me $131.64. Next 12:42 (trig_01LX5SM59sgCFTdZLghGXkv9).
